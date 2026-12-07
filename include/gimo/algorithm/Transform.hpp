@@ -20,7 +20,24 @@
 namespace gimo::detail::transform
 {
     template <typename Nullable, typename Action>
-    consteval Nullable* print_diagnostics()
+    using result_t = rebind_value_t<
+        Nullable,
+        std::invoke_result_t<Action, value_result_t<Nullable>>>;
+
+    template <nullable Nullable, typename Action>
+    inline constexpr bool is_applicable_v = requires {
+        requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        requires constructible_from_null<result_t<Nullable, Action>>;
+    };
+
+    template <expected_like Expected, typename Action>
+    inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
+        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
+    };
+
+    template <typename Nullable, typename Action>
+    constexpr auto print_diagnostics()
     {
         if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
         {
@@ -30,14 +47,21 @@ namespace gimo::detail::transform
         {
             static_assert(always_false_v<Nullable>, "The transform algorithm requires a nullable whose value-type can be rebound.");
         }
+        else if constexpr (expected_like<Nullable>)
+        {
+            static_assert(
+                constructible_from_error<result_t<Nullable, Action>, error_result_t<Nullable>>,
+                "The transform algorithm requires an expected-like whose rebound type is constructible from the input's error.");
+        }
+        else
+        {
+            static_assert(
+                constructible_from_null<result_t<Nullable, Action>>,
+                "The transform algorithm requires a nullable whose rebound type is constructible from null.");
+        }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
-
-    template <typename Nullable, typename Action>
-    using result_t = rebind_value_t<
-        Nullable,
-        std::invoke_result_t<Action, value_result_t<Nullable>>>;
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
@@ -88,11 +112,7 @@ namespace gimo::detail::transform
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires rebindable_value_to<
-                Nullable,
-                std::invoke_result_t<Action, value_result_t<Nullable>>>;
-        };
+        static constexpr bool is_applicable_on = transform::is_applicable_v<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -109,7 +129,7 @@ namespace gimo::detail::transform
             }
             else
             {
-                return *transform::print_diagnostics<Nullable, Action>();
+                return transform::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -128,7 +148,7 @@ namespace gimo::detail::transform
             }
             else
             {
-                return *transform::print_diagnostics<Nullable, Action>();
+                return transform::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -159,7 +179,11 @@ namespace gimo
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note The `nullable` type must support value-type rebinding.
+     * Additionally, to propagate the null-state, the rebound type must be constructible from null.
+     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error.
      * \see gimo::traits::rebind_value
+     * \see gimo::constructible_from_null
+     * \see gimo::constructible_from_error
      */
     template <typename Action>
     [[nodiscard]]
