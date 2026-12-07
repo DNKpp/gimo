@@ -199,3 +199,40 @@ TEST_CASE(
         CHECK(!pipeline.apply(std::optional<int>{}));
     }
 }
+
+TEST_CASE(
+    "gimo::or_else with void action forwards the error of expected_like types.",
+    "[algorithm]")
+{
+    mimicpp::Mock<void()> action{};
+    auto const pipeline = or_else(std::ref(action));
+
+    SECTION("When a value is contained, the action is not invoked.")
+    {
+        testing::ExpectedFake<int> const expected{1337};
+
+        decltype(auto) result = pipeline.apply(expected);
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        CHECK(1337 == *result);
+    }
+
+    SECTION("When an error is contained, the action is invoked and the error is forwarded.")
+    {
+        auto const expected = testing::ExpectedFake<int>::from_error("An error.");
+
+        SCOPED_EXP action.expect_call();
+        decltype(auto) result = pipeline.apply(expected);
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        REQUIRE(!result);
+        CHECK("An error." == result.error());
+    }
+
+    SECTION("When an error is contained in an rvalue, the action is invoked and the error is forwarded.")
+    {
+        SCOPED_EXP action.expect_call();
+        decltype(auto) result = pipeline.apply(testing::ExpectedFake<int>::from_error("An error."));
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        REQUIRE(!result);
+        CHECK("An error." == result.error());
+    }
+}

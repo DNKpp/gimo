@@ -57,12 +57,12 @@ namespace gimo::detail::or_else
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
-    constexpr std::remove_cvref_t<Nullable> on_null(Action&& action, Nullable&& /*opt*/)
+    constexpr std::remove_cvref_t<Nullable> on_null(Action&& action, Nullable&& opt)
     {
         if constexpr (std::is_void_v<std::invoke_result_t<Action>>)
         {
             std::invoke(std::forward<Action>(action));
-            return detail::construct_empty<std::remove_cvref_t<Nullable>>();
+            return std::forward<Nullable>(opt);
         }
         else
         {
