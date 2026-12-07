@@ -21,18 +21,24 @@
 namespace gimo::detail::or_else
 {
     template <typename Nullable, typename Action>
-    consteval Nullable& print_diagnostics()
+    constexpr auto print_diagnostics()
     {
         if constexpr (!std::is_invocable_v<Action>)
         {
             static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
         }
-        else if constexpr (!std::same_as<Nullable, std::invoke_result_t<Action>> && !std::is_void_v<std::invoke_result_t<Action>>)
+        else
         {
-            static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning the same nullable type or void.");
+            static_assert(forwardable<Nullable>, "The or_else algorithm requires a forwardable nullable.");
+
+            using ActionResult = std::invoke_result_t<Action>;
+            static_assert(
+                std::is_void_v<ActionResult>
+                    || std::same_as<std::remove_cvref_t<Nullable>, ActionResult>,
+                "The or_else algorithm requires an action returning the same nullable type or void.");
         }
 
-        return std::declval<Nullable&>();
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
 
     template <typename Action, nullable Nullable>
@@ -94,10 +100,9 @@ namespace gimo::detail::or_else
     {
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
-            requires std::same_as<
-                         std::remove_cvref_t<Nullable>,
-                         std::remove_cvref_t<std::invoke_result_t<Action>>>
-                         || std::is_void_v<std::invoke_result_t<Action>>;
+            requires detail::forwardable<Nullable>;
+            requires std::is_void_v<std::invoke_result_t<Action>>
+                         || std::same_as<std::remove_cvref_t<Nullable>, std::invoke_result_t<Action>>;
         };
 
         template <typename Action, nullable Nullable, typename... Steps>
@@ -157,6 +162,11 @@ namespace gimo
      * \details
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action`. The `action` must either return the **exact same** `nullable` type or `void`.
+     * If `void` is returned, the input is propagated as-is (i.e., it keeps its null-state or error).
+     *
+     * As the result is always returned by value, the input must be forwardable,
+     * i.e. the nullable type must be constructible and assignable from the input's value-category
+     * (e.g. an lvalue of a move-only nullable is not supported).
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>
