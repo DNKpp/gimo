@@ -20,24 +20,58 @@
 namespace gimo::detail::and_then
 {
     template <typename Nullable, typename Action>
-    consteval Nullable* print_diagnostics()
+    using result_t = std::invoke_result_t<
+        Action,
+        value_result_t<Nullable>>;
+
+    template <nullable Nullable, typename Action>
+    inline constexpr bool is_applicable_v = requires {
+        requires constructible_from_null<result_t<Nullable, Action>>;
+    };
+
+    template <expected_like Expected, typename Action>
+    inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
+    };
+
+    template <typename Nullable, typename Action>
+    constexpr auto print_diagnostics()
     {
         if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
         {
             static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
         }
-        else if constexpr (!nullable<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+        else
         {
-            static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
+            using Result = result_t<Nullable, Action>;
+
+            if constexpr (!nullable<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
+            }
+            else if constexpr (!unqualified<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable by value.");
+            }
+            else if constexpr (expected_like<Nullable>)
+            {
+                static_assert(
+                    expected_like<Result>,
+                    "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
+                static_assert(
+                    constructible_from_error<Result, error_result_t<Nullable>>,
+                    "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+            }
+            else
+            {
+                static_assert(
+                    constructible_from_null<Result>,
+                    "The and_then algorithm requires an action returning a nullable, which is constructible from null.");
+            }
         }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
-
-    template <typename Nullable, typename Action>
-    using result_t = std::invoke_result_t<
-        Action,
-        value_result_t<Nullable>>;
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
@@ -88,9 +122,7 @@ namespace gimo::detail::and_then
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires nullable<result_t<Nullable, Action>>;
-        };
+        static constexpr bool is_applicable_on = and_then::is_applicable_v<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -107,7 +139,7 @@ namespace gimo::detail::and_then
             }
             else
             {
-                return *and_then::print_diagnostics<Nullable, Action>();
+                return and_then::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -126,7 +158,7 @@ namespace gimo::detail::and_then
             }
             else
             {
-                return *and_then::print_diagnostics<Nullable, Action>();
+                return and_then::print_diagnostics<Nullable, Action>();
             }
         }
     };

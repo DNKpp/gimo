@@ -170,6 +170,65 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
+    "and_then algorithm supports expected_like results with a different, but constructible, error type.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Source = testing::ExpectedFake<float, char const*>;
+    using Result = testing::ExpectedFake<int, std::string>;
+
+    mimicpp::Mock<
+        Result(float)&,
+        Result(float) const&,
+        Result(float)&&,
+        Result(float) const&&>
+        action{};
+
+    using Algorithm = detail::and_then_t<decltype(action)>;
+    STATIC_REQUIRE(gimo::applicable_to<Source, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(!std::same_as<detail::error_result_t<Source>, detail::error_result_t<Result>>);
+
+    SECTION("When input has a value, the action is invoked.")
+    {
+        Source const expected{1337.f};
+
+        SCOPED_EXP with_qualification::cast(action).expect_call(1337.f)
+            and finally::returns(42);
+
+        Algorithm andThen{std::move(action)};
+        decltype(auto) result = std::invoke(with_qualification::cast(andThen), expected);
+        STATIC_REQUIRE(std::same_as<Result, decltype(result)>);
+        CHECK(42 == *result);
+    }
+
+    SECTION("When an lvalue input holds an error, the error is converted.")
+    {
+        auto const expected = Source::from_error("An error.");
+        Algorithm andThen{std::move(action)};
+
+        decltype(auto) result = std::invoke(with_qualification::cast(andThen), expected);
+        STATIC_REQUIRE(std::same_as<Result, decltype(result)>);
+        CHECK(!result);
+        CHECK_THAT(
+            result.error(),
+            Catch::Matchers::Equals("An error."));
+    }
+
+    SECTION("When an rvalue input holds an error, the error is converted.")
+    {
+        Algorithm andThen{std::move(action)};
+
+        decltype(auto) result = std::invoke(with_qualification::cast(andThen), Source::from_error("An error."));
+        STATIC_REQUIRE(std::same_as<Result, decltype(result)>);
+        CHECK(!result);
+        CHECK_THAT(
+            result.error(),
+            Catch::Matchers::Equals("An error."));
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
     "gimo::and_then creates an appropriate pipeline.",
     "[algorithm]",
     testing::with_qualification_list)

@@ -26,6 +26,15 @@ namespace gimo::detail
     template <typename... Args>
     inline constexpr bool always_false_v = always_false<Args...>::value;
 
+    /**
+     * \brief Intentionally undefined function, which pretends to create an object of the given type.
+     * \details This is used by the algorithm diagnostics to keep the return types of the failing paths well-formed,
+     * so that the actual diagnostic is not accompanied by more unrelated errors.
+     * As it's never defined, any accidental use outside an ill-formed path results in a linker error.
+     */
+    template <typename T>
+    T make_dummy();
+
     template <std::size_t priority>
     struct priority_tag
         /** \cond Help doxygen with recursion.*/
