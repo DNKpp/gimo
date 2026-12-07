@@ -101,42 +101,18 @@ namespace gimo
     template <typename Nullable>
     struct traits;
 
-    namespace detail
-    {
-        template <typename T, typename U, typename C = std::common_reference_t<T const&, U const&>>
-        concept regular_relationship_impl =
-            std::same_as<
-                std::common_reference_t<T const&, U const&>,
-                std::common_reference_t<U const&, T const&>>
-            && (std::convertible_to<T const&, C const&>
-                || std::convertible_to<T, C const&>)
-            && (std::convertible_to<U const&, C const&>
-                || std::convertible_to<U, C const&>);
-
-        template <typename T, typename U>
-        concept regular_relationship =
-            regular_relationship_impl<std::remove_cvref_t<T>, std::remove_cvref_t<U>>;
-
-        template <typename Lhs, typename Rhs>
-        concept weakly_assignable_from =
-            std::is_lvalue_reference_v<Lhs>
-            && requires(Lhs lhs, Rhs&& rhs) {
-                   { lhs = std::forward<Rhs>(rhs) } -> std::same_as<Lhs>;
-               };
-    }
-
     /**
      * \brief Concept describing the relationship between a Nullable type and its *null* state.
      * \tparam Null The null type.
      * \tparam Nullable the nullable type.
      * \details
-     * Requires that the Nullable type can be compared to, constructed from, and assigned from the Null type defined in its traits.
+     * Requires that the Nullable type can be compared to the Null type defined in its traits.
+     * \note This does intentionally not require the Nullable to be constructible or assignable from its Null type,
+     * as not every nullable has a meaningful *empty* state (e.g. `expected_like` types always require an error).
+     * \see constructible_from_null
      */
     template <typename Null, typename Nullable>
-    concept null_for = detail::regular_relationship<Nullable, Null>
-                    && detail::weakly_equality_comparable_with<Null, Nullable>
-                    && std::constructible_from<Nullable, Null const&>
-                    && detail::weakly_assignable_from<Nullable&, Null const&>;
+    concept null_for = detail::weakly_equality_comparable_with<Null, Nullable>;
 
     namespace detail
     {
@@ -193,7 +169,7 @@ namespace gimo
      * \details
      * A type is `nullable` if:
      * 1. It has a valid `gimo::traits` specialization defining a `null` data member.
-     * 2. It satisfies the `null_for` relationship with that `null`.
+     * 2. It satisfies the `null_for` relationship with that `null` (i.e. it is equality-comparable with it).
      * 3. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
      */
     template <typename T>
@@ -299,6 +275,19 @@ namespace gimo
     template <nullable Nullable>
     inline constexpr auto null_v{traits<std::remove_cvref_t<Nullable>>::null};
 
+    /**
+     * \brief Concept determining whether the `Nullable` can be constructed in its null-state.
+     * \tparam T The type to check.
+     * \details
+     * A `nullable` is considered *constructible from null*, if it's constructible from the `null` object defined in its traits.
+     * This is usually the case for types with a unique empty state (like `std::optional` or pointers),
+     * but not for types like `expected_like`, whose non-value state always requires an actual error.
+     */
+    template <typename T>
+    concept constructible_from_null = nullable<T>
+                                   && detail::unqualified<T>
+                                   && std::constructible_from<T, decltype(traits<T>::null) const&>;
+
     namespace detail
     {
         template <nullable Nullable>
@@ -319,7 +308,7 @@ namespace gimo
             return detail::value(std::forward<T>(nullable));
         }
 
-        template <nullable Nullable>
+        template <constructible_from_null Nullable>
         [[nodiscard]]
         constexpr auto construct_empty()
         {

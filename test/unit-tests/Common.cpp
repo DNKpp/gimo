@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -321,4 +321,62 @@ TEST_CASE(
     constexpr auto obj = gimo::construct_from_value<IndirectlyConstructibleNullable>(42);
 
     STATIC_CHECK(42 == *obj);
+}
+
+namespace
+{
+    struct NonNullConstructibleNullable
+    {
+        struct null_t
+        {
+            [[nodiscard, maybe_unused]]
+            friend constexpr bool operator==(NonNullConstructibleNullable const& /*nullable*/, null_t const /*tag*/) noexcept
+            {
+                return true;
+            }
+        };
+
+        int value;
+
+        [[nodiscard]]
+        constexpr int const& operator*() const noexcept
+        {
+            return value;
+        }
+    };
+}
+
+template <>
+struct gimo::traits<NonNullConstructibleNullable>
+{
+    static constexpr NonNullConstructibleNullable::null_t null{};
+};
+
+TEST_CASE(
+    "nullable does not require the type to be constructible or assignable from its null.",
+    "[concept]")
+{
+    STATIC_CHECK(gimo::nullable<NonNullConstructibleNullable>);
+    STATIC_CHECK_FALSE(std::constructible_from<NonNullConstructibleNullable, NonNullConstructibleNullable::null_t const&>);
+    STATIC_CHECK_FALSE(std::is_assignable_v<NonNullConstructibleNullable&, NonNullConstructibleNullable::null_t const&>);
+}
+
+TEMPLATE_TEST_CASE_SIG(
+    "constructible_from_null determines whether the specified type can be constructed from its null.",
+    "[concept]",
+    ((bool expected, typename T), expected, T),
+    (false, int),
+    (false, std::nullopt_t),
+    (false, NonNullConstructibleNullable),
+    (true, std::optional<int>),
+    (true, DirectlyConstructibleNullable),
+    (true, IndirectlyConstructibleNullable))
+{
+    STATIC_CHECK(expected == gimo::constructible_from_null<T>);
+
+    STATIC_CHECK_FALSE(gimo::constructible_from_null<T const>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_null<T&>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_null<T const&>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_null<T&&>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_null<T const&&>);
 }
