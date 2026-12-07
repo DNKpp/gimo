@@ -8,6 +8,8 @@
 
 #include "TestCommons.hpp"
 
+#include <memory>
+
 // see: https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2445r1.pdf
 TEMPLATE_TEST_CASE_SIG(
     "const_ref_like_t merges const and adapts the value-category of T.",
@@ -361,6 +363,52 @@ TEST_CASE(
     STATIC_CHECK_FALSE(std::is_assignable_v<NonNullConstructibleNullable&, NonNullConstructibleNullable::null_t const&>);
 }
 
+namespace
+{
+    struct NonAssignable
+    {
+        NonAssignable(NonAssignable&&) = default;
+        NonAssignable& operator=(NonAssignable&&) = delete;
+    };
+}
+
+TEST_CASE(
+    "detail::forwardable determines whether an object can be constructed and assigned from the given value-category.",
+    "[concept]")
+{
+    SECTION("Copyable types are forwardable from every value-category.")
+    {
+        using T = std::optional<int>;
+
+        STATIC_CHECK(gimo::detail::forwardable<T>);
+        STATIC_CHECK(gimo::detail::forwardable<T const>);
+        STATIC_CHECK(gimo::detail::forwardable<T&>);
+        STATIC_CHECK(gimo::detail::forwardable<T const&>);
+        STATIC_CHECK(gimo::detail::forwardable<T&&>);
+        STATIC_CHECK(gimo::detail::forwardable<T const&&>);
+    }
+
+    SECTION("Move-only types are forwardable from non-const rvalues only.")
+    {
+        using T = std::unique_ptr<int>;
+
+        STATIC_CHECK(gimo::detail::forwardable<T>);
+        STATIC_CHECK(gimo::detail::forwardable<T&&>);
+
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<T const>);
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<T&>);
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<T const&>);
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<T const&&>);
+    }
+
+    SECTION("Types, which are constructible but not assignable, are not forwardable.")
+    {
+        using T = NonAssignable;
+
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<T>);
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<T&&>);
+    }
+}
 TEMPLATE_TEST_CASE_SIG(
     "constructible_from_null determines whether the specified type can be constructed from its null.",
     "[concept]",
