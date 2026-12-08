@@ -59,7 +59,7 @@ jobs:
               --log-level=DEBUG \
               -D CMAKE_VERBOSE_MAKEFILE=YES \
               -D CMAKE_BUILD_TYPE="Debug" \
-              -D MIMICPP_CONFIG_EXPERIMENTAL_STACKTRACE=c++23 \
+              -D MIMICPP_CONFIG_STACKTRACE=c++23 \
               -D MIMICPP_CONFIG_EXPERIMENTAL_PRETTY_TYPES=OFF \
               -D MIMICPP_CONFIG_USE_FMT=OFF \
               -D GIMO_TEST_COVERAGE_RUN=ON \
