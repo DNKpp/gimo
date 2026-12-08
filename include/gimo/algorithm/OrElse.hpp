@@ -67,8 +67,21 @@ namespace gimo::detail::or_else
     {
         if constexpr (std::is_void_v<std::invoke_result_t<Action>>)
         {
+            // msvc release builds issues `C4702: unreachable code` false-positive warnings, if an action always throws.
+#if GIMO_DETAIL_HAS_EXCEPTIONS
+            try
+            {
+                std::invoke(std::forward<Action>(action));
+                return std::forward<Nullable>(opt);
+            }
+            catch (...)
+            {
+                throw;
+            }
+#else
             std::invoke(std::forward<Action>(action));
             return std::forward<Nullable>(opt);
+#endif
         }
         else
         {

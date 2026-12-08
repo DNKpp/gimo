@@ -11,4 +11,11 @@
     #define GIMO_ASSERT(condition, msg, ...) assert((condition) && msg)
 #endif
 
+#if defined(__cpp_exceptions) \
+    || defined(_CPPUNWIND)
+    #define GIMO_DETAIL_HAS_EXCEPTIONS 1
+#else
+    #define GIMO_DETAIL_HAS_EXCEPTIONS 0
+#endif
+
 #endif
