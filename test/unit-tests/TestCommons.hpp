@@ -132,12 +132,6 @@ namespace gimo::testing
             {
                 return !expected;
             }
-
-            [[nodiscard]]
-            explicit(false) constexpr operator ExpectedFake() const noexcept
-            {
-                return ExpectedFake::from_error({});
-            }
         };
 
         [[nodiscard]]
