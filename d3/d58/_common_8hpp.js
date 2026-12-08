@@ -4,6 +4,7 @@ var _common_8hpp =
     [ "gimo::nullable", "d8/d8e/conceptgimo_1_1nullable.html", null ],
     [ "gimo::constructible_from_value", "da/d82/conceptgimo_1_1constructible__from__value.html", null ],
     [ "gimo::rebindable_value_to", "df/dbc/conceptgimo_1_1rebindable__value__to.html", null ],
+    [ "gimo::constructible_from_null", "d6/d57/conceptgimo_1_1constructible__from__null.html", null ],
     [ "gimo::expected_like", "dc/dcd/conceptgimo_1_1expected__like.html", null ],
     [ "gimo::constructible_from_error", "d3/df0/conceptgimo_1_1constructible__from__error.html", null ],
     [ "gimo::rebindable_error_to", "da/d07/conceptgimo_1_1rebindable__error__to.html", null ],
