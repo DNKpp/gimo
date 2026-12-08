@@ -19,8 +19,8 @@
 #pragma once
 
 #define GIMO_VERSION_MAJOR 0
-#define GIMO_VERSION_MINOR 3
-#define GIMO_VERSION_PATCH 2
+#define GIMO_VERSION_MINOR 4
+#define GIMO_VERSION_PATCH 0
 
 #endif
 
@@ -41,13 +41,20 @@
     #define GIMO_ASSERT(condition, msg, ...) assert((condition) && msg)
 #endif
 
+#if defined(__cpp_exceptions) \
+    || defined(_CPPUNWIND)
+    #define GIMO_DETAIL_HAS_EXCEPTIONS 1
+#else
+    #define GIMO_DETAIL_HAS_EXCEPTIONS 0
+#endif
+
 #endif
 
 /*** End of inlined file: Config.hpp ***/
 
 
 /*** Start of inlined file: Common.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -72,6 +79,15 @@ namespace gimo::detail
 
     template <typename... Args>
     inline constexpr bool always_false_v = always_false<Args...>::value;
+
+    /**
+     * \brief Intentionally undefined function, which pretends to create an object of the given type.
+     * \details This is used by the algorithm diagnostics to keep the return types of the failing paths well-formed,
+     * so that the actual diagnostic is not accompanied by more unrelated errors.
+     * As it's never defined, any accidental use outside an ill-formed path results in a linker error.
+     */
+    template <typename T>
+    T make_dummy();
 
     template <std::size_t priority>
     struct priority_tag
@@ -135,6 +151,10 @@ namespace gimo::detail
             { u == t } -> boolean_testable;
             { u != t } -> boolean_testable;
         };
+
+    template <typename T>
+    concept forwardable = std::constructible_from<std::remove_cvref_t<T>, T>
+                       && std::assignable_from<std::remove_cvref_t<T>&, T>;
 }
 
 namespace gimo
@@ -148,42 +168,18 @@ namespace gimo
     template <typename Nullable>
     struct traits;
 
-    namespace detail
-    {
-        template <typename T, typename U, typename C = std::common_reference_t<T const&, U const&>>
-        concept regular_relationship_impl =
-            std::same_as<
-                std::common_reference_t<T const&, U const&>,
-                std::common_reference_t<U const&, T const&>>
-            && (std::convertible_to<T const&, C const&>
-                || std::convertible_to<T, C const&>)
-            && (std::convertible_to<U const&, C const&>
-                || std::convertible_to<U, C const&>);
-
-        template <typename T, typename U>
-        concept regular_relationship =
-            regular_relationship_impl<std::remove_cvref_t<T>, std::remove_cvref_t<U>>;
-
-        template <typename Lhs, typename Rhs>
-        concept weakly_assignable_from =
-            std::is_lvalue_reference_v<Lhs>
-            && requires(Lhs lhs, Rhs&& rhs) {
-                   { lhs = std::forward<Rhs>(rhs) } -> std::same_as<Lhs>;
-               };
-    }
-
     /**
      * \brief Concept describing the relationship between a Nullable type and its *null* state.
      * \tparam Null The null type.
      * \tparam Nullable the nullable type.
      * \details
-     * Requires that the Nullable type can be compared to, constructed from, and assigned from the Null type defined in its traits.
+     * Requires that the Nullable type can be compared to the Null type defined in its traits.
+     * \note This does intentionally not require the Nullable to be constructible or assignable from its Null type,
+     * as not every nullable has a meaningful *empty* state (e.g. `expected_like` types always require an error).
+     * \see constructible_from_null
      */
     template <typename Null, typename Nullable>
-    concept null_for = detail::regular_relationship<Nullable, Null>
-                    && detail::weakly_equality_comparable_with<Null, Nullable>
-                    && std::constructible_from<Nullable, Null const&>
-                    && detail::weakly_assignable_from<Nullable&, Null const&>;
+    concept null_for = detail::weakly_equality_comparable_with<Null, Nullable>;
 
     namespace detail
     {
@@ -239,12 +235,14 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * A type is `nullable` if:
-     * 1. It has a valid `gimo::traits` specialization defining a `null` data member.
-     * 2. It satisfies the `null_for` relationship with that `null`.
-     * 3. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
+     * 1. Its unqualified type satisfies `std::movable`.
+     * 2. It has a valid `gimo::traits` specialization defining a `null` data member.
+     * 3. It satisfies the `null_for` relationship with that `null` (i.e. it is equality-comparable with it).
+     * 4. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
      */
     template <typename T>
     concept nullable = requires {
+        requires std::movable<std::remove_cvref_t<T>>;
         requires null_for<decltype(traits<std::remove_cvref_t<T>>::null), std::remove_cvref_t<T>>;
         requires detail::readable_value<T>;
     };
@@ -276,12 +274,12 @@ namespace gimo
 
         template <typename Nullable, typename Value>
         concept constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_tag, std::forward<Value>(value)) } -> std::same_as<Nullable>;
+            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } -> std::same_as<Nullable>;
         };
 
         template <typename Nullable, typename Value>
         concept nothrow_constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_tag, std::forward<Value>(value)) } noexcept;
+            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } noexcept;
         };
     }
 
@@ -346,6 +344,19 @@ namespace gimo
     template <nullable Nullable>
     inline constexpr auto null_v{traits<std::remove_cvref_t<Nullable>>::null};
 
+    /**
+     * \brief Concept determining whether the `Nullable` can be constructed in its null-state.
+     * \tparam T The type to check.
+     * \details
+     * A `nullable` is considered *constructible from null*, if it's constructible from the `null` object defined in its traits.
+     * This is usually the case for types with a unique empty state (like `std::optional` or pointers),
+     * but not for types like `expected_like`, whose non-value state always requires an actual error.
+     */
+    template <typename T>
+    concept constructible_from_null = nullable<T>
+                                   && detail::unqualified<T>
+                                   && std::constructible_from<T, decltype(traits<T>::null) const&>;
+
     namespace detail
     {
         template <nullable Nullable>
@@ -366,7 +377,7 @@ namespace gimo
             return detail::value(std::forward<T>(nullable));
         }
 
-        template <nullable Nullable>
+        template <constructible_from_null Nullable>
         [[nodiscard]]
         constexpr auto construct_empty()
         {
@@ -1090,24 +1101,58 @@ namespace gimo
 namespace gimo::detail::and_then
 {
     template <typename Nullable, typename Action>
-    consteval Nullable* print_diagnostics()
+    using result_t = std::invoke_result_t<
+        Action,
+        value_result_t<Nullable>>;
+
+    template <nullable Nullable, typename Action>
+    inline constexpr bool is_applicable_v = requires {
+        requires constructible_from_null<result_t<Nullable, Action>>;
+    };
+
+    template <expected_like Expected, typename Action>
+    inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
+    };
+
+    template <typename Nullable, typename Action>
+    constexpr auto print_diagnostics()
     {
         if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
         {
             static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
         }
-        else if constexpr (!nullable<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+        else
         {
-            static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
+            using Result = result_t<Nullable, Action>;
+
+            if constexpr (!nullable<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
+            }
+            else if constexpr (!unqualified<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable by value.");
+            }
+            else if constexpr (expected_like<Nullable>)
+            {
+                static_assert(
+                    expected_like<Result>,
+                    "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
+                static_assert(
+                    constructible_from_error<Result, error_result_t<Nullable>>,
+                    "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+            }
+            else
+            {
+                static_assert(
+                    constructible_from_null<Result>,
+                    "The and_then algorithm requires an action returning a nullable, which is constructible from null.");
+            }
         }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
-
-    template <typename Nullable, typename Action>
-    using result_t = std::invoke_result_t<
-        Action,
-        value_result_t<Nullable>>;
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
@@ -1158,9 +1203,7 @@ namespace gimo::detail::and_then
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires nullable<result_t<Nullable, Action>>;
-        };
+        static constexpr bool is_applicable_on = and_then::is_applicable_v<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -1177,7 +1220,7 @@ namespace gimo::detail::and_then
             }
             else
             {
-                return *and_then::print_diagnostics<Nullable, Action>();
+                return and_then::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -1196,7 +1239,7 @@ namespace gimo::detail::and_then
             }
             else
             {
-                return *and_then::print_diagnostics<Nullable, Action>();
+                return and_then::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -1261,18 +1304,24 @@ namespace gimo
 namespace gimo::detail::or_else
 {
     template <typename Nullable, typename Action>
-    consteval Nullable& print_diagnostics()
+    constexpr auto print_diagnostics()
     {
         if constexpr (!std::is_invocable_v<Action>)
         {
             static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
         }
-        else if constexpr (!std::same_as<Nullable, std::invoke_result_t<Action>> && !std::is_void_v<std::invoke_result_t<Action>>)
+        else
         {
-            static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning the same nullable type or void.");
+            static_assert(forwardable<Nullable>, "The or_else algorithm requires a forwardable nullable.");
+
+            using ActionResult = std::invoke_result_t<Action>;
+            static_assert(
+                std::is_void_v<ActionResult>
+                    || std::same_as<std::remove_cvref_t<Nullable>, ActionResult>,
+                "The or_else algorithm requires an action returning the same nullable type or void.");
         }
 
-        return std::declval<Nullable&>();
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
 
     template <typename Action, nullable Nullable>
@@ -1297,12 +1346,25 @@ namespace gimo::detail::or_else
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
-    constexpr std::remove_cvref_t<Nullable> on_null(Action&& action, Nullable&& /*opt*/)
+    constexpr std::remove_cvref_t<Nullable> on_null(Action&& action, Nullable&& opt)
     {
         if constexpr (std::is_void_v<std::invoke_result_t<Action>>)
         {
+            // msvc release builds issues `C4702: unreachable code` false-positive warnings, if an action always throws.
+#if GIMO_DETAIL_HAS_EXCEPTIONS
+            try
+            {
+                std::invoke(std::forward<Action>(action));
+                return std::forward<Nullable>(opt);
+            }
+            catch (...)
+            {
+                throw;
+            }
+#else
             std::invoke(std::forward<Action>(action));
-            return detail::construct_empty<std::remove_cvref_t<Nullable>>();
+            return std::forward<Nullable>(opt);
+#endif
         }
         else
         {
@@ -1334,10 +1396,9 @@ namespace gimo::detail::or_else
     {
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
-            requires std::same_as<
-                         std::remove_cvref_t<Nullable>,
-                         std::remove_cvref_t<std::invoke_result_t<Action>>>
-                         || std::is_void_v<std::invoke_result_t<Action>>;
+            requires detail::forwardable<Nullable>;
+            requires std::is_void_v<std::invoke_result_t<Action>>
+                         || std::same_as<std::remove_cvref_t<Nullable>, std::invoke_result_t<Action>>;
         };
 
         template <typename Action, nullable Nullable, typename... Steps>
@@ -1397,6 +1458,11 @@ namespace gimo
      * \details
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action`. The `action` must either return the **exact same** `nullable` type or `void`.
+     * If `void` is returned, the input is propagated as-is (i.e., it keeps its null-state or error).
+     *
+     * As the result is always returned by value, the input must be forwardable,
+     * i.e. the nullable type must be constructible and assignable from the input's value-category
+     * (e.g. an lvalue of a move-only nullable is not supported).
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>
@@ -1433,7 +1499,24 @@ namespace gimo
 namespace gimo::detail::transform
 {
     template <typename Nullable, typename Action>
-    consteval Nullable* print_diagnostics()
+    using result_t = rebind_value_t<
+        Nullable,
+        std::invoke_result_t<Action, value_result_t<Nullable>>>;
+
+    template <nullable Nullable, typename Action>
+    inline constexpr bool is_applicable_v = requires {
+        requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        requires constructible_from_null<result_t<Nullable, Action>>;
+    };
+
+    template <expected_like Expected, typename Action>
+    inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
+        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
+    };
+
+    template <typename Nullable, typename Action>
+    constexpr auto print_diagnostics()
     {
         if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
         {
@@ -1443,14 +1526,21 @@ namespace gimo::detail::transform
         {
             static_assert(always_false_v<Nullable>, "The transform algorithm requires a nullable whose value-type can be rebound.");
         }
+        else if constexpr (expected_like<Nullable>)
+        {
+            static_assert(
+                constructible_from_error<result_t<Nullable, Action>, error_result_t<Nullable>>,
+                "The transform algorithm requires an expected-like whose rebound type is constructible from the input's error.");
+        }
+        else
+        {
+            static_assert(
+                constructible_from_null<result_t<Nullable, Action>>,
+                "The transform algorithm requires a nullable whose rebound type is constructible from null.");
+        }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
-
-    template <typename Nullable, typename Action>
-    using result_t = rebind_value_t<
-        Nullable,
-        std::invoke_result_t<Action, value_result_t<Nullable>>>;
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
@@ -1501,11 +1591,7 @@ namespace gimo::detail::transform
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires rebindable_value_to<
-                Nullable,
-                std::invoke_result_t<Action, value_result_t<Nullable>>>;
-        };
+        static constexpr bool is_applicable_on = transform::is_applicable_v<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -1522,7 +1608,7 @@ namespace gimo::detail::transform
             }
             else
             {
-                return *transform::print_diagnostics<Nullable, Action>();
+                return transform::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -1541,7 +1627,7 @@ namespace gimo::detail::transform
             }
             else
             {
-                return *transform::print_diagnostics<Nullable, Action>();
+                return transform::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -1572,7 +1658,11 @@ namespace gimo
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note The `nullable` type must support value-type rebinding.
+     * Additionally, to propagate the null-state, the rebound type must be constructible from null.
+     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error.
      * \see gimo::traits::rebind_value
+     * \see gimo::constructible_from_null
+     * \see gimo::constructible_from_error
      */
     template <typename Action>
     [[nodiscard]]
@@ -1608,7 +1698,12 @@ namespace gimo
 namespace gimo::detail::transform_error
 {
     template <typename Expected, typename Action>
-    consteval Expected* print_diagnostics()
+    using result_t = rebind_error_t<
+        Expected,
+        std::invoke_result_t<Action, error_result_t<Expected>>>;
+
+    template <typename Expected, typename Action>
+    constexpr auto print_diagnostics()
     {
         if constexpr (!expected_like<Expected>)
         {
@@ -1622,14 +1717,15 @@ namespace gimo::detail::transform_error
         {
             static_assert(always_false_v<Expected>, "The transform_error algorithm requires an expected-like whose error-type can be rebound.");
         }
+        else
+        {
+            static_assert(
+                constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>,
+                "The transform_error algorithm requires an expected-like whose rebound type is constructible from the input's value.");
+        }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Expected>>();
     }
-
-    template <typename Expected, typename Action>
-    using result_t = rebind_error_t<
-        Expected,
-        std::invoke_result_t<Action, error_result_t<Expected>>>;
 
     template <typename Action, expected_like Expected>
     [[nodiscard]]
@@ -1677,6 +1773,7 @@ namespace gimo::detail::transform_error
             requires rebindable_error_to<
                 Expected,
                 std::invoke_result_t<Action, error_result_t<Expected>>>;
+            requires constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>;
         };
 
         template <typename Action, nullable Expected, typename... Steps>
@@ -1694,7 +1791,7 @@ namespace gimo::detail::transform_error
             }
             else
             {
-                return *transform_error::print_diagnostics<Expected, Action>();
+                return transform_error::print_diagnostics<Expected, Action>();
             }
         }
 
@@ -1713,7 +1810,7 @@ namespace gimo::detail::transform_error
             }
             else
             {
-                return *transform_error::print_diagnostics<Expected, Action>();
+                return transform_error::print_diagnostics<Expected, Action>();
             }
         }
     };
@@ -1731,8 +1828,8 @@ namespace gimo
      * \brief Creates a pipeline step that transforms the error of an expected-like type.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
-     * \param action A nullary operation.
-     * \return A Pipeline step containing the `or_else` algorithm.
+     * \param action A unary operation.
+     * \return A Pipeline step containing the `transform_error` algorithm.
      * \details
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` with the underlying error of the input.
@@ -1743,7 +1840,8 @@ namespace gimo
      * while the decayed return-type will become the error-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
-     * \note The `expected_like` type must support error-type rebinding.
+     * \note The `expected_like` type must support error-type rebinding,
+     * and the rebound type must be constructible from the input's value (as the value state is propagated).
      * \see gimo::traits::rebind_error
      */
     template <typename Action>
@@ -1783,20 +1881,32 @@ namespace gimo::detail::value_or_else
     using result_t = std::remove_cvref_t<value_result_t<Nullable>>;
 
     template <typename Nullable, typename Action>
-    consteval Nullable* print_diagnostics()
+    constexpr auto print_diagnostics()
     {
-        if constexpr (!std::convertible_to<std::invoke_result_t<Action>, result_t<Nullable>>)
+        static_assert(
+            forwardable<value_result_t<Nullable>>,
+            "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+
+        if constexpr (!std::is_invocable_v<Action>)
         {
-            static_assert(always_false_v<Nullable>, "The value_or algorithm requires an alternative that is convertible to the nullable's value-type.");
+            static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
+        }
+        else
+        {
+            static_assert(
+                std::convertible_to<std::invoke_result_t<Action>, result_t<Nullable>>,
+                "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
         }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
 
     struct traits
     {
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
+            requires forwardable<value_result_t<Nullable>>;
+            requires std::invocable<Action>;
             requires std::convertible_to<
                 std::invoke_result_t<Action>,
                 result_t<Nullable>>;
@@ -1814,7 +1924,7 @@ namespace gimo::detail::value_or_else
             }
             else
             {
-                return *value_or_else::print_diagnostics<Nullable, Action>();
+                return value_or_else::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -1831,7 +1941,7 @@ namespace gimo::detail::value_or_else
             }
             else
             {
-                return *value_or_else::print_diagnostics<Nullable, Action>();
+                return value_or_else::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -1901,6 +2011,7 @@ namespace gimo
      *
      * The action is invoked only if the input nullable does not contain a value.
      * The return type of `action` must be convertible to the nullable's value type.
+     * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -1923,6 +2034,7 @@ namespace gimo
      * - **On Null**: Returns the specified alternative converted to the nullable's value type.
      *
      * `Alternative` must be convertible to the nullable's value type.
+     * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <typename Alternative>
     [[nodiscard]]
