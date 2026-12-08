@@ -79,3 +79,6 @@ check_compile_error("transform_error-" "transform_error/insufficient-expected.cp
 check_compile_error("transform_error-" "transform_error/non-rebindable-error.cpp")
 check_compile_error("transform_error-" "transform_error/non-value-constructible-rebound.cpp")
 check_compile_error("value_or-" "value_or/incompatible-alternative.cpp")
+check_compile_error("value_or-" "value_or/incompatible-alternative-on-lvalue.cpp")
+check_compile_error("value_or-" "value_or/non-forwardable-value.cpp")
+check_compile_error("value_or_else-" "value_or_else/non-invocable-action.cpp")

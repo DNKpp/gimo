@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The value_or algorithm requires an alternative that is convertible to the nullable's value-type\.
+The value_or\(_else\) algorithm requires an alternative that is convertible to the nullable's value-type\.
 <end-expected-compile-error>
 */
 

@@ -23,20 +23,32 @@ namespace gimo::detail::value_or_else
     using result_t = std::remove_cvref_t<value_result_t<Nullable>>;
 
     template <typename Nullable, typename Action>
-    consteval Nullable* print_diagnostics()
+    constexpr auto print_diagnostics()
     {
-        if constexpr (!std::convertible_to<std::invoke_result_t<Action>, result_t<Nullable>>)
+        static_assert(
+            forwardable<value_result_t<Nullable>>,
+            "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+
+        if constexpr (!std::is_invocable_v<Action>)
         {
-            static_assert(always_false_v<Nullable>, "The value_or algorithm requires an alternative that is convertible to the nullable's value-type.");
+            static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
+        }
+        else
+        {
+            static_assert(
+                std::convertible_to<std::invoke_result_t<Action>, result_t<Nullable>>,
+                "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
         }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Nullable>>();
     }
 
     struct traits
     {
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
+            requires forwardable<value_result_t<Nullable>>;
+            requires std::invocable<Action>;
             requires std::convertible_to<
                 std::invoke_result_t<Action>,
                 result_t<Nullable>>;
@@ -54,7 +66,7 @@ namespace gimo::detail::value_or_else
             }
             else
             {
-                return *value_or_else::print_diagnostics<Nullable, Action>();
+                return value_or_else::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -71,7 +83,7 @@ namespace gimo::detail::value_or_else
             }
             else
             {
-                return *value_or_else::print_diagnostics<Nullable, Action>();
+                return value_or_else::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -141,6 +153,7 @@ namespace gimo
      *
      * The action is invoked only if the input nullable does not contain a value.
      * The return type of `action` must be convertible to the nullable's value type.
+     * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -163,6 +176,7 @@ namespace gimo
      * - **On Null**: Returns the specified alternative converted to the nullable's value type.
      *
      * `Alternative` must be convertible to the nullable's value type.
+     * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <typename Alternative>
     [[nodiscard]]
