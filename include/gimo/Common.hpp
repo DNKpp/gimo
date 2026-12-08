@@ -220,12 +220,12 @@ namespace gimo
 
         template <typename Nullable, typename Value>
         concept constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_tag, std::forward<Value>(value)) } -> std::same_as<Nullable>;
+            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } -> std::same_as<Nullable>;
         };
 
         template <typename Nullable, typename Value>
         concept nothrow_constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_tag, std::forward<Value>(value)) } noexcept;
+            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } noexcept;
         };
     }
 
