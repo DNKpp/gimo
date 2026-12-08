@@ -20,7 +20,12 @@
 namespace gimo::detail::transform_error
 {
     template <typename Expected, typename Action>
-    consteval Expected* print_diagnostics()
+    using result_t = rebind_error_t<
+        Expected,
+        std::invoke_result_t<Action, error_result_t<Expected>>>;
+
+    template <typename Expected, typename Action>
+    constexpr auto print_diagnostics()
     {
         if constexpr (!expected_like<Expected>)
         {
@@ -34,14 +39,15 @@ namespace gimo::detail::transform_error
         {
             static_assert(always_false_v<Expected>, "The transform_error algorithm requires an expected-like whose error-type can be rebound.");
         }
+        else
+        {
+            static_assert(
+                constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>,
+                "The transform_error algorithm requires an expected-like whose rebound type is constructible from the input's value.");
+        }
 
-        return nullptr;
+        return make_dummy<std::remove_cvref_t<Expected>>();
     }
-
-    template <typename Expected, typename Action>
-    using result_t = rebind_error_t<
-        Expected,
-        std::invoke_result_t<Action, error_result_t<Expected>>>;
 
     template <typename Action, expected_like Expected>
     [[nodiscard]]
@@ -89,6 +95,7 @@ namespace gimo::detail::transform_error
             requires rebindable_error_to<
                 Expected,
                 std::invoke_result_t<Action, error_result_t<Expected>>>;
+            requires constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>;
         };
 
         template <typename Action, nullable Expected, typename... Steps>
@@ -106,7 +113,7 @@ namespace gimo::detail::transform_error
             }
             else
             {
-                return *transform_error::print_diagnostics<Expected, Action>();
+                return transform_error::print_diagnostics<Expected, Action>();
             }
         }
 
@@ -125,7 +132,7 @@ namespace gimo::detail::transform_error
             }
             else
             {
-                return *transform_error::print_diagnostics<Expected, Action>();
+                return transform_error::print_diagnostics<Expected, Action>();
             }
         }
     };
@@ -143,8 +150,8 @@ namespace gimo
      * \brief Creates a pipeline step that transforms the error of an expected-like type.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
-     * \param action A nullary operation.
-     * \return A Pipeline step containing the `or_else` algorithm.
+     * \param action A unary operation.
+     * \return A Pipeline step containing the `transform_error` algorithm.
      * \details
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` with the underlying error of the input.
@@ -155,7 +162,8 @@ namespace gimo
      * while the decayed return-type will become the error-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
-     * \note The `expected_like` type must support error-type rebinding.
+     * \note The `expected_like` type must support error-type rebinding,
+     * and the rebound type must be constructible from the input's value (as the value state is propagated).
      * \see gimo::traits::rebind_error
      */
     template <typename Action>
