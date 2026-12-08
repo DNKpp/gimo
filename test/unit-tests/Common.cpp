@@ -370,6 +370,34 @@ namespace
         NonAssignable(NonAssignable&&) = default;
         NonAssignable& operator=(NonAssignable&&) = delete;
     };
+
+    struct NonMoveConstructible
+    {
+        NonMoveConstructible(NonMoveConstructible&&) = delete;
+        NonMoveConstructible& operator=(NonMoveConstructible&&) = default;
+    };
+
+    struct CopyableWithoutMove
+    {
+        CopyableWithoutMove(CopyableWithoutMove const&) = default;
+        CopyableWithoutMove& operator=(CopyableWithoutMove const&) = default;
+    };
+}
+
+TEMPLATE_TEST_CASE_SIG(
+    "nullable requires the unqualified type to be movable.",
+    "[concept]",
+    ((bool expected, typename T), expected, T),
+    (false, std::optional<NonAssignable>),
+    (false, std::optional<NonMoveConstructible>),
+    (true, std::optional<CopyableWithoutMove>))
+{
+    STATIC_CHECK(expected == gimo::nullable<T>);
+    STATIC_CHECK(expected == gimo::nullable<T const>);
+    STATIC_CHECK(expected == gimo::nullable<T&>);
+    STATIC_CHECK(expected == gimo::nullable<T const&>);
+    STATIC_CHECK(expected == gimo::nullable<T&&>);
+    STATIC_CHECK(expected == gimo::nullable<T const&&>);
 }
 
 TEST_CASE(

@@ -181,12 +181,14 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * A type is `nullable` if:
-     * 1. It has a valid `gimo::traits` specialization defining a `null` data member.
-     * 2. It satisfies the `null_for` relationship with that `null` (i.e. it is equality-comparable with it).
-     * 3. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
+     * 1. Its unqualified type satisfies `std::movable`.
+     * 2. It has a valid `gimo::traits` specialization defining a `null` data member.
+     * 3. It satisfies the `null_for` relationship with that `null` (i.e. it is equality-comparable with it).
+     * 4. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
      */
     template <typename T>
     concept nullable = requires {
+        requires std::movable<std::remove_cvref_t<T>>;
         requires null_for<decltype(traits<std::remove_cvref_t<T>>::null), std::remove_cvref_t<T>>;
         requires detail::readable_value<T>;
     };
