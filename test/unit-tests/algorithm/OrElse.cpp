@@ -4,13 +4,18 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/algorithm/OrElse.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
 #include <memory>
+#include <optional>
 
 #include "TestCommons.hpp"
 
 using namespace gimo;
+
+namespace
+{
+    using Nullable = testing::NullableFake<int>;
+}
 
 TEMPLATE_LIST_TEST_CASE(
     "or_else algorithm invokes its action only when the input has no value.",
@@ -20,35 +25,36 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        std::optional<int>()&,
-        std::optional<int>() const&,
-        std::optional<int>()&&,
-        std::optional<int>() const&&>
+        Nullable()&,
+        Nullable() const&,
+        Nullable()&&,
+        Nullable() const&&>
         action{};
 
     using Algorithm = detail::or_else_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<Nullable, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has no value, the action is invoked.")
     {
-        constexpr std::optional<int> opt{};
+        constexpr Nullable opt{null_v<Nullable>};
 
         SCOPED_EXP with_qualification::cast(action).expect_call()
-            and finally::returns(std::optional{42});
+            and finally::returns(Nullable{42});
 
         Algorithm orElse{std::move(action)};
         decltype(auto) result = with_qualification::cast(orElse)(opt);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-        CHECK(42 == result);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
     }
 
     SECTION("When input has a value, the action is not invoked.")
     {
         Algorithm orElse{std::move(action)};
-        constexpr std::optional opt{1337};
+        constexpr Nullable opt{1337};
 
         decltype(auto) result = with_qualification::cast(orElse)(opt);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
         CHECK(result);
     }
 }
@@ -60,30 +66,31 @@ TEMPLATE_LIST_TEST_CASE(
 {
     using with_qualification = TestType;
 
-    mimicpp::Mock<std::optional<int>() const> const action{};
+    mimicpp::Mock<Nullable() const> const action{};
 
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<Nullable, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const orElse{std::cref(action)};
-    std::optional<int> opt{};
+    Nullable opt{null_v<Nullable>};
 
     SCOPED_EXP action.expect_call()
-        and finally::returns(std::optional{42});
+        and finally::returns(Nullable{42});
     decltype(auto) result = orElse(with_qualification::cast(opt));
-    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-    CHECK(42 == result);
+    STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == *result);
 }
 
 TEMPLATE_LIST_TEST_CASE(
     "or_else algorithm forwards additional steps as-is.",
-    "[algorith]",
+    "[algorithm]",
     testing::with_qualification_list)
 {
     using matches::_;
     using with_qualification = TestType;
 
-    auto const step0 = detail::or_else_t<decltype([] { return std::optional{43}; })>{};
+    auto const step0 = detail::or_else_t<decltype([] { return Nullable{43}; })>{};
     using StepMock = testing::AlgorithmMock<std::identity>;
     using StepRef = with_qualification::template type<StepMock>;
     using ActionRef = with_qualification::template type<std::identity>;
@@ -92,13 +99,13 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has a value.")
     {
-        auto& on_value = testing::AlgorithmMockTraits::on_value_<ActionRef, std::optional<int>&&, StepRef>;
-        SCOPED_EXP on_value.expect_call(_, 42, matches::instance(step2))
+        auto& on_value = testing::AlgorithmMockTraits::on_value_<ActionRef, Nullable&&, StepRef>;
+        SCOPED_EXP on_value.expect_call(_, Nullable{42}, matches::instance(step2))
             and finally::returns(1337);
 
         decltype(auto) result = std::invoke(
             step0,
-            std::optional{42},
+            Nullable{42},
             with_qualification::cast(step1),
             with_qualification::cast(step2));
         STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
@@ -107,13 +114,13 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty.")
     {
-        auto& on_value = testing::AlgorithmMockTraits::on_value_<ActionRef, std::optional<int>&&, StepRef>;
-        SCOPED_EXP on_value.expect_call(_, 43, matches::instance(step2))
+        auto& on_value = testing::AlgorithmMockTraits::on_value_<ActionRef, Nullable&&, StepRef>;
+        SCOPED_EXP on_value.expect_call(_, Nullable{43}, matches::instance(step2))
             and finally::returns(1337);
 
         decltype(auto) result = std::invoke(
             step0,
-            std::optional<int>{},
+            Nullable{null_v<Nullable>},
             with_qualification::cast(step1),
             with_qualification::cast(step2));
         STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
@@ -169,18 +176,18 @@ TEMPLATE_LIST_TEST_CASE(
 {
     using with_qualification = TestType;
 
-    mimicpp::Mock<std::optional<int>() const> const inner{};
+    mimicpp::Mock<Nullable() const> const inner{};
     auto action = [&] { return inner(); };
     using DummyAction = decltype(action);
 
     decltype(auto) pipeline = or_else(with_qualification::cast(action));
     STATIC_CHECK(std::same_as<Pipeline<detail::or_else_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::or_else_t<DummyAction>>);
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<Nullable, detail::or_else_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<Nullable, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call()
         and finally::returns(1337);
-    CHECK(1337 == pipeline.apply(std::optional<int>{}));
+    CHECK(1337 == *pipeline.apply(Nullable{null_v<Nullable>}));
 }
 
 TEST_CASE(
@@ -192,13 +199,13 @@ TEST_CASE(
 
     SECTION("When a value is contained, the action is not invoked.")
     {
-        CHECK(1337 == pipeline.apply(std::optional{1337}));
+        CHECK(1337 == *pipeline.apply(Nullable{1337}));
     }
 
     SECTION("When no value is contained, the action is invoked and null is returned.")
     {
         SCOPED_EXP action.expect_call();
-        CHECK(!pipeline.apply(std::optional<int>{}));
+        CHECK(!pipeline.apply(Nullable{null_v<Nullable>}));
     }
 }
 
@@ -252,7 +259,7 @@ TEST_CASE(
     "or_else algorithm is only applicable, if the action returns void, the same nullable-type or a nullable with the same value-type.",
     "[algorithm]")
 {
-    using Opt = std::optional<int>;
+    using Opt = Nullable;
 
     SECTION("Actions returning void or the exact same nullable-type are accepted.")
     {
@@ -268,7 +275,7 @@ TEST_CASE(
 
     SECTION("Actions returning a nullable with a different value-type are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<std::optional<long>>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::NullableFake<long>>>>);
         STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::ExpectedFake<float>>>>);
     }
 
@@ -291,7 +298,7 @@ TEST_CASE(
     "or_else algorithm requires a forwardable input only, if the input itself is propagated.",
     "[algorithm]")
 {
-    using Opt = std::optional<std::unique_ptr<int>>;
+    using Opt = testing::NullableFake<std::unique_ptr<int>>;
     using Other = testing::ExpectedFake<std::unique_ptr<int>>;
 
     SECTION("When the action returns void, the input must be forwardable.")
@@ -332,13 +339,13 @@ TEMPLATE_LIST_TEST_CASE(
     mimicpp::Mock<testing::ExpectedFake<int>() const> const action{};
 
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<std::optional<int>>, Algorithm const&>);
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Nullable>, Algorithm const&>);
 
     Algorithm const orElse{std::cref(action)};
 
     SECTION("When input has a value, the action is not invoked and the value is transferred into the action's return-type.")
     {
-        std::optional opt{1337};
+        Nullable opt{1337};
 
         decltype(auto) result = orElse(with_qualification::cast(opt));
         STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
@@ -348,7 +355,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked and its result is returned.")
     {
-        std::optional<int> opt{};
+        Nullable opt{null_v<Nullable>};
 
         SCOPED_EXP action.expect_call()
             and finally::returns(testing::ExpectedFake{42});
@@ -364,7 +371,7 @@ TEST_CASE(
     "or_else algorithm can recover expected_like types by a different nullable with the same value-type.",
     "[algorithm]")
 {
-    mimicpp::Mock<std::optional<int>() const> const action{};
+    mimicpp::Mock<Nullable() const> const action{};
 
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
     Algorithm const orElse{std::cref(action)};
@@ -374,8 +381,9 @@ TEST_CASE(
         testing::ExpectedFake const expected{1337};
 
         decltype(auto) result = orElse(expected);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-        CHECK(1337 == result);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
     }
 
     SECTION("When input holds an error, the action is invoked and its result is returned.")
@@ -383,11 +391,12 @@ TEST_CASE(
         auto const expected = testing::ExpectedFake<int>::from_error("An error.");
 
         SCOPED_EXP action.expect_call()
-            and finally::returns(std::optional{42});
+            and finally::returns(Nullable{42});
 
         decltype(auto) result = orElse(expected);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-        CHECK(42 == result);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
     }
 }
 
@@ -400,8 +409,8 @@ TEST_CASE(
     auto action = [] { return Other::from_error("An error."); };
     detail::or_else_t<decltype(action)> const orElse{action};
 
-    std::optional opt{std::make_unique<int>(1337)};
-    int const* const ptr = opt->get();
+    testing::NullableFake opt{std::make_unique<int>(1337)};
+    int const* const ptr = (*opt).get();
 
     decltype(auto) result = orElse(std::move(opt));
     STATIC_REQUIRE(std::same_as<Other, decltype(result)>);
@@ -416,7 +425,7 @@ TEMPLATE_LIST_TEST_CASE(
 {
     using matches::_;
     using with_qualification = TestType;
-    using InputRef = with_qualification::template type<std::optional<int>>;
+    using InputRef = with_qualification::template type<Nullable>;
 
     using StepMock = testing::AlgorithmMock<std::identity>;
     StepMock step1{};
@@ -424,8 +433,8 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has a value.")
     {
-        auto const step0 = detail::or_else_t<decltype([] { return std::optional{43}; })>{};
-        std::optional opt{42};
+        auto const step0 = detail::or_else_t<decltype([] { return Nullable{43}; })>{};
+        Nullable opt{42};
 
         auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef, StepMock&>;
         SCOPED_EXP on_value.expect_call(_, matches::instance(opt), matches::instance(step2))
@@ -439,7 +448,7 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input is empty and the action returns void.")
     {
         auto const step0 = detail::or_else_t<decltype([] {})>{};
-        std::optional<int> opt{};
+        Nullable opt{null_v<Nullable>};
 
         auto& on_null = testing::AlgorithmMockTraits::on_null_<std::identity&, InputRef, StepMock&>;
         SCOPED_EXP on_null.expect_call(_, matches::instance(opt), matches::instance(step2))
@@ -469,7 +478,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has a value.")
     {
-        std::optional opt{42};
+        Nullable opt{42};
 
         SCOPED_EXP on_value.expect_call(_, Other{42}, matches::instance(step2))
             and finally::returns(1337);
@@ -481,7 +490,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty.")
     {
-        std::optional<int> opt{};
+        Nullable opt{null_v<Nullable>};
 
         SCOPED_EXP on_value.expect_call(_, Other{43}, matches::instance(step2))
             and finally::returns(1337);
