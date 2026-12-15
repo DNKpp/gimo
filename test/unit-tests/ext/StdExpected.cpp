@@ -4,7 +4,13 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo_ext/StdExpected.hpp"
+#include "gimo_ext/StdOptional.hpp"
 #include "gimo.hpp"
+
+#include <optional>
+#include <string>
+
+#include "TestCommons.hpp"
 
 TEST_CASE(
     "std::expected satisfies the gimo::expected_like requirements.",
@@ -59,5 +65,54 @@ TEST_CASE(
         expected const result = pipeline.apply(expected{1337});
         REQUIRE(result.has_value());
         CHECK(1337 == *result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "gimo::or_else can promote a std::optional to a std::expected.",
+    "[ext][algorithm]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using expected = std::expected<int, std::string>;
+
+    mimicpp::Mock<expected()> action{};
+    auto const pipeline = gimo::or_else(std::ref(action));
+    STATIC_CHECK(gimo::processable_by<typename with_qualification::template type<std::optional<int>>, decltype(pipeline)>);
+
+    SECTION("When a value is contained, it is transferred into the std::expected.")
+    {
+        std::optional opt{1337};
+
+        decltype(auto) result = gimo::apply(with_qualification::cast(opt), pipeline);
+        STATIC_CHECK(std::same_as<expected, decltype(result)>);
+        REQUIRE(result.has_value());
+        CHECK(1337 == *result);
+    }
+
+    SECTION("When no value is contained, the action may explain the absence with an error.")
+    {
+        std::optional<int> opt{};
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns(expected{std::unexpect, "No value."});
+
+        decltype(auto) result = gimo::apply(with_qualification::cast(opt), pipeline);
+        STATIC_CHECK(std::same_as<expected, decltype(result)>);
+        REQUIRE(!result.has_value());
+        CHECK("No value." == result.error());
+    }
+
+    SECTION("When no value is contained, the action may recover with a fallback value.")
+    {
+        std::optional<int> opt{};
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns(expected{42});
+
+        decltype(auto) result = gimo::apply(with_qualification::cast(opt), pipeline);
+        STATIC_CHECK(std::same_as<expected, decltype(result)>);
+        REQUIRE(result.has_value());
+        CHECK(42 == *result);
     }
 }
