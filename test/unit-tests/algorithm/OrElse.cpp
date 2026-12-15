@@ -55,7 +55,8 @@ TEMPLATE_LIST_TEST_CASE(
 
         decltype(auto) result = with_qualification::cast(orElse)(opt);
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
-        CHECK(result);
+        REQUIRE(result);
+        CHECK(1337 == *result);
     }
 }
 
@@ -69,17 +70,32 @@ TEMPLATE_LIST_TEST_CASE(
     mimicpp::Mock<Nullable() const> const action{};
 
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<Nullable, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Nullable>, Algorithm const&>);
 
     Algorithm const orElse{std::cref(action)};
-    Nullable opt{null_v<Nullable>};
 
-    SCOPED_EXP action.expect_call()
-        and finally::returns(Nullable{42});
-    decltype(auto) result = orElse(with_qualification::cast(opt));
-    STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
-    REQUIRE(result);
-    CHECK(42 == *result);
+    SECTION("When input has no value, the action is invoked.")
+    {
+        Nullable opt{null_v<Nullable>};
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns(Nullable{42});
+
+        decltype(auto) result = orElse(with_qualification::cast(opt));
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
+    }
+
+    SECTION("When input has a value, the action is not invoked and the input is forwarded.")
+    {
+        Nullable opt{1337};
+
+        decltype(auto) result = orElse(with_qualification::cast(opt));
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
+    }
 }
 
 TEMPLATE_LIST_TEST_CASE(
