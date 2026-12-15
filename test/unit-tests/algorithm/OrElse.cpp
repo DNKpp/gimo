@@ -6,6 +6,8 @@
 #include "gimo/algorithm/OrElse.hpp"
 #include "gimo_ext/StdOptional.hpp"
 
+#include <memory>
+
 #include "TestCommons.hpp"
 
 using namespace gimo;
@@ -234,5 +236,258 @@ TEST_CASE(
         STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
         REQUIRE(!result);
         CHECK("An error." == result.error());
+    }
+}
+
+namespace
+{
+    template <typename Result>
+    struct ReturnAs
+    {
+        Result operator()() const;
+    };
+}
+
+TEST_CASE(
+    "or_else algorithm is only applicable, if the action returns void, the same nullable-type or a nullable with the same value-type.",
+    "[algorithm]")
+{
+    using Opt = std::optional<int>;
+
+    SECTION("Actions returning void or the exact same nullable-type are accepted.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<void>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt>>>);
+    }
+
+    SECTION("Actions returning a different nullable-type with the same value-type are accepted.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::ExpectedFake<int>>>>);
+        STATIC_CHECK(gimo::applicable_to<testing::ExpectedFake<int>, detail::or_else_t<ReturnAs<Opt>>>);
+    }
+
+    SECTION("Actions returning a nullable with a different value-type are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<std::optional<long>>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::ExpectedFake<float>>>>);
+    }
+
+    SECTION("Actions returning a non-nullable are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<int>>>);
+    }
+
+    SECTION("Actions returning a qualified type are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt const&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt const>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::ExpectedFake<int>&>>>);
+    }
+}
+
+TEST_CASE(
+    "or_else algorithm requires a forwardable input only, if the input itself is propagated.",
+    "[algorithm]")
+{
+    using Opt = std::optional<std::unique_ptr<int>>;
+    using Other = testing::ExpectedFake<std::unique_ptr<int>>;
+
+    SECTION("When the action returns void, the input must be forwardable.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<void>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt&&, detail::or_else_t<ReturnAs<void>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt&, detail::or_else_t<ReturnAs<void>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::or_else_t<ReturnAs<void>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::or_else_t<ReturnAs<void>>>);
+    }
+
+    SECTION("When the action returns the same nullable-type, the input must be forwardable.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt&&, detail::or_else_t<ReturnAs<Opt>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt&, detail::or_else_t<ReturnAs<Opt>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::or_else_t<ReturnAs<Opt>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::or_else_t<ReturnAs<Opt>>>);
+    }
+
+    SECTION("When the action returns a different nullable-type, it must be constructible from the input's value.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Other>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt&&, detail::or_else_t<ReturnAs<Other>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt&, detail::or_else_t<ReturnAs<Other>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::or_else_t<ReturnAs<Other>>>);
+        STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::or_else_t<ReturnAs<Other>>>);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm accepts actions returning a different nullable with the same value-type.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    mimicpp::Mock<testing::ExpectedFake<int>() const> const action{};
+
+    using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<std::optional<int>>, Algorithm const&>);
+
+    Algorithm const orElse{std::cref(action)};
+
+    SECTION("When input has a value, the action is not invoked and the value is transferred into the action's return-type.")
+    {
+        std::optional opt{1337};
+
+        decltype(auto) result = orElse(with_qualification::cast(opt));
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
+    }
+
+    SECTION("When input has no value, the action is invoked and its result is returned.")
+    {
+        std::optional<int> opt{};
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns(testing::ExpectedFake{42});
+
+        decltype(auto) result = orElse(with_qualification::cast(opt));
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
+    }
+}
+
+TEST_CASE(
+    "or_else algorithm can recover expected_like types by a different nullable with the same value-type.",
+    "[algorithm]")
+{
+    mimicpp::Mock<std::optional<int>() const> const action{};
+
+    using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
+    Algorithm const orElse{std::cref(action)};
+
+    SECTION("When input holds a value, the action is not invoked and the value is transferred into the action's return-type.")
+    {
+        testing::ExpectedFake const expected{1337};
+
+        decltype(auto) result = orElse(expected);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(1337 == result);
+    }
+
+    SECTION("When input holds an error, the action is invoked and its result is returned.")
+    {
+        auto const expected = testing::ExpectedFake<int>::from_error("An error.");
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns(std::optional{42});
+
+        decltype(auto) result = orElse(expected);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(42 == result);
+    }
+}
+
+TEST_CASE(
+    "or_else algorithm moves the value of an rvalue input into the action's return-type.",
+    "[algorithm]")
+{
+    using Other = testing::ExpectedFake<std::unique_ptr<int>>;
+
+    auto action = [] { return Other::from_error("An error."); };
+    detail::or_else_t<decltype(action)> const orElse{action};
+
+    std::optional opt{std::make_unique<int>(1337)};
+    int const* const ptr = opt->get();
+
+    decltype(auto) result = orElse(std::move(opt));
+    STATIC_REQUIRE(std::same_as<Other, decltype(result)>);
+    REQUIRE(result);
+    CHECK(ptr == (*result).get());
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm forwards the input as-is to the next step, if the input itself is propagated.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using matches::_;
+    using with_qualification = TestType;
+    using InputRef = with_qualification::template type<std::optional<int>>;
+
+    using StepMock = testing::AlgorithmMock<std::identity>;
+    StepMock step1{};
+    StepMock step2{};
+
+    SECTION("When input has a value.")
+    {
+        auto const step0 = detail::or_else_t<decltype([] { return std::optional{43}; })>{};
+        std::optional opt{42};
+
+        auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef, StepMock&>;
+        SCOPED_EXP on_value.expect_call(_, matches::instance(opt), matches::instance(step2))
+            and finally::returns(1337);
+
+        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), step1, step2);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(1337 == result);
+    }
+
+    SECTION("When input is empty and the action returns void.")
+    {
+        auto const step0 = detail::or_else_t<decltype([] {})>{};
+        std::optional<int> opt{};
+
+        auto& on_null = testing::AlgorithmMockTraits::on_null_<std::identity&, InputRef, StepMock&>;
+        SCOPED_EXP on_null.expect_call(_, matches::instance(opt), matches::instance(step2))
+            and finally::returns(1337);
+
+        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), step1, step2);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(1337 == result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm forwards the action's return-type to the next step, if the input is rebound.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using matches::_;
+    using with_qualification = TestType;
+    using Other = testing::ExpectedFake<int>;
+
+    auto const step0 = detail::or_else_t<decltype([] { return Other{43}; })>{};
+    using StepMock = testing::AlgorithmMock<std::identity>;
+    StepMock step1{};
+    StepMock step2{};
+
+    auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, Other&&, StepMock&>;
+
+    SECTION("When input has a value.")
+    {
+        std::optional opt{42};
+
+        SCOPED_EXP on_value.expect_call(_, Other{42}, matches::instance(step2))
+            and finally::returns(1337);
+
+        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), step1, step2);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(1337 == result);
+    }
+
+    SECTION("When input is empty.")
+    {
+        std::optional<int> opt{};
+
+        SCOPED_EXP on_value.expect_call(_, Other{43}, matches::instance(step2))
+            and finally::returns(1337);
+
+        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), step1, step2);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(1337 == result);
     }
 }

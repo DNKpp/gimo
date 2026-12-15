@@ -3,8 +3,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "gimo_ext/StdOptional.hpp"
 #include "gimo_ext/StdUniquePtr.hpp"
 #include "gimo.hpp"
+
+#include <optional>
 
 #include "../unit-tests/TestCommons.hpp"
 
@@ -132,6 +135,44 @@ TEST_CASE(
 
         STATIC_CHECK(std::same_as<std::unique_ptr<int> const, decltype(result)>);
         CHECK(1337.f == *result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "std::unique_ptr can be recovered by a different nullable via or_else algorithm.",
+    "[ext][std::unique_ptr]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    static constexpr gimo::Pipeline pipeline = gimo::or_else(
+        [] { return std::optional{1337}; });
+    STATIC_CHECK(gimo::processable_by<typename with_qualification::template type<std::unique_ptr<int>>, decltype(pipeline)>);
+
+    SECTION("When a value is contained, it is copied/moved into the action's return-type.")
+    {
+        auto ptr = std::make_unique<int>(42);
+        int const* const raw = ptr.get();
+
+        std::optional const result = gimo::apply(
+            with_qualification::cast(ptr),
+            pipeline);
+
+        STATIC_CHECK(std::same_as<std::optional<int> const, decltype(result)>);
+        CHECK(42 == result);
+        CHECK(raw == ptr.get()); // the pointer itself is never forwarded
+    }
+
+    SECTION("When nullptr is provided.")
+    {
+        std::unique_ptr<int> ptr{};
+
+        std::optional const result = gimo::apply(
+            with_qualification::cast(ptr),
+            pipeline);
+
+        STATIC_CHECK(std::same_as<std::optional<int> const, decltype(result)>);
+        CHECK(1337 == result);
     }
 }
 
