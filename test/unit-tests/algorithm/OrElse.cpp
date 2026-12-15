@@ -500,3 +500,157 @@ TEMPLATE_LIST_TEST_CASE(
         CHECK(1337 == result);
     }
 }
+
+namespace
+{
+    /**
+     * \brief Number of moves to expect, when a value is transferred from an input with the given qualification.
+     * \details Only a non-const rvalue may be moved from; all other qualifications must result in a copy.
+     */
+    template <typename Qualification>
+    constexpr int expected_moves_v = std::same_as<Qualification, testing::as_rvalue_ref> ? 1 : 0;
+
+    // The default AlgorithmMock yields `std::optional<value-type>`, which would introduce untracked moves of
+    // `testing::Tracked` values. Thus, this step-mock always yields a `std::optional<int>`.
+    template <typename>
+    using IntOptional = std::optional<int>;
+
+    using UntrackedStepTraits = testing::BasicAlgorithmMockTraits<IntOptional>;
+    using UntrackedStepMock = BasicAlgorithm<UntrackedStepTraits, std::identity>;
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm moves the input into the result only, if the input itself is propagated from a non-const rvalue.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+
+    auto action = [] { return Input{null_v<Input>}; };
+    detail::or_else_t<decltype(action)> const orElse{action};
+
+    Input input{1337}; // constructed in-place, no move involved
+    SCOPED_EXP (*input).expect_relocate()
+        and expect::times(expected_moves_v<with_qualification>);
+
+    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+    REQUIRE(result);
+    CHECK(1337 == (*result).value);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm moves the value into the action's return-type only, if the input is a non-const rvalue.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+    using Other = testing::ExpectedFake<testing::Tracked>;
+
+    auto action = [] { return Other::from_error("An error."); };
+    detail::or_else_t<decltype(action)> const orElse{action};
+
+    Input input{1337};
+    SCOPED_EXP (*input).expect_relocate()
+        and expect::times(expected_moves_v<with_qualification>);
+
+    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<Other, decltype(result)>);
+    REQUIRE(result);
+    CHECK(1337 == (*result).value);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm never moves the input, if the input itself is propagated to the next step.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using matches::_;
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+    using InputRef = with_qualification::template type<Input>;
+
+    auto action = [] { return Input{null_v<Input>}; };
+    detail::or_else_t<decltype(action)> const orElse{action};
+    UntrackedStepMock next{};
+
+    Input input{1337};
+    SCOPED_EXP (*input).expect_relocate()
+        and expect::never();
+
+    auto& on_value = UntrackedStepTraits::on_value_<std::identity&, InputRef>;
+    SCOPED_EXP on_value.expect_call(_, matches::instance(input))
+        and finally::returns(42);
+
+    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input), next);
+    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+    CHECK(42 == result);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm moves the value into the action's return-type only, if the input is a non-const rvalue, before propagating it to the next step.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using matches::_;
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+    using Other = testing::ExpectedFake<testing::Tracked>;
+
+    auto action = [] { return Other::from_error("An error."); };
+    detail::or_else_t<decltype(action)> const orElse{action};
+    UntrackedStepMock next{};
+
+    Input input{1337};
+    SCOPED_EXP (*input).expect_relocate()
+        and expect::times(expected_moves_v<with_qualification>);
+
+    // The newly created object is directly handed over as rvalue-reference.
+    auto& on_value = UntrackedStepTraits::on_value_<std::identity&, Other&&>;
+    SCOPED_EXP on_value.expect_call(_, _)
+        and finally::returns(42);
+
+    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input), next);
+    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+    CHECK(42 == result);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm never moves the action's result.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using matches::_;
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+
+    // The returned object is a fresh instance without any relocation-expectations,
+    // thus any move of it will be reported as a violation.
+    auto action = [] { return Input{42}; };
+    detail::or_else_t<decltype(action)> const orElse{action};
+
+    Input input{null_v<Input>};
+
+    SECTION("When or_else is the last step.")
+    {
+        decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == (*result).value);
+    }
+
+    SECTION("When a next step exists.")
+    {
+        UntrackedStepMock next{};
+
+        auto& on_value = UntrackedStepTraits::on_value_<std::identity&, Input&&>;
+        SCOPED_EXP on_value.expect_call(_, _)
+            and finally::returns(1337);
+
+        decltype(auto) result = std::invoke(orElse, with_qualification::cast(input), next);
+        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        CHECK(1337 == result);
+    }
+}

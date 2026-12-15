@@ -77,6 +77,36 @@ namespace gimo::testing
         as_rvalue_ref,
         as_const_rvalue_ref>;
 
+    /**
+     * \brief Simple value-type, whose move-operations may throw.
+     * \details Watcher-violations are reported via exceptions, thus the move-operations must not be `noexcept`.
+     * Otherwise, a violation would terminate the whole test-run instead of just failing the affected test-case.
+     */
+    struct TrackedValue
+    {
+        int value{};
+
+        [[nodiscard]]
+        explicit constexpr TrackedValue(int const v) noexcept
+            : value{v}
+        {
+        }
+
+        TrackedValue(TrackedValue const&) = default;
+        TrackedValue& operator=(TrackedValue const&) = default;
+        TrackedValue(TrackedValue&&) noexcept(false) = default;
+        TrackedValue& operator=(TrackedValue&&) noexcept(false) = default;
+    };
+
+    /**
+     * \brief Value-type, which reports each move-construction and -assignment to the mimic++ framework.
+     * \details Each move must be matched by a previously created relocation-expectation (`expect_relocate()`);
+     * otherwise, the test-case fails. Expectations travel with the moved object, thus a chain of moves can be
+     * tracked by an expectation on the original object.
+     * Copies are not reported; a copy is a fresh instance without any expectations.
+     */
+    using Tracked = mimicpp::Watched<TrackedValue, mimicpp::RelocationWatcher>;
+
     template <template <typename> typename ResultTemplate>
     struct BasicAlgorithmMockTraits
     {
