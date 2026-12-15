@@ -5,8 +5,12 @@
 
 #pragma once
 
+#include <concepts>
+#include <optional>
+#include <string>
 #include <tuple>
 #include <type_traits>
+#include <utility>
 
 #include <mimic++/mimic++.hpp>
 
@@ -134,19 +138,31 @@ namespace gimo::testing
             }
         };
 
+        /**
+         * \brief Constructs the value in-place from the given argument (like `std::expected`).
+         * \details The value is directly constructed from the argument, so no additional copies or moves are introduced.
+         * The exception-specification matches the value construction, so that failures (e.g. reported by watchers)
+         * do not terminate the program.
+         */
+        template <typename Arg = Value>
+            requires(!std::same_as<std::remove_cvref_t<Arg>, ExpectedFake>)
+                 && std::constructible_from<Value, Arg&&>
         [[nodiscard]]
-        explicit ExpectedFake(Value value) noexcept
-            : m_Value{std::move(value)}
+        explicit constexpr ExpectedFake(Arg&& arg) noexcept(std::is_nothrow_constructible_v<Value, Arg&&>)
+            : m_Value{std::in_place, std::forward<Arg>(arg)}
         {
         }
 
         [[nodiscard]]
-        static ExpectedFake from_error(error_type error) noexcept
+        static constexpr ExpectedFake from_error(error_type error) noexcept(std::is_nothrow_move_constructible_v<error_type>)
         {
-            ExpectedFake expected{};
-            expected.m_Error = std::move(error);
+            return ExpectedFake{error_tag{}, std::move(error)};
+        }
 
-            return expected;
+        [[nodiscard]]
+        constexpr value_type& operator*() &
+        {
+            return m_Value.value();
         }
 
         [[nodiscard]]
@@ -157,6 +173,12 @@ namespace gimo::testing
 
         [[nodiscard]]
         constexpr value_type&& operator*() &&
+        {
+            return std::move(m_Value).value();
+        }
+
+        [[nodiscard]]
+        constexpr value_type const&& operator*() const&&
         {
             return std::move(m_Value).value();
         }
@@ -198,9 +220,19 @@ namespace gimo::testing
         std::optional<value_type> m_Value{};
         std::optional<error_type> m_Error{};
 
+        struct error_tag
+        {
+        };
+
         [[nodiscard]]
-        ExpectedFake() = default;
+        explicit constexpr ExpectedFake([[maybe_unused]] error_tag const tag, error_type&& error) noexcept(std::is_nothrow_move_constructible_v<error_type>)
+            : m_Error{std::in_place, std::move(error)}
+        {
+        }
     };
+
+    template <typename Value>
+    ExpectedFake(Value) -> ExpectedFake<Value>;
 }
 
 template <typename Value, typename Error>
