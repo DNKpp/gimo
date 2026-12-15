@@ -86,8 +86,10 @@ namespace gimo::testing
     {
         int value{};
 
+        // Intentionally not `constexpr`, as `mimicpp::Watched` inherits this constructor, but its watchers can not be
+        // constructed in constant expressions (msvc rejects such a constructor with C3615).
         [[nodiscard]]
-        explicit constexpr TrackedValue(int const v) noexcept
+        explicit TrackedValue(int const v) noexcept
             : value{v}
         {
         }

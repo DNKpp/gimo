@@ -422,8 +422,7 @@ TEST_CASE(
 {
     using Other = testing::ExpectedFake<std::unique_ptr<int>>;
 
-    auto action = [] { return Other::from_error("An error."); };
-    detail::or_else_t<decltype(action)> const orElse{action};
+    auto const orElse = detail::or_else_t<decltype([] { return Other::from_error("An error."); })>{};
 
     testing::NullableFake opt{std::make_unique<int>(1337)};
     int const* const ptr = (*opt).get();
@@ -543,8 +542,7 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
     using Input = testing::NullableFake<testing::Tracked>;
 
-    auto action = [] { return Input{null_v<Input>}; };
-    detail::or_else_t<decltype(action)> const orElse{action};
+    auto const orElse = detail::or_else_t<decltype([] { return Input{null_v<Input>}; })>{};
 
     Input input{1337}; // constructed in-place, no move involved
     SCOPED_EXP (*input).expect_relocate()
@@ -565,8 +563,7 @@ TEMPLATE_LIST_TEST_CASE(
     using Input = testing::NullableFake<testing::Tracked>;
     using Other = testing::ExpectedFake<testing::Tracked>;
 
-    auto action = [] { return Other::from_error("An error."); };
-    detail::or_else_t<decltype(action)> const orElse{action};
+    auto const orElse = detail::or_else_t<decltype([] { return Other::from_error("An error."); })>{};
 
     Input input{1337};
     SCOPED_EXP (*input).expect_relocate()
@@ -588,8 +585,7 @@ TEMPLATE_LIST_TEST_CASE(
     using Input = testing::NullableFake<testing::Tracked>;
     using InputRef = with_qualification::template type<Input>;
 
-    auto action = [] { return Input{null_v<Input>}; };
-    detail::or_else_t<decltype(action)> const orElse{action};
+    auto const orElse = detail::or_else_t<decltype([] { return Input{null_v<Input>}; })>{};
     UntrackedStepMock next{};
 
     Input input{1337};
@@ -615,8 +611,7 @@ TEMPLATE_LIST_TEST_CASE(
     using Input = testing::NullableFake<testing::Tracked>;
     using Other = testing::ExpectedFake<testing::Tracked>;
 
-    auto action = [] { return Other::from_error("An error."); };
-    detail::or_else_t<decltype(action)> const orElse{action};
+    auto const orElse = detail::or_else_t<decltype([] { return Other::from_error("An error."); })>{};
     UntrackedStepMock next{};
 
     Input input{1337};
@@ -644,8 +639,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     // The returned object is a fresh instance without any relocation-expectations,
     // thus any move of it will be reported as a violation.
-    auto action = [] { return Input{42}; };
-    detail::or_else_t<decltype(action)> const orElse{action};
+    auto const orElse = detail::or_else_t<decltype([] { return Input{42}; })>{};
 
     Input input{null_v<Input>};
 
