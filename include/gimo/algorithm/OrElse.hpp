@@ -222,13 +222,29 @@ namespace gimo
      * \param action A nullary operation.
      * \return A Pipeline step containing the `or_else` algorithm.
      * \details
-     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
-     * - **On Null**: Invokes the `action`. The `action` must either return the **exact same** `nullable` type or `void`.
+     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed),
+     * converted to the resulting nullable-type if necessary (see below).
+     * - **On Null**: Invokes the `action` and yields its result.
      * If `void` is returned, the input is propagated as-is (i.e., it keeps its null-state or error).
      *
-     * As the result is always returned by value, the input must be forwardable,
+     * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
+     * - `void`
+     * - the **exact same** (unqualified) `nullable` type as the input
+     * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
+     * (e.g., `std::optional<int>` may be recovered by `std::shared_ptr<int>`, but not by `std::optional<long>`).
+     *
+     * The resulting type is the `action`'s return-type, or the input's type, if `void` is returned.
+     *
+     * In the first two cases, the input itself is propagated on the value path (and on the null path, if `void` is returned).
+     * As the result is returned by value, the input must then be forwardable,
      * i.e. the nullable type must be constructible and assignable from the input's value-category
      * (e.g. an lvalue of a move-only nullable is not supported).
+     *
+     * In the latter case, the value state is propagated by constructing the resulting nullable from the input's value
+     * (forwarded with the input's value-category, i.e. copied from an lvalue and moved from an rvalue), instead of forwarding the input itself.
+     * Therefore, the input does not have to be forwardable, but the resulting nullable must be constructible from the input's value
+     * (e.g. an lvalue `std::unique_ptr<int>` may be recovered by a `std::optional<int>`, which receives a copy of the contained `int`).
+     * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>
