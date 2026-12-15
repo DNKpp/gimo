@@ -21,21 +21,67 @@
 namespace gimo::detail::or_else
 {
     template <typename Nullable, typename Action>
+    using result_t = std::conditional_t<
+        std::is_void_v<std::invoke_result_t<Action>>,
+        std::remove_cvref_t<Nullable>,
+        std::invoke_result_t<Action>>;
+
+    template <typename Result, typename Nullable>
+    concept propagating_result = std::is_void_v<Result>
+                              || std::same_as<Result, std::remove_cvref_t<Nullable>>;
+
+    template <typename Result, typename Nullable>
+    concept rebinding_result = !propagating_result<Result, Nullable>
+                            && nullable<Result>
+                            && unqualified<Result>
+                            && std::same_as<
+                                std::remove_cvref_t<value_result_t<Nullable>>,
+                                std::remove_cvref_t<value_result_t<Result>>>
+                            && constructible_from_value<Result, value_result_t<Nullable>>;
+
+    template <typename Nullable, typename Action>
+    concept applicable = std::invocable<Action>
+                      && ((propagating_result<std::invoke_result_t<Action>, Nullable> && forwardable<Nullable>)
+                          || rebinding_result<std::invoke_result_t<Action>, Nullable>);
+
+    template <typename Nullable, typename Action>
     constexpr auto print_diagnostics()
     {
-        if constexpr (!std::is_invocable_v<Action>)
+        if constexpr (!std::invocable<Action>)
         {
             static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
         }
         else
         {
-            static_assert(forwardable<Nullable>, "The or_else algorithm requires a forwardable nullable.");
+            using Result = std::invoke_result_t<Action>;
+            if constexpr (propagating_result<Result, Nullable>)
+            {
+                static_assert(forwardable<Nullable>, "The or_else algorithm requires a forwardable nullable.");
+            }
+            else
+            {
+                if constexpr (!nullable<Result>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_else algorithm requires an action returning void, the same nullable type or a nullable with the same value-type.");
+                }
+                else
+                {
+                    static_assert(unqualified<Result>, "The or_else algorithm requires an action returning an unqualified type (no reference or const).");
 
-            using ActionResult = std::invoke_result_t<Action>;
-            static_assert(
-                std::is_void_v<ActionResult>
-                    || std::same_as<std::remove_cvref_t<Nullable>, ActionResult>,
-                "The or_else algorithm requires an action returning the same nullable type or void.");
+                    if constexpr (std::same_as<std::remove_cvref_t<value_result_t<Nullable>>, std::remove_cvref_t<value_result_t<Result>>>)
+                    {
+                        static_assert(
+                            constructible_from_value<std::remove_cvref_t<Result>, value_result_t<Nullable>>,
+                            "The or_else algorithm requires the returned nullable to be constructible from the input's value.");
+                    }
+                    else
+                    {
+                        static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable with the same value-type.");
+                    }
+                }
+            }
         }
 
         return make_dummy<std::remove_cvref_t<Nullable>>();
@@ -43,27 +89,34 @@ namespace gimo::detail::or_else
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
-    constexpr std::remove_cvref_t<Nullable> on_value(Action&& /*action*/, Nullable&& opt)
+    constexpr decltype(auto) on_value(Action&& /*action*/, Nullable&& opt)
     {
-        return std::forward<Nullable>(opt);
+        if constexpr (propagating_result<std::invoke_result_t<Action>, Nullable>)
+        {
+            return std::forward<Nullable>(opt);
+        }
+        else
+        {
+            return detail::rebind_value<result_t<Nullable, Action>, Nullable>(opt);
+        }
     }
 
     template <typename Action, nullable Nullable, typename Next, typename... Steps>
     [[nodiscard]]
     constexpr auto on_value(
-        Action&& /*action*/,
+        Action&& action,
         Nullable&& opt,
         Next&& next,
         Steps&&... steps)
     {
         return std::forward<Next>(next).on_value(
-            std::forward<Nullable>(opt),
+            or_else::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
             std::forward<Steps>(steps)...);
     }
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
-    constexpr std::remove_cvref_t<Nullable> on_null(Action&& action, Nullable&& opt)
+    constexpr decltype(auto) on_null(Action&& action, Nullable&& opt)
     {
         if constexpr (std::is_void_v<std::invoke_result_t<Action>>)
         {
@@ -112,11 +165,7 @@ namespace gimo::detail::or_else
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires detail::forwardable<Nullable>;
-            requires std::is_void_v<std::invoke_result_t<Action>>
-                         || std::same_as<std::remove_cvref_t<Nullable>, std::invoke_result_t<Action>>;
-        };
+        static constexpr bool is_applicable_on = detail::or_else::applicable<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
