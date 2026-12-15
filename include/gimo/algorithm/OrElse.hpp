@@ -244,6 +244,14 @@ namespace gimo
      * (forwarded with the input's value-category, i.e. copied from an lvalue and moved from an rvalue), instead of forwarding the input itself.
      * Therefore, the input does not have to be forwardable, but the resulting nullable must be constructible from the input's value
      * (e.g. an lvalue `std::unique_ptr<int>` may be recovered by a `std::optional<int>`, which receives a copy of the contained `int`).
+     *
+     * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
+     * or explain the absence with an error.
+     * \code{.cpp}
+     * std::expected<int, std::string> const result = gimo::apply(
+     *     std::optional<int>{},
+     *     gimo::or_else([] { return std::expected<int, std::string>{std::unexpect, "No value."}; }));
+     * \endcode
      * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
