@@ -214,11 +214,7 @@ namespace gimo
      *
      * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
      * or explain the absence with an error.
-     * \code{.cpp}
-     * std::expected<int, std::string> const result = gimo::apply(
-     *     std::optional<int>{},
-     *     gimo::or_else([] { return std::expected<int, std::string>{std::unexpect, "No value."}; }));
-     * \endcode
+     * \snippet OrElse.cpp promote to expected
      * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      * \see gimo::or_tap

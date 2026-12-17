@@ -166,11 +166,7 @@ namespace gimo
      * use `transform` or `and_then` for that.
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      *
-     * \code{.cpp}
-     * std::optional<int> const result = gimo::apply(
-     *     std::optional{42},
-     *     gimo::and_tap([](int const value) { std::cout << value << "\n"; }));
-     * \endcode
+     * \snippet AndTap.cpp observe value
      * \see gimo::and_forward
      * \see gimo::or_tap
      */

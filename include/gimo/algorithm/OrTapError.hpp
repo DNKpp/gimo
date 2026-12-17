@@ -189,11 +189,7 @@ namespace gimo
      * `or_tap_error` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      *
-     * \code{.cpp}
-     * std::expected<int, std::string> const result = gimo::apply(
-     *     std::expected<int, std::string>{std::unexpect, "An error."},
-     *     gimo::or_tap_error([](std::string const& error) { std::cerr << error << "\n"; }));
-     * \endcode
+     * \snippet OrTapError.cpp observe error
      * \see gimo::or_tap
      * \see gimo::or_else
      */

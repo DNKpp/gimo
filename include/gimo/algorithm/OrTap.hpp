@@ -173,11 +173,7 @@ namespace gimo
      * `or_tap` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      *
-     * \code{.cpp}
-     * std::optional<int> const result = gimo::apply(
-     *     std::optional<int>{},
-     *     gimo::or_tap([] { std::cerr << "No value.\n"; }));
-     * \endcode
+     * \snippet OrTap.cpp observe null
      * \see gimo::or_tap_error
      * \see gimo::or_else
      */
