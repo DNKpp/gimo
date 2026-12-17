@@ -53,6 +53,7 @@ Therefore, gimo provides the following algorithms for all *nullable* types out o
 
 - `gimo::and_then`
 - `gimo::or_else`
+- `gimo::or_inspect`
 - `gimo::transform`
 - `gimo::value_or`
 - `gimo::value_or_else`
