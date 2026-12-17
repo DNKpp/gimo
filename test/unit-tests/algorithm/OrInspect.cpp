@@ -7,6 +7,8 @@
 
 #include <memory>
 #include <optional>
+#include <string>
+#include <utility>
 
 #include "TestCommons.hpp"
 
@@ -20,6 +22,12 @@ namespace
     struct ReturnAs
     {
         Result operator()() const;
+    };
+
+    template <typename Result, typename Arg>
+    struct ReturnAsWith
+    {
+        Result operator()(Arg) const;
     };
 
     /**
@@ -116,25 +124,25 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_inspect algorithm treats expected_like types as general nullables.",
+    "or_inspect algorithm passes the error of expected_like types as const lvalue.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using Expected = testing::ExpectedFake<int>;
 
-    mimicpp::Mock<void() const> const action{};
+    mimicpp::Mock<void(std::string const&) const> const action{};
 
     using Algorithm = detail::or_inspect_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
 
     Algorithm const orInspect{std::cref(action)};
 
-    SECTION("When input holds an error, the action is invoked and the error is propagated.")
+    SECTION("When input holds an error, the action is invoked with it and the error is propagated.")
     {
         auto expected = Expected::from_error("An error.");
 
-        SCOPED_EXP action.expect_call();
+        SCOPED_EXP action.expect_call(matches::instance(std::as_const(expected).error()));
 
         decltype(auto) result = orInspect(with_qualification::cast(expected));
         STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
@@ -153,14 +161,74 @@ TEMPLATE_LIST_TEST_CASE(
     }
 }
 
+TEMPLATE_LIST_TEST_CASE(
+    "or_inspect algorithm always accesses the error of expected_like types via const lvalue.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Expected = testing::ExpectedFake<int>;
+
+    mimicpp::Mock<
+        void(std::string const&) const,
+        void(std::string&) const,
+        void(std::string&&) const,
+        void(std::string const&&) const> const action{};
+
+    using Algorithm = detail::or_inspect_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
+
+    Algorithm const orInspect{std::cref(action)};
+
+    auto expected = Expected::from_error("An error.");
+    SCOPED_EXP action.expect_call(matches::type<std::string const&>)
+        and expect::arg<0>(matches::instance(expected.error()));
+
+    decltype(auto) result = orInspect(with_qualification::cast(expected));
+    STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+    REQUIRE(!result);
+    CHECK("An error." == result.error());
+}
+
 TEST_CASE(
-    "or_inspect algorithm is only applicable, if the action is nullary and returns void.",
+    "or_inspect algorithm requires an action accepting the error of expected_like types.",
+    "[algorithm]")
+{
+    using Expected = testing::ExpectedFake<int>;
+
+    SECTION("Actions accepting the error as const lvalue or by value are accepted.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAsWith<void, std::string const&>>>);
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAsWith<void, std::string>>>);
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_inspect_t<decltype([](auto const&) {})>>);
+    }
+
+    SECTION("Actions, which may alter the error, are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAsWith<void, std::string&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAsWith<void, std::string&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Expected&&, detail::or_inspect_t<ReturnAsWith<void, std::string&&>>>);
+    }
+
+    SECTION("Nullary actions are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAs<void>>>);
+    }
+
+    SECTION("Actions returning anything but void are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAsWith<int, std::string const&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_inspect_t<ReturnAsWith<Expected, std::string const&>>>);
+    }
+}
+
+TEST_CASE(
+    "or_inspect algorithm is only applicable on plain nullables, if the action is nullary and returns void.",
     "[algorithm]")
 {
     SECTION("Nullary actions returning void are accepted.")
     {
         STATIC_CHECK(gimo::applicable_to<Nullable, detail::or_inspect_t<ReturnAs<void>>>);
-        STATIC_CHECK(gimo::applicable_to<testing::ExpectedFake<int>, detail::or_inspect_t<ReturnAs<void>>>);
     }
 
     SECTION("Actions returning anything else are rejected.")
