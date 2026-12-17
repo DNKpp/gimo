@@ -6,6 +6,7 @@
 target_sources(${TARGET_NAME} PRIVATE
     "BasicAlgorithm.cpp"
     "AndForward.cpp"
+    "AndInspect.cpp"
     "AndThen.cpp"
     "OrElse.cpp"
     "OrInspect.cpp"
