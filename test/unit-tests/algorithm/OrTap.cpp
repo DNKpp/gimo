@@ -24,12 +24,6 @@ namespace
         Result operator()() const;
     };
 
-    template <typename Result, typename Arg>
-    struct ReturnAsWith
-    {
-        Result operator()(Arg) const;
-    };
-
     /**
      * \brief Number of moves to expect, when the input is propagated with the given qualification.
      * \details Only a non-const rvalue may be moved from; all other qualifications must result in a copy.
@@ -124,25 +118,25 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_tap algorithm passes the error of expected_like types as const lvalue.",
+    "or_tap algorithm treats expected_like types as general nullables.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using Expected = testing::ExpectedFake<int>;
 
-    mimicpp::Mock<void(std::string const&) const> const action{};
+    mimicpp::Mock<void() const> const action{};
 
     using Algorithm = detail::or_tap_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
 
     Algorithm const orTap{std::cref(action)};
 
-    SECTION("When input holds an error, the action is invoked with it and the error is propagated.")
+    SECTION("When input holds an error, the action is invoked and the error is propagated.")
     {
         auto expected = Expected::from_error("An error.");
 
-        SCOPED_EXP action.expect_call(matches::instance(std::as_const(expected).error()));
+        SCOPED_EXP action.expect_call();
 
         decltype(auto) result = orTap(with_qualification::cast(expected));
         STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
@@ -161,74 +155,14 @@ TEMPLATE_LIST_TEST_CASE(
     }
 }
 
-TEMPLATE_LIST_TEST_CASE(
-    "or_tap algorithm always accesses the error of expected_like types via const lvalue.",
-    "[algorithm]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    using Expected = testing::ExpectedFake<int>;
-
-    mimicpp::Mock<
-        void(std::string const&) const,
-        void(std::string&) const,
-        void(std::string&&) const,
-        void(std::string const&&) const> const action{};
-
-    using Algorithm = detail::or_tap_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
-
-    Algorithm const orTap{std::cref(action)};
-
-    auto expected = Expected::from_error("An error.");
-    SCOPED_EXP action.expect_call(matches::type<std::string const&>)
-        and expect::arg<0>(matches::instance(expected.error()));
-
-    decltype(auto) result = orTap(with_qualification::cast(expected));
-    STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
-    REQUIRE(!result);
-    CHECK("An error." == result.error());
-}
-
 TEST_CASE(
-    "or_tap algorithm requires an action accepting the error of expected_like types.",
-    "[algorithm]")
-{
-    using Expected = testing::ExpectedFake<int>;
-
-    SECTION("Actions accepting the error as const lvalue or by value are accepted.")
-    {
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_t<ReturnAsWith<void, std::string const&>>>);
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_t<ReturnAsWith<void, std::string>>>);
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_t<decltype([](auto const&) {})>>);
-    }
-
-    SECTION("Actions, which may alter the error, are rejected.")
-    {
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_t<ReturnAsWith<void, std::string&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_t<ReturnAsWith<void, std::string&&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected&&, detail::or_tap_t<ReturnAsWith<void, std::string&&>>>);
-    }
-
-    SECTION("Nullary actions are rejected.")
-    {
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_t<ReturnAs<void>>>);
-    }
-
-    SECTION("Actions returning anything but void are rejected.")
-    {
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_t<ReturnAsWith<int, std::string const&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_t<ReturnAsWith<Expected, std::string const&>>>);
-    }
-}
-
-TEST_CASE(
-    "or_tap algorithm is only applicable on plain nullables, if the action is nullary and returns void.",
+    "or_tap algorithm is only applicable, if the action is nullary and returns void.",
     "[algorithm]")
 {
     SECTION("Nullary actions returning void are accepted.")
     {
         STATIC_CHECK(gimo::applicable_to<Nullable, detail::or_tap_t<ReturnAs<void>>>);
+        STATIC_CHECK(gimo::applicable_to<testing::ExpectedFake<int>, detail::or_tap_t<ReturnAs<void>>>);
     }
 
     SECTION("Actions returning anything else are rejected.")
@@ -242,6 +176,7 @@ TEST_CASE(
     SECTION("Actions requiring arguments are rejected.")
     {
         STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_tap_t<decltype([](int) {})>>);
+        STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<int>, detail::or_tap_t<decltype([](std::string const&) {})>>);
     }
 }
 

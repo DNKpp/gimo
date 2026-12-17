@@ -5,22 +5,23 @@
 
 #include "gimo.hpp"
 
+#include <memory>
 #include <optional>
 #include <string>
 
 /*
 <begin-expected-compile-error>
-The or_tap algorithm requires an expected-like whose error is readable from a const lvalue\.
+The or_tap_error algorithm requires a forwardable expected-like\.
 <end-expected-compile-error>
 */
 
 namespace
 {
-    // An expected-like, whose error is only readable from rvalues.
+    // A minimal move-only expected-like, which does not depend on the availability of std::expected.
     struct Expected
-        : public std::optional<int>
+        : public std::optional<std::unique_ptr<int>>
     {
-        std::string error() &&;
+        std::string const& error() const&;
     };
 }
 
@@ -32,7 +33,8 @@ struct gimo::traits<Expected>
 
 void check()
 {
+    Expected expected{};
     std::ignore = gimo::apply(
-        Expected{},
-        gimo::or_tap([](std::string const&) {}));
+        expected,
+        gimo::or_tap_error([](std::string const&) {}));
 }

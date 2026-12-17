@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_tap algorithm requires an action invocable with the expected's error, as read from a const lvalue\.
+The or_tap algorithm requires an action invocable without any arguments\. Use or_tap_error to inspect the error\.
 <end-expected-compile-error>
 */
 
@@ -34,5 +34,5 @@ void check()
 {
     std::ignore = gimo::apply(
         Expected{},
-        gimo::or_tap([] {}));
+        gimo::or_tap([](std::string const&) {}));
 }

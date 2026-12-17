@@ -21,49 +21,21 @@
 
 namespace gimo::detail::or_tap
 {
-    template <typename Expected>
-    using inspected_error_t = error_result_t<std::remove_cvref_t<Expected> const&>;
-
-    template <typename Nullable, typename Action>
-    inline constexpr bool is_applicable_v = requires {
-        requires std::invocable<Action>;
-        requires std::is_void_v<std::invoke_result_t<Action>>;
-        requires forwardable<Nullable>;
-    };
-
-    template <expected_like Expected, typename Action>
-    inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires expected_like<std::remove_cvref_t<Expected> const&>;
-        requires std::invocable<Action, inspected_error_t<Expected>>;
-        requires std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Expected>>>;
-        requires forwardable<Expected>;
-    };
-
     template <typename Nullable, typename Action>
     constexpr auto print_diagnostics()
     {
-        if constexpr (expected_like<Nullable>)
+        if constexpr (!std::invocable<Action>)
         {
-            if constexpr (!expected_like<std::remove_cvref_t<Nullable> const&>)
-            {
-                static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an expected-like whose error is readable from a const lvalue.");
-            }
-            else if constexpr (!std::invocable<Action, inspected_error_t<Nullable>>)
+            if constexpr (expected_like<Nullable>)
             {
                 static_assert(
                     always_false_v<Nullable>,
-                    "The or_tap algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
+                    "The or_tap algorithm requires an action invocable without any arguments. Use or_tap_error to inspect the error.");
             }
             else
             {
-                static_assert(
-                    std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
-                    "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
+                static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an action invocable without any arguments.");
             }
-        }
-        else if constexpr (!std::invocable<Action>)
-        {
-            static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an action invocable without any arguments.");
         }
         else
         {
@@ -75,22 +47,6 @@ namespace gimo::detail::or_tap
         static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
 
         return make_dummy<std::remove_cvref_t<Nullable>>();
-    }
-
-    template <typename Nullable, typename Action>
-    constexpr void invoke(Action&& action, std::remove_cvref_t<Nullable> const& opt)
-    {
-        if constexpr (expected_like<Nullable>)
-        {
-            // Explicitly access via const lvalue, so the error can never be moved out of the input.
-            std::invoke(
-                std::forward<Action>(action),
-                detail::forward_error<std::remove_cvref_t<Nullable> const&>(opt));
-        }
-        else
-        {
-            std::invoke(std::forward<Action>(action));
-        }
     }
 
     template <typename Action, nullable Nullable>
@@ -121,7 +77,7 @@ namespace gimo::detail::or_tap
 #if GIMO_DETAIL_HAS_EXCEPTIONS
         try
         {
-            or_tap::invoke<Nullable>(std::forward<Action>(action), opt);
+            std::invoke(std::forward<Action>(action));
             return std::forward<Nullable>(opt);
         }
         catch (...)
@@ -129,7 +85,7 @@ namespace gimo::detail::or_tap
             throw;
         }
 #else
-        or_tap::invoke<Nullable>(std::forward<Action>(action), opt);
+        std::invoke(std::forward<Action>(action));
         return std::forward<Nullable>(opt);
 #endif
     }
@@ -146,7 +102,11 @@ namespace gimo::detail::or_tap
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = or_tap::is_applicable_v<Nullable, Action>;
+        static constexpr bool is_applicable_on = requires {
+            requires std::invocable<Action>;
+            requires std::is_void_v<std::invoke_result_t<Action>>;
+            requires forwardable<Nullable>;
+        };
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -200,19 +160,15 @@ namespace gimo
      * \brief Creates a pipeline step that observes the null/error case without altering the input.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
-     * \param action An operation returning `void`; nullary for plain nullables, unary for expected-likes.
+     * \param action A nullary operation returning `void`.
      * \return A Pipeline step containing the `or_tap` algorithm.
      * \details
      * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` and then propagates the input as-is (i.e., it keeps its null-state or error).
      *
-     * For `expected_like` inputs, the `action` must accept the error.
-     * The error is always read from a const lvalue of the input (independent of the input's actual value-category),
-     * so the input is never accessed via a mutable or rvalue path; hence, the error must be readable from a const lvalue.
-     * The result of that access is passed to the `action` as-is, as the expected-like knows best, how its error shall be provided
-     * without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref).
-     * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
-     * but neither `E&` nor `E&&`.
+     * The `action` is always invoked without any arguments, independent of the actual nullable type.
+     * Hence, `or_tap` is applicable on any nullable, including `expected_like` types, whose error is simply not queried.
+     * Use `or_tap_error` to receive the error of an expected-like.
      *
      * `or_tap` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
@@ -221,11 +177,8 @@ namespace gimo
      * std::optional<int> const result = gimo::apply(
      *     std::optional<int>{},
      *     gimo::or_tap([] { std::cerr << "No value.\n"; }));
-     *
-     * std::expected<int, std::string> const other = gimo::apply(
-     *     std::expected<int, std::string>{std::unexpect, "An error."},
-     *     gimo::or_tap([](std::string const& error) { std::cerr << error << "\n"; }));
      * \endcode
+     * \see gimo::or_tap_error
      * \see gimo::or_else
      */
     template <typename Action>

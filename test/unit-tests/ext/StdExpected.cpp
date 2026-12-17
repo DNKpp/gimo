@@ -34,13 +34,13 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "gimo::or_tap inspects the error of a std::expected and keeps it in its error state.",
+    "gimo::or_tap_error inspects the error of a std::expected and keeps it in its error state.",
     "[ext][algorithm]")
 {
     using expected = std::expected<int, std::string>;
 
     mimicpp::Mock<void(std::string const&)> action{};
-    auto const pipeline = gimo::or_tap(std::ref(action));
+    auto const pipeline = gimo::or_tap_error(std::ref(action));
 
     SECTION("When an lvalue holds an error.")
     {
