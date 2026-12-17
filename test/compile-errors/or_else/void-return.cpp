@@ -4,18 +4,17 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo.hpp"
-#include "gimo_ext/StdUniquePtr.hpp"
+#include "gimo_ext/StdOptional.hpp"
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires a forwardable nullable\.
+The or_else algorithm requires an action returning a nullable\. Use or_inspect for side effects\.
 <end-expected-compile-error>
 */
 
 void check()
 {
-    std::unique_ptr<int> ptr{};
     std::ignore = gimo::apply(
-        ptr,
+        std::optional{1337},
         gimo::or_else([] {}));
 }

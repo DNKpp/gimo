@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires an action returning void, the same nullable type or a nullable with the same value-type\.
+The or_else algorithm requires an action returning the same nullable type or a nullable with the same value-type\.
 <end-expected-compile-error>
 */
 

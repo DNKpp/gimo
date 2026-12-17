@@ -206,62 +206,6 @@ TEMPLATE_LIST_TEST_CASE(
     CHECK(1337 == *pipeline.apply(Nullable{null_v<Nullable>}));
 }
 
-TEST_CASE(
-    "gimo::or_else accepts actions returning void.",
-    "[algorithm]")
-{
-    mimicpp::Mock<void()> action{};
-    auto const pipeline = or_else(std::ref(action));
-
-    SECTION("When a value is contained, the action is not invoked.")
-    {
-        CHECK(1337 == *pipeline.apply(Nullable{1337}));
-    }
-
-    SECTION("When no value is contained, the action is invoked and null is returned.")
-    {
-        SCOPED_EXP action.expect_call();
-        CHECK(!pipeline.apply(Nullable{null_v<Nullable>}));
-    }
-}
-
-TEST_CASE(
-    "gimo::or_else with void action forwards the error of expected_like types.",
-    "[algorithm]")
-{
-    mimicpp::Mock<void()> action{};
-    auto const pipeline = or_else(std::ref(action));
-
-    SECTION("When a value is contained, the action is not invoked.")
-    {
-        testing::ExpectedFake<int> const expected{1337};
-
-        decltype(auto) result = pipeline.apply(expected);
-        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
-        CHECK(1337 == *result);
-    }
-
-    SECTION("When an error is contained, the action is invoked and the error is forwarded.")
-    {
-        auto const expected = testing::ExpectedFake<int>::from_error("An error.");
-
-        SCOPED_EXP action.expect_call();
-        decltype(auto) result = pipeline.apply(expected);
-        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
-        REQUIRE(!result);
-        CHECK("An error." == result.error());
-    }
-
-    SECTION("When an error is contained in an rvalue, the action is invoked and the error is forwarded.")
-    {
-        SCOPED_EXP action.expect_call();
-        decltype(auto) result = pipeline.apply(testing::ExpectedFake<int>::from_error("An error."));
-        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
-        REQUIRE(!result);
-        CHECK("An error." == result.error());
-    }
-}
-
 namespace
 {
     template <typename Result>
@@ -272,14 +216,13 @@ namespace
 }
 
 TEST_CASE(
-    "or_else algorithm is only applicable, if the action returns void, the same nullable-type or a nullable with the same value-type.",
+    "or_else algorithm is only applicable, if the action returns the same nullable-type or a nullable with the same value-type.",
     "[algorithm]")
 {
     using Opt = Nullable;
 
-    SECTION("Actions returning void or the exact same nullable-type are accepted.")
+    SECTION("Actions returning the exact same nullable-type are accepted.")
     {
-        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<void>>>);
         STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt>>>);
     }
 
@@ -300,6 +243,12 @@ TEST_CASE(
         STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<int>>>);
     }
 
+    SECTION("Actions returning void are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<void>>>);
+        STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<int>, detail::or_else_t<ReturnAs<void>>>);
+    }
+
     SECTION("Actions returning a qualified type are rejected.")
     {
         STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&>>>);
@@ -316,15 +265,6 @@ TEST_CASE(
 {
     using Opt = testing::NullableFake<std::unique_ptr<int>>;
     using Other = testing::ExpectedFake<std::unique_ptr<int>>;
-
-    SECTION("When the action returns void, the input must be forwardable.")
-    {
-        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<void>>>);
-        STATIC_CHECK(gimo::applicable_to<Opt&&, detail::or_else_t<ReturnAs<void>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt&, detail::or_else_t<ReturnAs<void>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::or_else_t<ReturnAs<void>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::or_else_t<ReturnAs<void>>>);
-    }
 
     SECTION("When the action returns the same nullable-type, the input must be forwardable.")
     {
@@ -453,20 +393,6 @@ TEMPLATE_LIST_TEST_CASE(
 
         auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef, StepMock&>;
         SCOPED_EXP on_value.expect_call(_, matches::instance(opt), matches::instance(step2))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), step1, step2);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-        CHECK(1337 == result);
-    }
-
-    SECTION("When input is empty and the action returns void.")
-    {
-        auto const step0 = detail::or_else_t<decltype([] {})>{};
-        Nullable opt{null_v<Nullable>};
-
-        auto& on_null = testing::AlgorithmMockTraits::on_null_<std::identity&, InputRef, StepMock&>;
-        SCOPED_EXP on_null.expect_call(_, matches::instance(opt), matches::instance(step2))
             and finally::returns(1337);
 
         decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), step1, step2);

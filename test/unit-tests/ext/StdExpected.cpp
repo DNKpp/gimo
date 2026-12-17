@@ -34,19 +34,19 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "gimo::or_else with void action keeps a std::expected in its error state.",
+    "gimo::or_inspect inspects the error of a std::expected and keeps it in its error state.",
     "[ext][algorithm]")
 {
     using expected = std::expected<int, std::string>;
 
-    mimicpp::Mock<void()> action{};
-    auto const pipeline = gimo::or_else(std::ref(action));
+    mimicpp::Mock<void(std::string const&)> action{};
+    auto const pipeline = gimo::or_inspect(std::ref(action));
 
     SECTION("When an lvalue holds an error.")
     {
         expected const source{std::unexpect, "An error."};
 
-        SCOPED_EXP action.expect_call();
+        SCOPED_EXP action.expect_call(matches::instance(source.error()));
         expected const result = pipeline.apply(source);
         REQUIRE(!result.has_value());
         CHECK("An error." == result.error());
@@ -54,7 +54,7 @@ TEST_CASE(
 
     SECTION("When an rvalue holds an error.")
     {
-        SCOPED_EXP action.expect_call();
+        SCOPED_EXP action.expect_call("An error.");
         expected const result = pipeline.apply(expected{std::unexpect, "An error."});
         REQUIRE(!result.has_value());
         CHECK("An error." == result.error());

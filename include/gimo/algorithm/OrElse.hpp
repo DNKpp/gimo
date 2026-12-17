@@ -20,15 +20,8 @@
 
 namespace gimo::detail::or_else
 {
-    template <typename Nullable, typename Action>
-    using result_t = std::conditional_t<
-        std::is_void_v<std::invoke_result_t<Action>>,
-        std::remove_cvref_t<Nullable>,
-        std::invoke_result_t<Action>>;
-
     template <typename Result, typename Nullable>
-    concept propagating_result = std::is_void_v<Result>
-                              || std::same_as<Result, std::remove_cvref_t<Nullable>>;
+    concept propagating_result = std::same_as<Result, std::remove_cvref_t<Nullable>>;
 
     template <typename Result, typename Nullable>
     concept rebinding_result = !propagating_result<Result, Nullable>
@@ -60,11 +53,17 @@ namespace gimo::detail::or_else
             }
             else
             {
-                if constexpr (!nullable<Result>)
+                if constexpr (std::is_void_v<Result>)
                 {
                     static_assert(
                         always_false_v<Nullable>,
-                        "The or_else algorithm requires an action returning void, the same nullable type or a nullable with the same value-type.");
+                        "The or_else algorithm requires an action returning a nullable. Use or_inspect for side effects.");
+                }
+                else if constexpr (!nullable<Result>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_else algorithm requires an action returning the same nullable type or a nullable with the same value-type.");
                 }
                 else
                 {
@@ -97,7 +96,7 @@ namespace gimo::detail::or_else
         }
         else
         {
-            return detail::rebind_value<result_t<Nullable, Action>, Nullable>(opt);
+            return detail::rebind_value<std::invoke_result_t<Action>, Nullable>(opt);
         }
     }
 
@@ -116,30 +115,9 @@ namespace gimo::detail::or_else
 
     template <typename Action, nullable Nullable>
     [[nodiscard]]
-    constexpr decltype(auto) on_null(Action&& action, Nullable&& opt)
+    constexpr std::invoke_result_t<Action> on_null(Action&& action, Nullable&& /*opt*/)
     {
-        if constexpr (std::is_void_v<std::invoke_result_t<Action>>)
-        {
-            // msvc release builds issues `C4702: unreachable code` false-positive warnings, if an action always throws.
-#if GIMO_DETAIL_HAS_EXCEPTIONS
-            try
-            {
-                std::invoke(std::forward<Action>(action));
-                return std::forward<Nullable>(opt);
-            }
-            catch (...)
-            {
-                throw;
-            }
-#else
-            std::invoke(std::forward<Action>(action));
-            return std::forward<Nullable>(opt);
-#endif
-        }
-        else
-        {
-            return std::invoke(std::forward<Action>(action));
-        }
+        return std::invoke(std::forward<Action>(action));
     }
 
     template <nullable Nullable, typename Action, typename Next, typename... Steps>
@@ -148,16 +126,6 @@ namespace gimo::detail::or_else
     {
         return std::invoke(
             std::forward<Next>(next),
-            or_else::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
-            std::forward<Steps>(steps)...);
-    }
-
-    template <nullable Nullable, typename Action, typename Next, typename... Steps>
-        requires std::is_void_v<std::invoke_result_t<Action>>
-    [[nodiscard]]
-    constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_null(
             or_else::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
             std::forward<Steps>(steps)...);
     }
@@ -225,17 +193,16 @@ namespace gimo
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed),
      * converted to the resulting nullable-type if necessary (see below).
      * - **On Null**: Invokes the `action` and yields its result.
-     * If `void` is returned, the input is propagated as-is (i.e., it keeps its null-state or error).
      *
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
-     * - `void`
      * - the **exact same** (unqualified) `nullable` type as the input
      * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
      * (e.g., `std::optional<int>` may be recovered by `std::shared_ptr<int>`, but not by `std::optional<long>`).
      *
-     * The resulting type is the `action`'s return-type, or the input's type, if `void` is returned.
+     * The resulting type is the `action`'s return-type.
+     * For side effects only (e.g., logging or throwing), use `or_inspect` instead.
      *
-     * In the first two cases, the input itself is propagated on the value path (and on the null path, if `void` is returned).
+     * In the first case, the input itself is propagated on the value path.
      * As the result is returned by value, the input must then be forwardable,
      * i.e. the nullable type must be constructible and assignable from the input's value-category
      * (e.g. an lvalue of a move-only nullable is not supported).
@@ -254,6 +221,7 @@ namespace gimo
      * \endcode
      * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
+     * \see gimo::or_inspect
      */
     template <typename Action>
     [[nodiscard]]
