@@ -16,10 +16,10 @@
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
 #include "gimo/algorithm/AndForward.hpp"
-#include "gimo/algorithm/AndInspect.hpp"
+#include "gimo/algorithm/AndTap.hpp"
 #include "gimo/algorithm/AndThen.hpp"
 #include "gimo/algorithm/OrElse.hpp"
-#include "gimo/algorithm/OrInspect.hpp"
+#include "gimo/algorithm/OrTap.hpp"
 #include "gimo/algorithm/Transform.hpp"
 #include "gimo/algorithm/TransformError.hpp"
 #include "gimo/algorithm/ValueOrElse.hpp"

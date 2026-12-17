@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/AndInspect.hpp"
+#include "gimo/algorithm/AndTap.hpp"
 
 #include <memory>
 #include <optional>
@@ -41,7 +41,7 @@ namespace
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm invokes its action only when the input has a value.",
+    "and_tap algorithm invokes its action only when the input has a value.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -54,7 +54,7 @@ TEMPLATE_LIST_TEST_CASE(
         void(int const&) const&&>
         action{};
 
-    using Algorithm = detail::and_inspect_t<decltype(action)>;
+    using Algorithm = detail::and_tap_t<decltype(action)>;
     STATIC_REQUIRE(gimo::applicable_to<Nullable, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the action is invoked and the value is propagated.")
@@ -63,8 +63,8 @@ TEMPLATE_LIST_TEST_CASE(
 
         SCOPED_EXP with_qualification::cast(action).expect_call(1337);
 
-        Algorithm andInspect{std::move(action)};
-        decltype(auto) result = with_qualification::cast(andInspect)(opt);
+        Algorithm andTap{std::move(action)};
+        decltype(auto) result = with_qualification::cast(andTap)(opt);
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
@@ -72,17 +72,17 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is not invoked and null is propagated.")
     {
-        Algorithm andInspect{std::move(action)};
+        Algorithm andTap{std::move(action)};
         constexpr Nullable opt{null_v<Nullable>};
 
-        decltype(auto) result = with_qualification::cast(andInspect)(opt);
+        decltype(auto) result = with_qualification::cast(andTap)(opt);
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
         CHECK(!result);
     }
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm accepts nullables with any cv-ref qualification.",
+    "and_tap algorithm accepts nullables with any cv-ref qualification.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -90,10 +90,10 @@ TEMPLATE_LIST_TEST_CASE(
 
     mimicpp::Mock<void(int const&) const> const action{};
 
-    using Algorithm = detail::and_inspect_t<decltype(std::cref(action))>;
+    using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Nullable>, Algorithm const&>);
 
-    Algorithm const andInspect{std::cref(action)};
+    Algorithm const andTap{std::cref(action)};
 
     SECTION("When input has a value, the action is invoked with it.")
     {
@@ -101,7 +101,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SCOPED_EXP action.expect_call(matches::instance(*std::as_const(opt)));
 
-        decltype(auto) result = andInspect(with_qualification::cast(opt));
+        decltype(auto) result = andTap(with_qualification::cast(opt));
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
@@ -111,14 +111,14 @@ TEMPLATE_LIST_TEST_CASE(
     {
         Nullable opt{null_v<Nullable>};
 
-        decltype(auto) result = andInspect(with_qualification::cast(opt));
+        decltype(auto) result = andTap(with_qualification::cast(opt));
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
         CHECK(!result);
     }
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm always accesses the value via const lvalue.",
+    "and_tap algorithm always accesses the value via const lvalue.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -130,23 +130,23 @@ TEMPLATE_LIST_TEST_CASE(
         void(int&&) const,
         void(int const&&) const> const action{};
 
-    using Algorithm = detail::and_inspect_t<decltype(std::cref(action))>;
+    using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Nullable>, Algorithm const&>);
 
-    Algorithm const andInspect{std::cref(action)};
+    Algorithm const andTap{std::cref(action)};
 
     Nullable opt{1337};
     SCOPED_EXP action.expect_call(matches::type<int const&>)
         and expect::arg<0>(matches::instance(*opt));
 
-    decltype(auto) result = andInspect(with_qualification::cast(opt));
+    decltype(auto) result = andTap(with_qualification::cast(opt));
     STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
     REQUIRE(result);
     CHECK(1337 == *result);
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm supports expected_like types.",
+    "and_tap algorithm supports expected_like types.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -155,10 +155,10 @@ TEMPLATE_LIST_TEST_CASE(
 
     mimicpp::Mock<void(int const&) const> const action{};
 
-    using Algorithm = detail::and_inspect_t<decltype(std::cref(action))>;
+    using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
 
-    Algorithm const andInspect{std::cref(action)};
+    Algorithm const andTap{std::cref(action)};
 
     SECTION("When input holds a value, the action is invoked with it and the value is propagated.")
     {
@@ -166,7 +166,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SCOPED_EXP action.expect_call(matches::instance(*std::as_const(expected)));
 
-        decltype(auto) result = andInspect(with_qualification::cast(expected));
+        decltype(auto) result = andTap(with_qualification::cast(expected));
         STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
@@ -176,7 +176,7 @@ TEMPLATE_LIST_TEST_CASE(
     {
         auto expected = Expected::from_error("An error.");
 
-        decltype(auto) result = andInspect(with_qualification::cast(expected));
+        decltype(auto) result = andTap(with_qualification::cast(expected));
         STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
         REQUIRE(!result);
         CHECK("An error." == result.error());
@@ -184,51 +184,51 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "and_inspect algorithm requires an action accepting the value and returning void.",
+    "and_tap algorithm requires an action accepting the value and returning void.",
     "[algorithm]")
 {
     SECTION("Actions accepting the value as const lvalue or by value are accepted.")
     {
-        STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_inspect_t<ReturnAsWith<void, int const&>>>);
-        STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_inspect_t<ReturnAsWith<void, int>>>);
-        STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_inspect_t<decltype([](auto const&) {})>>);
+        STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_tap_t<ReturnAsWith<void, int const&>>>);
+        STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_tap_t<ReturnAsWith<void, int>>>);
+        STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_tap_t<decltype([](auto const&) {})>>);
     }
 
     SECTION("Actions, which may alter the value, are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_inspect_t<ReturnAsWith<void, int&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_inspect_t<ReturnAsWith<void, int&&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Nullable&&, detail::and_inspect_t<ReturnAsWith<void, int&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_tap_t<ReturnAsWith<void, int&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_tap_t<ReturnAsWith<void, int&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable&&, detail::and_tap_t<ReturnAsWith<void, int&&>>>);
     }
 
     SECTION("Nullary actions are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_inspect_t<decltype([] {})>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_tap_t<decltype([] {})>>);
     }
 
     SECTION("Actions returning anything but void are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_inspect_t<ReturnAsWith<int, int const&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_inspect_t<ReturnAsWith<Nullable, int const&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_tap_t<ReturnAsWith<int, int const&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::and_tap_t<ReturnAsWith<Nullable, int const&>>>);
     }
 }
 
 TEST_CASE(
-    "and_inspect algorithm requires a forwardable input.",
+    "and_tap algorithm requires a forwardable input.",
     "[algorithm]")
 {
     using Opt = testing::NullableFake<std::unique_ptr<int>>;
     using Action = ReturnAsWith<void, std::unique_ptr<int> const&>;
 
-    STATIC_CHECK(gimo::applicable_to<Opt, detail::and_inspect_t<Action>>);
-    STATIC_CHECK(gimo::applicable_to<Opt&&, detail::and_inspect_t<Action>>);
-    STATIC_CHECK(!gimo::applicable_to<Opt&, detail::and_inspect_t<Action>>);
-    STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::and_inspect_t<Action>>);
-    STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::and_inspect_t<Action>>);
+    STATIC_CHECK(gimo::applicable_to<Opt, detail::and_tap_t<Action>>);
+    STATIC_CHECK(gimo::applicable_to<Opt&&, detail::and_tap_t<Action>>);
+    STATIC_CHECK(!gimo::applicable_to<Opt&, detail::and_tap_t<Action>>);
+    STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::and_tap_t<Action>>);
+    STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::and_tap_t<Action>>);
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm forwards the input as-is to the next step.",
+    "and_tap algorithm forwards the input as-is to the next step.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -237,7 +237,7 @@ TEMPLATE_LIST_TEST_CASE(
     using InputRef = with_qualification::template type<Nullable>;
 
     mimicpp::Mock<void(int const&) const> const action{};
-    auto const step0 = detail::and_inspect_t<decltype(std::cref(action))>{std::cref(action)};
+    auto const step0 = detail::and_tap_t<decltype(std::cref(action))>{std::cref(action)};
 
     using StepMock = testing::AlgorithmMock<std::identity>;
     StepMock step1{};
@@ -273,27 +273,27 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm moves the input into the result only, if the input is a non-const rvalue.",
+    "and_tap algorithm moves the input into the result only, if the input is a non-const rvalue.",
     "[algorithm][move]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using Input = testing::NullableFake<testing::Tracked>;
 
-    auto const andInspect = detail::and_inspect_t<decltype([](testing::Tracked const&) {})>{};
+    auto const andTap = detail::and_tap_t<decltype([](testing::Tracked const&) {})>{};
 
     Input input{1337}; // constructed in-place, no move involved
     SCOPED_EXP (*input).expect_relocate()
         and expect::times(expected_moves_v<with_qualification>);
 
-    decltype(auto) result = std::invoke(andInspect, with_qualification::cast(input));
+    decltype(auto) result = std::invoke(andTap, with_qualification::cast(input));
     STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
     REQUIRE(result);
     CHECK(1337 == (*result).value);
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_inspect algorithm never moves the input, if it's propagated to the next step.",
+    "and_tap algorithm never moves the input, if it's propagated to the next step.",
     "[algorithm][move]",
     testing::with_qualification_list)
 {
@@ -302,7 +302,7 @@ TEMPLATE_LIST_TEST_CASE(
     using Input = testing::NullableFake<testing::Tracked>;
     using InputRef = with_qualification::template type<Input>;
 
-    auto const andInspect = detail::and_inspect_t<decltype([](testing::Tracked const&) {})>{};
+    auto const andTap = detail::and_tap_t<decltype([](testing::Tracked const&) {})>{};
     UntrackedStepMock next{};
 
     Input input{1337};
@@ -313,13 +313,13 @@ TEMPLATE_LIST_TEST_CASE(
     SCOPED_EXP on_value.expect_call(_, matches::instance(input))
         and finally::returns(42);
 
-    decltype(auto) result = std::invoke(andInspect, with_qualification::cast(input), next);
+    decltype(auto) result = std::invoke(andTap, with_qualification::cast(input), next);
     STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
     CHECK(42 == result);
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "gimo::and_inspect creates an appropriate pipeline.",
+    "gimo::and_tap creates an appropriate pipeline.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -329,9 +329,9 @@ TEMPLATE_LIST_TEST_CASE(
     auto action = [&](int const value) { inner(value); };
     using DummyAction = decltype(action);
 
-    decltype(auto) pipeline = and_inspect(with_qualification::cast(action));
-    STATIC_CHECK(std::same_as<Pipeline<detail::and_inspect_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_inspect_t<DummyAction>>);
+    decltype(auto) pipeline = and_tap(with_qualification::cast(action));
+    STATIC_CHECK(std::same_as<Pipeline<detail::and_tap_t<DummyAction>>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<Nullable, detail::and_tap_t<DummyAction>>);
     STATIC_CHECK(gimo::processable_by<Nullable, decltype(pipeline)>);
 
     SECTION("When input has a value, the action is invoked.")

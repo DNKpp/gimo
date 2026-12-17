@@ -4,17 +4,18 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo.hpp"
-#include "gimo_ext/StdOptional.hpp"
+#include "gimo_ext/StdUniquePtr.hpp"
 
 /*
 <begin-expected-compile-error>
-The and_inspect algorithm requires an action invocable with the nullable's value, as read from a const lvalue\.
+The and_tap algorithm requires a forwardable nullable\.
 <end-expected-compile-error>
 */
 
 void check()
 {
+    std::unique_ptr ptr = std::make_unique<int>(42);
     std::ignore = gimo::apply(
-        std::optional{1337},
-        gimo::and_inspect([] {}));
+        ptr,
+        gimo::and_tap([](int const) {}));
 }

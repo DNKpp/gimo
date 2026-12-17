@@ -9,7 +9,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_inspect algorithm requires a nullable whose value is readable from a const lvalue\.
+The and_tap algorithm requires a nullable whose value is readable from a const lvalue\.
 <end-expected-compile-error>
 */
 
@@ -33,5 +33,5 @@ void check()
 {
     std::ignore = gimo::apply(
         Nullable{},
-        gimo::and_inspect([](int const) {}));
+        gimo::and_tap([](int const) {}));
 }

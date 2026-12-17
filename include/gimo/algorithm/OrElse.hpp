@@ -57,7 +57,7 @@ namespace gimo::detail::or_else
                 {
                     static_assert(
                         always_false_v<Nullable>,
-                        "The or_else algorithm requires an action returning a nullable. Use or_inspect for side effects.");
+                        "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
                 }
                 else if constexpr (!nullable<Result>)
                 {
@@ -200,7 +200,7 @@ namespace gimo
      * (e.g., `std::optional<int>` may be recovered by `std::shared_ptr<int>`, but not by `std::optional<long>`).
      *
      * The resulting type is the `action`'s return-type.
-     * For side effects only (e.g., logging or throwing), use `or_inspect` instead.
+     * For side effects only (e.g., logging or throwing), use `or_tap` instead.
      *
      * In the first case, the input itself is propagated on the value path.
      * As the result is returned by value, the input must then be forwardable,
@@ -221,7 +221,7 @@ namespace gimo
      * \endcode
      * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
-     * \see gimo::or_inspect
+     * \see gimo::or_tap
      */
     template <typename Action>
     [[nodiscard]]

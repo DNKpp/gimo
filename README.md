@@ -53,12 +53,12 @@ Therefore, gimo provides the following algorithms for all *nullable* types out o
 
 - `gimo::and_then`
 - `gimo::or_else`
-- `gimo::or_inspect`
+- `gimo::or_tap`
 - `gimo::transform`
 - `gimo::value_or`
 - `gimo::value_or_else`
 - `gimo::and_forward`
-- `gimo::and_inspect`
+- `gimo::and_tap`
 
 Additionally, for *expected-like* types, *gimo* offers `gimo::transform_error`.
 

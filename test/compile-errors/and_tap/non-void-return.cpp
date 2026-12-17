@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_inspect algorithm requires an action returning void\. Use or_else for recovery\.
+The and_tap algorithm requires an action returning void\. Use transform or and_then for transformation\.
 <end-expected-compile-error>
 */
 
@@ -16,5 +16,5 @@ void check()
 {
     std::ignore = gimo::apply(
         std::optional{1337},
-        gimo::or_inspect([] { return std::optional{42}; }));
+        gimo::and_tap([](int const v) { return v; }));
 }

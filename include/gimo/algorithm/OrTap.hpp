@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef GIMO_ALGORITHM_OR_INSPECT_HPP
-#define GIMO_ALGORITHM_OR_INSPECT_HPP
+#ifndef GIMO_ALGORITHM_OR_TAP_HPP
+#define GIMO_ALGORITHM_OR_TAP_HPP
 
 #pragma once
 
@@ -19,7 +19,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace gimo::detail::or_inspect
+namespace gimo::detail::or_tap
 {
     template <typename Expected>
     using inspected_error_t = error_result_t<std::remove_cvref_t<Expected> const&>;
@@ -46,33 +46,33 @@ namespace gimo::detail::or_inspect
         {
             if constexpr (!expected_like<std::remove_cvref_t<Nullable> const&>)
             {
-                static_assert(always_false_v<Nullable>, "The or_inspect algorithm requires an expected-like whose error is readable from a const lvalue.");
+                static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an expected-like whose error is readable from a const lvalue.");
             }
             else if constexpr (!std::invocable<Action, inspected_error_t<Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,
-                    "The or_inspect algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
+                    "The or_tap algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
             }
             else
             {
                 static_assert(
                     std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
-                    "The or_inspect algorithm requires an action returning void. Use or_else for recovery.");
+                    "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
             }
         }
         else if constexpr (!std::invocable<Action>)
         {
-            static_assert(always_false_v<Nullable>, "The or_inspect algorithm requires an action invocable without any arguments.");
+            static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an action invocable without any arguments.");
         }
         else
         {
             static_assert(
                 std::is_void_v<std::invoke_result_t<Action>>,
-                "The or_inspect algorithm requires an action returning void. Use or_else for recovery.");
+                "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
         }
 
-        static_assert(forwardable<Nullable>, "The or_inspect algorithm requires a forwardable nullable.");
+        static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
 
         return make_dummy<std::remove_cvref_t<Nullable>>();
     }
@@ -121,7 +121,7 @@ namespace gimo::detail::or_inspect
 #if GIMO_DETAIL_HAS_EXCEPTIONS
         try
         {
-            or_inspect::invoke<Nullable>(std::forward<Action>(action), opt);
+            or_tap::invoke<Nullable>(std::forward<Action>(action), opt);
             return std::forward<Nullable>(opt);
         }
         catch (...)
@@ -129,7 +129,7 @@ namespace gimo::detail::or_inspect
             throw;
         }
 #else
-        or_inspect::invoke<Nullable>(std::forward<Action>(action), opt);
+        or_tap::invoke<Nullable>(std::forward<Action>(action), opt);
         return std::forward<Nullable>(opt);
 #endif
     }
@@ -139,14 +139,14 @@ namespace gimo::detail::or_inspect
     constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
     {
         return std::forward<Next>(next).on_null(
-            or_inspect::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
+            or_tap::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
             std::forward<Steps>(steps)...);
     }
 
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = or_inspect::is_applicable_v<Nullable, Action>;
+        static constexpr bool is_applicable_on = or_tap::is_applicable_v<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -156,14 +156,14 @@ namespace gimo::detail::or_inspect
 
             if constexpr (is_applicable_on<Nullable, Action>)
             {
-                return or_inspect::on_value(
+                return or_tap::on_value(
                     std::forward<Action>(action),
                     std::forward<Nullable>(opt),
                     std::forward<Steps>(steps)...);
             }
             else
             {
-                return or_inspect::print_diagnostics<Nullable, Action>();
+                return or_tap::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -175,14 +175,14 @@ namespace gimo::detail::or_inspect
 
             if constexpr (is_applicable_on<Nullable, Action>)
             {
-                return or_inspect::on_null(
+                return or_tap::on_null(
                     std::forward<Action>(action),
                     std::forward<Nullable>(opt),
                     std::forward<Steps>(steps)...);
             }
             else
             {
-                return or_inspect::print_diagnostics<Nullable, Action>();
+                return or_tap::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -193,7 +193,7 @@ namespace gimo
     namespace detail
     {
         template <typename Action>
-        using or_inspect_t = BasicAlgorithm<or_inspect::traits, std::remove_cvref_t<Action>>;
+        using or_tap_t = BasicAlgorithm<or_tap::traits, std::remove_cvref_t<Action>>;
     }
 
     /**
@@ -201,7 +201,7 @@ namespace gimo
      * \ingroup ALGORITHM
      * \tparam Action The action type.
      * \param action An operation returning `void`; nullary for plain nullables, unary for expected-likes.
-     * \return A Pipeline step containing the `or_inspect` algorithm.
+     * \return A Pipeline step containing the `or_tap` algorithm.
      * \details
      * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` and then propagates the input as-is (i.e., it keeps its null-state or error).
@@ -214,25 +214,25 @@ namespace gimo
      * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
      * but neither `E&` nor `E&&`.
      *
-     * `or_inspect` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
+     * `or_tap` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      *
      * \code{.cpp}
      * std::optional<int> const result = gimo::apply(
      *     std::optional<int>{},
-     *     gimo::or_inspect([] { std::cerr << "No value.\n"; }));
+     *     gimo::or_tap([] { std::cerr << "No value.\n"; }));
      *
      * std::expected<int, std::string> const other = gimo::apply(
      *     std::expected<int, std::string>{std::unexpect, "An error."},
-     *     gimo::or_inspect([](std::string const& error) { std::cerr << error << "\n"; }));
+     *     gimo::or_tap([](std::string const& error) { std::cerr << error << "\n"; }));
      * \endcode
      * \see gimo::or_else
      */
     template <typename Action>
     [[nodiscard]]
-    constexpr auto or_inspect(Action&& action)
+    constexpr auto or_tap(Action&& action)
     {
-        using Algorithm = detail::or_inspect_t<Action>;
+        using Algorithm = detail::or_tap_t<Action>;
 
         return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
     }
