@@ -9,6 +9,7 @@ add_executable(${TARGET_NAME}
     "Common.cpp"
     "Integration.cpp"
     "Pipeline.cpp"
+    "UnreachableCode.cpp"
 )
 add_subdirectory(algorithm)
 add_subdirectory(config)

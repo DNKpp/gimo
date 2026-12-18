@@ -69,25 +69,14 @@ namespace gimo::detail::or_tap
             std::forward<Steps>(steps)...);
     }
 
+    GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
+
     template <typename Action, nullable Nullable>
     [[nodiscard]]
     constexpr Nullable&& on_null(Action&& action, Nullable&& opt)
     {
-        // msvc release builds issues `C4702: unreachable code` false-positive warnings, if an action always throws.
-#if GIMO_DETAIL_HAS_EXCEPTIONS
-        try
-        {
-            std::invoke(std::forward<Action>(action));
-            return std::forward<Nullable>(opt);
-        }
-        catch (...)
-        {
-            throw;
-        }
-#else
         std::invoke(std::forward<Action>(action));
         return std::forward<Nullable>(opt);
-#endif
     }
 
     template <typename Action, nullable Nullable, typename Next, typename... Steps>
@@ -98,6 +87,8 @@ namespace gimo::detail::or_tap
             or_tap::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
             std::forward<Steps>(steps)...);
     }
+
+    GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
     struct traits
     {
@@ -127,6 +118,8 @@ namespace gimo::detail::or_tap
             }
         }
 
+        GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
+
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
         static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
@@ -145,6 +138,8 @@ namespace gimo::detail::or_tap
                 return or_tap::print_diagnostics<Nullable, Action>();
             }
         }
+
+        GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
     };
 }
 
