@@ -1,17 +1,23 @@
 <map id="gimo::BasicAlgorithm&lt; Traits, Action &gt;" name="gimo::BasicAlgorithm&lt; Traits, Action &gt;">
-<area shape="rect" id="Node000001" title="The basic building block for every monadic operation." alt="" coords="5,297,149,338"/>
-<area shape="rect" id="Node000002" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="369,45,515,116"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,282,91,240,108,192,134,146,151,125,171,107,218,83,269,70,321,66,368,67,368,73,321,71,270,76,220,88,174,112,155,129,138,149,113,195,96,242,86,283"/>
-<area shape="rect" id="Node000003" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="348,147,536,203"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="97,283,128,244,149,225,171,210,214,192,259,180,347,170,348,175,260,185,216,197,174,215,152,229,132,247,101,286"/>
-<area shape="rect" id="Node000004" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="348,242,536,298"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="164,298,172,296,348,275,348,280,173,302,165,303"/>
-<area shape="rect" id="Node000005" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="369,329,515,400"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="127,343,173,360,223,368,275,372,368,370,369,375,274,377,223,374,172,365,125,348"/>
-<area shape="rect" id="Node000006" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="338,431,546,487"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="96,351,127,400,148,423,174,442,213,458,254,467,296,471,337,470,337,476,296,476,253,472,211,463,171,446,145,427,123,403,91,353"/>
-<area shape="rect" id="Node000007" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="338,526,546,582"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="84,353,93,398,109,450,135,501,153,522,174,540,212,560,253,570,296,573,337,572,338,577,296,579,252,575,210,565,171,545,149,526,131,504,104,452,88,400,79,354"/>
-<area shape="rect" id="Node000008" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="788,511,974,597"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="562,551,787,551,787,556,562,556"/>
+<area shape="rect" id="Node000001" title="The basic building block for every monadic operation." alt="" coords="5,427,149,467"/>
+<area shape="rect" id="Node000002" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="410,53,556,124"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,411,93,338,113,249,139,168,154,136,171,116,197,97,227,84,289,69,352,67,409,71,409,77,352,72,290,75,228,89,200,102,174,119,158,139,144,170,118,250,99,339,86,412"/>
+<area shape="rect" id="Node000003" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="389,155,576,211"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="79,410,87,363,103,308,130,254,149,230,171,210,209,194,263,185,388,179,389,184,264,190,210,200,174,214,153,234,135,257,108,310,92,365,84,411"/>
+<area shape="rect" id="Node000004" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="389,250,576,305"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="89,411,120,354,143,327,171,305,210,291,265,282,388,275,389,280,265,288,211,296,174,309,147,331,125,357,94,413"/>
+<area shape="rect" id="Node000005" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="389,342,576,397"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="127,417,172,399,227,386,284,377,388,368,389,373,284,382,228,391,173,404,129,422"/>
+<area shape="rect" id="Node000006" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="389,422,576,477"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="164,445,389,446,389,452,164,450"/>
+<area shape="rect" id="Node000007" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="379,514,587,569"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="112,475,141,497,174,515,224,530,277,539,378,545,378,550,277,544,223,535,172,520,138,502,108,480"/>
+<area shape="rect" id="Node000008" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="410,601,556,672"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="90,481,101,514,119,551,143,586,174,614,202,628,231,639,293,650,354,652,409,647,410,652,354,657,292,656,229,644,199,633,171,618,139,590,114,554,96,516,85,483"/>
+<area shape="rect" id="Node000009" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="379,703,587,759"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="81,483,86,538,100,604,112,638,128,670,149,698,174,722,208,734,259,740,318,741,378,738,378,743,318,746,258,746,207,740,171,726,145,702,123,672,107,640,95,606,81,539,76,483"/>
+<area shape="rect" id="Node000010" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="379,798,587,853"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="85,482,96,563,114,663,141,755,157,789,174,811,196,826,220,837,272,850,326,852,378,848,378,853,326,858,272,855,219,842,194,831,171,815,152,792,136,757,109,664,91,564,80,483"/>
+<area shape="rect" id="Node000011" href="$d5/dfb/classgimo_1_1_basic_algorithm.html" title=" " alt="" coords="829,783,1015,868"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="603,823,828,823,828,828,603,828"/>
 </map>

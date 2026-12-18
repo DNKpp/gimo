@@ -19,8 +19,11 @@ var group___a_l_g_o_r_i_t_h_m =
       [ "operator()", "d5/dfb/classgimo_1_1_basic_algorithm.html#acba621a3e600c3673440f3eff1899bb1", null ]
     ] ],
     [ "gimo::and_forward", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaa1997f52559a662c3b45741bf6044184", null ],
+    [ "gimo::and_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97", null ],
     [ "gimo::and_then", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2", null ],
     [ "gimo::or_else", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae", null ],
+    [ "gimo::or_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846", null ],
+    [ "gimo::or_tap_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c", null ],
     [ "gimo::transform", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef", null ],
     [ "gimo::transform_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga566cac50b24d7c16fe867a7f1ce6ffcc", null ],
     [ "gimo::value_or", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga7e0acef4717e898b796b37320bf4ac81", null ],

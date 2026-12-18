@@ -8,6 +8,10 @@ var searchData=
   ['operator_7c_5',['operator|',['../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7',1,'gimo::Pipeline::operator|(Pipeline const &amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)'],['../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad',1,'gimo::Pipeline::operator|(Pipeline &amp;&amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)']]],
   ['optional_20extensions_6',['Optional Extensions',['../index.html#autotoc_md8',1,'']]],
   ['or_5felse_7',['or_else',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae',1,'gimo']]],
-  ['orelse_2ehpp_8',['OrElse.hpp',['../d4/d96/_or_else_8hpp.html',1,'']]],
-  ['origin_9',['origin',['../dd/d68/_c_make_lists_8txt.html#a4421eb9d096b69b442520fd7e3857268',1,'CMakeLists.txt']]]
+  ['or_5ftap_8',['or_tap',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846',1,'gimo']]],
+  ['or_5ftap_5ferror_9',['or_tap_error',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c',1,'gimo']]],
+  ['orelse_2ehpp_10',['OrElse.hpp',['../d4/d96/_or_else_8hpp.html',1,'']]],
+  ['origin_11',['origin',['../dd/d68/_c_make_lists_8txt.html#a4421eb9d096b69b442520fd7e3857268',1,'CMakeLists.txt']]],
+  ['ortap_2ehpp_12',['OrTap.hpp',['../d3/dac/_or_tap_8hpp.html',1,'']]],
+  ['ortaperror_2ehpp_13',['OrTapError.hpp',['../dd/db6/_or_tap_error_8hpp.html',1,'']]]
 ];
