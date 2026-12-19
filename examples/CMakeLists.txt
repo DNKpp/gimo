@@ -6,6 +6,7 @@
 set(TARGET_NAME gimo-examples)
 
 add_executable(${TARGET_NAME}
+    "AndMap.cpp"
     "AndTap.cpp"
     "OrTap.cpp"
 )
@@ -16,6 +17,7 @@ if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     target_sources(${TARGET_NAME} PRIVATE
         "OrElse.cpp"
         "OrElseError.cpp"
+        "OrMapError.cpp"
         "OrTapError.cpp"
     )
 endif ()

@@ -178,6 +178,10 @@ namespace gimo
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * while the decayed return-type will become the value-type of the resulting nullable.
+     * \snippet AndMap.cpp map value
+     *
+     * Multiple steps can be chained; the null-check is then performed only once.
+     * \snippet AndMap.cpp chain maps
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).

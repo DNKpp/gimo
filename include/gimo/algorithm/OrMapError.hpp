@@ -160,6 +160,7 @@ namespace gimo
      * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input `expected_like`.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * while the decayed return-type will become the error-type of the resulting nullable.
+     * \snippet OrMapError.cpp map error
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
      * \note This algorithm is known as `transform_error` in the C++ standard library (e.g., `std::expected::transform_error`).
