@@ -456,3 +456,49 @@ TEMPLATE_TEST_CASE_SIG(
     STATIC_CHECK_FALSE(gimo::constructible_from_null<T&&>);
     STATIC_CHECK_FALSE(gimo::constructible_from_null<T const&&>);
 }
+
+TEST_CASE(
+    "detail::value_propagatable_from determines whether the value-state can be propagated as the given result-type.",
+    "[common]")
+{
+    using gimo::detail::value_propagatable_from;
+    using gimo::testing::ExpectedFake;
+    using gimo::testing::NullableFake;
+
+    SECTION("The same type is accepted, if it's constructible from the input.")
+    {
+        using T = NullableFake<std::unique_ptr<int>>;
+
+        STATIC_CHECK(value_propagatable_from<T, T>);
+        STATIC_CHECK(value_propagatable_from<T, T&&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<T, T&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<T, T const&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<T, T const&&>);
+    }
+
+    SECTION("The same type is accepted, if it's only constructible from the value.")
+    {
+        using T = ExpectedFake<int, std::unique_ptr<int>>;
+
+        STATIC_CHECK(value_propagatable_from<T, T&>);
+        STATIC_CHECK(value_propagatable_from<T, T const&>);
+        STATIC_CHECK(value_propagatable_from<T, T&&>);
+        STATIC_CHECK(value_propagatable_from<T, T const&&>);
+    }
+
+    SECTION("Different nullables are accepted, if they have the same value-type.")
+    {
+        STATIC_CHECK(value_propagatable_from<ExpectedFake<int>, NullableFake<int> const&>);
+        STATIC_CHECK(value_propagatable_from<NullableFake<int>, ExpectedFake<int> const&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<long>, NullableFake<int> const&>);
+    }
+
+    SECTION("Qualified types and non-nullables are rejected.")
+    {
+        STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<int> const, NullableFake<int>&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<int>&, NullableFake<int>&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<int, NullableFake<int>&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<void, NullableFake<int>&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<int, int>);
+    }
+}
