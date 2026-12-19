@@ -82,60 +82,47 @@ TEMPLATE_LIST_TEST_CASE(
     CHECK(42 == result.error());
 }
 
-namespace
-{
-    // This is required to please clang with a version <= 18
-    template <typename Value>
-    using ExpectedFakeStr = testing::ExpectedFake<Value, std::string>;
-}
-
 TEMPLATE_LIST_TEST_CASE(
     "or_map_error algorithm forwards additional steps as-is.",
     "[algorith]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
     using testing::ExpectedFake;
-    using AlgorithmTraits = testing::BasicAlgorithmMockTraits<ExpectedFakeStr>;
 
     auto const step0 = detail::or_map_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
-    using StepMock = BasicAlgorithm<AlgorithmTraits, std::identity>;
-    using StepRef = with_qualification::template type<StepMock>;
-    using ActionRef = with_qualification::template type<std::identity>;
-    StepMock step1{};
-    StepMock step2{};
+    using RestRef = with_qualification::template type<testing::RemainingSteps>;
+    testing::StepMock<int, ExpectedFake<float>, RestRef> next{};
+    testing::RemainingSteps rest{};
 
     SECTION("When input contains a value.")
     {
-        auto& on_value = AlgorithmTraits::on_value_<ActionRef, ExpectedFake<float>&&, StepRef>;
-        SCOPED_EXP on_value.expect_call(_, ExpectedFake{4.2f}, matches::instance(step2))
-            and finally::returns(1337.f);
+        SCOPED_EXP with_qualification::cast(next.on_value_).expect_call(matches::type<ExpectedFake<float>&&>, matches::instance(rest))
+            and expect::arg<0>(matches::eq(ExpectedFake{4.2f}))
+            and finally::returns(1337);
 
         decltype(auto) result = std::invoke(
             step0,
             ExpectedFake{4.2f},
-            with_qualification::cast(step1),
-            with_qualification::cast(step2));
-        STATIC_CHECK(std::same_as<ExpectedFake<float>, decltype(result)>);
-        CHECK(1337.f == *result);
+            with_qualification::cast(next),
+            with_qualification::cast(rest));
+        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
+        CHECK(1337 == result);
     }
 
     SECTION("When input holds an error.")
     {
-        auto& on_null = AlgorithmTraits::on_null_<ActionRef, ExpectedFake<float>&&, StepRef>;
-        SCOPED_EXP on_null.expect_call(_, ExpectedFake<float>::from_error("An error"), matches::instance(step2))
-            and finally::returns_arg<1u>();
+        SCOPED_EXP with_qualification::cast(next.on_null_).expect_call(matches::type<ExpectedFake<float>&&>, matches::instance(rest))
+            and expect::arg<0>(matches::eq(ExpectedFake<float>::from_error("An error")))
+            and finally::returns(1337);
 
         decltype(auto) result = std::invoke(
             step0,
             ExpectedFake<float>::from_error("An"),
-            with_qualification::cast(step1),
-            with_qualification::cast(step2));
-        STATIC_REQUIRE(std::same_as<ExpectedFake<float>, decltype(result)>);
-        CHECK_THAT(
-            result.error(),
-            Catch::Matchers::Equals("An error"));
+            with_qualification::cast(next),
+            with_qualification::cast(rest));
+        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
+        CHECK(1337 == result);
     }
 }
 
@@ -144,23 +131,22 @@ TEMPLATE_LIST_TEST_CASE(
     "[algorithm]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
     using Input = testing::ExpectedFake<int>;
     using InputRef = with_qualification::template type<Input>;
 
     auto const step0 = detail::or_map_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
-    using StepMock = testing::AlgorithmMock<std::identity>;
-    StepMock step1{};
+    testing::StepMock<int, Input> next{};
+    testing::RemainingSteps rest{};
 
     Input input{42};
 
-    auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef>;
-    SCOPED_EXP on_value.expect_call(_, matches::instance(input))
+    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
+        and expect::arg<0>(matches::instance(input))
         and finally::returns(1337);
 
-    decltype(auto) result = std::invoke(step0, with_qualification::cast(input), step1);
-    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+    decltype(auto) result = std::invoke(step0, with_qualification::cast(input), next, rest);
+    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
     CHECK(1337 == result);
 }
 

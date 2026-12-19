@@ -30,14 +30,6 @@ namespace
      */
     template <typename Qualification>
     constexpr int expected_moves_v = std::same_as<Qualification, testing::as_rvalue_ref> ? 1 : 0;
-
-    // The default AlgorithmMock yields `std::optional<value-type>`, which would introduce untracked moves of
-    // `testing::Tracked` values. Thus, this step-mock always yields a `std::optional<int>`.
-    template <typename>
-    using IntOptional = std::optional<int>;
-
-    using UntrackedStepTraits = testing::BasicAlgorithmMockTraits<IntOptional>;
-    using UntrackedStepMock = BasicAlgorithm<UntrackedStepTraits, std::identity>;
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -215,27 +207,25 @@ TEMPLATE_LIST_TEST_CASE(
     "[algorithm]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
     using InputRef = with_qualification::template type<Expected>;
 
     mimicpp::Mock<void(std::string const&) const> const action{};
     auto const step0 = detail::or_tap_error_t<decltype(std::cref(action))>{std::cref(action)};
 
-    using StepMock = testing::AlgorithmMock<std::identity>;
-    StepMock step1{};
-    StepMock step2{};
+    testing::StepMock<int, Expected> next{};
+    testing::RemainingSteps rest{};
 
     SECTION("When input holds a value.")
     {
         Expected expected{42};
 
-        auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef, StepMock&>;
-        SCOPED_EXP on_value.expect_call(_, matches::instance(expected), matches::instance(step2))
+        SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(expected))
             and finally::returns(1337);
 
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), step1, step2);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), next, rest);
+        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
         CHECK(1337 == result);
     }
 
@@ -245,12 +235,12 @@ TEMPLATE_LIST_TEST_CASE(
 
         SCOPED_EXP action.expect_call("An error.");
 
-        auto& on_null = testing::AlgorithmMockTraits::on_null_<std::identity&, InputRef, StepMock&>;
-        SCOPED_EXP on_null.expect_call(_, matches::instance(expected), matches::instance(step2))
+        SCOPED_EXP next.on_null_.expect_call(matches::type<InputRef>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(expected))
             and finally::returns(1337);
 
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), step1, step2);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), next, rest);
+        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
         CHECK(1337 == result);
     }
 }
@@ -280,24 +270,24 @@ TEMPLATE_LIST_TEST_CASE(
     "[algorithm][move]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
     using Input = testing::ExpectedFake<testing::Tracked>;
     using InputRef = with_qualification::template type<Input>;
 
     auto const orTapError = detail::or_tap_error_t<decltype([](std::string const&) {})>{};
-    UntrackedStepMock next{};
+    testing::StepMock<int, Input> next{};
+    testing::RemainingSteps rest{};
 
     Input input{1337};
     SCOPED_EXP (*input).expect_relocate()
         and expect::never();
 
-    auto& on_value = UntrackedStepTraits::on_value_<std::identity&, InputRef>;
-    SCOPED_EXP on_value.expect_call(_, matches::instance(input))
+    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
+        and expect::arg<0>(matches::instance(input))
         and finally::returns(42);
 
-    decltype(auto) result = std::invoke(orTapError, with_qualification::cast(input), next);
-    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+    decltype(auto) result = std::invoke(orTapError, with_qualification::cast(input), next, rest);
+    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
     CHECK(42 == result);
 }
 

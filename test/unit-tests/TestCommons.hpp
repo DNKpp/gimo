@@ -154,6 +154,50 @@ namespace gimo::testing
     template <typename Action>
     using AlgorithmMock = BasicAlgorithm<AlgorithmMockTraits, Action>;
 
+    /**
+     * \brief Stands in for all steps after the next one, as these are only passed on.
+     */
+    struct RemainingSteps
+    {
+    };
+
+#define GIMO_TESTING_STEP_OVERLOADS(nullable_type)              \
+    ADD_OVERLOAD(Result, (nullable_type, Steps&&), &),          \
+        ADD_OVERLOAD(Result, (nullable_type, Steps&&), const&), \
+        ADD_OVERLOAD(Result, (nullable_type, Steps&&), &&),     \
+        ADD_OVERLOAD(Result, (nullable_type, Steps&&), const&&)
+
+#define GIMO_TESTING_MAKE_STEP_MOCK(target_name, fn_name) \
+    MAKE_OVERLOADED_FACADE_EXT(                   \
+        ::mimicpp::facade::mock_as_member,                \
+        target_name,                                      \
+        fn_name,                                          \
+        ,                                                 \
+        GIMO_TESTING_STEP_OVERLOADS(Nullable&),           \
+        GIMO_TESTING_STEP_OVERLOADS(Nullable const&),     \
+        GIMO_TESTING_STEP_OVERLOADS(Nullable&&),          \
+        GIMO_TESTING_STEP_OVERLOADS(Nullable const&&))
+
+    /**
+     * \brief Mocks a whole pipeline step, independent of `BasicAlgorithm`.
+     * \tparam Result The result-type of the step.
+     * \tparam Nullable The (unqualified) nullable type, which is passed on by the previous step.
+     * \tparam Steps The type of the remaining steps, including its value-category.
+     * \details Each entry point has its own mock, so it can be verified whether the previous step
+     * passes on a known (`on_value_`, `on_null_`) or an unknown state (`on_unknown_`).
+     */
+    template <typename Result, nullable Nullable, typename Steps = RemainingSteps&>
+    class StepMock
+    {
+    public:
+        GIMO_TESTING_MAKE_STEP_MOCK(on_value_, on_value);
+        GIMO_TESTING_MAKE_STEP_MOCK(on_null_, on_null);
+        GIMO_TESTING_MAKE_STEP_MOCK(on_unknown_, operator());
+    };
+
+#undef GIMO_TESTING_MAKE_STEP_MOCK
+#undef GIMO_TESTING_STEP_OVERLOADS
+
     template <typename Value>
     class NullableFake
     {

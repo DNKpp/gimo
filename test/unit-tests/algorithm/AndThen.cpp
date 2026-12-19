@@ -84,43 +84,40 @@ TEMPLATE_LIST_TEST_CASE(
     "[algorith]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
 
     auto const step0 = detail::and_then_t<decltype([](int const v) { return std::optional{v + 1}; })>{};
-    using StepMock = testing::AlgorithmMock<std::identity>;
-    using StepRef = with_qualification::template type<StepMock>;
-    using ActionRef = with_qualification::template type<std::identity>;
-    StepMock step1{};
-    StepMock step2{};
+    using RestRef = with_qualification::template type<testing::RemainingSteps>;
+    testing::StepMock<int, std::optional<int>, RestRef> next{};
+    testing::RemainingSteps rest{};
 
     SECTION("When input has a value.")
     {
-        auto& on_value = testing::AlgorithmMockTraits::on_value_<ActionRef, std::optional<int>&&, StepRef>;
-        SCOPED_EXP on_value.expect_call(_, 43, matches::instance(step2))
+        SCOPED_EXP with_qualification::cast(next.on_unknown_).expect_call(matches::type<std::optional<int>&&>, matches::instance(rest))
+            and expect::arg<0>(matches::eq(std::optional{43}))
             and finally::returns(1337);
 
         decltype(auto) result = std::invoke(
             step0,
             std::optional{42},
-            with_qualification::cast(step1),
-            with_qualification::cast(step2));
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+            with_qualification::cast(next),
+            with_qualification::cast(rest));
+        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
         CHECK(1337 == result);
     }
 
     SECTION("When input is empty.")
     {
-        auto& on_null = testing::AlgorithmMockTraits::on_null_<ActionRef, std::optional<int>&&, StepRef>;
-        SCOPED_EXP on_null.expect_call(_, std::nullopt, matches::instance(step2))
+        SCOPED_EXP with_qualification::cast(next.on_null_).expect_call(matches::type<std::optional<int>&&>, matches::instance(rest))
+            and expect::arg<0>(matches::eq(std::nullopt))
             and finally::returns(1337);
 
         decltype(auto) result = std::invoke(
             step0,
             std::optional<int>{},
-            with_qualification::cast(step1),
-            with_qualification::cast(step2));
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+            with_qualification::cast(next),
+            with_qualification::cast(rest));
+        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
         CHECK(1337 == result);
     }
 }

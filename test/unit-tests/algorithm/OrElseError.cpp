@@ -256,48 +256,43 @@ TEMPLATE_LIST_TEST_CASE(
     "[algorithm]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
     using InputRef = with_qualification::template type<Expected>;
 
     auto const step0 = detail::or_else_error_t<decltype([](std::string const&) { return Expected{43}; })>{};
-    using StepMock = testing::AlgorithmMock<std::identity>;
-    StepMock step1{};
-    StepMock step2{};
+    testing::StepMock<int, Expected> next{};
+    testing::RemainingSteps rest{};
 
     Expected expected{42};
 
-    auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef, StepMock&>;
-    SCOPED_EXP on_value.expect_call(_, matches::instance(expected), matches::instance(step2))
+    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
+        and expect::arg<0>(matches::instance(expected))
         and finally::returns(1337);
 
-    decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), step1, step2);
-    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+    decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), next, rest);
+    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
     CHECK(1337 == result);
 }
 
 TEST_CASE(
-    "or_else_error algorithm forwards the action's result to the next step, depending on its state.",
+    "or_else_error algorithm forwards the action's result with an unknown state to the next step.",
     "[algorithm]")
 {
-    using matches::_;
-
     mimicpp::Mock<Expected(std::string const&) const> const action{};
     detail::or_else_error_t<decltype(std::cref(action))> const step0{std::cref(action)};
-    using StepMock = testing::AlgorithmMock<std::identity>;
-    StepMock step1{};
-    StepMock step2{};
+    testing::StepMock<int, Expected> next{};
+    testing::RemainingSteps rest{};
 
     SECTION("When the action recovers with a value.")
     {
         SCOPED_EXP action.expect_call("An error.")
             and finally::returns(Expected{43});
 
-        auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, Expected&&, StepMock&>;
-        SCOPED_EXP on_value.expect_call(_, Expected{43}, matches::instance(step2))
+        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Expected&&>, matches::instance(rest))
+            and expect::arg<0>(matches::eq(Expected{43}))
             and finally::returns(1337);
 
-        CHECK(1337 == std::invoke(step0, Expected::from_error("An error."), step1, step2));
+        CHECK(1337 == std::invoke(step0, Expected::from_error("An error."), next, rest));
     }
 
     SECTION("When the action yields another error.")
@@ -305,11 +300,11 @@ TEST_CASE(
         SCOPED_EXP action.expect_call("An error.")
             and finally::returns(Expected::from_error("Another error."));
 
-        auto& on_null = testing::AlgorithmMockTraits::on_null_<std::identity&, Expected&&, StepMock&>;
-        SCOPED_EXP on_null.expect_call(_, Expected::from_error("Another error."), matches::instance(step2))
+        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Expected&&>, matches::instance(rest))
+            and expect::arg<0>(matches::eq(Expected::from_error("Another error.")))
             and finally::returns(1337);
 
-        CHECK(1337 == std::invoke(step0, Expected::from_error("An error."), step1, step2));
+        CHECK(1337 == std::invoke(step0, Expected::from_error("An error."), next, rest));
     }
 }
 
