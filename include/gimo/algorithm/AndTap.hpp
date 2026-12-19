@@ -162,13 +162,12 @@ namespace gimo
      * E.g., for `std::optional<T>` the `action` receives a `T const&`, thus it may accept `T const&` or `T` by value,
      * but neither `T&` nor `T&&`.
      *
-     * `and_tap` is meant for side effects only (e.g., logging), not for transformation;
-     * use `transform` or `and_then` for that.
+     * `and_tap` is meant for side effects only (e.g., logging).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     *
+     * \note For transformation, use `transform` or `and_then` instead. To consume the value, use `and_forward`.
+     * To observe the null/error case, use `or_tap`.
+     * \details
      * \snippet AndTap.cpp observe value
-     * \see gimo::and_forward
-     * \see gimo::or_tap
      */
     template <typename Action>
     [[nodiscard]]

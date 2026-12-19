@@ -122,7 +122,7 @@ namespace gimo
      * Requires that the Nullable type can be compared to the Null type defined in its traits.
      * \note This does intentionally not require the Nullable to be constructible or assignable from its Null type,
      * as not every nullable has a meaningful *empty* state (e.g. `expected_like` types always require an error).
-     * \see constructible_from_null
+     * That is covered by `gimo::constructible_from_null`.
      */
     template <typename Null, typename Nullable>
     concept null_for = detail::weakly_equality_comparable_with<Null, Nullable>;

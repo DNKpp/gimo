@@ -163,14 +163,13 @@ namespace gimo
      *
      * The `action` is always invoked without any arguments, independent of the actual nullable type.
      * Hence, `or_tap` is applicable on any nullable, including `expected_like` types, whose error is simply not queried.
-     * Use `or_tap_error` to receive the error of an expected-like.
-     *
-     * `or_tap` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
+     * \note Use `or_tap_error` to receive the error of an expected-like.
+     * \details
+     * `or_tap` is meant for side effects only (e.g., logging or throwing).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     *
+     * \note For recovery, use `or_else` instead.
+     * \details
      * \snippet OrTap.cpp observe null
-     * \see gimo::or_tap_error
-     * \see gimo::or_else
      */
     template <typename Action>
     [[nodiscard]]

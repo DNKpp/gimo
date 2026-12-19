@@ -169,9 +169,9 @@ namespace gimo
      * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
      * - **On Error**: Invokes the `action` with the error and then propagates the input as-is (i.e., it keeps its error).
      *
-     * This algorithm is only applicable on `expected_like` inputs; use `or_tap` for plain nullables
+     * \note This algorithm is only applicable on `expected_like` inputs; use `or_tap` for plain nullables
      * or when the error is not of interest.
-     *
+     * \details
      * The error is always read from a const lvalue of the input (independent of the input's actual value-category),
      * so the input is never accessed via a mutable or rvalue path; hence, the error must be readable from a const lvalue.
      * The result of that access is passed to the `action` as-is, as the expected-like knows best, how its error shall be provided
@@ -179,12 +179,11 @@ namespace gimo
      * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
      * but neither `E&` nor `E&&`.
      *
-     * `or_tap_error` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else_error` for that.
+     * `or_tap_error` is meant for side effects only (e.g., logging or throwing).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     *
+     * \note For recovery, use `or_else_error` instead.
+     * \details
      * \snippet OrTapError.cpp observe error
-     * \see gimo::or_tap
-     * \see gimo::or_else_error
      */
     template <typename Action>
     [[nodiscard]]

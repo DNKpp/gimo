@@ -162,9 +162,8 @@ namespace gimo
      * while the decayed return-type will become the error-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
-     * \note The `expected_like` type must support error-type rebinding,
+     * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
      * and the rebound type must be constructible from the input's value (as the value state is propagated).
-     * \see gimo::traits::rebind_error
      */
     template <typename Action>
     [[nodiscard]]

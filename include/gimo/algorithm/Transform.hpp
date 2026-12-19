@@ -180,17 +180,13 @@ namespace gimo
      * while the decayed return-type will become the value-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
-     * \note The `nullable` type must support value-type rebinding.
-     * Additionally, to propagate the null-state, the rebound type must be constructible from null.
-     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error.
+     * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
+     * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
+     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
      *
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
      * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
-     * \see gimo::and_then
-     * \see gimo::traits::rebind_value
-     * \see gimo::constructible_from_null
-     * \see gimo::constructible_from_error
      */
     template <typename Action>
     [[nodiscard]]
