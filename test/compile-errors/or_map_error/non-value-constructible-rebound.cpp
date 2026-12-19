@@ -9,7 +9,7 @@
 
 /*
 <begin-expected-compile-error>
-The transform_error algorithm requires an expected-like whose rebound type is constructible from the input's value\.
+The or_map_error algorithm requires an expected-like whose rebound type is constructible from the input's value\.
 <end-expected-compile-error>
 */
 
@@ -80,5 +80,5 @@ void check()
 {
     std::ignore = gimo::apply(
         ErrorOnlyConstructible<int, int>{},
-        gimo::transform_error([](int const e) { return std::to_string(e); }));
+        gimo::or_map_error([](int const e) { return std::to_string(e); }));
 }

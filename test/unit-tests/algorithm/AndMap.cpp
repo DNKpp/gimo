@@ -1,9 +1,9 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/Transform.hpp"
+#include "gimo/algorithm/AndMap.hpp"
 #include "gimo_ext/StdOptional.hpp"
 
 #include "TestCommons.hpp"
@@ -11,20 +11,20 @@
 using namespace gimo;
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform algorithm invokes its action with the contained value, when there is any.",
+    "and_map algorithm invokes its action with the contained value, when there is any.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        int(float)&,
+        int(float) &,
         int(float) const&,
-        int(float)&&,
+        int(float) &&,
         int(float) const&&>
         action{};
 
-    using Algorithm = detail::transform_t<decltype(action)>;
+    using Algorithm = detail::and_map_t<decltype(action)>;
     STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the action is invoked.")
@@ -33,26 +33,26 @@ TEMPLATE_LIST_TEST_CASE(
             and finally::returns(42);
 
         constexpr std::optional opt{1337.f};
-        Algorithm transform{std::move(action)};
+        Algorithm andMap{std::move(action)};
 
-        decltype(auto) result = with_qualification::cast(transform)(opt);
+        decltype(auto) result = with_qualification::cast(andMap)(opt);
         STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
         CHECK(42 == result);
     }
 
     SECTION("When input is empty, action is not invoked.")
     {
-        Algorithm transform{std::move(action)};
+        Algorithm andMap{std::move(action)};
         constexpr std::optional<float> opt{};
 
-        decltype(auto) result = with_qualification::cast(transform)(opt);
+        decltype(auto) result = with_qualification::cast(andMap)(opt);
         STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
         CHECK(!result);
     }
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform algorithm accepts nullables with any cv-ref qualification.",
+    "and_map algorithm accepts nullables with any cv-ref qualification.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -63,7 +63,7 @@ TEMPLATE_LIST_TEST_CASE(
         int(float const&) const,
         int(float&&) const,
         int(float const&&) const> const action{};
-    using Algorithm = detail::transform_t<decltype(std::cref(action))>;
+    using Algorithm = detail::and_map_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const andThen{std::cref(action)};
@@ -79,14 +79,14 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform algorithm forwards additional steps as-is.",
+    "and_map algorithm forwards additional steps as-is.",
     "[algorith]",
     testing::with_qualification_list)
 {
     using matches::_;
     using with_qualification = TestType;
 
-    auto const step0 = detail::transform_t<decltype([](int const v) { return v + 1; })>{};
+    auto const step0 = detail::and_map_t<decltype([](int const v) { return v + 1; })>{};
     using StepMock = testing::AlgorithmMock<std::identity>;
     using StepRef = with_qualification::template type<StepMock>;
     using ActionRef = with_qualification::template type<std::identity>;
@@ -125,20 +125,20 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform algorithm supports expected_like types.",
+    "and_map algorithm supports expected_like types.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        int(float)&,
+        int(float) &,
         int(float) const&,
-        int(float)&&,
+        int(float) &&,
         int(float) const&&>
         action{};
 
-    using Algorithm = detail::transform_t<decltype(action)>;
+    using Algorithm = detail::and_map_t<decltype(action)>;
     STATIC_REQUIRE(gimo::applicable_to<testing::ExpectedFake<float>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the action is invoked.")
@@ -148,8 +148,8 @@ TEMPLATE_LIST_TEST_CASE(
         SCOPED_EXP with_qualification::cast(action).expect_call(1337.f)
             and finally::returns(42);
 
-        Algorithm transform{std::move(action)};
-        decltype(auto) result = std::invoke(with_qualification::cast(transform), expected);
+        Algorithm andMap{std::move(action)};
+        decltype(auto) result = std::invoke(with_qualification::cast(andMap), expected);
         STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
         CHECK(42 == *result);
     }
@@ -157,9 +157,9 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input holds an error, the error is forwarded.")
     {
         auto const expected = testing::ExpectedFake<float>::from_error("An error.");
-        Algorithm transform{std::move(action)};
+        Algorithm andMap{std::move(action)};
 
-        decltype(auto) result = std::invoke(with_qualification::cast(transform), expected);
+        decltype(auto) result = std::invoke(with_qualification::cast(andMap), expected);
         STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
         CHECK(!result);
         CHECK_THAT(
@@ -169,7 +169,7 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "gimo::transform creates an appropriate pipeline.",
+    "gimo::and_map creates an appropriate pipeline.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -179,9 +179,9 @@ TEMPLATE_LIST_TEST_CASE(
     auto action = [&](int const v) { return inner(v); };
     using DummyAction = decltype(action);
 
-    decltype(auto) pipeline = transform(with_qualification::cast(action));
-    STATIC_CHECK(std::same_as<Pipeline<detail::transform_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::transform_t<DummyAction>>);
+    decltype(auto) pipeline = and_map(with_qualification::cast(action));
+    STATIC_CHECK(std::same_as<Pipeline<detail::and_map_t<DummyAction>>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::and_map_t<DummyAction>>);
     STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call(1337)

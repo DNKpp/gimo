@@ -40,7 +40,7 @@ namespace gimo::detail::and_tap
         {
             static_assert(
                 std::is_void_v<std::invoke_result_t<Action, inspected_value_t<Nullable>>>,
-                "The and_tap algorithm requires an action returning void. Use transform or and_then for transformation.");
+                "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
         }
 
         static_assert(forwardable<Nullable>, "The and_tap algorithm requires a forwardable nullable.");
@@ -164,7 +164,7 @@ namespace gimo
      *
      * `and_tap` is meant for side effects only (e.g., logging).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     * \note For transformation, use `transform` or `and_then` instead. To consume the value, use `and_forward`.
+     * \note For transformation, use `and_map` or `and_then` instead. To consume the value, use `and_forward`.
      * To observe the null/error case, use `or_tap`.
      * \details
      * \snippet AndTap.cpp observe value

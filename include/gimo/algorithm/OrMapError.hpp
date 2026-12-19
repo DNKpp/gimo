@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef GIMO_ALGORITHM_TRANSFORM_ERROR_HPP
-#define GIMO_ALGORITHM_TRANSFORM_ERROR_HPP
+#ifndef GIMO_ALGORITHM_OR_MAP_ERROR_HPP
+#define GIMO_ALGORITHM_OR_MAP_ERROR_HPP
 
 #pragma once
 
@@ -17,7 +17,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace gimo::detail::transform_error
+namespace gimo::detail::or_map_error
 {
     template <typename Expected, typename Action>
     using result_t = rebind_error_t<
@@ -29,21 +29,21 @@ namespace gimo::detail::transform_error
     {
         if constexpr (!expected_like<Expected>)
         {
-            static_assert(always_false_v<Expected>, "The transform_error algorithm requires an expected-like input.");
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like input.");
         }
         else if constexpr (!std::is_invocable_v<Action, error_result_t<Expected>>)
         {
-            static_assert(always_false_v<Expected>, "The transform_error algorithm requires an action invocable with the expected's error.");
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
         }
         else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
         {
-            static_assert(always_false_v<Expected>, "The transform_error algorithm requires an expected-like whose error-type can be rebound.");
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
         }
         else
         {
             static_assert(
                 constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>,
-                "The transform_error algorithm requires an expected-like whose rebound type is constructible from the input's value.");
+                "The or_map_error algorithm requires an expected-like whose rebound type is constructible from the input's value.");
         }
 
         return make_dummy<std::remove_cvref_t<Expected>>();
@@ -65,7 +65,7 @@ namespace gimo::detail::transform_error
         Steps&&... steps)
     {
         return std::forward<Next>(next).on_value(
-            transform_error::on_value(std::forward<Action>(action), std::forward<Expected>(closure)),
+            or_map_error::on_value(std::forward<Action>(action), std::forward<Expected>(closure)),
             std::forward<Steps>(steps)...);
     }
 
@@ -84,7 +84,7 @@ namespace gimo::detail::transform_error
     constexpr auto on_null(Action&& action, Expected&& closure, Next&& next, Steps&&... steps)
     {
         return std::forward<Next>(next).on_null(
-            transform_error::on_null(std::forward<Action>(action), std::forward<Expected>(closure)),
+            or_map_error::on_null(std::forward<Action>(action), std::forward<Expected>(closure)),
             std::forward<Steps>(steps)...);
     }
 
@@ -106,14 +106,14 @@ namespace gimo::detail::transform_error
 
             if constexpr (is_applicable_on<Expected, Action>)
             {
-                return transform_error::on_value(
+                return or_map_error::on_value(
                     std::forward<Action>(action),
                     std::forward<Expected>(closure),
                     std::forward<Steps>(steps)...);
             }
             else
             {
-                return transform_error::print_diagnostics<Expected, Action>();
+                return or_map_error::print_diagnostics<Expected, Action>();
             }
         }
 
@@ -125,14 +125,14 @@ namespace gimo::detail::transform_error
 
             if constexpr (is_applicable_on<Expected, Action>)
             {
-                return transform_error::on_null(
+                return or_map_error::on_null(
                     std::forward<Action>(action),
                     std::forward<Expected>(closure),
                     std::forward<Steps>(steps)...);
             }
             else
             {
-                return transform_error::print_diagnostics<Expected, Action>();
+                return or_map_error::print_diagnostics<Expected, Action>();
             }
         }
     };
@@ -143,7 +143,7 @@ namespace gimo
     namespace detail
     {
         template <typename Action>
-        using transform_error_t = BasicAlgorithm<transform_error::traits, std::remove_cvref_t<Action>>;
+        using or_map_error_t = BasicAlgorithm<or_map_error::traits, std::remove_cvref_t<Action>>;
     }
 
     /**
@@ -151,7 +151,7 @@ namespace gimo
      * \ingroup ALGORITHM
      * \tparam Action The action type.
      * \param action A unary operation.
-     * \return A Pipeline step containing the `transform_error` algorithm.
+     * \return A Pipeline step containing the `or_map_error` algorithm.
      * \details
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` with the underlying error of the input.
@@ -162,14 +162,15 @@ namespace gimo
      * while the decayed return-type will become the error-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
+     * \note This algorithm is known as `transform_error` in the C++ standard library (e.g., `std::expected::transform_error`).
      * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
      * and the rebound type must be constructible from the input's value (as the value state is propagated).
      */
     template <typename Action>
     [[nodiscard]]
-    constexpr auto transform_error(Action&& action)
+    constexpr auto or_map_error(Action&& action)
     {
-        using Algorithm = detail::transform_error_t<Action>;
+        using Algorithm = detail::or_map_error_t<Action>;
 
         return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
     }

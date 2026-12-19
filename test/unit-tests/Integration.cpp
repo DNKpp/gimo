@@ -23,14 +23,14 @@ TEST_CASE("Testing gimo integration.")
         std::make_unique<int>(1337),
         gimo::and_then([](int const /*x*/) { return std::optional{42.f}; })
             | gimo::or_tap([] { throw 42; })
-            | gimo::transform([](float const x) { return static_cast<int>(x); })
+            | gimo::and_map([](float const x) { return static_cast<int>(x); })
             | gimo::and_tap([&](int const x) { inspected.emplace_back(x); })
             | gimo::and_then([](int const /*x*/) { return std::shared_ptr<int>{}; })
             | gimo::and_tap([&](int const x) { inspected.emplace_back(x); })
             | gimo::or_tap([&] { ++misses; })
             | gimo::or_else([] { return std::optional{7}; })
             | gimo::and_tap([&](int const x) { inspected.emplace_back(x); })
-            | gimo::transform([](int const x) { return 6 * x; })
+            | gimo::and_map([](int const x) { return 6 * x; })
             | gimo::value_or(-42));
     CHECK(42 == result);
     CHECK(1 == misses);

@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef GIMO_ALGORITHM_TRANSFORM_HPP
-#define GIMO_ALGORITHM_TRANSFORM_HPP
+#ifndef GIMO_ALGORITHM_AND_MAP_HPP
+#define GIMO_ALGORITHM_AND_MAP_HPP
 
 #pragma once
 
@@ -17,7 +17,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace gimo::detail::transform
+namespace gimo::detail::and_map
 {
     template <typename Nullable, typename Action>
     using result_t = rebind_value_t<
@@ -41,25 +41,25 @@ namespace gimo::detail::transform
     {
         if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
         {
-            static_assert(always_false_v<Nullable>, "The transform algorithm requires an action invocable with the nullable's value.");
+            static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
         }
         else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
         {
             static_assert(
                 always_false_v<Nullable>,
-                "The transform algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
+                "The and_map algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
         }
         else if constexpr (expected_like<Nullable>)
         {
             static_assert(
                 constructible_from_error<result_t<Nullable, Action>, error_result_t<Nullable>>,
-                "The transform algorithm requires an expected-like whose rebound type is constructible from the input's error.");
+                "The and_map algorithm requires an expected-like whose rebound type is constructible from the input's error.");
         }
         else
         {
             static_assert(
                 constructible_from_null<result_t<Nullable, Action>>,
-                "The transform algorithm requires a nullable whose rebound type is constructible from null.");
+                "The and_map algorithm requires a nullable whose rebound type is constructible from null.");
         }
 
         return make_dummy<std::remove_cvref_t<Nullable>>();
@@ -84,7 +84,7 @@ namespace gimo::detail::transform
         Steps&&... steps)
     {
         return std::forward<Next>(next).on_value(
-            transform::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
+            and_map::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
             std::forward<Steps>(steps)...);
     }
 
@@ -107,14 +107,14 @@ namespace gimo::detail::transform
     constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
     {
         return std::forward<Next>(next).on_null(
-            transform::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
+            and_map::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
             std::forward<Steps>(steps)...);
     }
 
     struct traits
     {
         template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = transform::is_applicable_v<Nullable, Action>;
+        static constexpr bool is_applicable_on = and_map::is_applicable_v<Nullable, Action>;
 
         template <typename Action, nullable Nullable, typename... Steps>
         [[nodiscard]]
@@ -124,14 +124,14 @@ namespace gimo::detail::transform
 
             if constexpr (is_applicable_on<Nullable, Action>)
             {
-                return transform::on_value(
+                return and_map::on_value(
                     std::forward<Action>(action),
                     std::forward<Nullable>(opt),
                     std::forward<Steps>(steps)...);
             }
             else
             {
-                return transform::print_diagnostics<Nullable, Action>();
+                return and_map::print_diagnostics<Nullable, Action>();
             }
         }
 
@@ -143,14 +143,14 @@ namespace gimo::detail::transform
 
             if constexpr (is_applicable_on<Nullable, Action>)
             {
-                return transform::on_null(
+                return and_map::on_null(
                     std::forward<Action>(action),
                     std::forward<Nullable>(opt),
                     std::forward<Steps>(steps)...);
             }
             else
             {
-                return transform::print_diagnostics<Nullable, Action>();
+                return and_map::print_diagnostics<Nullable, Action>();
             }
         }
     };
@@ -161,7 +161,7 @@ namespace gimo
     namespace detail
     {
         template <typename Action>
-        using transform_t = BasicAlgorithm<transform::traits, std::remove_cvref_t<Action>>;
+        using and_map_t = BasicAlgorithm<and_map::traits, std::remove_cvref_t<Action>>;
     }
 
     /**
@@ -169,7 +169,7 @@ namespace gimo
      * \ingroup ALGORITHM
      * \tparam Action The action type.
      * \param action A unary operation.
-     * \return A Pipeline step containing the `transform` algorithm.
+     * \return A Pipeline step containing the `and_map` algorithm.
      * \details
      * - **On Value**: Invokes the `action` with the underlying value of the input.
      * The result of this invocation is wrapped into a new instance of the nullable container.
@@ -180,6 +180,7 @@ namespace gimo
      * while the decayed return-type will become the value-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
+     * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).
      * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
      * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
      * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
@@ -190,9 +191,9 @@ namespace gimo
      */
     template <typename Action>
     [[nodiscard]]
-    constexpr auto transform(Action&& action)
+    constexpr auto and_map(Action&& action)
     {
-        using Algorithm = detail::transform_t<Action>;
+        using Algorithm = detail::and_map_t<Action>;
 
         return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
     }

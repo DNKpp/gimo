@@ -21,12 +21,12 @@ TEMPLATE_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "std::optional can be used with transform algorithm.",
+    "std::optional can be used with and_map algorithm.",
     "[ext][std::optional]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::transform(
+    static constexpr gimo::Pipeline pipeline = gimo::and_map(
         [](int const v) { return static_cast<float>(v + 1); });
     STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
 

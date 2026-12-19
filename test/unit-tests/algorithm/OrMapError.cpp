@@ -1,16 +1,16 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/TransformError.hpp"
+#include "gimo/algorithm/OrMapError.hpp"
 
 #include "TestCommons.hpp"
 
 using namespace gimo;
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform_error algorithm invokes its action with the error, when there is any.",
+    "or_map_error algorithm invokes its action with the error, when there is any.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -24,7 +24,7 @@ TEMPLATE_LIST_TEST_CASE(
         int(std::string) const&&>
         action{};
 
-    using Algorithm = detail::transform_error_t<decltype(action)>;
+    using Algorithm = detail::or_map_error_t<decltype(action)>;
     STATIC_REQUIRE(gimo::applicable_to<ExpectedFake<float>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the action is not invoked.")
@@ -52,7 +52,7 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform_error algorithm accepts expected-like types with any cv-ref qualification.",
+    "or_map_error algorithm accepts expected-like types with any cv-ref qualification.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -64,7 +64,7 @@ TEMPLATE_LIST_TEST_CASE(
         int(std::string const&) const,
         int(std::string&&) const,
         int(std::string const&&) const> const action{};
-    using Algorithm = detail::transform_error_t<decltype(std::cref(action))>;
+    using Algorithm = detail::or_map_error_t<decltype(std::cref(action))>;
     STATIC_REQUIRE(gimo::applicable_to<ExpectedFake<float>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const algorithm{std::cref(action)};
@@ -87,7 +87,7 @@ namespace
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "transform_error algorithm forwards additional steps as-is.",
+    "or_map_error algorithm forwards additional steps as-is.",
     "[algorith]",
     testing::with_qualification_list)
 {
@@ -96,7 +96,7 @@ TEMPLATE_LIST_TEST_CASE(
     using testing::ExpectedFake;
     using AlgorithmTraits = testing::BasicAlgorithmMockTraits<ExpectedFakeStr>;
 
-    auto const step0 = detail::transform_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
+    auto const step0 = detail::or_map_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
     using StepMock = BasicAlgorithm<AlgorithmTraits, std::identity>;
     using StepRef = with_qualification::template type<StepMock>;
     using ActionRef = with_qualification::template type<std::identity>;
@@ -137,7 +137,7 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "gimo::transform_error creates an appropriate pipeline.",
+    "gimo::or_map_error creates an appropriate pipeline.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -148,9 +148,9 @@ TEMPLATE_LIST_TEST_CASE(
     auto action = [&](std::string const& e) { return inner(e); };
     using DummyAction = decltype(action);
 
-    decltype(auto) pipeline = transform_error(with_qualification::cast(action));
-    STATIC_CHECK(std::same_as<Pipeline<detail::transform_error_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<ExpectedFake<float>, detail::transform_error_t<DummyAction>>);
+    decltype(auto) pipeline = or_map_error(with_qualification::cast(action));
+    STATIC_CHECK(std::same_as<Pipeline<detail::or_map_error_t<DummyAction>>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<ExpectedFake<float>, detail::or_map_error_t<DummyAction>>);
     STATIC_CHECK(gimo::processable_by<ExpectedFake<float>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call("An error")

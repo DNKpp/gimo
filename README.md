@@ -52,17 +52,17 @@ This is exactly what I’d like to have for monadic operations.
 Therefore, gimo provides the following algorithms for all *nullable* types out of the box:
 
 - `gimo::and_then`
+- `gimo::and_map`
 - `gimo::or_else`
 - `gimo::or_tap`
-- `gimo::transform`
 - `gimo::value_or`
 - `gimo::value_or_else`
 - `gimo::and_forward`
 - `gimo::and_tap`
 
-Note that `gimo::transform` requires a nullable whose value-type can be rebound, which is intentionally not the case for pointers.
+Note that `gimo::and_map` (known as `transform` in the C++ standard library) requires a nullable whose value-type can be rebound, which is intentionally not the case for pointers.
 
-Additionally, for *expected-like* types, *gimo* offers `gimo::transform_error`, `gimo::or_else_error` and `gimo::or_tap_error`.
+Additionally, for *expected-like* types, *gimo* offers `gimo::or_map_error` (known as `transform_error` in the C++ standard library), `gimo::or_else_error` and `gimo::or_tap_error`.
 
 Providing these operations as free functions also enables customization.
 Users can add their own algorithms where needed, without being constrained by member functions.
@@ -116,11 +116,11 @@ Now let’s look at the same example using gimo:
 ```cpp
 int const result = gimo::apply(
     std::optional{1337},
-    gimo::transform([](int const v) { return static_cast<float>(v); })
-    | gimo::transform([](float const v) { return std::to_string(v); }));
+    gimo::and_map([](int const v) { return static_cast<float>(v); })
+    | gimo::and_map([](float const v) { return std::to_string(v); }));
 ```
 
-Here, the first `transform` still needs to evaluate emptiness.
+Here, the first `and_map` still needs to evaluate emptiness.
 However, once that information is known, it can be forwarded to the next operation.
 
 In fact, this closely resembles the following rewritten code,

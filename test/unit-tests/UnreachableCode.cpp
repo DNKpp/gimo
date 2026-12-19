@@ -34,9 +34,9 @@ TEST_CASE(
 
     SECTION("When or_tap is in the middle of the pipeline.")
     {
-        auto const pipeline = gimo::transform(increment)
+        auto const pipeline = gimo::and_map(increment)
                             | gimo::or_tap([] { throw 42; })
-                            | gimo::transform(increment);
+                            | gimo::and_map(increment);
 
         REQUIRE_THROWS_AS(gimo::apply(std::optional<int>{}, pipeline), int);
         CHECK(std::optional{1339} == gimo::apply(std::optional{1337}, pipeline));
@@ -61,9 +61,9 @@ TEST_CASE(
 
     SECTION("When or_tap_error is in the middle of the pipeline.")
     {
-        auto const pipeline = gimo::transform(increment)
+        auto const pipeline = gimo::and_map(increment)
                             | gimo::or_tap_error([](std::string const&) { throw 42; })
-                            | gimo::transform(increment);
+                            | gimo::and_map(increment);
 
         REQUIRE_THROWS_AS(gimo::apply(Expected::from_error("An error."), pipeline), int);
         CHECK(Expected{1339} == gimo::apply(Expected{1337}, pipeline));

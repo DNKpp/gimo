@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -22,7 +22,7 @@ namespace gimo
      * \brief A composite object representing a sequence of monadic operations.
      * \tparam Steps The sequence of algorithm types contained in this pipeline.
      * \details
-     * Pipelines are created by chaining algorithms (like `transform` or `and_then`) and are executed by calling `apply` member-function,
+     * Pipelines are created by chaining algorithms (like `and_map` or `and_then`) and are executed by calling `apply` member-function,
      * or `gimo::apply`.
      */
     template <typename... Steps>

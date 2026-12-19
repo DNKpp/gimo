@@ -7,7 +7,7 @@
 
 /*
 <begin-expected-compile-error>
-The transform algorithm requires a nullable whose rebound type is constructible from null\.
+The and_map algorithm requires a nullable whose rebound type is constructible from null\.
 <end-expected-compile-error>
 */
 
@@ -51,5 +51,5 @@ void check()
 {
     std::ignore = gimo::apply(
         NonNullConstructible{1337},
-        gimo::transform([](int const v) { return static_cast<float>(v); }));
+        gimo::and_map([](int const v) { return static_cast<float>(v); }));
 }

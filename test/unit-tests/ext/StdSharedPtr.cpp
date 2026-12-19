@@ -41,11 +41,11 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "std::shared_ptr can not be used with transform algorithm.",
+    "std::shared_ptr can not be used with and_map algorithm.",
     "[ext][std::shared_ptr]")
 {
-    STATIC_CHECK_FALSE(gimo::applicable_to<std::shared_ptr<int>, gimo::detail::transform_t<std::identity>>);
-    STATIC_CHECK_FALSE(gimo::processable_by<std::shared_ptr<int>, decltype(gimo::transform(std::identity{}))>);
+    STATIC_CHECK_FALSE(gimo::applicable_to<std::shared_ptr<int>, gimo::detail::and_map_t<std::identity>>);
+    STATIC_CHECK_FALSE(gimo::processable_by<std::shared_ptr<int>, decltype(gimo::and_map(std::identity{}))>);
 }
 
 TEST_CASE(

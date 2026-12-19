@@ -24,11 +24,11 @@ TEMPLATE_TEST_CASE(
 }
 
 TEST_CASE(
-    "raw-pointers can not be used with transform algorithm",
+    "raw-pointers can not be used with and_map algorithm",
     "[ext][raw-ptr]")
 {
-    STATIC_REQUIRE(!gimo::applicable_to<int const*, gimo::detail::transform_t<std::identity>>);
-    STATIC_CHECK_FALSE(gimo::processable_by<int const*, decltype(gimo::transform(std::identity{}))>);
+    STATIC_REQUIRE(!gimo::applicable_to<int const*, gimo::detail::and_map_t<std::identity>>);
+    STATIC_CHECK_FALSE(gimo::processable_by<int const*, decltype(gimo::and_map(std::identity{}))>);
 }
 
 TEST_CASE(

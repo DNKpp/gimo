@@ -182,7 +182,7 @@ namespace gimo
      *
      * The resulting type is the `action`'s return-type.
      * \note For side effects only (e.g., logging or throwing), use `or_tap_error` instead.
-     * To just transform the error, use `transform_error`.
+     * To just transform the error, use `or_map_error`.
      * \details
      * On the value path, the same requirements apply as for `or_else`, i.e. the resulting nullable must be constructible
      * from the input or its value; see `gimo::or_else` for details.

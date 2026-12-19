@@ -7,7 +7,7 @@
 
 /*
 <begin-expected-compile-error>
-The transform algorithm requires an expected-like whose rebound type is constructible from the input's error\.
+The and_map algorithm requires an expected-like whose rebound type is constructible from the input's error\.
 <end-expected-compile-error>
 */
 
@@ -64,5 +64,5 @@ void check()
 {
     std::ignore = gimo::apply(
         ExpectedWithoutFromError{42},
-        gimo::transform([](int const v) { return static_cast<float>(v); }));
+        gimo::and_map([](int const v) { return static_cast<float>(v); }));
 }

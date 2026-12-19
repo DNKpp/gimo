@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The transform algorithm requires a nullable whose value-type can be rebound\. Use and_then to choose the resulting nullable explicitly\.
+The and_map algorithm requires a nullable whose value-type can be rebound\. Use and_then to choose the resulting nullable explicitly\.
 <end-expected-compile-error>
 */
 
@@ -17,5 +17,5 @@ void check()
     constexpr int x{};
     std::ignore = gimo::apply(
         &x,
-        gimo::transform([](int const v){ return static_cast<float>(42); }));
+        gimo::and_map([](int const v) { return static_cast<float>(42); }));
 }

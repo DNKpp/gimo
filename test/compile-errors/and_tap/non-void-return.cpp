@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_tap algorithm requires an action returning void\. Use transform or and_then for transformation\.
+The and_tap algorithm requires an action returning void\. Use and_map or and_then for transformation\.
 <end-expected-compile-error>
 */
 

@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -7,7 +7,7 @@
 
 /*
 <begin-expected-compile-error>
-The transform_error algorithm requires an expected-like whose error-type can be rebound\.
+The or_map_error algorithm requires an expected-like whose error-type can be rebound\.
 <end-expected-compile-error>
 */
 
@@ -57,5 +57,5 @@ void check()
 {
     std::ignore = gimo::apply(
         NonRebindableError{},
-        gimo::transform_error(std::identity{}));
+        gimo::or_map_error(std::identity{}));
 }
