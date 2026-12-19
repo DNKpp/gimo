@@ -28,6 +28,7 @@ namespace gimo::detail::or_map_error
     template <typename Expected, typename Action>
     concept applicable = expected_like<Expected>
                       && std::invocable<Action, error_result_t<Expected>>
+                      && transferable<std::invoke_result_t<Action, error_result_t<Expected>>>
                       && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
                       && value_propagatable_from<result_t<Expected, Action>, Expected>;
 
@@ -41,6 +42,10 @@ namespace gimo::detail::or_map_error
         else if constexpr (!std::invocable<Action, error_result_t<Expected>>)
         {
             static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
+        }
+        else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Expected>>>)
+        {
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
         }
         else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
         {

@@ -168,6 +168,15 @@ TEMPLATE_LIST_TEST_CASE(
     }
 }
 
+TEST_CASE(
+    "and_map algorithm requires an action accepting the value and returning a value.",
+    "[algorithm]")
+{
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<int>, detail::and_map_t<decltype([] { return 42; })>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<int>, detail::and_map_t<decltype([](int) {})>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<int>, detail::and_map_t<decltype([](int) {})>>);
+}
+
 TEMPLATE_LIST_TEST_CASE(
     "gimo::and_map creates an appropriate pipeline.",
     "[algorithm]",

@@ -184,13 +184,14 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "or_map_error algorithm is only applicable on expected-likes with an action accepting the error.",
+    "or_map_error algorithm is only applicable on expected-likes with an action accepting the error and returning a value.",
     "[algorithm]")
 {
     using Input = testing::ExpectedFake<int>;
 
     STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<int>, detail::or_map_error_t<std::identity>>);
     STATIC_CHECK(!gimo::applicable_to<Input, detail::or_map_error_t<decltype([] { return 42; })>>);
+    STATIC_CHECK(!gimo::applicable_to<Input, detail::or_map_error_t<decltype([](std::string const&) {})>>);
 }
 
 TEMPLATE_LIST_TEST_CASE(

@@ -26,12 +26,14 @@ namespace gimo::detail::and_map
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
+        requires transferable<std::invoke_result_t<Action, value_result_t<Nullable>>>;
         requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires transferable<std::invoke_result_t<Action, value_result_t<Expected>>>;
         requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
@@ -42,6 +44,10 @@ namespace gimo::detail::and_map
         if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
         {
             static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
+        }
+        else if constexpr (std::is_void_v<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+        {
+            static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
         }
         else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
         {
