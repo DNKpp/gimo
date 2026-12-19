@@ -262,19 +262,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d3/dac/_or_tap
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        <span class="keyword">using </span>or_tap_t = BasicAlgorithm&lt;or_tap::traits, std::remove_cvref_t&lt;Action&gt;&gt;;</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    }</div>
 <div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span></div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Action&gt;</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00177" data-start="{" data-end="}">
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno"><a class="line" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">  177</a></span>    <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">or_tap</a>(Action&amp;&amp; action)</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    {</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <span class="keyword">using </span>Algorithm = detail::or_tap_t&lt;Action&gt;;</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span> </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>        <span class="keywordflow">return</span> <a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>{std::tuple&lt;Algorithm&gt;{std::forward&lt;Action&gt;(action)}};</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    }</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Action&gt;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00176" data-start="{" data-end="}">
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno"><a class="line" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">  176</a></span>    <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">or_tap</a>(Action&amp;&amp; action)</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    {</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        <span class="keyword">using </span>Algorithm = detail::or_tap_t&lt;Action&gt;;</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span> </div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>        <span class="keywordflow">return</span> <a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>{std::tuple&lt;Algorithm&gt;{std::forward&lt;Action&gt;(action)}};</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    }</div>
 </div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>}</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span> </div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>}</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span> </div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="a_basic_algorithm_8hpp_html"><div class="ttname"><a href="../../de/dca/_basic_algorithm_8hpp.html">BasicAlgorithm.hpp</a></div></div>
 <div class="ttc" id="a_common_8hpp_html"><div class="ttname"><a href="../../d3/d58/_common_8hpp.html">Common.hpp</a></div></div>
 <div class="ttc" id="a_config_8hpp_html"><div class="ttname"><a href="../../d8/dd2/_config_8hpp.html">Config.hpp</a></div></div>
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d3/dac/_or_tap
 <div class="ttc" id="a_config_8hpp_html_af29ee016cc767964ab9ba04de97abf86"><div class="ttname"><a href="../../d8/dd2/_config_8hpp.html#af29ee016cc767964ab9ba04de97abf86">GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN</a></div><div class="ttdeci">#define GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN</div><div class="ttdef"><b>Definition</b> Config.hpp:22</div></div>
 <div class="ttc" id="a_pipeline_8hpp_html"><div class="ttname"><a href="../../d1/da8/_pipeline_8hpp.html">Pipeline.hpp</a></div></div>
 <div class="ttc" id="aclassgimo_1_1_pipeline_html"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html">gimo::Pipeline</a></div><div class="ttdoc">A composite object representing a sequence of monadic operations.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:30</div></div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga6ee4d165f4c3c9846a6e03b4950ed846"><div class="ttname"><a href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">gimo::or_tap</a></div><div class="ttdeci">constexpr auto or_tap(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that observes the null/error case without altering the input.</div><div class="ttdef"><b>Definition</b> OrTap.hpp:177</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga6ee4d165f4c3c9846a6e03b4950ed846"><div class="ttname"><a href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">gimo::or_tap</a></div><div class="ttdeci">constexpr auto or_tap(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that observes the null/error case without altering the input.</div><div class="ttdef"><b>Definition</b> OrTap.hpp:176</div></div>
 <div class="ttc" id="anamespacegimo_html"><div class="ttname"><a href="../../d6/d90/namespacegimo.html">gimo</a></div><div class="ttdef"><b>Definition</b> AndForward.hpp:21</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

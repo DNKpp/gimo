@@ -22,6 +22,7 @@ var group___a_l_g_o_r_i_t_h_m =
     [ "gimo::and_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97", null ],
     [ "gimo::and_then", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2", null ],
     [ "gimo::or_else", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae", null ],
+    [ "gimo::or_else_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaac83650cb529e0e5013e1424291cad20", null ],
     [ "gimo::or_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846", null ],
     [ "gimo::or_tap_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c", null ],
     [ "gimo::transform", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef", null ],

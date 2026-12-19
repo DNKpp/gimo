@@ -137,6 +137,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ga1562cdcb003130aab0cdb9e52a8069ae" id="r_ga1562cdcb003130aab0cdb9e52a8069ae"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:ga1562cdcb003130aab0cdb9e52a8069ae template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:ga1562cdcb003130aab0cdb9e52a8069ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that handles the null/error case.  <br /></td></tr>
+<tr class="memitem:gaac83650cb529e0e5013e1424291cad20" id="r_gaac83650cb529e0e5013e1424291cad20"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
+<tr class="memitem:gaac83650cb529e0e5013e1424291cad20 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#gaac83650cb529e0e5013e1424291cad20">gimo::or_else_error</a> (Action &amp;&amp;action)</td></tr>
+<tr class="memdesc:gaac83650cb529e0e5013e1424291cad20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that handles the error case of an expected-like, based on its error.  <br /></td></tr>
 <tr class="memitem:ga6ee4d165f4c3c9846a6e03b4950ed846" id="r_ga6ee4d165f4c3c9846a6e03b4950ed846"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:ga6ee4d165f4c3c9846a6e03b4950ed846 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846">gimo::or_tap</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:ga6ee4d165f4c3c9846a6e03b4950ed846"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that observes the null/error case without altering the input.  <br /></td></tr>
@@ -261,7 +264,7 @@ template&lt;typename Action&gt; </div>
 <li><b>On Null</b>: Propagates the input as-is (i.e., <span class="tt">action</span> is not executed and the input keeps its null-state or error).</li>
 </ul>
 <p>The value is always read from a const lvalue of the input (independent of the input's actual value-category), so the input is never accessed via a mutable or rvalue path; hence, the value must be readable from a const lvalue. The result of that access is passed to the <span class="tt">action</span> as-is, as the nullable knows best, how its value shall be provided without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref). E.g., for <span class="tt">std::optional&lt;T&gt;</span> the <span class="tt">action</span> receives a <span class="tt">T const&amp;</span>, thus it may accept <span class="tt">T const&amp;</span> or <span class="tt">T</span> by value, but neither <span class="tt">T&amp;</span> nor <span class="tt">T&amp;&amp;</span>.</p>
-<p><span class="tt"><a class="el" href="#ga1a068f779195b7d0d99896eca4c39e97" title="Creates a pipeline step that observes the contained value without altering the input.">and_tap</a></span> is meant for side effects only (e.g., logging), not for transformation; use <span class="tt"><a class="el" href="#ga907ef2722d7fba49c368a514c6a2f7ef" title="Creates a pipeline step that transforms the underlying value.">transform</a></span> or <span class="tt"><a class="el" href="#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that applies a function returning a nullable type.">and_then</a></span> for that. Hence, the <span class="tt">action</span> must return <span class="tt">void</span>, as any returned value would be silently discarded, which is almost certainly a mistake.</p>
+<p><span class="tt"><a class="el" href="#ga1a068f779195b7d0d99896eca4c39e97" title="Creates a pipeline step that observes the contained value without altering the input.">and_tap</a></span> is meant for side effects only (e.g., logging). Hence, the <span class="tt">action</span> must return <span class="tt">void</span>, as any returned value would be silently discarded, which is almost certainly a mistake. </p><dl class="section note"><dt>Note</dt><dd>For transformation, use <span class="tt"><a class="el" href="#ga907ef2722d7fba49c368a514c6a2f7ef" title="Creates a pipeline step that transforms the underlying value.">transform</a></span> or <span class="tt"><a class="el" href="#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that applies a function returning a nullable type.">and_then</a></span> instead. To consume the value, use <span class="tt"><a class="el" href="#gaa1997f52559a662c3b45741bf6044184" title="Creates a terminating pipeline step that forwards the contained value to the specified action.">and_forward</a></span>. To observe the null/error case, use <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span>.</dd></dl>
 <div class="fragment"><div class="line">    std::vector&lt;int&gt; observed{};</div>
 <div class="line">    std::optional&lt;int&gt; <span class="keyword">const</span> result = <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(</div>
 <div class="line">        std::optional{42},</div>
@@ -269,10 +272,7 @@ template&lt;typename Action&gt; </div>
 <div class="line"> </div>
 <div class="line">    CHECK(42 == result);</div>
 <div class="line">    CHECK(std::vector{42} == observed);</div>
-</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="#gaa1997f52559a662c3b45741bf6044184" title="Creates a terminating pipeline step that forwards the contained value to the specified action.">gimo::and_forward</a> </dd>
-<dd>
-<a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">gimo::or_tap</a> </dd></dl>
-<div id="dynsection-2" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+</div><!-- fragment --> <div id="dynsection-2" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
 <div id="dynsection-2-summary" class="dynsummary">
 </div>
 <div id="dynsection-2-content" class="dyncontent hidden">
@@ -386,7 +386,7 @@ template&lt;typename Action&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html" title="A composite object representing a sequence of monadic operations.">Pipeline</a> step containing the <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span> algorithm.</dd></dl>
 <ul>
-<li><b>On Value</b>: Propagates the value state immediately (i.e., <span class="tt">action</span> is not executed), converted to the resulting nullable-type if necessary (see below).</li>
+<li><b>On Value</b>: Propagates the value state immediately (i.e., <span class="tt">action</span> is not executed).</li>
 <li><b>On Null</b>: Invokes the <span class="tt">action</span> and yields its result.</li>
 </ul>
 <p><span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span> is meant for recovery, not for transformation; hence the <span class="tt">action</span> must return one of the following:</p><ul>
@@ -397,7 +397,8 @@ template&lt;typename Action&gt; </div>
 <div class="line"> </div>
 <div class="line">    CHECK(1337 == <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(std::optional{1337}, pipeline));</div>
 <div class="line">    CHECK(42 == <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(std::optional&lt;int&gt;{}, pipeline));</div>
-</div><!-- fragment --><p>The resulting type is the <span class="tt">action</span>'s return-type. </p><dl class="section note"><dt>Note</dt><dd>For side effects only (e.g., logging or throwing), use <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> instead.</dd></dl>
+</div><!-- fragment --><p>The <span class="tt">action</span> is always nullary, even for <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> inputs, whose error is then simply not queried. </p><dl class="section note"><dt>Note</dt><dd>Use <span class="tt"><a class="el" href="#gaac83650cb529e0e5013e1424291cad20" title="Creates a pipeline step that handles the error case of an expected-like, based on its error.">or_else_error</a></span> to receive the error of an expected-like.</dd></dl>
+<p>The resulting type is the <span class="tt">action</span>'s return-type. </p><dl class="section note"><dt>Note</dt><dd>For side effects only (e.g., logging or throwing), use <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> instead.</dd></dl>
 <p>On the value path, the resulting nullable must be constructible from the input or its value:</p><ul>
 <li>If both types are the same and the input can be used to construct the result, the input itself is propagated.</li>
 <li>Otherwise, the result is constructed from the input's value.</li>
@@ -427,6 +428,91 @@ template&lt;typename Action&gt; </div>
 </div>
 <div id="dynsection-7-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga1562cdcb003130aab0cdb9e52a8069ae_icgraph.svg" width="108" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="gaac83650cb529e0e5013e1424291cad20" name="gaac83650cb529e0e5013e1424291cad20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaac83650cb529e0e5013e1424291cad20">&#9670;&#160;</a></span>or_else_error()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Action&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto gimo::or_else_error </td>
+          <td>(</td>
+          <td class="paramtype">Action &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>action</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a pipeline step that handles the error case of an expected-like, based on its error. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Action</td><td>The action type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">action</td><td>A unary operation receiving the error. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html" title="A composite object representing a sequence of monadic operations.">Pipeline</a> step containing the <span class="tt"><a class="el" href="#gaac83650cb529e0e5013e1424291cad20" title="Creates a pipeline step that handles the error case of an expected-like, based on its error.">or_else_error</a></span> algorithm.</dd></dl>
+<ul>
+<li><b>On Value</b>: Propagates the value state immediately (i.e., <span class="tt">action</span> is not executed).</li>
+<li><b>On Error</b>: Invokes the <span class="tt">action</span> with the error and yields its result.</li>
+</ul>
+<dl class="section note"><dt>Note</dt><dd>This algorithm is only applicable on <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> inputs; use <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span> for plain nullables or when the error is not of interest.</dd></dl>
+<p>The error is forwarded with the input's value-category, i.e. the <span class="tt">action</span> may move the error from an rvalue input.</p>
+<p><span class="tt"><a class="el" href="#gaac83650cb529e0e5013e1424291cad20" title="Creates a pipeline step that handles the error case of an expected-like, based on its error.">or_else_error</a></span> is meant for recovery, not for transformation; hence the <span class="tt">action</span> must return one of the following:</p><ul>
+<li>the <b>exact same</b> (unqualified) type as the input</li>
+<li>a <b>different</b> (unqualified) <span class="tt"><a class="el" href="../../d8/d8e/conceptgimo_1_1nullable.html" title="Concept describing a type that can be used as a monad in the pipeline.">nullable</a></span> type, whose value-type is the same as the input's. This may also be an expected-like with a different error-type.</li>
+</ul>
+<p>The resulting type is the <span class="tt">action</span>'s return-type. </p><dl class="section note"><dt>Note</dt><dd>For side effects only (e.g., logging or throwing), use <span class="tt"><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">or_tap_error</a></span> instead. To just transform the error, use <span class="tt"><a class="el" href="#ga566cac50b24d7c16fe867a7f1ce6ffcc" title="Creates a pipeline step that transforms the error of an expected-like type.">transform_error</a></span>.</dd></dl>
+<p>On the value path, the same requirements apply as for <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span>, i.e. the resulting nullable must be constructible from the input or its value; see <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">gimo::or_else</a></span> for details.</p>
+<div class="fragment"><div class="line">    <span class="keyword">constexpr</span> <span class="keyword">auto</span> pipeline = <a class="code hl_function" href="#gaac83650cb529e0e5013e1424291cad20">gimo::or_else_error</a>([](std::string <span class="keyword">const</span>&amp; error) -&gt; std::expected&lt;int, std::string&gt; {</div>
+<div class="line">        <span class="keywordflow">if</span> (error == <span class="stringliteral">&quot;Not found.&quot;</span>)</div>
+<div class="line">        {</div>
+<div class="line">            <span class="keywordflow">return</span> 42;</div>
+<div class="line">        }</div>
+<div class="line"> </div>
+<div class="line">        <span class="keywordflow">return</span> std::unexpected{<span class="stringliteral">&quot;Unrecoverable: &quot;</span> + error};</div>
+<div class="line">    });</div>
+<div class="line"> </div>
+<div class="line">    std::expected&lt;int, std::string&gt; <span class="keyword">const</span> recovered = <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(</div>
+<div class="line">        std::expected&lt;int, std::string&gt;{std::unexpect, <span class="stringliteral">&quot;Not found.&quot;</span>},</div>
+<div class="line">        pipeline);</div>
+<div class="line">    CHECK(42 == recovered);</div>
+<div class="line"> </div>
+<div class="line">    std::expected&lt;int, std::string&gt; <span class="keyword">const</span> failed = <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(</div>
+<div class="line">        std::expected&lt;int, std::string&gt;{std::unexpect, <span class="stringliteral">&quot;Access denied.&quot;</span>},</div>
+<div class="line">        pipeline);</div>
+<div class="line">    CHECK(<span class="stringliteral">&quot;Unrecoverable: Access denied.&quot;</span> == failed.error());</div>
+</div><!-- fragment --> <dl class="section note"><dt>Note</dt><dd>Two value-types are considered the same, if they are equal after removing references and cv-qualifiers. </dd></dl>
+<div id="dynsection-8" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-8-summary" class="dynsummary">
+</div>
+<div id="dynsection-8-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_gaac83650cb529e0e5013e1424291cad20_cgraph.svg" width="142" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div id="dynsection-9" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-9-summary" class="dynsummary">
+</div>
+<div id="dynsection-9-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_gaac83650cb529e0e5013e1424291cad20_icgraph.svg" width="142" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -474,8 +560,8 @@ template&lt;typename Action&gt; </div>
 <li><b>On Value</b>: Propagates the input as-is (i.e., <span class="tt">action</span> is not executed).</li>
 <li><b>On Null</b>: Invokes the <span class="tt">action</span> and then propagates the input as-is (i.e., it keeps its null-state or error).</li>
 </ul>
-<p>The <span class="tt">action</span> is always invoked without any arguments, independent of the actual nullable type. Hence, <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> is applicable on any nullable, including <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> types, whose error is simply not queried. Use <span class="tt"><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">or_tap_error</a></span> to receive the error of an expected-like.</p>
-<p><span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> is meant for side effects only (e.g., logging or throwing), not for recovery; use <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span> for that. Hence, the <span class="tt">action</span> must return <span class="tt">void</span>, as any returned value would be silently discarded, which is almost certainly a mistake.</p>
+<p>The <span class="tt">action</span> is always invoked without any arguments, independent of the actual nullable type. Hence, <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> is applicable on any nullable, including <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> types, whose error is simply not queried. </p><dl class="section note"><dt>Note</dt><dd>Use <span class="tt"><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">or_tap_error</a></span> to receive the error of an expected-like.</dd></dl>
+<p><span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> is meant for side effects only (e.g., logging or throwing). Hence, the <span class="tt">action</span> must return <span class="tt">void</span>, as any returned value would be silently discarded, which is almost certainly a mistake. </p><dl class="section note"><dt>Note</dt><dd>For recovery, use <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span> instead.</dd></dl>
 <div class="fragment"><div class="line">    <span class="keywordtype">int</span> misses{};</div>
 <div class="line">    std::optional&lt;int&gt; <span class="keyword">const</span> result = <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(</div>
 <div class="line">        std::optional&lt;int&gt;{},</div>
@@ -483,19 +569,16 @@ template&lt;typename Action&gt; </div>
 <div class="line"> </div>
 <div class="line">    CHECK(std::nullopt == result);</div>
 <div class="line">    CHECK(1 == misses);</div>
-</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">gimo::or_tap_error</a> </dd>
-<dd>
-<a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">gimo::or_else</a> </dd></dl>
-<div id="dynsection-8" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-8-summary" class="dynsummary">
+</div><!-- fragment --> <div id="dynsection-10" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-10-summary" class="dynsummary">
 </div>
-<div id="dynsection-8-content" class="dyncontent hidden">
+<div id="dynsection-10-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga6ee4d165f4c3c9846a6e03b4950ed846_cgraph.svg" width="103" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-9" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-9-summary" class="dynsummary">
+<div id="dynsection-11" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-11-summary" class="dynsummary">
 </div>
-<div id="dynsection-9-content" class="dyncontent hidden">
+<div id="dynsection-11-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga6ee4d165f4c3c9846a6e03b4950ed846_icgraph.svg" width="103" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
@@ -544,9 +627,9 @@ template&lt;typename Action&gt; </div>
 <li><b>On Value</b>: Propagates the input as-is (i.e., <span class="tt">action</span> is not executed).</li>
 <li><b>On Error</b>: Invokes the <span class="tt">action</span> with the error and then propagates the input as-is (i.e., it keeps its error).</li>
 </ul>
-<p>This algorithm is only applicable on <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> inputs; use <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> for plain nullables or when the error is not of interest.</p>
+<dl class="section note"><dt>Note</dt><dd>This algorithm is only applicable on <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> inputs; use <span class="tt"><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">or_tap</a></span> for plain nullables or when the error is not of interest.</dd></dl>
 <p>The error is always read from a const lvalue of the input (independent of the input's actual value-category), so the input is never accessed via a mutable or rvalue path; hence, the error must be readable from a const lvalue. The result of that access is passed to the <span class="tt">action</span> as-is, as the expected-like knows best, how its error shall be provided without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref). E.g., for <span class="tt">std::expected&lt;T, E&gt;</span> the <span class="tt">action</span> receives an <span class="tt">E const&amp;</span>, thus it may accept <span class="tt">E const&amp;</span> or <span class="tt">E</span> by value, but neither <span class="tt">E&amp;</span> nor <span class="tt">E&amp;&amp;</span>.</p>
-<p><span class="tt"><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">or_tap_error</a></span> is meant for side effects only (e.g., logging or throwing), not for recovery; use <span class="tt"><a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">or_else</a></span> for that. Hence, the <span class="tt">action</span> must return <span class="tt">void</span>, as any returned value would be silently discarded, which is almost certainly a mistake.</p>
+<p><span class="tt"><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">or_tap_error</a></span> is meant for side effects only (e.g., logging or throwing). Hence, the <span class="tt">action</span> must return <span class="tt">void</span>, as any returned value would be silently discarded, which is almost certainly a mistake. </p><dl class="section note"><dt>Note</dt><dd>For recovery, use <span class="tt"><a class="el" href="#gaac83650cb529e0e5013e1424291cad20" title="Creates a pipeline step that handles the error case of an expected-like, based on its error.">or_else_error</a></span> instead.</dd></dl>
 <div class="fragment"><div class="line">    std::vector&lt;std::string&gt; observed{};</div>
 <div class="line">    std::expected&lt;int, std::string&gt; <span class="keyword">const</span> result = <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(</div>
 <div class="line">        std::expected&lt;int, std::string&gt;{std::unexpect, <span class="stringliteral">&quot;An error.&quot;</span>},</div>
@@ -554,19 +637,16 @@ template&lt;typename Action&gt; </div>
 <div class="line"> </div>
 <div class="line">    CHECK(<span class="stringliteral">&quot;An error.&quot;</span> == result.error());</div>
 <div class="line">    CHECK(std::vector&lt;std::string&gt;{<span class="stringliteral">&quot;An error.&quot;</span>} == observed);</div>
-</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">gimo::or_tap</a> </dd>
-<dd>
-<a class="el" href="#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">gimo::or_else</a> </dd></dl>
-<div id="dynsection-10" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-10-summary" class="dynsummary">
+</div><!-- fragment --> <div id="dynsection-12" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-12-summary" class="dynsummary">
 </div>
-<div id="dynsection-10-content" class="dyncontent hidden">
+<div id="dynsection-12-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_gaeadd3d93292b64c8207a37cb0b2cc76c_cgraph.svg" width="135" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-11" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-11-summary" class="dynsummary">
+<div id="dynsection-13" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-13-summary" class="dynsummary">
 </div>
-<div id="dynsection-11-content" class="dyncontent hidden">
+<div id="dynsection-13-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_gaeadd3d93292b64c8207a37cb0b2cc76c_icgraph.svg" width="135" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
@@ -616,24 +696,18 @@ template&lt;typename Action&gt; </div>
 <li><b>On Null</b>: Propagates the null (or error) state immediately (i.e., <span class="tt">action</span> is not executed).</li>
 </ul>
 <p>Let <span class="tt">T</span> be the (possibly cv-qualified) reference to the value extracted from the input nullable. <span class="tt">Action</span> must be invocable with an argument of type <span class="tt">T</span> (or a type to which <span class="tt">T</span> is implicitly convertible), while the decayed return-type will become the value-type of the resulting nullable. </p><dl class="section see"><dt>See also</dt><dd><a href="https://en.wikipedia.org/wiki/Map_(higher-order_function)">https://en.wikipedia.org/wiki/Map_(higher-order_function)</a></dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The <span class="tt"><a class="el" href="../../d8/d8e/conceptgimo_1_1nullable.html" title="Concept describing a type that can be used as a monad in the pipeline.">nullable</a></span> type must support value-type rebinding. Additionally, to propagate the null-state, the rebound type must be constructible from null. For <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> inputs, the rebound type must instead be constructible from the input's error.</dd></dl>
-<p>Pointer-like types (e.g., raw-pointers, <span class="tt">std::unique_ptr</span> and <span class="tt">std::shared_ptr</span>) do intentionally not support this, as storing the transformed value would require a hidden allocation. Use <span class="tt"><a class="el" href="#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that applies a function returning a nullable type.">and_then</a></span> for such inputs and let the <span class="tt">action</span> choose the resulting nullable explicitly (e.g., <span class="tt">std::optional</span>). </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that applies a function returning a nullable type.">gimo::and_then</a> </dd>
-<dd>
-gimo::traits::rebind_value </dd>
-<dd>
-<a class="el" href="../../d6/d57/conceptgimo_1_1constructible__from__null.html" title="Concept determining whether the Nullable can be constructed in its null-state.">gimo::constructible_from_null</a> </dd>
-<dd>
-<a class="el" href="../../d3/df0/conceptgimo_1_1constructible__from__error.html" title="Concept determining whether the Expected type supports rebinding its error-type.">gimo::constructible_from_error</a> </dd></dl>
-<div id="dynsection-12" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-12-summary" class="dynsummary">
+<dl class="section note"><dt>Note</dt><dd>The <span class="tt"><a class="el" href="../../d8/d8e/conceptgimo_1_1nullable.html" title="Concept describing a type that can be used as a monad in the pipeline.">nullable</a></span> type must support value-type rebinding (see <span class="tt">gimo::traits::rebind_value</span>). Additionally, to propagate the null-state, the rebound type must be constructible from null (see <span class="tt"><a class="el" href="../../d6/d57/conceptgimo_1_1constructible__from__null.html" title="Concept determining whether the Nullable can be constructed in its null-state.">gimo::constructible_from_null</a></span>). For <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> inputs, the rebound type must instead be constructible from the input's error (see <span class="tt"><a class="el" href="../../d3/df0/conceptgimo_1_1constructible__from__error.html" title="Concept determining whether the Expected type supports rebinding its error-type.">gimo::constructible_from_error</a></span>).</dd></dl>
+<p>Pointer-like types (e.g., raw-pointers, <span class="tt">std::unique_ptr</span> and <span class="tt">std::shared_ptr</span>) do intentionally not support this, as storing the transformed value would require a hidden allocation. Use <span class="tt"><a class="el" href="#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that applies a function returning a nullable type.">and_then</a></span> for such inputs and let the <span class="tt">action</span> choose the resulting nullable explicitly (e.g., <span class="tt">std::optional</span>). </p>
+<div id="dynsection-14" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-14-summary" class="dynsummary">
 </div>
-<div id="dynsection-12-content" class="dyncontent hidden">
+<div id="dynsection-14-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga907ef2722d7fba49c368a514c6a2f7ef_cgraph.svg" width="122" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-13" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-13-summary" class="dynsummary">
+<div id="dynsection-15" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-15-summary" class="dynsummary">
 </div>
-<div id="dynsection-13-content" class="dyncontent hidden">
+<div id="dynsection-15-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga907ef2722d7fba49c368a514c6a2f7ef_icgraph.svg" width="122" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
@@ -683,18 +757,17 @@ template&lt;typename Action&gt; </div>
 <li><b>On Null</b>: Invokes the <span class="tt">action</span> with the underlying error of the input. The result of this invocation is wrapped as an error into a new instance of the <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> container.</li>
 </ul>
 <p>Let <span class="tt">T</span> be the (possibly cv-qualified) reference to the error extracted from the input <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span>. <span class="tt">Action</span> must be invocable with an argument of type <span class="tt">T</span> (or a type to which <span class="tt">T</span> is implicitly convertible), while the decayed return-type will become the error-type of the resulting nullable. </p><dl class="section see"><dt>See also</dt><dd><a href="https://en.wikipedia.org/wiki/Monad_(functional_programming)">https://en.wikipedia.org/wiki/Monad_(functional_programming)</a></dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> type must support error-type rebinding, and the rebound type must be constructible from the input's value (as the value state is propagated). </dd></dl>
-<dl class="section see"><dt>See also</dt><dd>gimo::traits::rebind_error </dd></dl>
-<div id="dynsection-14" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-14-summary" class="dynsummary">
+<dl class="section note"><dt>Note</dt><dd>The <span class="tt"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html" title="Concept describing a type that acts like std::expected (has both a value and an error channel).">expected_like</a></span> type must support error-type rebinding (see <span class="tt">gimo::traits::rebind_error</span>), and the rebound type must be constructible from the input's value (as the value state is propagated). </dd></dl>
+<div id="dynsection-16" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-16-summary" class="dynsummary">
 </div>
-<div id="dynsection-14-content" class="dyncontent hidden">
+<div id="dynsection-16-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga566cac50b24d7c16fe867a7f1ce6ffcc_cgraph.svg" width="155" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-15" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-15-summary" class="dynsummary">
+<div id="dynsection-17" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-17-summary" class="dynsummary">
 </div>
-<div id="dynsection-15-content" class="dyncontent hidden">
+<div id="dynsection-17-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga566cac50b24d7c16fe867a7f1ce6ffcc_icgraph.svg" width="155" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
@@ -744,16 +817,16 @@ template&lt;typename Alternative&gt; </div>
 <li><b>On Null</b>: Returns the specified alternative converted to the nullable's value type.</li>
 </ul>
 <p><span class="tt">Alternative</span> must be convertible to the nullable's value type. The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value. </p>
-<div id="dynsection-16" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-16-summary" class="dynsummary">
+<div id="dynsection-18" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-18-summary" class="dynsummary">
 </div>
-<div id="dynsection-16-content" class="dyncontent hidden">
+<div id="dynsection-18-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga7e0acef4717e898b796b37320bf4ac81_cgraph.svg" width="115" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-17" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-17-summary" class="dynsummary">
+<div id="dynsection-19" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-19-summary" class="dynsummary">
 </div>
-<div id="dynsection-17-content" class="dyncontent hidden">
+<div id="dynsection-19-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga7e0acef4717e898b796b37320bf4ac81_icgraph.svg" width="115" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
@@ -803,16 +876,16 @@ template&lt;std::invocable Action&gt; </div>
 <li><b>On Null</b>: Invokes <span class="tt">action</span> and returns its result converted to the nullable's value type.</li>
 </ul>
 <p>The action is invoked only if the input nullable does not contain a value. The return type of <span class="tt">action</span> must be convertible to the nullable's value type. The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value. </p>
-<div id="dynsection-18" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-18-summary" class="dynsummary">
+<div id="dynsection-20" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-20-summary" class="dynsummary">
 </div>
-<div id="dynsection-18-content" class="dyncontent hidden">
+<div id="dynsection-20-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga06c2c7d6ce8659a8356a7460cfa43d02_cgraph.svg" width="147" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-19" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-19-summary" class="dynsummary">
+<div id="dynsection-21" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-21-summary" class="dynsummary">
 </div>
-<div id="dynsection-19-content" class="dyncontent hidden">
+<div id="dynsection-21-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga06c2c7d6ce8659a8356a7460cfa43d02_icgraph.svg" width="147" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 

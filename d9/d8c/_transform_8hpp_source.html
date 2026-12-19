@@ -275,25 +275,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d9/d8c/_transf
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="keyword">using </span>transform_t = BasicAlgorithm&lt;transform::traits, std::remove_cvref_t&lt;Action&gt;&gt;;</div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    }</div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span></div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Action&gt;</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00197" data-start="{" data-end="}">
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno"><a class="line" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef">  197</a></span>    <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef">transform</a>(Action&amp;&amp; action)</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    {</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        <span class="keyword">using </span>Algorithm = detail::transform_t&lt;Action&gt;;</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="keywordflow">return</span> <a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>{std::tuple&lt;Algorithm&gt;{std::forward&lt;Action&gt;(action)}};</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    }</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Action&gt;</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00193" data-start="{" data-end="}">
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno"><a class="line" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef">  193</a></span>    <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef">transform</a>(Action&amp;&amp; action)</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    {</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        <span class="keyword">using </span>Algorithm = detail::transform_t&lt;Action&gt;;</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span> </div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        <span class="keywordflow">return</span> <a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>{std::tuple&lt;Algorithm&gt;{std::forward&lt;Action&gt;(action)}};</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    }</div>
 </div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>}</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span> </div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>}</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span> </div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="a_basic_algorithm_8hpp_html"><div class="ttname"><a href="../../de/dca/_basic_algorithm_8hpp.html">BasicAlgorithm.hpp</a></div></div>
 <div class="ttc" id="a_common_8hpp_html"><div class="ttname"><a href="../../d3/d58/_common_8hpp.html">Common.hpp</a></div></div>
 <div class="ttc" id="a_config_8hpp_html_a733dc10e0c7f9b388e92a4951a678bea"><div class="ttname"><a href="../../d8/dd2/_config_8hpp.html#a733dc10e0c7f9b388e92a4951a678bea">GIMO_ASSERT</a></div><div class="ttdeci">#define GIMO_ASSERT(condition, msg,...)</div><div class="ttdef"><b>Definition</b> Config.hpp:11</div></div>
 <div class="ttc" id="a_pipeline_8hpp_html"><div class="ttname"><a href="../../d1/da8/_pipeline_8hpp.html">Pipeline.hpp</a></div></div>
 <div class="ttc" id="aclassgimo_1_1_pipeline_html"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html">gimo::Pipeline</a></div><div class="ttdoc">A composite object representing a sequence of monadic operations.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:30</div></div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga907ef2722d7fba49c368a514c6a2f7ef"><div class="ttname"><a href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef">gimo::transform</a></div><div class="ttdeci">constexpr auto transform(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that transforms the underlying value.</div><div class="ttdef"><b>Definition</b> Transform.hpp:197</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga907ef2722d7fba49c368a514c6a2f7ef"><div class="ttname"><a href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef">gimo::transform</a></div><div class="ttdeci">constexpr auto transform(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that transforms the underlying value.</div><div class="ttdef"><b>Definition</b> Transform.hpp:193</div></div>
 <div class="ttc" id="anamespacegimo_html"><div class="ttname"><a href="../../d6/d90/namespacegimo.html">gimo</a></div><div class="ttdef"><b>Definition</b> AndForward.hpp:21</div></div>
 <div class="ttc" id="anamespacegimo_html_aa8096b9ac7dce4934e3fce490846caa6"><div class="ttname"><a href="../../d6/d90/namespacegimo.html#aa8096b9ac7dce4934e3fce490846caa6">gimo::construct_from_value</a></div><div class="ttdeci">constexpr Nullable construct_from_value(Arg &amp;&amp;arg) noexcept(detail::nothrow_constructible_from_value&lt; Nullable, Arg &amp;&amp; &gt;)</div><div class="ttdoc">Constructs the specified Nullable with the provided value.</div><div class="ttdef"><b>Definition</b> Common.hpp:260</div></div>
 <div class="ttc" id="anamespacegimo_html_af08a266fb3e85bc739e3e8a1d895f6ee"><div class="ttname"><a href="../../d6/d90/namespacegimo.html#af08a266fb3e85bc739e3e8a1d895f6ee">gimo::rebind_value_t</a></div><div class="ttdeci">typename traits&lt; std::remove_cvref_t&lt; Nullable &gt; &gt;::template rebind_value&lt; Value &gt; rebind_value_t</div><div class="ttdoc">Helper alias to obtain the Nullable type with the rebound Value type.</div><div class="ttdef"><b>Definition</b> Common.hpp:271</div></div>
