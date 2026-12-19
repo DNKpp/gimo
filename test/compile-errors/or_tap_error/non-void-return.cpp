@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_tap_error algorithm requires an action returning void\. Use or_else for recovery\.
+The or_tap_error algorithm requires an action returning void\. Use or_else_error for recovery\.
 <end-expected-compile-error>
 */
 
