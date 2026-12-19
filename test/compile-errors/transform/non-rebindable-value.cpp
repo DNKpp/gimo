@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The transform algorithm requires a nullable whose value-type can be rebound\.
+The transform algorithm requires a nullable whose value-type can be rebound\. Use and_then to choose the resulting nullable explicitly\.
 <end-expected-compile-error>
 */
 

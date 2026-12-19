@@ -60,6 +60,8 @@ Therefore, gimo provides the following algorithms for all *nullable* types out o
 - `gimo::and_forward`
 - `gimo::and_tap`
 
+Note that `gimo::transform` requires a nullable whose value-type can be rebound, which is intentionally not the case for pointers.
+
 Additionally, for *expected-like* types, *gimo* offers `gimo::transform_error` and `gimo::or_tap_error`.
 
 Providing these operations as free functions also enables customization.

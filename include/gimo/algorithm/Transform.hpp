@@ -45,7 +45,9 @@ namespace gimo::detail::transform
         }
         else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
         {
-            static_assert(always_false_v<Nullable>, "The transform algorithm requires a nullable whose value-type can be rebound.");
+            static_assert(
+                always_false_v<Nullable>,
+                "The transform algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
         }
         else if constexpr (expected_like<Nullable>)
         {
@@ -181,6 +183,11 @@ namespace gimo
      * \note The `nullable` type must support value-type rebinding.
      * Additionally, to propagate the null-state, the rebound type must be constructible from null.
      * For `expected_like` inputs, the rebound type must instead be constructible from the input's error.
+     *
+     * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
+     * as storing the transformed value would require a hidden allocation.
+     * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
+     * \see gimo::and_then
      * \see gimo::traits::rebind_value
      * \see gimo::constructible_from_null
      * \see gimo::constructible_from_error
