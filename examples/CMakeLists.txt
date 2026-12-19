@@ -15,6 +15,7 @@ if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     AND GIMO_HAS_STD_EXPECTED)
     target_sources(${TARGET_NAME} PRIVATE
         "OrElse.cpp"
+        "OrElseError.cpp"
         "OrTapError.cpp"
     )
 endif ()
