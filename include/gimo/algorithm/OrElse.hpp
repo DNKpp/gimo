@@ -197,7 +197,7 @@ namespace gimo
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
      * - the **exact same** (unqualified) `nullable` type as the input
      * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
-     * (e.g., `std::optional<int>` may be recovered by `std::shared_ptr<int>`, but not by `std::optional<long>`).
+     * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
      *
      * The resulting type is the `action`'s return-type.
      * For side effects only (e.g., logging or throwing), use `or_tap` instead.

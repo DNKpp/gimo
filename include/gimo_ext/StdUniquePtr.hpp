@@ -35,17 +35,6 @@ struct gimo::traits<std::unique_ptr<T, Deleter>>
     {
         return std::move(*ptr);
     }
-
-    template <typename V>
-    using rebind_value = std::unique_ptr<V>;
-
-    template <typename Arg>
-        requires std::constructible_from<T, Arg&&>
-    [[nodiscard]]
-    static constexpr Pointer from_value(Arg&& arg)
-    {
-        return std::make_unique<T>(std::forward<Arg>(arg));
-    }
 };
 
 #endif

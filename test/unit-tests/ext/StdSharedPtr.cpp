@@ -3,8 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "gimo_ext/RawPointer.hpp"
+#include "gimo_ext/StdOptional.hpp"
 #include "gimo_ext/StdSharedPtr.hpp"
+#include "gimo_ext/StdUniquePtr.hpp"
 #include "gimo.hpp"
+
+#include <functional>
+#include <memory>
+#include <optional>
 
 #include "../unit-tests/TestCommons.hpp"
 
@@ -21,7 +28,8 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK(gimo::nullable<TestType const&>);
     STATIC_CHECK(gimo::nullable<TestType&&>);
     STATIC_CHECK(gimo::nullable<TestType const&&>);
-    STATIC_CHECK(gimo::rebindable_value_to<TestType, int>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, int>);
+    STATIC_CHECK_FALSE(gimo::rebindable_value_to<TestType, int>);
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
 }
 
@@ -32,39 +40,23 @@ TEST_CASE(
     STATIC_CHECK_FALSE(gimo::nullable<std::shared_ptr<int[]>>);
 }
 
-TEMPLATE_LIST_TEST_CASE(
-    "std::shared_ptr can be used with transform algorithm",
-    "[ext][std::shared_ptr]",
-    gimo::testing::with_qualification_list)
+TEST_CASE(
+    "std::shared_ptr can not be used with transform algorithm.",
+    "[ext][std::shared_ptr]")
 {
-    using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::transform(
-        [](int const v) { return static_cast<float>(v + 1); });
-    STATIC_CHECK(gimo::processable_by<std::shared_ptr<int>, decltype(pipeline)>);
+    STATIC_CHECK_FALSE(gimo::applicable_to<std::shared_ptr<int>, gimo::detail::transform_t<std::identity>>);
+    STATIC_CHECK_FALSE(gimo::processable_by<std::shared_ptr<int>, decltype(gimo::transform(std::identity{}))>);
+}
 
-    SECTION("When a value is contained.")
-    {
-        auto ptr = std::make_shared<int>(42);
+TEST_CASE(
+    "std::shared_ptr can not recover a different nullable via or_else algorithm.",
+    "[ext][std::shared_ptr]")
+{
+    using Algorithm = gimo::detail::or_else_t<decltype([] { return std::shared_ptr<int>{}; })>;
 
-        std::shared_ptr const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::shared_ptr<float> const, decltype(result)>);
-        CHECK(43.f == *result);
-    }
-
-    SECTION("When nullptr is provided.")
-    {
-        std::shared_ptr<int> ptr{};
-
-        std::shared_ptr const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::shared_ptr<float> const, decltype(result)>);
-        CHECK_FALSE(result);
-    }
+    STATIC_CHECK_FALSE(gimo::applicable_to<int*, Algorithm>);
+    STATIC_CHECK_FALSE(gimo::applicable_to<std::optional<int>, Algorithm>);
+    STATIC_CHECK_FALSE(gimo::applicable_to<std::unique_ptr<int>, Algorithm>);
 }
 
 TEMPLATE_LIST_TEST_CASE(
