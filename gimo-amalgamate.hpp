@@ -568,7 +568,7 @@ namespace gimo
 
 
 /*** Start of inlined file: Pipeline.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -819,7 +819,7 @@ namespace gimo
      * \brief A composite object representing a sequence of monadic operations.
      * \tparam Steps The sequence of algorithm types contained in this pipeline.
      * \details
-     * Pipelines are created by chaining algorithms (like `transform` or `and_then`) and are executed by calling `apply` member-function,
+     * Pipelines are created by chaining algorithms (like `and_map` or `and_then`) and are executed by calling `apply` member-function,
      * or `gimo::apply`.
      */
     template <typename... Steps>
@@ -1130,6 +1130,219 @@ namespace gimo
 /*** End of inlined file: AndForward.hpp ***/
 
 
+/*** Start of inlined file: AndMap.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_AND_MAP_HPP
+#define GIMO_ALGORITHM_AND_MAP_HPP
+
+#pragma once
+
+#include <functional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail::and_map
+{
+    template <typename Nullable, typename Action>
+    using result_t = rebind_value_t<
+        Nullable,
+        std::invoke_result_t<Action, value_result_t<Nullable>>>;
+
+    template <nullable Nullable, typename Action>
+    inline constexpr bool is_applicable_v = requires {
+        requires transferable<std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        requires constructible_from_null<result_t<Nullable, Action>>;
+    };
+
+    template <expected_like Expected, typename Action>
+    inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires transferable<std::invoke_result_t<Action, value_result_t<Expected>>>;
+        requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
+        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
+    };
+
+    template <typename Nullable, typename Action>
+    constexpr auto print_diagnostics()
+    {
+        if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
+        {
+            static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
+        }
+        else if constexpr (std::is_void_v<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+        {
+            static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
+        }
+        else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
+        {
+            static_assert(
+                always_false_v<Nullable>,
+                "The and_map algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
+        }
+        else if constexpr (expected_like<Nullable>)
+        {
+            static_assert(
+                constructible_from_error<result_t<Nullable, Action>, error_result_t<Nullable>>,
+                "The and_map algorithm requires an expected-like whose rebound type is constructible from the input's error.");
+        }
+        else
+        {
+            static_assert(
+                constructible_from_null<result_t<Nullable, Action>>,
+                "The and_map algorithm requires a nullable whose rebound type is constructible from null.");
+        }
+
+        return make_dummy<std::remove_cvref_t<Nullable>>();
+    }
+
+    template <typename Action, nullable Nullable>
+    [[nodiscard]]
+    constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
+    {
+        return construct_from_value<result_t<Nullable, Action>>(
+            std::invoke(
+                std::forward<Action>(action),
+                detail::forward_value<Nullable>(opt)));
+    }
+
+    template <typename Action, nullable Nullable, typename Next, typename... Steps>
+    [[nodiscard]]
+    constexpr auto on_value(
+        Action&& action,
+        Nullable&& opt,
+        Next&& next,
+        Steps&&... steps)
+    {
+        return std::forward<Next>(next).on_value(
+            and_map::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
+            std::forward<Steps>(steps)...);
+    }
+
+    template <typename Action, nullable Nullable>
+    [[nodiscard]]
+    constexpr result_t<Nullable, Action> on_null(Action&& /*action*/, Nullable&& /*opt*/)
+    {
+        return detail::construct_empty<result_t<Nullable, Action>>();
+    }
+
+    template <typename Action, expected_like Expected>
+    [[nodiscard]]
+    constexpr result_t<Expected, Action> on_null(Action&& /*action*/, Expected&& expected)
+    {
+        return detail::rebind_error<result_t<Expected, Action>, Expected>(expected);
+    }
+
+    template <nullable Nullable, typename Action, typename Next, typename... Steps>
+    [[nodiscard]]
+    constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
+    {
+        return std::forward<Next>(next).on_null(
+            and_map::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
+            std::forward<Steps>(steps)...);
+    }
+
+    struct traits
+    {
+        template <nullable Nullable, typename Action>
+        static constexpr bool is_applicable_on = and_map::is_applicable_v<Nullable, Action>;
+
+        template <typename Action, nullable Nullable, typename... Steps>
+        [[nodiscard]]
+        static constexpr auto on_value(Action&& action, Nullable&& opt, Steps&&... steps)
+        {
+            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
+
+            if constexpr (is_applicable_on<Nullable, Action>)
+            {
+                return and_map::on_value(
+                    std::forward<Action>(action),
+                    std::forward<Nullable>(opt),
+                    std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return and_map::print_diagnostics<Nullable, Action>();
+            }
+        }
+
+        template <typename Action, nullable Nullable, typename... Steps>
+        [[nodiscard]]
+        static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
+        {
+            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
+
+            if constexpr (is_applicable_on<Nullable, Action>)
+            {
+                return and_map::on_null(
+                    std::forward<Action>(action),
+                    std::forward<Nullable>(opt),
+                    std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return and_map::print_diagnostics<Nullable, Action>();
+            }
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Action>
+        using and_map_t = BasicAlgorithm<and_map::traits, std::remove_cvref_t<Action>>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that transforms the underlying value.
+     * \ingroup ALGORITHM
+     * \tparam Action The action type.
+     * \param action A unary operation.
+     * \return A Pipeline step containing the `and_map` algorithm.
+     * \details
+     * - **On Value**: Invokes the `action` with the underlying value of the input.
+     * The result of this invocation is wrapped into a new instance of the nullable container.
+     * - **On Null**: Propagates the null (or error) state immediately (i.e., `action` is not executed).
+     *
+     * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
+     * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
+     * while the decayed return-type will become the value-type of the resulting nullable.
+     * \snippet AndMap.cpp map value
+     *
+     * Multiple steps can be chained; the null-check is then performed only once.
+     * \snippet AndMap.cpp chain maps
+     * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
+     *
+     * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).
+     * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
+     * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
+     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
+     *
+     * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
+     * as storing the transformed value would require a hidden allocation.
+     * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
+     */
+    template <typename Action>
+    [[nodiscard]]
+    constexpr auto and_map(Action&& action)
+    {
+        using Algorithm = detail::and_map_t<Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: AndMap.hpp ***/
+
+
 /*** Start of inlined file: AndTap.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
@@ -1169,7 +1382,7 @@ namespace gimo::detail::and_tap
         {
             static_assert(
                 std::is_void_v<std::invoke_result_t<Action, inspected_value_t<Nullable>>>,
-                "The and_tap algorithm requires an action returning void. Use transform or and_then for transformation.");
+                "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
         }
 
         static_assert(forwardable<Nullable>, "The and_tap algorithm requires a forwardable nullable.");
@@ -1293,7 +1506,7 @@ namespace gimo
      *
      * `and_tap` is meant for side effects only (e.g., logging).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     * \note For transformation, use `transform` or `and_then` instead. To consume the value, use `and_forward`.
+     * \note For transformation, use `and_map` or `and_then` instead. To consume the value, use `and_forward`.
      * To observe the null/error case, use `or_tap`.
      * \details
      * \snippet AndTap.cpp observe value
@@ -1905,7 +2118,7 @@ namespace gimo
      *
      * The resulting type is the `action`'s return-type.
      * \note For side effects only (e.g., logging or throwing), use `or_tap_error` instead.
-     * To just transform the error, use `transform_error`.
+     * To just transform the error, use `or_map_error`.
      * \details
      * On the value path, the same requirements apply as for `or_else`, i.e. the resulting nullable must be constructible
      * from the input or its value; see `gimo::or_else` for details.
@@ -1926,6 +2139,195 @@ namespace gimo
 #endif
 
 /*** End of inlined file: OrElseError.hpp ***/
+
+
+/*** Start of inlined file: OrMapError.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_OR_MAP_ERROR_HPP
+#define GIMO_ALGORITHM_OR_MAP_ERROR_HPP
+
+#pragma once
+
+#include <concepts>
+#include <functional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail::or_map_error
+{
+    template <typename Expected, typename Action>
+    using result_t = rebind_error_t<
+        Expected,
+        std::invoke_result_t<Action, error_result_t<Expected>>>;
+
+    template <typename Expected, typename Action>
+    concept applicable = expected_like<Expected>
+                      && std::invocable<Action, error_result_t<Expected>>
+                      && transferable<std::invoke_result_t<Action, error_result_t<Expected>>>
+                      && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
+                      && value_propagatable_from<result_t<Expected, Action>, Expected>;
+
+    template <typename Expected, typename Action>
+    constexpr auto print_diagnostics()
+    {
+        if constexpr (!expected_like<Expected>)
+        {
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like input.");
+        }
+        else if constexpr (!std::invocable<Action, error_result_t<Expected>>)
+        {
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
+        }
+        else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Expected>>>)
+        {
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
+        }
+        else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
+        {
+            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
+        }
+        else
+        {
+            static_assert(
+                value_propagatable_from<result_t<Expected, Action>, Expected>,
+                "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
+        }
+
+        return make_dummy<std::remove_cvref_t<Expected>>();
+    }
+
+    template <typename Action, expected_like Expected>
+    [[nodiscard]]
+    constexpr decltype(auto) on_value(Action&& /*action*/, Expected&& closure)
+    {
+        return detail::propagate_value<result_t<Expected, Action>, Expected>(closure);
+    }
+
+    template <typename Action, expected_like Expected, typename Next, typename... Steps>
+    [[nodiscard]]
+    constexpr auto on_value(
+        Action&& action,
+        Expected&& closure,
+        Next&& next,
+        Steps&&... steps)
+    {
+        return std::forward<Next>(next).on_value(
+            or_map_error::on_value(std::forward<Action>(action), std::forward<Expected>(closure)),
+            std::forward<Steps>(steps)...);
+    }
+
+    template <typename Action, expected_like Expected>
+    [[nodiscard]]
+    constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& closure)
+    {
+        return detail::construct_from_error<result_t<Expected, Action>>(
+            std::invoke(
+                std::forward<Action>(action),
+                detail::forward_error<Expected>(closure)));
+    }
+
+    template <typename Action, expected_like Expected, typename Next, typename... Steps>
+    [[nodiscard]]
+    constexpr auto on_null(Action&& action, Expected&& closure, Next&& next, Steps&&... steps)
+    {
+        return std::forward<Next>(next).on_null(
+            or_map_error::on_null(std::forward<Action>(action), std::forward<Expected>(closure)),
+            std::forward<Steps>(steps)...);
+    }
+
+    struct traits
+    {
+        template <nullable Expected, typename Action>
+        static constexpr bool is_applicable_on = or_map_error::applicable<Expected, Action>;
+
+        template <typename Action, nullable Expected, typename... Steps>
+        [[nodiscard]]
+        static constexpr auto on_value(Action&& action, Expected&& closure, Steps&&... steps)
+        {
+            GIMO_ASSERT(detail::has_value(closure), "Nullable is empty while it's expected to contain a value.");
+
+            if constexpr (is_applicable_on<Expected, Action>)
+            {
+                return or_map_error::on_value(
+                    std::forward<Action>(action),
+                    std::forward<Expected>(closure),
+                    std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return or_map_error::print_diagnostics<Expected, Action>();
+            }
+        }
+
+        template <typename Action, nullable Expected, typename... Steps>
+        [[nodiscard]]
+        static constexpr auto on_null(Action&& action, Expected&& closure, Steps&&... steps)
+        {
+            GIMO_ASSERT(!detail::has_value(closure), "Nullable contains a value while it's expected to be empty.");
+
+            if constexpr (is_applicable_on<Expected, Action>)
+            {
+                return or_map_error::on_null(
+                    std::forward<Action>(action),
+                    std::forward<Expected>(closure),
+                    std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return or_map_error::print_diagnostics<Expected, Action>();
+            }
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Action>
+        using or_map_error_t = BasicAlgorithm<or_map_error::traits, std::remove_cvref_t<Action>>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that transforms the error of an expected-like type.
+     * \ingroup ALGORITHM
+     * \tparam Action The action type.
+     * \param action A unary operation.
+     * \return A Pipeline step containing the `or_map_error` algorithm.
+     * \details
+     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
+     * - **On Null**: Invokes the `action` with the underlying error of the input.
+     * The result of this invocation is wrapped as an error into a new instance of the `expected_like` container.
+     *
+     * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input `expected_like`.
+     * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
+     * while the decayed return-type will become the error-type of the resulting nullable.
+     * \snippet OrMapError.cpp map error
+     * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
+     *
+     * \note This algorithm is known as `transform_error` in the C++ standard library (e.g., `std::expected::transform_error`).
+     * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
+     * and the input's value must be propagatable to the rebound type. The same requirements apply as for `or_else`,
+     * i.e. the rebound type must be constructible from the input (only if the error-type remains unchanged) or its value.
+     */
+    template <typename Action>
+    [[nodiscard]]
+    constexpr auto or_map_error(Action&& action)
+    {
+        using Algorithm = detail::or_map_error_t<Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: OrMapError.hpp ***/
 
 
 /*** Start of inlined file: OrTap.hpp ***/
@@ -2308,387 +2710,6 @@ namespace gimo
 #endif
 
 /*** End of inlined file: OrTapError.hpp ***/
-
-
-/*** Start of inlined file: Transform.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2025-2026.
-// Distributed under the Boost Software License, Version 1.0.
-//    (See accompanying file LICENSE_1_0.txt or copy at
-//          https://www.boost.org/LICENSE_1_0.txt)
-
-#ifndef GIMO_ALGORITHM_TRANSFORM_HPP
-#define GIMO_ALGORITHM_TRANSFORM_HPP
-
-#pragma once
-
-#include <functional>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-
-namespace gimo::detail::transform
-{
-    template <typename Nullable, typename Action>
-    using result_t = rebind_value_t<
-        Nullable,
-        std::invoke_result_t<Action, value_result_t<Nullable>>>;
-
-    template <nullable Nullable, typename Action>
-    inline constexpr bool is_applicable_v = requires {
-        requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
-        requires constructible_from_null<result_t<Nullable, Action>>;
-    };
-
-    template <expected_like Expected, typename Action>
-    inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
-        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
-    };
-
-    template <typename Nullable, typename Action>
-    constexpr auto print_diagnostics()
-    {
-        if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
-        {
-            static_assert(always_false_v<Nullable>, "The transform algorithm requires an action invocable with the nullable's value.");
-        }
-        else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
-        {
-            static_assert(
-                always_false_v<Nullable>,
-                "The transform algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
-        }
-        else if constexpr (expected_like<Nullable>)
-        {
-            static_assert(
-                constructible_from_error<result_t<Nullable, Action>, error_result_t<Nullable>>,
-                "The transform algorithm requires an expected-like whose rebound type is constructible from the input's error.");
-        }
-        else
-        {
-            static_assert(
-                constructible_from_null<result_t<Nullable, Action>>,
-                "The transform algorithm requires a nullable whose rebound type is constructible from null.");
-        }
-
-        return make_dummy<std::remove_cvref_t<Nullable>>();
-    }
-
-    template <typename Action, nullable Nullable>
-    [[nodiscard]]
-    constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
-    {
-        return construct_from_value<result_t<Nullable, Action>>(
-            std::invoke(
-                std::forward<Action>(action),
-                detail::forward_value<Nullable>(opt)));
-    }
-
-    template <typename Action, nullable Nullable, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_value(
-        Action&& action,
-        Nullable&& opt,
-        Next&& next,
-        Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_value(
-            transform::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
-            std::forward<Steps>(steps)...);
-    }
-
-    template <typename Action, nullable Nullable>
-    [[nodiscard]]
-    constexpr result_t<Nullable, Action> on_null(Action&& /*action*/, Nullable&& /*opt*/)
-    {
-        return detail::construct_empty<result_t<Nullable, Action>>();
-    }
-
-    template <typename Action, expected_like Expected>
-    [[nodiscard]]
-    constexpr result_t<Expected, Action> on_null(Action&& /*action*/, Expected&& expected)
-    {
-        return detail::rebind_error<result_t<Expected, Action>, Expected>(expected);
-    }
-
-    template <nullable Nullable, typename Action, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_null(
-            transform::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
-            std::forward<Steps>(steps)...);
-    }
-
-    struct traits
-    {
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = transform::is_applicable_v<Nullable, Action>;
-
-        template <typename Action, nullable Nullable, typename... Steps>
-        [[nodiscard]]
-        static constexpr auto on_value(Action&& action, Nullable&& opt, Steps&&... steps)
-        {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                return transform::on_value(
-                    std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return transform::print_diagnostics<Nullable, Action>();
-            }
-        }
-
-        template <typename Action, nullable Nullable, typename... Steps>
-        [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
-        {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                return transform::on_null(
-                    std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return transform::print_diagnostics<Nullable, Action>();
-            }
-        }
-    };
-}
-
-namespace gimo
-{
-    namespace detail
-    {
-        template <typename Action>
-        using transform_t = BasicAlgorithm<transform::traits, std::remove_cvref_t<Action>>;
-    }
-
-    /**
-     * \brief Creates a pipeline step that transforms the underlying value.
-     * \ingroup ALGORITHM
-     * \tparam Action The action type.
-     * \param action A unary operation.
-     * \return A Pipeline step containing the `transform` algorithm.
-     * \details
-     * - **On Value**: Invokes the `action` with the underlying value of the input.
-     * The result of this invocation is wrapped into a new instance of the nullable container.
-     * - **On Null**: Propagates the null (or error) state immediately (i.e., `action` is not executed).
-     *
-     * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
-     * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the decayed return-type will become the value-type of the resulting nullable.
-     * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
-     *
-     * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
-     * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
-     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
-     *
-     * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
-     * as storing the transformed value would require a hidden allocation.
-     * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
-     */
-    template <typename Action>
-    [[nodiscard]]
-    constexpr auto transform(Action&& action)
-    {
-        using Algorithm = detail::transform_t<Action>;
-
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
-    }
-}
-
-#endif
-
-/*** End of inlined file: Transform.hpp ***/
-
-
-/*** Start of inlined file: TransformError.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2025-2026.
-// Distributed under the Boost Software License, Version 1.0.
-//    (See accompanying file LICENSE_1_0.txt or copy at
-//          https://www.boost.org/LICENSE_1_0.txt)
-
-#ifndef GIMO_ALGORITHM_TRANSFORM_ERROR_HPP
-#define GIMO_ALGORITHM_TRANSFORM_ERROR_HPP
-
-#pragma once
-
-#include <functional>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-
-namespace gimo::detail::transform_error
-{
-    template <typename Expected, typename Action>
-    using result_t = rebind_error_t<
-        Expected,
-        std::invoke_result_t<Action, error_result_t<Expected>>>;
-
-    template <typename Expected, typename Action>
-    constexpr auto print_diagnostics()
-    {
-        if constexpr (!expected_like<Expected>)
-        {
-            static_assert(always_false_v<Expected>, "The transform_error algorithm requires an expected-like input.");
-        }
-        else if constexpr (!std::is_invocable_v<Action, error_result_t<Expected>>)
-        {
-            static_assert(always_false_v<Expected>, "The transform_error algorithm requires an action invocable with the expected's error.");
-        }
-        else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
-        {
-            static_assert(always_false_v<Expected>, "The transform_error algorithm requires an expected-like whose error-type can be rebound.");
-        }
-        else
-        {
-            static_assert(
-                constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>,
-                "The transform_error algorithm requires an expected-like whose rebound type is constructible from the input's value.");
-        }
-
-        return make_dummy<std::remove_cvref_t<Expected>>();
-    }
-
-    template <typename Action, expected_like Expected>
-    [[nodiscard]]
-    constexpr result_t<Expected, Action> on_value(Action&& /*action*/, Expected&& closure)
-    {
-        return detail::rebind_value<result_t<Expected, Action>, Expected>(closure);
-    }
-
-    template <typename Action, expected_like Expected, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_value(
-        Action&& action,
-        Expected&& closure,
-        Next&& next,
-        Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_value(
-            transform_error::on_value(std::forward<Action>(action), std::forward<Expected>(closure)),
-            std::forward<Steps>(steps)...);
-    }
-
-    template <typename Action, expected_like Expected>
-    [[nodiscard]]
-    constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& closure)
-    {
-        return detail::construct_from_error<result_t<Expected, Action>>(
-            std::invoke(
-                std::forward<Action>(action),
-                detail::forward_error<Expected>(closure)));
-    }
-
-    template <typename Action, expected_like Expected, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_null(Action&& action, Expected&& closure, Next&& next, Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_null(
-            transform_error::on_null(std::forward<Action>(action), std::forward<Expected>(closure)),
-            std::forward<Steps>(steps)...);
-    }
-
-    struct traits
-    {
-        template <nullable Expected, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires rebindable_error_to<
-                Expected,
-                std::invoke_result_t<Action, error_result_t<Expected>>>;
-            requires constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>;
-        };
-
-        template <typename Action, nullable Expected, typename... Steps>
-        [[nodiscard]]
-        static constexpr auto on_value(Action&& action, Expected&& closure, Steps&&... steps)
-        {
-            GIMO_ASSERT(detail::has_value(closure), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Expected, Action>)
-            {
-                return transform_error::on_value(
-                    std::forward<Action>(action),
-                    std::forward<Expected>(closure),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return transform_error::print_diagnostics<Expected, Action>();
-            }
-        }
-
-        template <typename Action, nullable Expected, typename... Steps>
-        [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Expected&& closure, Steps&&... steps)
-        {
-            GIMO_ASSERT(!detail::has_value(closure), "Nullable contains a value while it's expected to be empty.");
-
-            if constexpr (is_applicable_on<Expected, Action>)
-            {
-                return transform_error::on_null(
-                    std::forward<Action>(action),
-                    std::forward<Expected>(closure),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return transform_error::print_diagnostics<Expected, Action>();
-            }
-        }
-    };
-}
-
-namespace gimo
-{
-    namespace detail
-    {
-        template <typename Action>
-        using transform_error_t = BasicAlgorithm<transform_error::traits, std::remove_cvref_t<Action>>;
-    }
-
-    /**
-     * \brief Creates a pipeline step that transforms the error of an expected-like type.
-     * \ingroup ALGORITHM
-     * \tparam Action The action type.
-     * \param action A unary operation.
-     * \return A Pipeline step containing the `transform_error` algorithm.
-     * \details
-     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
-     * - **On Null**: Invokes the `action` with the underlying error of the input.
-     * The result of this invocation is wrapped as an error into a new instance of the `expected_like` container.
-     *
-     * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input `expected_like`.
-     * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the decayed return-type will become the error-type of the resulting nullable.
-     * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
-     *
-     * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
-     * and the rebound type must be constructible from the input's value (as the value state is propagated).
-     */
-    template <typename Action>
-    [[nodiscard]]
-    constexpr auto transform_error(Action&& action)
-    {
-        using Algorithm = detail::transform_error_t<Action>;
-
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
-    }
-}
-
-#endif
-
-/*** End of inlined file: TransformError.hpp ***/
 
 
 /*** Start of inlined file: ValueOrElse.hpp ***/
