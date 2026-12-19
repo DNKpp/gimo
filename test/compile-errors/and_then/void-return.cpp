@@ -8,14 +8,13 @@
 
 /*
 <begin-expected-compile-error>
-The value_or\(_else\) algorithm requires an alternative that is convertible to the nullable's value-type\.
+The and_then algorithm requires an action returning a nullable\. Use and_tap for side effects\.
 <end-expected-compile-error>
 */
 
 void check()
 {
-    std::optional<int> opt{1337};
     std::ignore = gimo::apply(
-        opt,
-        gimo::value_or("Hello, World!"));
+        std::optional{1337},
+        gimo::and_then([](int const) {}));
 }

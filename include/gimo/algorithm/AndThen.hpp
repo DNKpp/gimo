@@ -12,6 +12,7 @@
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
+#include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
@@ -68,7 +69,7 @@ namespace gimo::detail::and_then
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
+            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
             {
                 static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
             }
@@ -76,19 +77,22 @@ namespace gimo::detail::and_then
             {
                 using Result = result_t<Nullable, Action>;
 
-                if constexpr (!nullable<Result>)
+                if constexpr (std::is_void_v<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
+                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
                 }
-                else if constexpr (!unqualified<Result>)
+                else if constexpr (!nullable<Result> || !unqualified<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable by value.");
+                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning an unqualified nullable.");
+                }
+                else if constexpr (expected_like<Nullable> && !expected_like<Result>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
                 }
                 else if constexpr (expected_like<Nullable>)
                 {
-                    static_assert(
-                        expected_like<Result>,
-                        "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
                     static_assert(
                         constructible_from_error<Result, error_result_t<Nullable>>,
                         "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");

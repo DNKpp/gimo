@@ -51,16 +51,9 @@ namespace gimo::detail::or_else
         {
             if constexpr (!std::invocable<Action>)
             {
-                if constexpr (expected_like<Nullable>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The or_else algorithm requires an action invocable without any arguments. Use or_else_error to receive the error.");
-                }
-                else
-                {
-                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
-                }
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The or_else algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_else_error.");
             }
             else
             {

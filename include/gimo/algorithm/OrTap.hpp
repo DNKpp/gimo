@@ -57,16 +57,9 @@ namespace gimo::detail::or_tap
         {
             if constexpr (!std::invocable<Action>)
             {
-                if constexpr (expected_like<Nullable>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The or_tap algorithm requires an action invocable without any arguments. Use or_tap_error to inspect the error.");
-                }
-                else
-                {
-                    static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an action invocable without any arguments.");
-                }
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The or_tap algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_tap_error.");
             }
             else
             {

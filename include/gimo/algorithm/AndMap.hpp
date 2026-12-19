@@ -12,6 +12,7 @@
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
+#include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
@@ -73,7 +74,7 @@ namespace gimo::detail::and_map
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
+            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
             }

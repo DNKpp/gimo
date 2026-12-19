@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_then algorithm requires an action returning a nullable by value\.
+The and_then algorithm requires an action returning an unqualified nullable\.
 <end-expected-compile-error>
 */
 

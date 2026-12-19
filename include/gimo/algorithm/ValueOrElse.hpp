@@ -54,7 +54,7 @@ namespace gimo::detail::value_or_else
                 forwardable<value_result_t<Nullable>>,
                 "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
 
-            if constexpr (!std::is_invocable_v<Action>)
+            if constexpr (!std::invocable<Action>)
             {
                 static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
             }
