@@ -15,7 +15,6 @@
 #include <mimic++/mimic++.hpp>
 
 #include "gimo/Common.hpp"
-#include "gimo/algorithm/BasicAlgorithm.hpp"
 
 namespace gimo::testing
 {
@@ -108,51 +107,6 @@ namespace gimo::testing
      * Copies are not reported; a copy is a fresh instance without any expectations.
      */
     using Tracked = mimicpp::Watched<TrackedValue, mimicpp::RelocationWatcher>;
-
-    template <template <typename> typename ResultTemplate>
-    struct BasicAlgorithmMockTraits
-    {
-        template <nullable Nullable>
-        using output = ResultTemplate<std::remove_cvref_t<detail::value_result_t<Nullable>>>;
-
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = true;
-
-        template <typename Action, nullable Nullable, typename... Steps>
-        inline static mimicpp::Mock<std::remove_cvref_t<output<Nullable>>(Action, Nullable, Steps...) const> on_value_{
-            {"AlgorithmMock::on_value", 1u}
-        };
-
-        template <typename Action, nullable Nullable, typename... Steps>
-        [[nodiscard]]
-        static constexpr auto on_value(Action&& action, Nullable&& opt, Steps&&... steps)
-        {
-            return on_value_<Action&&, Nullable&&, Steps&&...>(
-                std::forward<Action>(action),
-                std::forward<Nullable>(opt),
-                std::forward<Steps>(steps)...);
-        }
-
-        template <typename Action, nullable Nullable, typename... Steps>
-        inline static mimicpp::Mock<std::remove_cvref_t<output<Nullable>>(Action, Nullable, Steps...) const> on_null_{
-            {"AlgorithmMock::on_null", 1u}
-        };
-
-        template <typename Action, nullable Nullable, typename... Steps>
-        [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
-        {
-            return on_null_<Action&&, Nullable&&, Steps&&...>(
-                std::forward<Action>(action),
-                std::forward<Nullable>(opt),
-                std::forward<Steps>(steps)...);
-        }
-    };
-
-    using AlgorithmMockTraits = BasicAlgorithmMockTraits<std::optional>;
-
-    template <typename Action>
-    using AlgorithmMock = BasicAlgorithm<AlgorithmMockTraits, Action>;
 
     /**
      * \brief Stands in for all steps after the next one, as these are only passed on.

@@ -19,17 +19,10 @@
 
 namespace gimo::detail::and_forward
 {
-    template <typename Nullable, typename Action>
-    consteval void print_diagnostics()
-    {
-        if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
-        {
-            static_assert(always_false_v<Nullable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
-        }
-    }
-
     struct traits
     {
+        static constexpr bool is_terminal = true;
+
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
             requires std::invocable<Action, value_result_t<Nullable>>;
@@ -38,28 +31,22 @@ namespace gimo::detail::and_forward
         template <typename Action, nullable Nullable>
         static constexpr void on_value(Action&& action, Nullable&& opt)
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                std::invoke(
-                    std::forward<Action>(action),
-                    detail::forward_value<Nullable>(opt));
-            }
-            else
-            {
-                and_forward::print_diagnostics<Nullable, Action>();
-            }
+            std::invoke(
+                std::forward<Action>(action),
+                detail::forward_value<Nullable>(opt));
         }
 
         template <typename Action, nullable Nullable>
-        static constexpr void on_null(Action&& /*action*/, [[maybe_unused]] Nullable&& opt)
+        static constexpr void on_null(Action&& /*action*/, Nullable&& /*opt*/)
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
+        }
 
-            if constexpr (!is_applicable_on<Nullable, Action>)
+        template <typename Nullable, typename Action>
+        static consteval void print_diagnostics()
+        {
+            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
             {
-                and_forward::print_diagnostics<Nullable, Action>();
+                static_assert(always_false_v<Nullable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
             }
         }
     };

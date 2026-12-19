@@ -19,29 +19,10 @@
 
 namespace gimo::detail::value_or_else
 {
-    template <typename Nullable, typename Action>
-    constexpr auto print_diagnostics()
-    {
-        static_assert(
-            forwardable<value_result_t<Nullable>>,
-            "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
-
-        if constexpr (!std::is_invocable_v<Action>)
-        {
-            static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
-        }
-        else
-        {
-            static_assert(
-                std::convertible_to<std::invoke_result_t<Action>, value_t<Nullable>>,
-                "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
-        }
-
-        return make_dummy<std::remove_cvref_t<Nullable>>();
-    }
-
     struct traits
     {
+        static constexpr bool is_terminal = true;
+
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
             requires forwardable<value_result_t<Nullable>>;
@@ -55,33 +36,36 @@ namespace gimo::detail::value_or_else
         [[nodiscard]]
         static constexpr auto on_value(Action&& /*action*/, Nullable&& opt)
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                return detail::forward_value<Nullable>(opt);
-            }
-            else
-            {
-                return value_or_else::print_diagnostics<Nullable, Action>();
-            }
+            return detail::forward_value<Nullable>(opt);
         }
 
         template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr auto on_null(Action&& action, [[maybe_unused]] Nullable&& opt)
+        static constexpr auto on_null(Action&& action, Nullable&& /*opt*/)
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
+            return static_cast<value_t<Nullable>>(
+                std::invoke(std::forward<Action>(action)));
+        }
 
-            if constexpr (is_applicable_on<Nullable, Action>)
+        template <typename Nullable, typename Action>
+        static constexpr auto print_diagnostics()
+        {
+            static_assert(
+                forwardable<value_result_t<Nullable>>,
+                "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+
+            if constexpr (!std::is_invocable_v<Action>)
             {
-                return static_cast<value_t<Nullable>>(
-                    std::invoke(std::forward<Action>(action)));
+                static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
             }
             else
             {
-                return value_or_else::print_diagnostics<Nullable, Action>();
+                static_assert(
+                    std::convertible_to<std::invoke_result_t<Action>, value_t<Nullable>>,
+                    "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
             }
+
+            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

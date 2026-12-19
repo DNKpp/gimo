@@ -34,132 +34,74 @@ namespace gimo::detail::and_then
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
-    template <typename Nullable, typename Action>
-    constexpr auto print_diagnostics()
-    {
-        if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
-        {
-            static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
-        }
-        else
-        {
-            using Result = result_t<Nullable, Action>;
-
-            if constexpr (!nullable<Result>)
-            {
-                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
-            }
-            else if constexpr (!unqualified<Result>)
-            {
-                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable by value.");
-            }
-            else if constexpr (expected_like<Nullable>)
-            {
-                static_assert(
-                    expected_like<Result>,
-                    "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
-                static_assert(
-                    constructible_from_error<Result, error_result_t<Nullable>>,
-                    "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
-            }
-            else
-            {
-                static_assert(
-                    constructible_from_null<Result>,
-                    "The and_then algorithm requires an action returning a nullable, which is constructible from null.");
-            }
-        }
-
-        return make_dummy<std::remove_cvref_t<Nullable>>();
-    }
-
-    template <typename Action, nullable Nullable>
-    [[nodiscard]]
-    constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
-    {
-        return std::invoke(
-            std::forward<Action>(action),
-            detail::forward_value<Nullable>(opt));
-    }
-
-    template <typename Action, nullable Nullable, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_value(
-        Action&& action,
-        Nullable&& opt,
-        Next&& next,
-        Steps&&... steps)
-    {
-        return std::invoke(
-            std::forward<Next>(next),
-            and_then::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
-            std::forward<Steps>(steps)...);
-    }
-
-    template <typename Action, nullable Nullable>
-    [[nodiscard]]
-    constexpr result_t<Nullable, Action> on_null(Action&& /*action*/, Nullable&& /*opt*/)
-    {
-        return detail::construct_empty<result_t<Nullable, Action>>();
-    }
-
-    template <typename Action, expected_like Expected>
-    [[nodiscard]]
-    constexpr result_t<Expected, Action> on_null(Action&& /*action*/, Expected&& expected)
-    {
-        return detail::rebind_error<result_t<Expected, Action>, Expected>(expected);
-    }
-
-    template <typename Action, nullable Nullable, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_null(
-            and_then::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
-            std::forward<Steps>(steps)...);
-    }
-
     struct traits
     {
+        static constexpr state state_after_value = state::unknown;
+        static constexpr state state_after_null = state::null;
+
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = and_then::is_applicable_v<Nullable, Action>;
 
-        template <typename Action, nullable Nullable, typename... Steps>
+        template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr auto on_value(Action&& action, Nullable&& opt, Steps&&... steps)
+        static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                return and_then::on_value(
-                    std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return and_then::print_diagnostics<Nullable, Action>();
-            }
+            return std::invoke(
+                std::forward<Action>(action),
+                detail::forward_value<Nullable>(opt));
         }
 
-        template <typename Action, nullable Nullable, typename... Steps>
+        template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
+        static constexpr result_t<Nullable, Action> on_null(Action&& /*action*/, Nullable&& /*opt*/)
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
+            return detail::construct_empty<result_t<Nullable, Action>>();
+        }
 
-            if constexpr (is_applicable_on<Nullable, Action>)
+        template <typename Action, expected_like Expected>
+        [[nodiscard]]
+        static constexpr result_t<Expected, Action> on_null(Action&& /*action*/, Expected&& expected)
+        {
+            return detail::rebind_error<result_t<Expected, Action>, Expected>(expected);
+        }
+
+        template <typename Nullable, typename Action>
+        static constexpr auto print_diagnostics()
+        {
+            if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
             {
-                return and_then::on_null(
-                    std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
-                    std::forward<Steps>(steps)...);
+                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
             }
             else
             {
-                return and_then::print_diagnostics<Nullable, Action>();
+                using Result = result_t<Nullable, Action>;
+
+                if constexpr (!nullable<Result>)
+                {
+                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action with a nullable return-type.");
+                }
+                else if constexpr (!unqualified<Result>)
+                {
+                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable by value.");
+                }
+                else if constexpr (expected_like<Nullable>)
+                {
+                    static_assert(
+                        expected_like<Result>,
+                        "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
+                    static_assert(
+                        constructible_from_error<Result, error_result_t<Nullable>>,
+                        "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+                }
+                else
+                {
+                    static_assert(
+                        constructible_from_null<Result>,
+                        "The and_then algorithm requires an action returning a nullable, which is constructible from null.");
+                }
             }
+
+            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

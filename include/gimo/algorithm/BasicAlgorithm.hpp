@@ -12,6 +12,7 @@
 #include "gimo/Config.hpp"
 
 #include <concepts>
+#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -22,21 +23,141 @@ namespace gimo
      * \defgroup ALGORITHM algorithm
      */
 
+    /**
+     * \brief Describes what is known about the state of a nullable, after it has been processed by an algorithm.
+     * \ingroup ALGORITHM
+     */
+    enum class state
+    {
+        unknown = 0, //!< The next step has to check the state.
+        value,       //!< The nullable is guaranteed to hold a value.
+        null         //!< The nullable is guaranteed to be null (or to hold an error).
+    };
+
     namespace detail
     {
-        template <typename Traits, typename Action, typename Nullable, typename... Steps>
+        template <auto declared>
+        consteval state validate_state()
+        {
+            static_assert(
+                std::same_as<state, std::remove_cvref_t<decltype(declared)>>,
+                "The declared state of an algorithm must be of type `gimo::state`.");
+
+            if constexpr (std::same_as<state, std::remove_cvref_t<decltype(declared)>>)
+            {
+                static_assert(
+                    declared == state::unknown || declared == state::value || declared == state::null,
+                    "The declared state of an algorithm must be one of the `gimo::state` enumerators.");
+
+                return declared;
+            }
+            else
+            {
+                return state::unknown;
+            }
+        }
+
+        template <typename Traits>
+        inline constexpr state state_after_value_v = state::unknown;
+
+        template <typename Traits>
+            requires requires { Traits::state_after_value; }
+        inline constexpr state state_after_value_v<Traits> = detail::validate_state<Traits::state_after_value>();
+
+        template <typename Traits>
+        inline constexpr state state_after_null_v = state::unknown;
+
+        template <typename Traits>
+            requires requires { Traits::state_after_null; }
+        inline constexpr state state_after_null_v<Traits> = detail::validate_state<Traits::state_after_null>();
+
+        template <typename Traits>
+        inline constexpr bool is_terminal_v = false;
+
+        template <typename Traits>
+            requires requires { Traits::is_terminal; }
+        inline constexpr bool is_terminal_v<Traits> = Traits::is_terminal;
+
+        // Both helpers continue with code, which is unreachable if the action always throws.
+        GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
+
+        template <state current, typename Nullable, typename Next, typename... Steps>
         [[nodiscard]]
-        static constexpr auto test_and_execute(Action&& action, Nullable&& opt, Steps&&... steps)
+        constexpr auto invoke_next(Nullable&& opt, Next&& next, Steps&&... steps)
+        {
+            if constexpr (current == state::value)
+            {
+                return std::forward<Next>(next).on_value(std::forward<Nullable>(opt), std::forward<Steps>(steps)...);
+            }
+            else if constexpr (current == state::null)
+            {
+                return std::forward<Next>(next).on_null(std::forward<Nullable>(opt), std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return std::invoke(std::forward<Next>(next), std::forward<Nullable>(opt), std::forward<Steps>(steps)...);
+            }
+        }
+
+        template <state path, typename Traits, typename Action, typename Nullable, typename... Steps>
+        constexpr auto execute_path(Action&& action, Nullable&& opt, Steps&&... steps)
+        {
+            constexpr bool hasNext = 0u < sizeof...(Steps);
+
+            if constexpr (hasNext && is_terminal_v<Traits>)
+            {
+                static_assert(always_false_v<Traits>, "A terminal algorithm must be the last step of a pipeline.");
+
+                return make_dummy<std::remove_cvref_t<Nullable>>();
+            }
+            else if constexpr (!Traits::template is_applicable_on<Nullable, Action>)
+            {
+                return Traits::template print_diagnostics<Nullable, Action>();
+            }
+            else if constexpr (path == state::value)
+            {
+                if constexpr (hasNext)
+                {
+                    return detail::invoke_next<state_after_value_v<Traits>>(
+                        Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
+                        std::forward<Steps>(steps)...);
+                }
+                else
+                {
+                    return Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt));
+                }
+            }
+            else
+            {
+                static_assert(path == state::null, "The path must be known.");
+
+                if constexpr (hasNext)
+                {
+                    return detail::invoke_next<state_after_null_v<Traits>>(
+                        Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
+                        std::forward<Steps>(steps)...);
+                }
+                else
+                {
+                    return Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt));
+                }
+            }
+        }
+
+        GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
+
+        template <typename Traits, typename Action, typename Nullable, typename... Steps>
+        constexpr auto test_and_execute(Action&& action, Nullable&& opt, Steps&&... steps)
         {
             if (detail::has_value(opt))
             {
-                return Traits::on_value(
+                return detail::execute_path<state::value, Traits>(
                     std::forward<Action>(action),
                     std::forward<Nullable>(opt),
                     std::forward<Steps>(steps)...);
             }
 
-            return Traits::on_null(
+            return detail::execute_path<state::null, Traits>(
                 std::forward<Action>(action),
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -68,6 +189,16 @@ namespace gimo
      * \details
      * This class wraps a user-provided callable (`Action`) and associates it with specific behavior traits
      * that dictate how the action is applied to a Nullable input.
+     *
+     * The `Traits` only describe a single step; invoking the next one is up to this class. They must provide:
+     * - `is_applicable_on<Nullable, Action>`: whether the algorithm can process the input.
+     * - `on_value(action, nullable)` and `on_null(action, nullable)`: the actual behavior for each state.
+     * - `print_diagnostics<Nullable, Action>()`: explains why the algorithm is not applicable.
+     *
+     * Additionally, they may declare:
+     * - `state_after_value` and `state_after_null`: the `gimo::state` of the result of the respective path.
+     * The next step only checks the state, if it's `unknown` (the default).
+     * - `is_terminal`: `true`, if the algorithm must be the last step of a pipeline (`false` by default).
      */
     template <detail::unqualified Traits, detail::unqualified Action>
     class BasicAlgorithm
@@ -130,7 +261,7 @@ namespace gimo
         {
             GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
-            return Traits::on_value(
+            return detail::execute_path<state::value, Traits>(
                 m_Action,
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -142,7 +273,7 @@ namespace gimo
         {
             GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
-            return Traits::on_value(
+            return detail::execute_path<state::value, Traits>(
                 m_Action,
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -154,7 +285,7 @@ namespace gimo
         {
             GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
-            return Traits::on_value(
+            return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -166,7 +297,7 @@ namespace gimo
         {
             GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
-            return Traits::on_value(
+            return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -178,7 +309,7 @@ namespace gimo
         {
             GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
-            return Traits::on_null(
+            return detail::execute_path<state::null, Traits>(
                 m_Action,
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -190,7 +321,7 @@ namespace gimo
         {
             GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
-            return Traits::on_null(
+            return detail::execute_path<state::null, Traits>(
                 m_Action,
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -202,7 +333,7 @@ namespace gimo
         {
             GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
-            return Traits::on_null(
+            return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);
@@ -214,7 +345,7 @@ namespace gimo
         {
             GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
-            return Traits::on_null(
+            return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),
                 std::forward<Nullable>(opt),
                 std::forward<Steps>(steps)...);

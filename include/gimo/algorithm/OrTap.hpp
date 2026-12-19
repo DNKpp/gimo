@@ -21,77 +21,11 @@
 
 namespace gimo::detail::or_tap
 {
-    template <typename Nullable, typename Action>
-    constexpr auto print_diagnostics()
-    {
-        if constexpr (!std::invocable<Action>)
-        {
-            if constexpr (expected_like<Nullable>)
-            {
-                static_assert(
-                    always_false_v<Nullable>,
-                    "The or_tap algorithm requires an action invocable without any arguments. Use or_tap_error to inspect the error.");
-            }
-            else
-            {
-                static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an action invocable without any arguments.");
-            }
-        }
-        else
-        {
-            static_assert(
-                std::is_void_v<std::invoke_result_t<Action>>,
-                "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
-        }
-
-        static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
-
-        return make_dummy<std::remove_cvref_t<Nullable>>();
-    }
-
-    template <typename Action, nullable Nullable>
-    [[nodiscard]]
-    constexpr Nullable&& on_value(Action&& /*action*/, Nullable&& opt) noexcept
-    {
-        return std::forward<Nullable>(opt);
-    }
-
-    template <typename Action, nullable Nullable, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_value(
-        Action&& /*action*/,
-        Nullable&& opt,
-        Next&& next,
-        Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_value(
-            std::forward<Nullable>(opt),
-            std::forward<Steps>(steps)...);
-    }
-
-    GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
-
-    template <typename Action, nullable Nullable>
-    [[nodiscard]]
-    constexpr Nullable&& on_null(Action&& action, Nullable&& opt)
-    {
-        std::invoke(std::forward<Action>(action));
-        return std::forward<Nullable>(opt);
-    }
-
-    template <typename Action, nullable Nullable, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_null(Action&& action, Nullable&& opt, Next&& next, Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_null(
-            or_tap::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
-            std::forward<Steps>(steps)...);
-    }
-
-    GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
-
     struct traits
     {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
             requires std::invocable<Action>;
@@ -99,47 +33,52 @@ namespace gimo::detail::or_tap
             requires forwardable<Nullable>;
         };
 
-        template <typename Action, nullable Nullable, typename... Steps>
+        template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr auto on_value(Action&& action, Nullable&& opt, Steps&&... steps)
+        static constexpr Nullable&& on_value(Action&& /*action*/, Nullable&& opt) noexcept
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                return or_tap::on_value(
-                    std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return or_tap::print_diagnostics<Nullable, Action>();
-            }
+            return std::forward<Nullable>(opt);
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
-        template <typename Action, nullable Nullable, typename... Steps>
+        template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
+        static constexpr Nullable&& on_null(Action&& action, Nullable&& opt)
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
-
-            if constexpr (is_applicable_on<Nullable, Action>)
-            {
-                return or_tap::on_null(
-                    std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return or_tap::print_diagnostics<Nullable, Action>();
-            }
+            std::invoke(std::forward<Action>(action));
+            return std::forward<Nullable>(opt);
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
+
+        template <typename Nullable, typename Action>
+        static constexpr auto print_diagnostics()
+        {
+            if constexpr (!std::invocable<Action>)
+            {
+                if constexpr (expected_like<Nullable>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_tap algorithm requires an action invocable without any arguments. Use or_tap_error to inspect the error.");
+                }
+                else
+                {
+                    static_assert(always_false_v<Nullable>, "The or_tap algorithm requires an action invocable without any arguments.");
+                }
+            }
+            else
+            {
+                static_assert(
+                    std::is_void_v<std::invoke_result_t<Action>>,
+                    "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
+            }
+
+            static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
+
+            return make_dummy<std::remove_cvref_t<Nullable>>();
+        }
     };
 }
 

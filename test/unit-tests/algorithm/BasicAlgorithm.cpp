@@ -91,6 +91,69 @@ struct gimo::traits<NullableMock<T>>
 
 static_assert(gimo::nullable<NullableMock<int>>);
 
+namespace
+{
+    struct TraitsMock
+    {
+        template <nullable Nullable, typename Action>
+        static constexpr bool is_applicable_on = true;
+
+        template <typename Action, nullable Nullable>
+        inline static mimicpp::Mock<std::optional<int>(Action, Nullable) const> on_value_{
+            {"TraitsMock::on_value", 1u}
+        };
+
+        template <typename Action, nullable Nullable>
+        [[nodiscard]]
+        static constexpr auto on_value(Action&& action, Nullable&& opt)
+        {
+            return on_value_<Action&&, Nullable&&>(
+                std::forward<Action>(action),
+                std::forward<Nullable>(opt));
+        }
+
+        template <typename Action, nullable Nullable>
+        inline static mimicpp::Mock<std::optional<int>(Action, Nullable) const> on_null_{
+            {"TraitsMock::on_null", 1u}
+        };
+
+        template <typename Action, nullable Nullable>
+        [[nodiscard]]
+        static constexpr auto on_null(Action&& action, Nullable&& opt)
+        {
+            return on_null_<Action&&, Nullable&&>(
+                std::forward<Action>(action),
+                std::forward<Nullable>(opt));
+        }
+    };
+
+    struct StatefulTraits
+    {
+        static constexpr state state_after_value = state::null;
+        static constexpr state state_after_null = state::value;
+        static constexpr bool is_terminal = true;
+    };
+}
+
+TEST_CASE(
+    "Traits may declare the state of their results and whether they are terminal.",
+    "[algorithm]")
+{
+    SECTION("When nothing is declared, the state is unknown and the algorithm is not terminal.")
+    {
+        STATIC_CHECK(state::unknown == detail::state_after_value_v<TraitsMock>);
+        STATIC_CHECK(state::unknown == detail::state_after_null_v<TraitsMock>);
+        STATIC_CHECK(!detail::is_terminal_v<TraitsMock>);
+    }
+
+    SECTION("When declared, the declaration is used.")
+    {
+        STATIC_CHECK(state::null == detail::state_after_value_v<StatefulTraits>);
+        STATIC_CHECK(state::value == detail::state_after_null_v<StatefulTraits>);
+        STATIC_CHECK(detail::is_terminal_v<StatefulTraits>);
+    }
+}
+
 TEMPLATE_LIST_TEST_CASE(
     "BasicAlgorithm::operator() propagates the nullable as-is.",
     "[algorithm]",
@@ -99,7 +162,7 @@ TEMPLATE_LIST_TEST_CASE(
     using matches::_;
 
     using ActionMock = mimicpp::Mock<void()>;
-    testing::AlgorithmMock<ActionMock> algorithm{};
+    BasicAlgorithm<TraitsMock, ActionMock> algorithm{};
     NullableMock<int> opt{};
     mimicpp::ScopedSequence sequence{};
 
@@ -113,7 +176,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as mutable lvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_value_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_value_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = algorithm(Cast::cast(opt));
@@ -122,7 +185,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as const lvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_value_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_value_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = std::as_const(algorithm)(Cast::cast(opt));
@@ -131,7 +194,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as mutable rvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_value_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_value_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = std::move(algorithm)(Cast::cast(opt));
@@ -140,7 +203,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as const rvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_value_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_value_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = std::move(std::as_const(algorithm))(Cast::cast(opt));
@@ -155,7 +218,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as mutable lvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_null_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_null_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = algorithm(Cast::cast(opt));
@@ -164,7 +227,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as const lvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_null_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_null_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = std::as_const(algorithm)(Cast::cast(opt));
@@ -173,7 +236,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as mutable rvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_null_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_null_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = std::move(algorithm)(Cast::cast(opt));
@@ -182,7 +245,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SECTION("When algorithm is invoked as const rvalue-ref.")
         {
-            sequence += testing::AlgorithmMockTraits::on_null_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+            sequence += TraitsMock::on_null_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                     and finally::returns(1337);
 
             std::optional<int> const result = std::move(std::as_const(algorithm))(Cast::cast(opt));
@@ -199,7 +262,7 @@ TEMPLATE_LIST_TEST_CASE(
     using matches::_;
 
     using ActionMock = mimicpp::Mock<void()>;
-    testing::AlgorithmMock<ActionMock> algorithm{};
+    BasicAlgorithm<TraitsMock, ActionMock> algorithm{};
     NullableMock<int> opt{};
     mimicpp::ScopedSequence sequence{};
 
@@ -208,7 +271,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as mutable lvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_value_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_value_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = algorithm.on_value(with_qualification::cast(opt));
@@ -217,7 +280,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as const lvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_value_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_value_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = std::as_const(algorithm).on_value(with_qualification::cast(opt));
@@ -226,7 +289,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as mutable rvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_value_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_value_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = std::move(algorithm).on_value(with_qualification::cast(opt));
@@ -235,7 +298,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as const rvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_value_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_value_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = std::move(std::as_const(algorithm)).on_value(with_qualification::cast(opt));
@@ -251,7 +314,7 @@ TEMPLATE_LIST_TEST_CASE(
     using matches::_;
 
     using ActionMock = mimicpp::Mock<void()>;
-    testing::AlgorithmMock<ActionMock> algorithm{};
+    BasicAlgorithm<TraitsMock, ActionMock> algorithm{};
     NullableMock<int> opt{};
     mimicpp::ScopedSequence sequence{};
 
@@ -260,7 +323,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as mutable lvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_null_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_null_<ActionMock&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = algorithm.on_null(with_qualification::cast(opt));
@@ -269,7 +332,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as const lvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_null_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_null_<ActionMock const&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = std::as_const(algorithm).on_null(with_qualification::cast(opt));
@@ -278,7 +341,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as mutable rvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_null_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_null_<ActionMock&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = std::move(algorithm).on_null(with_qualification::cast(opt));
@@ -287,7 +350,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When algorithm is invoked as const rvalue-ref.")
     {
-        sequence += testing::AlgorithmMockTraits::on_null_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
+        sequence += TraitsMock::on_null_<ActionMock const&&, ExpectedOptRef>.expect_call(_, matches::instance(opt))
                 and finally::returns(1337);
 
         std::optional<int> const result = std::move(std::as_const(algorithm)).on_null(with_qualification::cast(opt));

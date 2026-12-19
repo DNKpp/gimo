@@ -32,115 +32,58 @@ namespace gimo::detail::or_map_error
                       && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
                       && value_propagatable_from<result_t<Expected, Action>, Expected>;
 
-    template <typename Expected, typename Action>
-    constexpr auto print_diagnostics()
-    {
-        if constexpr (!expected_like<Expected>)
-        {
-            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like input.");
-        }
-        else if constexpr (!std::invocable<Action, error_result_t<Expected>>)
-        {
-            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
-        }
-        else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Expected>>>)
-        {
-            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
-        }
-        else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
-        {
-            static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
-        }
-        else
-        {
-            static_assert(
-                value_propagatable_from<result_t<Expected, Action>, Expected>,
-                "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
-        }
-
-        return make_dummy<std::remove_cvref_t<Expected>>();
-    }
-
-    template <typename Action, expected_like Expected>
-    [[nodiscard]]
-    constexpr decltype(auto) on_value(Action&& /*action*/, Expected&& closure)
-    {
-        return detail::propagate_value<result_t<Expected, Action>, Expected>(closure);
-    }
-
-    template <typename Action, expected_like Expected, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_value(
-        Action&& action,
-        Expected&& closure,
-        Next&& next,
-        Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_value(
-            or_map_error::on_value(std::forward<Action>(action), std::forward<Expected>(closure)),
-            std::forward<Steps>(steps)...);
-    }
-
-    template <typename Action, expected_like Expected>
-    [[nodiscard]]
-    constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& closure)
-    {
-        return detail::construct_from_error<result_t<Expected, Action>>(
-            std::invoke(
-                std::forward<Action>(action),
-                detail::forward_error<Expected>(closure)));
-    }
-
-    template <typename Action, expected_like Expected, typename Next, typename... Steps>
-    [[nodiscard]]
-    constexpr auto on_null(Action&& action, Expected&& closure, Next&& next, Steps&&... steps)
-    {
-        return std::forward<Next>(next).on_null(
-            or_map_error::on_null(std::forward<Action>(action), std::forward<Expected>(closure)),
-            std::forward<Steps>(steps)...);
-    }
-
     struct traits
     {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
         template <nullable Expected, typename Action>
         static constexpr bool is_applicable_on = or_map_error::applicable<Expected, Action>;
 
-        template <typename Action, nullable Expected, typename... Steps>
+        template <typename Action, expected_like Expected>
         [[nodiscard]]
-        static constexpr auto on_value(Action&& action, Expected&& closure, Steps&&... steps)
+        static constexpr decltype(auto) on_value(Action&& /*action*/, Expected&& closure)
         {
-            GIMO_ASSERT(detail::has_value(closure), "Nullable is empty while it's expected to contain a value.");
-
-            if constexpr (is_applicable_on<Expected, Action>)
-            {
-                return or_map_error::on_value(
-                    std::forward<Action>(action),
-                    std::forward<Expected>(closure),
-                    std::forward<Steps>(steps)...);
-            }
-            else
-            {
-                return or_map_error::print_diagnostics<Expected, Action>();
-            }
+            return detail::propagate_value<result_t<Expected, Action>, Expected>(closure);
         }
 
-        template <typename Action, nullable Expected, typename... Steps>
+        template <typename Action, expected_like Expected>
         [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Expected&& closure, Steps&&... steps)
+        static constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& closure)
         {
-            GIMO_ASSERT(!detail::has_value(closure), "Nullable contains a value while it's expected to be empty.");
-
-            if constexpr (is_applicable_on<Expected, Action>)
-            {
-                return or_map_error::on_null(
+            return detail::construct_from_error<result_t<Expected, Action>>(
+                std::invoke(
                     std::forward<Action>(action),
-                    std::forward<Expected>(closure),
-                    std::forward<Steps>(steps)...);
+                    detail::forward_error<Expected>(closure)));
+        }
+
+        template <typename Expected, typename Action>
+        static constexpr auto print_diagnostics()
+        {
+            if constexpr (!expected_like<Expected>)
+            {
+                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like input.");
+            }
+            else if constexpr (!std::invocable<Action, error_result_t<Expected>>)
+            {
+                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
+            }
+            else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            {
+                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
+            }
+            else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
+            {
+                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
             }
             else
             {
-                return or_map_error::print_diagnostics<Expected, Action>();
+                static_assert(
+                    value_propagatable_from<result_t<Expected, Action>, Expected>,
+                    "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
             }
+
+            return make_dummy<std::remove_cvref_t<Expected>>();
         }
     };
 }
