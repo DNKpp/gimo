@@ -367,6 +367,9 @@ namespace gimo
         template <nullable Nullable>
         using value_result_t = decltype(value(std::declval<Nullable&&>()));
 
+        template <nullable Nullable>
+        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
+
         template <typename Nullable>
         [[nodiscard]]
         constexpr bool has_value(Nullable const& target)
@@ -394,6 +397,46 @@ namespace gimo
         constexpr Nullable rebind_value(std::remove_reference_t<Source>& source)
         {
             return construct_from_value<Nullable>(forward_value<Source>(source));
+        }
+
+        template <typename Result, typename Nullable>
+        concept constructible_from_input = std::same_as<Result, std::remove_cvref_t<Nullable>>
+                                        && std::constructible_from<Result, Nullable>;
+
+        template <typename Result, typename Nullable>
+        concept constructible_from_input_value = std::same_as<value_t<Result>, value_t<Nullable>>
+                                              && gimo::constructible_from_value<Result, value_result_t<Nullable>>;
+
+        /**
+         * \brief Determines whether the value-state of the `Nullable` can be propagated as `Result`.
+         * \details This is the case, if `Result` is constructible from either the input itself (only considered for the same type) or its value.
+         * Conversions between different nullable types are intentionally never considered, as these may alter the value-state
+         * (e.g., `std::expected<bool, E>` is constructible from `std::optional<bool>`, but doesn't receive the contained value).
+         */
+        template <typename Result, typename Nullable>
+        concept value_propagatable_from = nullable<Nullable>
+                                       && nullable<Result>
+                                       && unqualified<Result>
+                                       && (constructible_from_input<Result, Nullable>
+                                           || constructible_from_input_value<Result, Nullable>);
+
+        /**
+         * \brief Propagates the value-state of the source as `Result`.
+         * \return The forwarded source, if `Result` is constructible from it; a newly constructed `Result` otherwise.
+         */
+        template <nullable Result, nullable Nullable>
+            requires value_propagatable_from<Result, Nullable>
+        [[nodiscard]]
+        constexpr decltype(auto) propagate_value(std::remove_reference_t<Nullable>& source)
+        {
+            if constexpr (constructible_from_input<Result, Nullable>)
+            {
+                return std::forward<Nullable>(source);
+            }
+            else
+            {
+                return detail::rebind_value<Result, Nullable>(source);
+            }
         }
     }
 
@@ -1492,22 +1535,9 @@ namespace gimo
 
 namespace gimo::detail::or_else
 {
-    template <typename Result, typename Nullable>
-    concept propagating_result = std::same_as<Result, std::remove_cvref_t<Nullable>>;
-
-    template <typename Result, typename Nullable>
-    concept rebinding_result = !propagating_result<Result, Nullable>
-                            && nullable<Result>
-                            && unqualified<Result>
-                            && std::same_as<
-                                std::remove_cvref_t<value_result_t<Nullable>>,
-                                std::remove_cvref_t<value_result_t<Result>>>
-                            && constructible_from_value<Result, value_result_t<Nullable>>;
-
     template <typename Nullable, typename Action>
     concept applicable = std::invocable<Action>
-                      && ((propagating_result<std::invoke_result_t<Action>, Nullable> && forwardable<Nullable>)
-                          || rebinding_result<std::invoke_result_t<Action>, Nullable>);
+                      && value_propagatable_from<std::invoke_result_t<Action>, Nullable>;
 
     template <typename Nullable, typename Action>
     constexpr auto print_diagnostics()
@@ -1519,39 +1549,24 @@ namespace gimo::detail::or_else
         else
         {
             using Result = std::invoke_result_t<Action>;
-            if constexpr (propagating_result<Result, Nullable>)
+
+            if constexpr (std::is_void_v<Result>)
             {
-                static_assert(forwardable<Nullable>, "The or_else algorithm requires a forwardable nullable.");
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
+            }
+            else if constexpr (!nullable<Result> || !unqualified<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning an unqualified nullable.");
+            }
+            else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
+            {
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable with the same value-type.");
             }
             else
             {
-                if constexpr (std::is_void_v<Result>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
-                }
-                else if constexpr (!nullable<Result>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The or_else algorithm requires an action returning the same nullable type or a nullable with the same value-type.");
-                }
-                else
-                {
-                    static_assert(unqualified<Result>, "The or_else algorithm requires an action returning an unqualified type (no reference or const).");
-
-                    if constexpr (std::same_as<std::remove_cvref_t<value_result_t<Nullable>>, std::remove_cvref_t<value_result_t<Result>>>)
-                    {
-                        static_assert(
-                            constructible_from_value<std::remove_cvref_t<Result>, value_result_t<Nullable>>,
-                            "The or_else algorithm requires the returned nullable to be constructible from the input's value.");
-                    }
-                    else
-                    {
-                        static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable with the same value-type.");
-                    }
-                }
+                static_assert(
+                    value_propagatable_from<Result, Nullable>,
+                    "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
             }
         }
 
@@ -1562,14 +1577,7 @@ namespace gimo::detail::or_else
     [[nodiscard]]
     constexpr decltype(auto) on_value(Action&& /*action*/, Nullable&& opt)
     {
-        if constexpr (propagating_result<std::invoke_result_t<Action>, Nullable>)
-        {
-            return std::forward<Nullable>(opt);
-        }
-        else
-        {
-            return detail::rebind_value<std::invoke_result_t<Action>, Nullable>(opt);
-        }
+        return detail::propagate_value<std::invoke_result_t<Action>, Nullable>(opt);
     }
 
     template <typename Action, nullable Nullable, typename Next, typename... Steps>
@@ -1669,27 +1677,27 @@ namespace gimo
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
      * - the **exact same** (unqualified) `nullable` type as the input
      * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
-     * (e.g., `std::optional<int>` may be recovered by `std::shared_ptr<int>`, but not by `std::optional<long>`).
+     * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
+     *
+     * \snippet OrElse.cpp recover with fallback
      *
      * The resulting type is the `action`'s return-type.
-     * For side effects only (e.g., logging or throwing), use `or_tap` instead.
+     * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
+     * \details
+     * On the value path, the resulting nullable must be constructible from the input or its value:
+     * - If both types are the same and the input can be used to construct the result, the input itself is propagated.
+     * - Otherwise, the result is constructed from the input's value.
      *
-     * In the first case, the input itself is propagated on the value path.
-     * As the result is returned by value, the input must then be forwardable,
-     * i.e. the nullable type must be constructible and assignable from the input's value-category
-     * (e.g. an lvalue of a move-only nullable is not supported).
-     *
-     * In the latter case, the value state is propagated by constructing the resulting nullable from the input's value
-     * (forwarded with the input's value-category, i.e. copied from an lvalue and moved from an rvalue), instead of forwarding the input itself.
-     * Therefore, the input does not have to be forwardable, but the resulting nullable must be constructible from the input's value
-     * (e.g. an lvalue `std::unique_ptr<int>` may be recovered by a `std::optional<int>`, which receives a copy of the contained `int`).
+     * In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved.
+     * E.g., an lvalue `std::unique_ptr<int>` can not be recovered by another `std::unique_ptr<int>`,
+     * but by a `std::optional<int>`, which receives a copy of the contained `int`.
+     * \snippet OrElse.cpp recover with different nullable
      *
      * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
      * or explain the absence with an error.
      * \snippet OrElse.cpp promote to expected
      * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
-     * \see gimo::or_tap
      */
     template <typename Action>
     [[nodiscard]]
@@ -2134,7 +2142,9 @@ namespace gimo::detail::transform
         }
         else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
         {
-            static_assert(always_false_v<Nullable>, "The transform algorithm requires a nullable whose value-type can be rebound.");
+            static_assert(
+                always_false_v<Nullable>,
+                "The transform algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
         }
         else if constexpr (expected_like<Nullable>)
         {
@@ -2270,6 +2280,11 @@ namespace gimo
      * \note The `nullable` type must support value-type rebinding.
      * Additionally, to propagate the null-state, the rebound type must be constructible from null.
      * For `expected_like` inputs, the rebound type must instead be constructible from the input's error.
+     *
+     * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
+     * as storing the transformed value would require a hidden allocation.
+     * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
+     * \see gimo::and_then
      * \see gimo::traits::rebind_value
      * \see gimo::constructible_from_null
      * \see gimo::constructible_from_error
@@ -2487,9 +2502,6 @@ namespace gimo
 
 namespace gimo::detail::value_or_else
 {
-    template <typename Nullable>
-    using result_t = std::remove_cvref_t<value_result_t<Nullable>>;
-
     template <typename Nullable, typename Action>
     constexpr auto print_diagnostics()
     {
@@ -2504,7 +2516,7 @@ namespace gimo::detail::value_or_else
         else
         {
             static_assert(
-                std::convertible_to<std::invoke_result_t<Action>, result_t<Nullable>>,
+                std::convertible_to<std::invoke_result_t<Action>, value_t<Nullable>>,
                 "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
         }
 
@@ -2519,7 +2531,7 @@ namespace gimo::detail::value_or_else
             requires std::invocable<Action>;
             requires std::convertible_to<
                 std::invoke_result_t<Action>,
-                result_t<Nullable>>;
+                value_t<Nullable>>;
         };
 
         template <typename Action, nullable Nullable>
@@ -2546,7 +2558,7 @@ namespace gimo::detail::value_or_else
 
             if constexpr (is_applicable_on<Nullable, Action>)
             {
-                return static_cast<result_t<Nullable>>(
+                return static_cast<value_t<Nullable>>(
                     std::invoke(std::forward<Action>(action)));
             }
             else
