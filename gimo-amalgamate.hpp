@@ -181,7 +181,7 @@ namespace gimo
      * Requires that the Nullable type can be compared to the Null type defined in its traits.
      * \note This does intentionally not require the Nullable to be constructible or assignable from its Null type,
      * as not every nullable has a meaningful *empty* state (e.g. `expected_like` types always require an error).
-     * \see constructible_from_null
+     * That is covered by `gimo::constructible_from_null`.
      */
     template <typename Null, typename Nullable>
     concept null_for = detail::weakly_equality_comparable_with<Null, Nullable>;
@@ -1291,13 +1291,12 @@ namespace gimo
      * E.g., for `std::optional<T>` the `action` receives a `T const&`, thus it may accept `T const&` or `T` by value,
      * but neither `T&` nor `T&&`.
      *
-     * `and_tap` is meant for side effects only (e.g., logging), not for transformation;
-     * use `transform` or `and_then` for that.
+     * `and_tap` is meant for side effects only (e.g., logging).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     *
+     * \note For transformation, use `transform` or `and_then` instead. To consume the value, use `and_forward`.
+     * To observe the null/error case, use `or_tap`.
+     * \details
      * \snippet AndTap.cpp observe value
-     * \see gimo::and_forward
-     * \see gimo::or_tap
      */
     template <typename Action>
     [[nodiscard]]
@@ -1544,7 +1543,16 @@ namespace gimo::detail::or_else
     {
         if constexpr (!std::invocable<Action>)
         {
-            static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
+            if constexpr (expected_like<Nullable>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The or_else algorithm requires an action invocable without any arguments. Use or_else_error to receive the error.");
+            }
+            else
+            {
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
+            }
         }
         else
         {
@@ -1670,8 +1678,7 @@ namespace gimo
      * \param action A nullary operation.
      * \return A Pipeline step containing the `or_else` algorithm.
      * \details
-     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed),
-     * converted to the resulting nullable-type if necessary (see below).
+     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` and yields its result.
      *
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
@@ -1681,6 +1688,9 @@ namespace gimo
      *
      * \snippet OrElse.cpp recover with fallback
      *
+     * The `action` is always nullary, even for `expected_like` inputs, whose error is then simply not queried.
+     * \note Use `or_else_error` to receive the error of an expected-like.
+     * \details
      * The resulting type is the `action`'s return-type.
      * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
      * \details
@@ -1712,6 +1722,210 @@ namespace gimo
 #endif
 
 /*** End of inlined file: OrElse.hpp ***/
+
+
+/*** Start of inlined file: OrElseError.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_OR_ELSE_ERROR_HPP
+#define GIMO_ALGORITHM_OR_ELSE_ERROR_HPP
+
+#pragma once
+
+#include <concepts>
+#include <functional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail::or_else_error
+{
+    template <typename Expected, typename Action>
+    using result_t = std::invoke_result_t<Action, error_result_t<Expected>>;
+
+    template <typename Nullable, typename Action>
+    concept applicable = expected_like<Nullable>
+                      && std::invocable<Action, error_result_t<Nullable>>
+                      && value_propagatable_from<result_t<Nullable, Action>, Nullable>;
+
+    template <typename Nullable, typename Action>
+    constexpr auto print_diagnostics()
+    {
+        if constexpr (!expected_like<Nullable>)
+        {
+            static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
+        }
+        else if constexpr (!std::invocable<Action, error_result_t<Nullable>>)
+        {
+            static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action invocable with the expected's error.");
+        }
+        else
+        {
+            using Result = result_t<Nullable, Action>;
+
+            if constexpr (std::is_void_v<Result>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
+            }
+            else if constexpr (!nullable<Result> || !unqualified<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning an unqualified nullable.");
+            }
+            else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
+            {
+                static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable with the same value-type.");
+            }
+            else
+            {
+                static_assert(
+                    value_propagatable_from<Result, Nullable>,
+                    "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
+            }
+        }
+
+        return make_dummy<std::remove_cvref_t<Nullable>>();
+    }
+
+    template <typename Action, expected_like Expected>
+    [[nodiscard]]
+    constexpr decltype(auto) on_value(Action&& /*action*/, Expected&& expected)
+    {
+        return detail::propagate_value<result_t<Expected, Action>, Expected>(expected);
+    }
+
+    template <typename Action, expected_like Expected, typename Next, typename... Steps>
+    [[nodiscard]]
+    constexpr auto on_value(
+        Action&& action,
+        Expected&& expected,
+        Next&& next,
+        Steps&&... steps)
+    {
+        return std::forward<Next>(next).on_value(
+            or_else_error::on_value(std::forward<Action>(action), std::forward<Expected>(expected)),
+            std::forward<Steps>(steps)...);
+    }
+
+    template <typename Action, expected_like Expected>
+    [[nodiscard]]
+    constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& expected)
+    {
+        return std::invoke(
+            std::forward<Action>(action),
+            detail::forward_error<Expected>(expected));
+    }
+
+    template <typename Action, expected_like Expected, typename Next, typename... Steps>
+    [[nodiscard]]
+    constexpr auto on_null(Action&& action, Expected&& expected, Next&& next, Steps&&... steps)
+    {
+        return std::invoke(
+            std::forward<Next>(next),
+            or_else_error::on_null(std::forward<Action>(action), std::forward<Expected>(expected)),
+            std::forward<Steps>(steps)...);
+    }
+
+    struct traits
+    {
+        template <nullable Nullable, typename Action>
+        static constexpr bool is_applicable_on = detail::or_else_error::applicable<Nullable, Action>;
+
+        template <typename Action, nullable Nullable, typename... Steps>
+        [[nodiscard]]
+        static constexpr auto on_value(Action&& action, Nullable&& opt, Steps&&... steps)
+        {
+            GIMO_ASSERT(detail::has_value(opt), "Nullable is empty while it's expected to contain a value.");
+
+            if constexpr (is_applicable_on<Nullable, Action>)
+            {
+                return or_else_error::on_value(
+                    std::forward<Action>(action),
+                    std::forward<Nullable>(opt),
+                    std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return or_else_error::print_diagnostics<Nullable, Action>();
+            }
+        }
+
+        template <typename Action, nullable Nullable, typename... Steps>
+        [[nodiscard]]
+        static constexpr auto on_null(Action&& action, Nullable&& opt, Steps&&... steps)
+        {
+            GIMO_ASSERT(!detail::has_value(opt), "Nullable contains a value while it's expected to be empty.");
+
+            if constexpr (is_applicable_on<Nullable, Action>)
+            {
+                return or_else_error::on_null(
+                    std::forward<Action>(action),
+                    std::forward<Nullable>(opt),
+                    std::forward<Steps>(steps)...);
+            }
+            else
+            {
+                return or_else_error::print_diagnostics<Nullable, Action>();
+            }
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Action>
+        using or_else_error_t = BasicAlgorithm<or_else_error::traits, std::remove_cvref_t<Action>>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that handles the error case of an expected-like, based on its error.
+     * \ingroup ALGORITHM
+     * \tparam Action The action type.
+     * \param action A unary operation receiving the error.
+     * \return A Pipeline step containing the `or_else_error` algorithm.
+     * \details
+     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
+     * - **On Error**: Invokes the `action` with the error and yields its result.
+     *
+     * \note This algorithm is only applicable on `expected_like` inputs; use `or_else` for plain nullables
+     * or when the error is not of interest.
+     * \details
+     * The error is forwarded with the input's value-category, i.e. the `action` may move the error from an rvalue input.
+     *
+     * `or_else_error` is meant for recovery, not for transformation; hence the `action` must return one of the following:
+     * - the **exact same** (unqualified) type as the input
+     * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's.
+     * This may also be an expected-like with a different error-type.
+     *
+     * The resulting type is the `action`'s return-type.
+     * \note For side effects only (e.g., logging or throwing), use `or_tap_error` instead.
+     * To just transform the error, use `transform_error`.
+     * \details
+     * On the value path, the same requirements apply as for `or_else`, i.e. the resulting nullable must be constructible
+     * from the input or its value; see `gimo::or_else` for details.
+     *
+     * \snippet OrElseError.cpp recover from error
+     * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
+     */
+    template <typename Action>
+    [[nodiscard]]
+    constexpr auto or_else_error(Action&& action)
+    {
+        using Algorithm = detail::or_else_error_t<Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: OrElseError.hpp ***/
 
 
 /*** Start of inlined file: OrTap.hpp ***/
@@ -1875,14 +2089,13 @@ namespace gimo
      *
      * The `action` is always invoked without any arguments, independent of the actual nullable type.
      * Hence, `or_tap` is applicable on any nullable, including `expected_like` types, whose error is simply not queried.
-     * Use `or_tap_error` to receive the error of an expected-like.
-     *
-     * `or_tap` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
+     * \note Use `or_tap_error` to receive the error of an expected-like.
+     * \details
+     * `or_tap` is meant for side effects only (e.g., logging or throwing).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     *
+     * \note For recovery, use `or_else` instead.
+     * \details
      * \snippet OrTap.cpp observe null
-     * \see gimo::or_tap_error
-     * \see gimo::or_else
      */
     template <typename Action>
     [[nodiscard]]
@@ -1942,7 +2155,7 @@ namespace gimo::detail::or_tap_error
         {
             static_assert(
                 std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
-                "The or_tap_error algorithm requires an action returning void. Use or_else for recovery.");
+                "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
         }
 
         static_assert(forwardable<Nullable>, "The or_tap_error algorithm requires a forwardable expected-like.");
@@ -2066,9 +2279,9 @@ namespace gimo
      * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
      * - **On Error**: Invokes the `action` with the error and then propagates the input as-is (i.e., it keeps its error).
      *
-     * This algorithm is only applicable on `expected_like` inputs; use `or_tap` for plain nullables
+     * \note This algorithm is only applicable on `expected_like` inputs; use `or_tap` for plain nullables
      * or when the error is not of interest.
-     *
+     * \details
      * The error is always read from a const lvalue of the input (independent of the input's actual value-category),
      * so the input is never accessed via a mutable or rvalue path; hence, the error must be readable from a const lvalue.
      * The result of that access is passed to the `action` as-is, as the expected-like knows best, how its error shall be provided
@@ -2076,12 +2289,11 @@ namespace gimo
      * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
      * but neither `E&` nor `E&&`.
      *
-     * `or_tap_error` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
+     * `or_tap_error` is meant for side effects only (e.g., logging or throwing).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
-     *
+     * \note For recovery, use `or_else_error` instead.
+     * \details
      * \snippet OrTapError.cpp observe error
-     * \see gimo::or_tap
-     * \see gimo::or_else
      */
     template <typename Action>
     [[nodiscard]]
@@ -2277,17 +2489,13 @@ namespace gimo
      * while the decayed return-type will become the value-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
-     * \note The `nullable` type must support value-type rebinding.
-     * Additionally, to propagate the null-state, the rebound type must be constructible from null.
-     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error.
+     * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
+     * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
+     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
      *
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
      * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
-     * \see gimo::and_then
-     * \see gimo::traits::rebind_value
-     * \see gimo::constructible_from_null
-     * \see gimo::constructible_from_error
      */
     template <typename Action>
     [[nodiscard]]
@@ -2465,9 +2673,8 @@ namespace gimo
      * while the decayed return-type will become the error-type of the resulting nullable.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
-     * \note The `expected_like` type must support error-type rebinding,
+     * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
      * and the rebound type must be constructible from the input's value (as the value state is propagated).
-     * \see gimo::traits::rebind_error
      */
     template <typename Action>
     [[nodiscard]]
