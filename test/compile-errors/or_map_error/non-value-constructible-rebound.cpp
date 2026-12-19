@@ -9,7 +9,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_map_error algorithm requires an expected-like whose rebound type is constructible from the input's value\.
+The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like\.
 <end-expected-compile-error>
 */
 

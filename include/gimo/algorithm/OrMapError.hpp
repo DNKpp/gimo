@@ -12,6 +12,7 @@
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
+#include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
@@ -25,13 +26,19 @@ namespace gimo::detail::or_map_error
         std::invoke_result_t<Action, error_result_t<Expected>>>;
 
     template <typename Expected, typename Action>
+    concept applicable = expected_like<Expected>
+                      && std::invocable<Action, error_result_t<Expected>>
+                      && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
+                      && value_propagatable_from<result_t<Expected, Action>, Expected>;
+
+    template <typename Expected, typename Action>
     constexpr auto print_diagnostics()
     {
         if constexpr (!expected_like<Expected>)
         {
             static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like input.");
         }
-        else if constexpr (!std::is_invocable_v<Action, error_result_t<Expected>>)
+        else if constexpr (!std::invocable<Action, error_result_t<Expected>>)
         {
             static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
         }
@@ -42,8 +49,8 @@ namespace gimo::detail::or_map_error
         else
         {
             static_assert(
-                constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>,
-                "The or_map_error algorithm requires an expected-like whose rebound type is constructible from the input's value.");
+                value_propagatable_from<result_t<Expected, Action>, Expected>,
+                "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
         }
 
         return make_dummy<std::remove_cvref_t<Expected>>();
@@ -51,9 +58,9 @@ namespace gimo::detail::or_map_error
 
     template <typename Action, expected_like Expected>
     [[nodiscard]]
-    constexpr result_t<Expected, Action> on_value(Action&& /*action*/, Expected&& closure)
+    constexpr decltype(auto) on_value(Action&& /*action*/, Expected&& closure)
     {
-        return detail::rebind_value<result_t<Expected, Action>, Expected>(closure);
+        return detail::propagate_value<result_t<Expected, Action>, Expected>(closure);
     }
 
     template <typename Action, expected_like Expected, typename Next, typename... Steps>
@@ -91,12 +98,7 @@ namespace gimo::detail::or_map_error
     struct traits
     {
         template <nullable Expected, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires rebindable_error_to<
-                Expected,
-                std::invoke_result_t<Action, error_result_t<Expected>>>;
-            requires constructible_from_value<result_t<Expected, Action>, value_result_t<Expected>>;
-        };
+        static constexpr bool is_applicable_on = or_map_error::applicable<Expected, Action>;
 
         template <typename Action, nullable Expected, typename... Steps>
         [[nodiscard]]
@@ -165,7 +167,8 @@ namespace gimo
      *
      * \note This algorithm is known as `transform_error` in the C++ standard library (e.g., `std::expected::transform_error`).
      * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
-     * and the rebound type must be constructible from the input's value (as the value state is propagated).
+     * and the input's value must be propagatable to the rebound type. The same requirements apply as for `or_else`,
+     * i.e. the rebound type must be constructible from the input (only if the error-type remains unchanged) or its value.
      */
     template <typename Action>
     [[nodiscard]]

@@ -5,6 +5,9 @@
 
 #include "gimo/algorithm/OrMapError.hpp"
 
+#include <memory>
+#include <string>
+
 #include "TestCommons.hpp"
 
 using namespace gimo;
@@ -134,6 +137,60 @@ TEMPLATE_LIST_TEST_CASE(
             result.error(),
             Catch::Matchers::Equals("An error"));
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_map_error algorithm forwards the input as-is to the next step, if the error-type remains unchanged.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using matches::_;
+    using with_qualification = TestType;
+    using Input = testing::ExpectedFake<int>;
+    using InputRef = with_qualification::template type<Input>;
+
+    auto const step0 = detail::or_map_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
+    using StepMock = testing::AlgorithmMock<std::identity>;
+    StepMock step1{};
+
+    Input input{42};
+
+    auto& on_value = testing::AlgorithmMockTraits::on_value_<std::identity&, InputRef>;
+    SCOPED_EXP on_value.expect_call(_, matches::instance(input))
+        and finally::returns(1337);
+
+    decltype(auto) result = std::invoke(step0, with_qualification::cast(input), step1);
+    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+    CHECK(1337 == result);
+}
+
+TEST_CASE(
+    "or_map_error algorithm requires the value to be propagatable to the rebound type.",
+    "[algorithm]")
+{
+    using Input = testing::ExpectedFake<std::unique_ptr<int>>;
+    using SameError = detail::or_map_error_t<decltype([](std::string const& e) { return e; })>;
+    using OtherError = detail::or_map_error_t<decltype([](std::string const&) { return 42; })>;
+
+    STATIC_CHECK(gimo::applicable_to<Input&&, SameError>);
+    STATIC_CHECK(!gimo::applicable_to<Input&, SameError>);
+    STATIC_CHECK(!gimo::applicable_to<Input const&, SameError>);
+    STATIC_CHECK(!gimo::applicable_to<Input const&&, SameError>);
+
+    STATIC_CHECK(gimo::applicable_to<Input&&, OtherError>);
+    STATIC_CHECK(!gimo::applicable_to<Input&, OtherError>);
+    STATIC_CHECK(!gimo::applicable_to<Input const&, OtherError>);
+    STATIC_CHECK(!gimo::applicable_to<Input const&&, OtherError>);
+}
+
+TEST_CASE(
+    "or_map_error algorithm is only applicable on expected-likes with an action accepting the error.",
+    "[algorithm]")
+{
+    using Input = testing::ExpectedFake<int>;
+
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<int>, detail::or_map_error_t<std::identity>>);
+    STATIC_CHECK(!gimo::applicable_to<Input, detail::or_map_error_t<decltype([] { return 42; })>>);
 }
 
 TEMPLATE_LIST_TEST_CASE(
