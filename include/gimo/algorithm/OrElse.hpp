@@ -164,9 +164,11 @@ namespace gimo
      * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
      * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
      *
-     * The resulting type is the `action`'s return-type.
-     * For side effects only (e.g., logging or throwing), use `or_tap` instead.
+     * \snippet OrElse.cpp recover with fallback
      *
+     * The resulting type is the `action`'s return-type.
+     * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
+     * \details
      * On the value path, the resulting nullable must be constructible from the input or its value:
      * - If both types are the same and the input can be used to construct the result, the input itself is propagated.
      * - Otherwise, the result is constructed from the input's value.
@@ -174,13 +176,13 @@ namespace gimo
      * In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved.
      * E.g., an lvalue `std::unique_ptr<int>` can not be recovered by another `std::unique_ptr<int>`,
      * but by a `std::optional<int>`, which receives a copy of the contained `int`.
+     * \snippet OrElse.cpp recover with different nullable
      *
      * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
      * or explain the absence with an error.
      * \snippet OrElse.cpp promote to expected
      * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
-     * \see gimo::or_tap
      */
     template <typename Action>
     [[nodiscard]]
