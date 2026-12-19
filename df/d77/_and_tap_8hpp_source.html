@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('df/d77/_and_ta
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        {</div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            <span class="keyword">static_assert</span>(</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>                std::is_void_v&lt;std::invoke_result_t&lt;Action, inspected_value_t&lt;Nullable&gt;&gt;&gt;,</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>                <span class="stringliteral">&quot;The and_tap algorithm requires an action returning void. Use transform or and_then for transformation.&quot;</span>);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>                <span class="stringliteral">&quot;The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.&quot;</span>);</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        }</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keyword">static_assert</span>(forwardable&lt;Nullable&gt;, <span class="stringliteral">&quot;The and_tap algorithm requires a forwardable nullable.&quot;</span>);</div>

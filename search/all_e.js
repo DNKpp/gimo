@@ -8,9 +8,5 @@ var searchData=
   ['traits_3c_20std_3a_3ashared_5fptr_3c_20t_20_3e_20_3e_5',['traits&lt; std::shared_ptr&lt; T &gt; &gt;',['../d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.html',1,'gimo']]],
   ['traits_3c_20std_3a_3aunique_5fptr_3c_20t_2c_20deleter_20_3e_20_3e_6',['traits&lt; std::unique_ptr&lt; T, Deleter &gt; &gt;',['../db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4.html',1,'gimo']]],
   ['traits_3c_20t_20_2a_20_3e_7',['traits&lt; T * &gt;',['../db/d87/structgimo_1_1traits_3_01_t_01_5_01_4.html',1,'gimo']]],
-  ['traits_5ftype_8',['traits_type',['../d5/dfb/classgimo_1_1_basic_algorithm.html#a3bb86c75460fc385be99dddadfbf51a7',1,'gimo::BasicAlgorithm']]],
-  ['transform_9',['transform',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga907ef2722d7fba49c368a514c6a2f7ef',1,'gimo']]],
-  ['transform_2ehpp_10',['Transform.hpp',['../d9/d8c/_transform_8hpp.html',1,'']]],
-  ['transform_5ferror_11',['transform_error',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga566cac50b24d7c16fe867a7f1ce6ffcc',1,'gimo']]],
-  ['transformerror_2ehpp_12',['TransformError.hpp',['../d9/d45/_transform_error_8hpp.html',1,'']]]
+  ['traits_5ftype_8',['traits_type',['../d5/dfb/classgimo_1_1_basic_algorithm.html#a3bb86c75460fc385be99dddadfbf51a7',1,'gimo::BasicAlgorithm']]]
 ];
