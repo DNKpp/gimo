@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires an action returning an unqualified type \(no reference or const\)\.
+The or_else algorithm requires an action returning an unqualified nullable\.
 <end-expected-compile-error>
 */
 

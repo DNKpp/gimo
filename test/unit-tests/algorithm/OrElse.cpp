@@ -260,13 +260,13 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "or_else algorithm requires a forwardable input only, if the input itself is propagated.",
+    "or_else algorithm requires the result to be constructible from the input or its value.",
     "[algorithm]")
 {
     using Opt = testing::NullableFake<std::unique_ptr<int>>;
     using Other = testing::ExpectedFake<std::unique_ptr<int>>;
 
-    SECTION("When the action returns the same nullable-type, the input must be forwardable.")
+    SECTION("When the action returns the same nullable-type, but neither the input nor its value can be copied.")
     {
         STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt>>>);
         STATIC_CHECK(gimo::applicable_to<Opt&&, detail::or_else_t<ReturnAs<Opt>>>);
@@ -353,6 +353,44 @@ TEST_CASE(
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
         REQUIRE(result);
         CHECK(42 == *result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm constructs the result from the value, if the input itself can not be propagated.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::ExpectedFake<int, std::unique_ptr<int>>;
+
+    mimicpp::Mock<Input() const> const action{};
+    using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm const&>);
+
+    Algorithm const orElse{std::cref(action)};
+
+    SECTION("When input holds a value, it is propagated.")
+    {
+        Input input{1337};
+
+        decltype(auto) result = orElse(with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
+    }
+
+    SECTION("When input holds an error, the action is invoked.")
+    {
+        auto input = Input::from_error(std::make_unique<int>(42));
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns_result_of([] { return Input{1337}; });
+
+        decltype(auto) result = orElse(with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
     }
 }
 

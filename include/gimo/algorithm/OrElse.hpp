@@ -20,22 +20,9 @@
 
 namespace gimo::detail::or_else
 {
-    template <typename Result, typename Nullable>
-    concept propagating_result = std::same_as<Result, std::remove_cvref_t<Nullable>>;
-
-    template <typename Result, typename Nullable>
-    concept rebinding_result = !propagating_result<Result, Nullable>
-                            && nullable<Result>
-                            && unqualified<Result>
-                            && std::same_as<
-                                std::remove_cvref_t<value_result_t<Nullable>>,
-                                std::remove_cvref_t<value_result_t<Result>>>
-                            && constructible_from_value<Result, value_result_t<Nullable>>;
-
     template <typename Nullable, typename Action>
     concept applicable = std::invocable<Action>
-                      && ((propagating_result<std::invoke_result_t<Action>, Nullable> && forwardable<Nullable>)
-                          || rebinding_result<std::invoke_result_t<Action>, Nullable>);
+                      && value_propagatable_from<std::invoke_result_t<Action>, Nullable>;
 
     template <typename Nullable, typename Action>
     constexpr auto print_diagnostics()
@@ -47,39 +34,24 @@ namespace gimo::detail::or_else
         else
         {
             using Result = std::invoke_result_t<Action>;
-            if constexpr (propagating_result<Result, Nullable>)
+
+            if constexpr (std::is_void_v<Result>)
             {
-                static_assert(forwardable<Nullable>, "The or_else algorithm requires a forwardable nullable.");
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
+            }
+            else if constexpr (!nullable<Result> || !unqualified<Result>)
+            {
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning an unqualified nullable.");
+            }
+            else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
+            {
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable with the same value-type.");
             }
             else
             {
-                if constexpr (std::is_void_v<Result>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
-                }
-                else if constexpr (!nullable<Result>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The or_else algorithm requires an action returning the same nullable type or a nullable with the same value-type.");
-                }
-                else
-                {
-                    static_assert(unqualified<Result>, "The or_else algorithm requires an action returning an unqualified type (no reference or const).");
-
-                    if constexpr (std::same_as<std::remove_cvref_t<value_result_t<Nullable>>, std::remove_cvref_t<value_result_t<Result>>>)
-                    {
-                        static_assert(
-                            constructible_from_value<std::remove_cvref_t<Result>, value_result_t<Nullable>>,
-                            "The or_else algorithm requires the returned nullable to be constructible from the input's value.");
-                    }
-                    else
-                    {
-                        static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable with the same value-type.");
-                    }
-                }
+                static_assert(
+                    value_propagatable_from<Result, Nullable>,
+                    "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
             }
         }
 
@@ -90,14 +62,7 @@ namespace gimo::detail::or_else
     [[nodiscard]]
     constexpr decltype(auto) on_value(Action&& /*action*/, Nullable&& opt)
     {
-        if constexpr (propagating_result<std::invoke_result_t<Action>, Nullable>)
-        {
-            return std::forward<Nullable>(opt);
-        }
-        else
-        {
-            return detail::rebind_value<std::invoke_result_t<Action>, Nullable>(opt);
-        }
+        return detail::propagate_value<std::invoke_result_t<Action>, Nullable>(opt);
     }
 
     template <typename Action, nullable Nullable, typename Next, typename... Steps>
@@ -202,15 +167,13 @@ namespace gimo
      * The resulting type is the `action`'s return-type.
      * For side effects only (e.g., logging or throwing), use `or_tap` instead.
      *
-     * In the first case, the input itself is propagated on the value path.
-     * As the result is returned by value, the input must then be forwardable,
-     * i.e. the nullable type must be constructible and assignable from the input's value-category
-     * (e.g. an lvalue of a move-only nullable is not supported).
+     * On the value path, the resulting nullable must be constructible from the input or its value:
+     * - If both types are the same and the input can be used to construct the result, the input itself is propagated.
+     * - Otherwise, the result is constructed from the input's value.
      *
-     * In the latter case, the value state is propagated by constructing the resulting nullable from the input's value
-     * (forwarded with the input's value-category, i.e. copied from an lvalue and moved from an rvalue), instead of forwarding the input itself.
-     * Therefore, the input does not have to be forwardable, but the resulting nullable must be constructible from the input's value
-     * (e.g. an lvalue `std::unique_ptr<int>` may be recovered by a `std::optional<int>`, which receives a copy of the contained `int`).
+     * In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved.
+     * E.g., an lvalue `std::unique_ptr<int>` can not be recovered by another `std::unique_ptr<int>`,
+     * but by a `std::optional<int>`, which receives a copy of the contained `int`.
      *
      * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
      * or explain the absence with an error.

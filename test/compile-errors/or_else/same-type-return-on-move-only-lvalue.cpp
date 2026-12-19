@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires a forwardable nullable\.
+The or_else algorithm requires the input's value to be propagatable to the returned nullable\.
 <end-expected-compile-error>
 */
 

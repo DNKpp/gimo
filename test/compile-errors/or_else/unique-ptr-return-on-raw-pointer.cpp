@@ -11,7 +11,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires the returned nullable to be constructible from the input's value\.
+The or_else algorithm requires the input's value to be propagatable to the returned nullable\.
 <end-expected-compile-error>
 */
 
