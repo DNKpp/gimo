@@ -71,7 +71,7 @@ namespace gimo::detail::and_map
         }
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
             {
@@ -99,8 +99,6 @@ namespace gimo::detail::and_map
                     constructible_from_null<result_t<Nullable, Action>>,
                     "The and_map algorithm requires a nullable whose rebound type is constructible from null.");
             }
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

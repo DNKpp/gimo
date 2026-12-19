@@ -60,7 +60,7 @@ namespace gimo::detail::or_tap_error
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!expected_like<Nullable>)
             {
@@ -84,8 +84,6 @@ namespace gimo::detail::or_tap_error
             }
 
             static_assert(forwardable<Nullable>, "The or_tap_error algorithm requires a forwardable expected-like.");
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

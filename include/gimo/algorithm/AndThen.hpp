@@ -66,7 +66,7 @@ namespace gimo::detail::and_then
         }
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!std::is_invocable_v<Action, value_result_t<Nullable>>)
             {
@@ -100,8 +100,6 @@ namespace gimo::detail::and_then
                         "The and_then algorithm requires an action returning a nullable, which is constructible from null.");
                 }
             }
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

@@ -58,7 +58,7 @@ namespace gimo::detail::or_map_error
         }
 
         template <typename Expected, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!expected_like<Expected>)
             {
@@ -82,8 +82,6 @@ namespace gimo::detail::or_map_error
                     value_propagatable_from<result_t<Expected, Action>, Expected>,
                     "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
             }
-
-            return make_dummy<std::remove_cvref_t<Expected>>();
         }
     };
 }

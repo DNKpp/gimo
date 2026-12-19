@@ -112,7 +112,9 @@ namespace gimo
             }
             else if constexpr (!Traits::template is_applicable_on<Nullable, Action>)
             {
-                return Traits::template print_diagnostics<Nullable, Action>();
+                Traits::template print_diagnostics<Nullable, Action>();
+
+                return make_dummy<std::remove_cvref_t<Nullable>>();
             }
             else if constexpr (path == state::value)
             {

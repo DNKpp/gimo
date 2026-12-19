@@ -53,7 +53,7 @@ namespace gimo::detail::or_else_error
         }
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!expected_like<Nullable>)
             {
@@ -88,8 +88,6 @@ namespace gimo::detail::or_else_error
                         "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
                 }
             }
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

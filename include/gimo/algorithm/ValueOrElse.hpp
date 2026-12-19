@@ -48,7 +48,7 @@ namespace gimo::detail::value_or_else
         }
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             static_assert(
                 forwardable<value_result_t<Nullable>>,
@@ -64,8 +64,6 @@ namespace gimo::detail::value_or_else
                     std::convertible_to<std::invoke_result_t<Action>, value_t<Nullable>>,
                     "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
             }
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

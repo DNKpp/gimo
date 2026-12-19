@@ -53,7 +53,7 @@ namespace gimo::detail::or_tap
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!std::invocable<Action>)
             {
@@ -76,8 +76,6 @@ namespace gimo::detail::or_tap
             }
 
             static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }

@@ -54,7 +54,7 @@ namespace gimo::detail::and_tap
         }
 
         template <typename Nullable, typename Action>
-        static constexpr auto print_diagnostics()
+        static consteval void print_diagnostics()
         {
             if constexpr (!nullable<std::remove_cvref_t<Nullable> const&>)
             {
@@ -74,8 +74,6 @@ namespace gimo::detail::and_tap
             }
 
             static_assert(forwardable<Nullable>, "The and_tap algorithm requires a forwardable nullable.");
-
-            return make_dummy<std::remove_cvref_t<Nullable>>();
         }
     };
 }
