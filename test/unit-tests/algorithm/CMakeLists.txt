@@ -9,6 +9,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "AndTap.cpp"
     "AndThen.cpp"
     "OrElse.cpp"
+    "OrElseError.cpp"
     "OrTap.cpp"
     "OrTapError.cpp"
     "Transform.cpp"

@@ -29,7 +29,16 @@ namespace gimo::detail::or_else
     {
         if constexpr (!std::invocable<Action>)
         {
-            static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
+            if constexpr (expected_like<Nullable>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The or_else algorithm requires an action invocable without any arguments. Use or_else_error to receive the error.");
+            }
+            else
+            {
+                static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action invocable without any arguments.");
+            }
         }
         else
         {
@@ -155,8 +164,7 @@ namespace gimo
      * \param action A nullary operation.
      * \return A Pipeline step containing the `or_else` algorithm.
      * \details
-     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed),
-     * converted to the resulting nullable-type if necessary (see below).
+     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` and yields its result.
      *
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
@@ -166,6 +174,9 @@ namespace gimo
      *
      * \snippet OrElse.cpp recover with fallback
      *
+     * The `action` is always nullary, even for `expected_like` inputs, whose error is then simply not queried.
+     * \note Use `or_else_error` to receive the error of an expected-like.
+     * \details
      * The resulting type is the `action`'s return-type.
      * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
      * \details

@@ -45,7 +45,7 @@ namespace gimo::detail::or_tap_error
         {
             static_assert(
                 std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
-                "The or_tap_error algorithm requires an action returning void. Use or_else for recovery.");
+                "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
         }
 
         static_assert(forwardable<Nullable>, "The or_tap_error algorithm requires a forwardable expected-like.");
@@ -179,12 +179,12 @@ namespace gimo
      * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
      * but neither `E&` nor `E&&`.
      *
-     * `or_tap_error` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else` for that.
+     * `or_tap_error` is meant for side effects only (e.g., logging or throwing), not for recovery; use `or_else_error` for that.
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      *
      * \snippet OrTapError.cpp observe error
      * \see gimo::or_tap
-     * \see gimo::or_else
+     * \see gimo::or_else_error
      */
     template <typename Action>
     [[nodiscard]]

@@ -19,6 +19,7 @@
 #include "gimo/algorithm/AndTap.hpp"
 #include "gimo/algorithm/AndThen.hpp"
 #include "gimo/algorithm/OrElse.hpp"
+#include "gimo/algorithm/OrElseError.hpp"
 #include "gimo/algorithm/OrTap.hpp"
 #include "gimo/algorithm/OrTapError.hpp"
 #include "gimo/algorithm/Transform.hpp"
