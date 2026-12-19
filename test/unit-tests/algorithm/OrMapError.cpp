@@ -83,71 +83,21 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_map_error algorithm forwards additional steps as-is.",
-    "[algorith]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    using testing::ExpectedFake;
-
-    auto const step0 = detail::or_map_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
-    using RestRef = with_qualification::template type<testing::RemainingSteps>;
-    testing::StepMock<int, ExpectedFake<float>, RestRef> next{};
-    testing::RemainingSteps rest{};
-
-    SECTION("When input contains a value.")
-    {
-        SCOPED_EXP with_qualification::cast(next.on_value_).expect_call(matches::type<ExpectedFake<float>&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(ExpectedFake{4.2f}))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(
-            step0,
-            ExpectedFake{4.2f},
-            with_qualification::cast(next),
-            with_qualification::cast(rest));
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-
-    SECTION("When input holds an error.")
-    {
-        SCOPED_EXP with_qualification::cast(next.on_null_).expect_call(matches::type<ExpectedFake<float>&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(ExpectedFake<float>::from_error("An error")))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(
-            step0,
-            ExpectedFake<float>::from_error("An"),
-            with_qualification::cast(next),
-            with_qualification::cast(rest));
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "or_map_error algorithm forwards the input as-is to the next step, if the error-type remains unchanged.",
+    "or_map_error algorithm yields the input itself on the value path, if the error-type remains unchanged.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using Input = testing::ExpectedFake<int>;
-    using InputRef = with_qualification::template type<Input>;
+    using InputRef = with_qualification::template type<testing::ExpectedFake<int>>;
+    using Traits = detail::or_map_error::traits;
 
-    auto const step0 = detail::or_map_error_t<decltype([](std::string const& e) { return e + " error"; })>{};
-    testing::StepMock<int, Input> next{};
-    testing::RemainingSteps rest{};
+    auto const action = [](std::string const& e) { return e + " error"; };
 
-    Input input{42};
+    testing::ExpectedFake<int> input{42};
 
-    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-        and expect::arg<0>(matches::instance(input))
-        and finally::returns(1337);
-
-    decltype(auto) result = std::invoke(step0, with_qualification::cast(input), next, rest);
-    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-    CHECK(1337 == result);
+    decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+    CHECK(&input == std::addressof(result));
 }
 
 TEST_CASE(

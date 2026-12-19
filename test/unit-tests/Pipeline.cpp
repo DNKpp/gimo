@@ -3,6 +3,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+// We disable assertions here on purpose so that they do not interfere with our expectations.
+#undef GIMO_ASSERT
+#define GIMO_ASSERT(condition, msg, ...) (void(0))
+
 #include "gimo/algorithm/AndThen.hpp"
 
 namespace

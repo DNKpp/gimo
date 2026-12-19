@@ -203,45 +203,32 @@ TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_tap_error algorithm forwards the input as-is to the next step.",
+    "or_tap_error algorithm yields the input itself on both paths.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using InputRef = with_qualification::template type<Expected>;
+    using Traits = detail::or_tap_error::traits;
 
-    mimicpp::Mock<void(std::string const&) const> const action{};
-    auto const step0 = detail::or_tap_error_t<decltype(std::cref(action))>{std::cref(action)};
-
-    testing::StepMock<int, Expected> next{};
-    testing::RemainingSteps rest{};
+    auto const action = [](std::string const&) {};
 
     SECTION("When input holds a value.")
     {
-        Expected expected{42};
+        Expected input{42};
 
-        SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-            and expect::arg<0>(matches::instance(expected))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
+        decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
     }
 
     SECTION("When input holds an error.")
     {
-        auto expected = Expected::from_error("An error.");
+        Expected input{Expected::from_error("An error.")};
 
-        SCOPED_EXP action.expect_call("An error.");
-
-        SCOPED_EXP next.on_null_.expect_call(matches::type<InputRef>, matches::instance(rest))
-            and expect::arg<0>(matches::instance(expected))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
+        decltype(auto) result = Traits::on_null(action, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
     }
 }
 
@@ -263,32 +250,6 @@ TEMPLATE_LIST_TEST_CASE(
     STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
     REQUIRE(result);
     CHECK(1337 == (*result).value);
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "or_tap_error algorithm never moves the input, if it's propagated to the next step.",
-    "[algorithm][move]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    using Input = testing::ExpectedFake<testing::Tracked>;
-    using InputRef = with_qualification::template type<Input>;
-
-    auto const orTapError = detail::or_tap_error_t<decltype([](std::string const&) {})>{};
-    testing::StepMock<int, Input> next{};
-    testing::RemainingSteps rest{};
-
-    Input input{1337};
-    SCOPED_EXP (*input).expect_relocate()
-        and expect::never();
-
-    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-        and expect::arg<0>(matches::instance(input))
-        and finally::returns(42);
-
-    decltype(auto) result = std::invoke(orTapError, with_qualification::cast(input), next, rest);
-    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-    CHECK(42 == result);
 }
 
 TEMPLATE_LIST_TEST_CASE(

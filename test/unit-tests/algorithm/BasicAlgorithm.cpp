@@ -3,8 +3,17 @@
 //     (See accompanying file LICENSE_1_0.txt or copy at
 //           https://www.boost.org/LICENSE_1_0.txt)
 
+// We disable assertions here on purpose so that they do not interfere with our expectations.
+#undef GIMO_ASSERT
+#define GIMO_ASSERT(condition, msg, ...) (void(0))
+
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 #include "gimo_ext/StdOptional.hpp"
+
+#include <functional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
 
 #include "../unit-tests/TestCommons.hpp"
 
@@ -355,5 +364,184 @@ TEMPLATE_LIST_TEST_CASE(
 
         std::optional<int> const result = std::move(std::as_const(algorithm)).on_null(with_qualification::cast(opt));
         CHECK(1337 == result);
+    }
+}
+
+namespace
+{
+    using Nullable = testing::NullableFake<int>;
+
+    /**
+     * \brief Yields the input itself on both paths.
+     */
+    template <state afterValue, state afterNull>
+    struct ForwardingTraits
+    {
+        static constexpr state state_after_value = afterValue;
+        static constexpr state state_after_null = afterNull;
+
+        template <nullable Input, typename Action>
+        static constexpr bool is_applicable_on = true;
+
+        template <typename Action, nullable Input>
+        static constexpr Input&& on_value(Action&& /*action*/, Input&& input)
+        {
+            return std::forward<Input>(input);
+        }
+
+        template <typename Action, nullable Input>
+        static constexpr Input&& on_null(Action&& /*action*/, Input&& input)
+        {
+            return std::forward<Input>(input);
+        }
+    };
+
+    /**
+     * \brief Yields the result of the action as a new object on both paths.
+     */
+    struct CreatingTraits
+    {
+        template <nullable Input, typename Action>
+        static constexpr bool is_applicable_on = true;
+
+        template <typename Action, nullable Input>
+        static constexpr std::invoke_result_t<Action> on_value(Action&& action, Input&& /*input*/)
+        {
+            return std::invoke(std::forward<Action>(action));
+        }
+
+        template <typename Action, nullable Input>
+        static constexpr std::invoke_result_t<Action> on_null(Action&& action, Input&& /*input*/)
+        {
+            return std::invoke(std::forward<Action>(action));
+        }
+    };
+
+    template <state expected, typename Step>
+    [[nodiscard]]
+    auto& entry_point(Step& step)
+    {
+        if constexpr (expected == state::value)
+        {
+            return step.on_value_;
+        }
+        else if constexpr (expected == state::null)
+        {
+            return step.on_null_;
+        }
+        else
+        {
+            return step.on_unknown_;
+        }
+    }
+
+    using state_list = std::tuple<
+        std::integral_constant<state, state::unknown>,
+        std::integral_constant<state, state::value>,
+        std::integral_constant<state, state::null>>;
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "BasicAlgorithm invokes the next step according to the declared state.",
+    "[algorithm]",
+    state_list)
+{
+    constexpr state declared = TestType::value;
+
+    testing::StepMock<int, Nullable> next{};
+    testing::RemainingSteps rest{};
+
+    SECTION("When the value path is taken.")
+    {
+        // The other path declares something different, so that a mix-up is detected.
+        constexpr state other = declared == state::unknown ? state::null : state::unknown;
+        BasicAlgorithm<ForwardingTraits<declared, other>, std::identity> const algorithm{};
+        Nullable input{42};
+
+        SCOPED_EXP entry_point<declared>(next).expect_call(matches::type<Nullable&>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(input))
+            and expect::times(2)
+            and finally::returns(1337);
+
+        CHECK(1337 == algorithm(input, next, rest));
+        CHECK(1337 == algorithm.on_value(input, next, rest));
+    }
+
+    SECTION("When the null path is taken.")
+    {
+        constexpr state other = declared == state::unknown ? state::value : state::unknown;
+        BasicAlgorithm<ForwardingTraits<other, declared>, std::identity> const algorithm{};
+        Nullable input{null_v<Nullable>};
+
+        SCOPED_EXP entry_point<declared>(next).expect_call(matches::type<Nullable&>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(input))
+            and expect::times(2)
+            and finally::returns(1337);
+
+        CHECK(1337 == algorithm(input, next, rest));
+        CHECK(1337 == algorithm.on_null(input, next, rest));
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "BasicAlgorithm passes on a forwarded input and all steps as-is.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using InputRef = with_qualification::template type<Nullable>;
+    using RestRef = with_qualification::template type<testing::RemainingSteps>;
+
+    BasicAlgorithm<ForwardingTraits<state::value, state::null>, std::identity> const algorithm{};
+    testing::StepMock<int, Nullable, RestRef> next{};
+    testing::RemainingSteps rest{};
+
+    SECTION("When input has a value.")
+    {
+        Nullable input{42};
+
+        SCOPED_EXP with_qualification::cast(next.on_value_).expect_call(matches::type<InputRef>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(input))
+            and finally::returns(1337);
+
+        CHECK(1337 == algorithm(with_qualification::cast(input), with_qualification::cast(next), with_qualification::cast(rest)));
+    }
+
+    SECTION("When input is empty.")
+    {
+        Nullable input{null_v<Nullable>};
+
+        SCOPED_EXP with_qualification::cast(next.on_null_).expect_call(matches::type<InputRef>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(input))
+            and finally::returns(1337);
+
+        CHECK(1337 == algorithm(with_qualification::cast(input), with_qualification::cast(next), with_qualification::cast(rest)));
+    }
+}
+
+TEST_CASE(
+    "BasicAlgorithm passes on a new object as rvalue without moving it.",
+    "[algorithm][move]")
+{
+    using Result = testing::NullableFake<testing::Tracked>;
+
+    // The returned object is a fresh instance without any relocation-expectations,
+    // thus any move of it will be reported as a violation.
+    auto action = [] { return Result{42}; };
+    BasicAlgorithm<CreatingTraits, decltype(action)> const algorithm{action};
+    testing::StepMock<int, Result> next{};
+    testing::RemainingSteps rest{};
+
+    SCOPED_EXP next.on_unknown_.expect_call(matches::type<Result&&>, matches::instance(rest))
+        and finally::returns(1337);
+
+    SECTION("When input has a value.")
+    {
+        CHECK(1337 == algorithm(Nullable{1337}, next, rest));
+    }
+
+    SECTION("When input is empty.")
+    {
+        CHECK(1337 == algorithm(Nullable{null_v<Nullable>}, next, rest));
     }
 }

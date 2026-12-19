@@ -195,45 +195,32 @@ TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_tap algorithm forwards the input as-is to the next step.",
+    "or_tap algorithm yields the input itself on both paths.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using InputRef = with_qualification::template type<Nullable>;
+    using Traits = detail::or_tap::traits;
 
-    mimicpp::Mock<void() const> const action{};
-    auto const step0 = detail::or_tap_t<decltype(std::cref(action))>{std::cref(action)};
-
-    testing::StepMock<int, Nullable> next{};
-    testing::RemainingSteps rest{};
+    auto const action = [] {};
 
     SECTION("When input has a value.")
     {
-        Nullable opt{42};
+        Nullable input{42};
 
-        SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-            and expect::arg<0>(matches::instance(opt))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
+        decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
     }
 
     SECTION("When input is empty.")
     {
-        Nullable opt{null_v<Nullable>};
+        Nullable input{null_v<Nullable>};
 
-        SCOPED_EXP action.expect_call();
-
-        SCOPED_EXP next.on_null_.expect_call(matches::type<InputRef>, matches::instance(rest))
-            and expect::arg<0>(matches::instance(opt))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
+        decltype(auto) result = Traits::on_null(action, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
     }
 }
 
@@ -255,32 +242,6 @@ TEMPLATE_LIST_TEST_CASE(
     STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
     REQUIRE(result);
     CHECK(1337 == (*result).value);
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "or_tap algorithm never moves the input, if it's propagated to the next step.",
-    "[algorithm][move]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    using Input = testing::NullableFake<testing::Tracked>;
-    using InputRef = with_qualification::template type<Input>;
-
-    auto const orTap = detail::or_tap_t<decltype([] {})>{};
-    testing::StepMock<int, Input> next{};
-    testing::RemainingSteps rest{};
-
-    Input input{1337};
-    SCOPED_EXP (*input).expect_relocate()
-        and expect::never();
-
-    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-        and expect::arg<0>(matches::instance(input))
-        and finally::returns(42);
-
-    decltype(auto) result = std::invoke(orTap, with_qualification::cast(input), next, rest);
-    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-    CHECK(42 == result);
 }
 
 TEMPLATE_LIST_TEST_CASE(

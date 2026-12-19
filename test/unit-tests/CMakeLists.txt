@@ -6,6 +6,7 @@
 set(TARGET_NAME gimo-tests)
 
 add_executable(${TARGET_NAME}
+    "Assertions.cpp"
     "Common.cpp"
     "Integration.cpp"
     "Pipeline.cpp"

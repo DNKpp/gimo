@@ -252,60 +252,21 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_else_error algorithm forwards the input as-is to the next step, if the input itself is propagated.",
+    "or_else_error algorithm yields the input itself on the value path, if it's the action's return-type.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using InputRef = with_qualification::template type<Expected>;
+    using Traits = detail::or_else_error::traits;
 
-    auto const step0 = detail::or_else_error_t<decltype([](std::string const&) { return Expected{43}; })>{};
-    testing::StepMock<int, Expected> next{};
-    testing::RemainingSteps rest{};
+    auto const action = [](std::string const&) { return Expected{43}; };
 
-    Expected expected{42};
+    Expected input{42};
 
-    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-        and expect::arg<0>(matches::instance(expected))
-        and finally::returns(1337);
-
-    decltype(auto) result = std::invoke(step0, with_qualification::cast(expected), next, rest);
-    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-    CHECK(1337 == result);
-}
-
-TEST_CASE(
-    "or_else_error algorithm forwards the action's result with an unknown state to the next step.",
-    "[algorithm]")
-{
-    mimicpp::Mock<Expected(std::string const&) const> const action{};
-    detail::or_else_error_t<decltype(std::cref(action))> const step0{std::cref(action)};
-    testing::StepMock<int, Expected> next{};
-    testing::RemainingSteps rest{};
-
-    SECTION("When the action recovers with a value.")
-    {
-        SCOPED_EXP action.expect_call("An error.")
-            and finally::returns(Expected{43});
-
-        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Expected&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(Expected{43}))
-            and finally::returns(1337);
-
-        CHECK(1337 == std::invoke(step0, Expected::from_error("An error."), next, rest));
-    }
-
-    SECTION("When the action yields another error.")
-    {
-        SCOPED_EXP action.expect_call("An error.")
-            and finally::returns(Expected::from_error("Another error."));
-
-        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Expected&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(Expected::from_error("Another error.")))
-            and finally::returns(1337);
-
-        CHECK(1337 == std::invoke(step0, Expected::from_error("An error."), next, rest));
-    }
+    decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+    CHECK(&input == std::addressof(result));
 }
 
 TEMPLATE_LIST_TEST_CASE(

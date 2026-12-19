@@ -99,49 +99,6 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_else algorithm forwards additional steps as-is.",
-    "[algorithm]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-
-    auto const step0 = detail::or_else_t<decltype([] { return Nullable{43}; })>{};
-    using RestRef = with_qualification::template type<testing::RemainingSteps>;
-    testing::StepMock<int, Nullable, RestRef> next{};
-    testing::RemainingSteps rest{};
-
-    SECTION("When input has a value.")
-    {
-        SCOPED_EXP with_qualification::cast(next.on_value_).expect_call(matches::type<Nullable&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(Nullable{42}))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(
-            step0,
-            Nullable{42},
-            with_qualification::cast(next),
-            with_qualification::cast(rest));
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-
-    SECTION("When input is empty.")
-    {
-        SCOPED_EXP with_qualification::cast(next.on_unknown_).expect_call(matches::type<Nullable&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(Nullable{43}))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(
-            step0,
-            Nullable{null_v<Nullable>},
-            with_qualification::cast(next),
-            with_qualification::cast(rest));
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
     "or_else algorithm supports expected_like types.",
     "[algorithm]",
     testing::with_qualification_list)
@@ -409,68 +366,21 @@ TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_else algorithm forwards the input as-is to the next step, if the input itself is propagated.",
+    "or_else algorithm yields the input itself on the value path, if it's the action's return-type.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
     using InputRef = with_qualification::template type<Nullable>;
+    using Traits = detail::or_else::traits;
 
-    testing::StepMock<int, Nullable> next{};
-    testing::RemainingSteps rest{};
+    auto const action = [] { return Nullable{43}; };
 
-    SECTION("When input has a value.")
-    {
-        auto const step0 = detail::or_else_t<decltype([] { return Nullable{43}; })>{};
-        Nullable opt{42};
+    Nullable input{42};
 
-        SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-            and expect::arg<0>(matches::instance(opt))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "or_else algorithm forwards the action's return-type to the next step, if the input is rebound.",
-    "[algorithm]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    using Other = testing::ExpectedFake<int>;
-
-    auto const step0 = detail::or_else_t<decltype([] { return Other{43}; })>{};
-    testing::StepMock<int, Other> next{};
-    testing::RemainingSteps rest{};
-
-    SECTION("When input has a value.")
-    {
-        Nullable opt{42};
-
-        SCOPED_EXP next.on_value_.expect_call(matches::type<Other&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(Other{42}))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-
-    SECTION("When input is empty.")
-    {
-        Nullable opt{null_v<Nullable>};
-
-        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Other&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(Other{43}))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(step0, with_qualification::cast(opt), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
+    decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+    CHECK(&input == std::addressof(result));
 }
 
 namespace
@@ -525,64 +435,10 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_else algorithm never moves the input, if the input itself is propagated to the next step.",
-    "[algorithm][move]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    using Input = testing::NullableFake<testing::Tracked>;
-    using InputRef = with_qualification::template type<Input>;
-
-    auto const orElse = detail::or_else_t<decltype([] { return Input{null_v<Input>}; })>{};
-    testing::StepMock<int, Input> next{};
-    testing::RemainingSteps rest{};
-
-    Input input{1337};
-    SCOPED_EXP (*input).expect_relocate()
-        and expect::never();
-
-    SCOPED_EXP next.on_value_.expect_call(matches::type<InputRef>, matches::instance(rest))
-        and expect::arg<0>(matches::instance(input))
-        and finally::returns(42);
-
-    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input), next, rest);
-    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-    CHECK(42 == result);
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "or_else algorithm moves the value into the action's return-type only, if the input is a non-const rvalue, before propagating it to the next step.",
-    "[algorithm][move]",
-    testing::with_qualification_list)
-{
-    using matches::_;
-    using with_qualification = TestType;
-    using Input = testing::NullableFake<testing::Tracked>;
-    using Other = testing::ExpectedFake<testing::Tracked>;
-
-    auto const orElse = detail::or_else_t<decltype([] { return Other::from_error("An error."); })>{};
-    testing::StepMock<int, Other> next{};
-    testing::RemainingSteps rest{};
-
-    Input input{1337};
-    SCOPED_EXP (*input).expect_relocate()
-        and expect::times(expected_moves_v<with_qualification>);
-
-    // The newly created object is directly handed over as rvalue-reference.
-    SCOPED_EXP next.on_value_.expect_call(matches::type<Other&&>, matches::instance(rest))
-        and finally::returns(42);
-
-    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input), next, rest);
-    STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-    CHECK(42 == result);
-}
-
-TEMPLATE_LIST_TEST_CASE(
     "or_else algorithm never moves the action's result.",
     "[algorithm][move]",
     testing::with_qualification_list)
 {
-    using matches::_;
     using with_qualification = TestType;
     using Input = testing::NullableFake<testing::Tracked>;
 
@@ -592,24 +448,9 @@ TEMPLATE_LIST_TEST_CASE(
 
     Input input{null_v<Input>};
 
-    SECTION("When or_else is the last step.")
-    {
-        decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
-        STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
-        REQUIRE(result);
-        CHECK(42 == (*result).value);
-    }
-
-    SECTION("When a next step exists.")
-    {
-        testing::StepMock<int, Input> next{};
-        testing::RemainingSteps rest{};
-
-        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Input&&>, matches::instance(rest))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(orElse, with_qualification::cast(input), next, rest);
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
+    decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == (*result).value);
 }
+

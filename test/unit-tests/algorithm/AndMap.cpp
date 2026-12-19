@@ -79,49 +79,6 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_map algorithm forwards additional steps as-is.",
-    "[algorith]",
-    testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-
-    auto const step0 = detail::and_map_t<decltype([](int const v) { return v + 1; })>{};
-    using RestRef = with_qualification::template type<testing::RemainingSteps>;
-    testing::StepMock<int, std::optional<int>, RestRef> next{};
-    testing::RemainingSteps rest{};
-
-    SECTION("When input has a value.")
-    {
-        SCOPED_EXP with_qualification::cast(next.on_value_).expect_call(matches::type<std::optional<int>&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(std::optional{43}))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(
-            step0,
-            std::optional{42},
-            with_qualification::cast(next),
-            with_qualification::cast(rest));
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-
-    SECTION("When input is empty.")
-    {
-        SCOPED_EXP with_qualification::cast(next.on_null_).expect_call(matches::type<std::optional<int>&&>, matches::instance(rest))
-            and expect::arg<0>(matches::eq(std::nullopt))
-            and finally::returns(1337);
-
-        decltype(auto) result = std::invoke(
-            step0,
-            std::optional<int>{},
-            with_qualification::cast(next),
-            with_qualification::cast(rest));
-        STATIC_REQUIRE(std::same_as<int, decltype(result)>);
-        CHECK(1337 == result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
     "and_map algorithm supports expected_like types.",
     "[algorithm]",
     testing::with_qualification_list)

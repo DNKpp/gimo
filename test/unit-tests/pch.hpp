@@ -15,5 +15,17 @@ namespace matches = mimicpp::matches;
 
 #include <catch2/catch_all.hpp>
 
-// We disable assertions here on purpose so that they do not interfere with our expectations.
-#define GIMO_ASSERT(condition, msg, ...) (void(0))
+#include <stdexcept>
+
+namespace gimo::testing
+{
+    class assertion_violation
+        : public std::logic_error
+    {
+    public:
+        using std::logic_error::logic_error;
+    };
+}
+
+// Violated assertions are reported as exceptions, so that they just fail the affected test instead of terminating the whole test-run.
+#define GIMO_ASSERT(condition, msg, ...) ((condition) ? void(0) : throw ::gimo::testing::assertion_violation{msg})
