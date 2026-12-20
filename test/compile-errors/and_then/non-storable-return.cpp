@@ -6,16 +6,18 @@
 #include "gimo.hpp"
 #include "gimo_ext/StdOptional.hpp"
 
+#include <memory>
+
 /*
 <begin-expected-compile-error>
-The and_then algorithm requires an action returning an unqualified nullable\.
+The and_then algorithm requires an action whose result can be forwarded into an independent object\.
 <end-expected-compile-error>
 */
 
 void check()
 {
-    static std::optional<int> result{};
+    static std::optional<std::unique_ptr<int>> result{};
     std::ignore = gimo::apply(
         std::optional{1337},
-        gimo::and_then([](int) -> std::optional<int>& { return result; }));
+        gimo::and_then([](int) -> std::optional<std::unique_ptr<int>>& { return result; }));
 }

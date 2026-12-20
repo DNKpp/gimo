@@ -9,6 +9,7 @@
 #include "TestCommons.hpp"
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <string_view>
 
@@ -22,9 +23,9 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        std::optional<int>(float)&,
+        std::optional<int>(float) &,
         std::optional<int>(float) const&,
-        std::optional<int>(float)&&,
+        std::optional<int>(float) &&,
         std::optional<int>(float) const&&>
         action{};
 
@@ -91,9 +92,9 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        testing::ExpectedFake<int>(float)&,
+        testing::ExpectedFake<int>(float) &,
         testing::ExpectedFake<int>(float) const&,
-        testing::ExpectedFake<int>(float)&&,
+        testing::ExpectedFake<int>(float) &&,
         testing::ExpectedFake<int>(float) const&&>
         action{};
 
@@ -288,5 +289,48 @@ TEST_CASE(
     "and_then algorithm rejects actions requiring an argument, if the value-type is void.",
     "[algorithm]")
 {
-    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::and_then_t<decltype([](int) { return testing::NullableFake<int>{42}; })>>);
+    STATIC_CHECK(!gimo::applicable_to<
+                 testing::NullableFake<void>,
+                 detail::and_then_t<decltype([](int) { return testing::NullableFake<int>{42}; })>>);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "and_then algorithm yields an independent nullable, if the action returns a reference.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Nullable = testing::NullableFake<std::string>;
+    using ResultRef = with_qualification::template type<Nullable>;
+
+    Nullable source{"value"};
+    auto const action = [&](int) -> ResultRef { return with_qualification::cast(source); };
+    using Algorithm = detail::and_then_t<decltype(action)>;
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, Algorithm>);
+
+    decltype(auto) result = Algorithm{action}(testing::NullableFake{42});
+    STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+    REQUIRE(result);
+    CHECK("value" == *result);
+}
+
+TEST_CASE(
+    "and_then algorithm accepts pointers to members, which are nullable.",
+    "[algorithm]")
+{
+    struct Source
+    {
+        testing::NullableFake<std::unique_ptr<int>> member;
+    };
+
+    using Input = testing::NullableFake<Source>;
+    using Algorithm = detail::and_then_t<decltype(&Source::member)>;
+
+    STATIC_CHECK(!gimo::applicable_to<Input&, Algorithm>);
+    STATIC_REQUIRE(gimo::applicable_to<Input, Algorithm>);
+
+    Input input{Source{testing::NullableFake{std::make_unique<int>(42)}}};
+    auto const result = gimo::apply(std::move(input), and_then(&Source::member));
+    REQUIRE(result);
+    CHECK(42 == **result);
 }

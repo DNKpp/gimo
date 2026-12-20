@@ -20,15 +20,17 @@
 namespace gimo::detail::and_then
 {
     template <typename Nullable, typename Action>
-    using result_t = value_invoke_result_t<Action, Nullable>;
+    using result_t = std::remove_cvref_t<value_invoke_result_t<Action, Nullable>>;
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
+        requires storable<value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires storable<value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
@@ -76,9 +78,15 @@ namespace gimo::detail::and_then
                 {
                     static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
                 }
-                else if constexpr (!nullable<Result> || !unqualified<Result>)
+                else if constexpr (!nullable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning an unqualified nullable.");
+                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable.");
+                }
+                else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The and_then algorithm requires an action whose result can be forwarded into an independent object.");
                 }
                 else if constexpr (expected_like<Nullable> && !expected_like<Result>)
                 {
@@ -134,7 +142,8 @@ namespace gimo
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * or without any arguments, if the value-type is `void`.
      *
-     * The resulting type is exactly the `action`'s return-type, which must be an unqualified `nullable` (i.e. no reference).
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers, which must be a `nullable`.
+     * A returned reference is just forwarded into the new nullable.
      * It's neither required to have the same value-type as the input, nor to be the same kind of nullable.
      * \snippet AndThen.cpp chain fallible operations
      *
