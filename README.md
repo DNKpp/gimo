@@ -257,6 +257,7 @@ Currently, the following extensions are provided:
 - [tl::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp) ([TartanLlama/optional](https://github.com/TartanLlama/optional))
 - [tl::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-expected.hpp) ([TartanLlama/expected](https://github.com/TartanLlama/expected))
 - [boost::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-optional.hpp)
+- [boost::system::result](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-system-result.hpp)
 
 The following types are intentionally rejected:
 
