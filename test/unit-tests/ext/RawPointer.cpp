@@ -23,6 +23,16 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
 }
 
+TEMPLATE_TEST_CASE(
+    "raw-pointers to void are unsupported.",
+    "[ext][raw-ptr]",
+    void*,
+    void const*,
+    void* const)
+{
+    STATIC_CHECK_FALSE(gimo::nullable<TestType>);
+}
+
 TEST_CASE(
     "raw-pointers can not be used with and_map algorithm",
     "[ext][raw-ptr]")

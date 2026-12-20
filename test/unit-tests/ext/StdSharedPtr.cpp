@@ -40,6 +40,15 @@ TEST_CASE(
     STATIC_CHECK_FALSE(gimo::nullable<std::shared_ptr<int[]>>);
 }
 
+TEMPLATE_TEST_CASE(
+    "std::shared_ptr to void is unsupported.",
+    "[ext][std::shared_ptr]",
+    std::shared_ptr<void>,
+    std::shared_ptr<void const>)
+{
+    STATIC_CHECK_FALSE(gimo::nullable<TestType>);
+}
+
 TEST_CASE(
     "std::shared_ptr can not be used with and_map algorithm.",
     "[ext][std::shared_ptr]")

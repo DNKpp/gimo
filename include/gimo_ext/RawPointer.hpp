@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -9,6 +9,7 @@
 #pragma once
 
 #include <cstddef>
+#include <type_traits>
 
 namespace gimo
 {
@@ -17,6 +18,7 @@ namespace gimo
 }
 
 template <typename T>
+    requires(!std::is_void_v<T>)
 struct gimo::traits<T*>
 {
     static constexpr std::nullptr_t null{};

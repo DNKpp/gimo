@@ -40,6 +40,15 @@ TEST_CASE(
     STATIC_CHECK_FALSE(gimo::nullable<std::unique_ptr<int[]>>);
 }
 
+TEMPLATE_TEST_CASE(
+    "std::unique_ptr to void is unsupported.",
+    "[ext][std::unique_ptr]",
+    (std::unique_ptr<void, void (*)(void*)>),
+    (std::unique_ptr<void const, void (*)(void const*)>))
+{
+    STATIC_CHECK_FALSE(gimo::nullable<TestType>);
+}
+
 TEST_CASE(
     "std::unique_ptr can not be used with and_map algorithm.",
     "[ext][std::unique_ptr]")
