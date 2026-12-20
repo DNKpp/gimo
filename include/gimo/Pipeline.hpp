@@ -145,7 +145,7 @@ namespace gimo
         }
 
         /**
-         * \copydoc operator()
+         * \copydoc operator()(Nullable &&) &
          */
         template <typename Nullable>
             requires processable_by<Nullable, Pipeline const&>
@@ -156,7 +156,7 @@ namespace gimo
         }
 
         /**
-         * \copydoc operator()
+         * \copydoc operator()(Nullable &&) &
          */
         template <typename Nullable>
             requires processable_by<Nullable, Pipeline&&>
@@ -167,7 +167,7 @@ namespace gimo
         }
 
         /**
-         * \copydoc operator()
+         * \copydoc operator()(Nullable &&) &
          */
         template <typename Nullable>
             requires processable_by<Nullable, Pipeline const&&>
