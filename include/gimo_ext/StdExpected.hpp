@@ -36,7 +36,7 @@ struct gimo::traits<std::expected<Value, Error>>
     static constexpr null_t null{};
 
     template <typename V>
-    using rebind_value =  std::expected<V, Error>;
+    using rebind_value = std::expected<V, Error>;
 
     template <typename E>
     using rebind_error = std::expected<Value, E>;
@@ -54,6 +54,21 @@ struct gimo::traits<std::expected<Value, Error>>
     static constexpr expected from_error(E&& error)
     {
         return expected{std::unexpect, std::forward<E>(error)};
+    }
+
+    /* ######
+     * # Support for std::expected<void, E>
+     */
+    static constexpr void value(expected const& /*expected*/) noexcept
+        requires std::is_void_v<Value>
+    {
+    }
+
+    [[nodiscard]]
+    static constexpr expected from_value() noexcept
+        requires std::is_void_v<Value>
+    {
+        return expected{};
     }
 };
 
