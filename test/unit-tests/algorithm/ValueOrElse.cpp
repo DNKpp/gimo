@@ -224,3 +224,13 @@ TEST_CASE(
     REQUIRE(result);
     CHECK(42 == *result);
 }
+
+TEST_CASE(
+    "value_or and value_or_else algorithms reject nullables with a void value-type.",
+    "[algorithm]")
+{
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::value_or_t<int>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::value_or_else_t<decltype([] {})>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::value_or_t<int>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::value_or_else_t<decltype([] {})>>);
+}

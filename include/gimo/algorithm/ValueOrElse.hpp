@@ -52,25 +52,32 @@ namespace gimo::detail::value_or_else
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            static_assert(
-                forwardable<value_result_t<Nullable>>,
-                "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
-
-            if constexpr (!std::invocable<Action>)
+            if constexpr (std::is_void_v<value_result_t<Nullable>>)
             {
-                static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
-            }
-            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
-            {
-                static_assert(
-                    always_false_v<Nullable>,
-                    "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                static_assert(always_false_v<Nullable>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
             }
             else
             {
                 static_assert(
-                    storable<std::invoke_result_t<Action>>,
-                    "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
+                    forwardable<value_result_t<Nullable>>,
+                    "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+
+                if constexpr (!std::invocable<Action>)
+                {
+                    static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
+                }
+                else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                }
+                else
+                {
+                    static_assert(
+                        storable<std::invoke_result_t<Action>>,
+                        "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
+                }
             }
         }
     };
@@ -145,6 +152,7 @@ namespace gimo
      * \note If the alternative already exists or is cheap to create, `value_or` is more convenient.
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
+     * Nullables with a `void` value-type are not supported, as there is no value to return.
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -171,6 +179,7 @@ namespace gimo
      * Use `value_or_else` to defer an expensive construction.
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
+     * Nullables with a `void` value-type are not supported, as there is no value to return.
      */
     template <typename Alternative>
     [[nodiscard]]
