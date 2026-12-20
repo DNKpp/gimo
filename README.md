@@ -155,17 +155,18 @@ Even when such operations exist, it is currently impossible to mix different voc
 *gimo* makes it possible to build pipelines that involve different closure types.
 Consider a case where we want to use both [std::optional](https://en.cppreference.com/w/cpp/utility/optional.html) and
 [nonstd-lite/optional-lite](https://github.com/nonstd-lite/optional-lite) in the same pipeline.
-Assuming that integration for both types is in place, the following just works:
+With the integrations for both types included, the following just works:
 
+<!-- snippet: Interchangeability.cpp [interchangeability] -->
 ```cpp
-auto const result = gimo::apply(
-    std::optional{1337},
-    gimo::and_then([](int const v) { 
-        return nonstd::optional<std::string>{std::to_string(v)};
-    }));
+std::optional<std::string> const result = std::optional{1337}
+    >>= gimo::and_then([](int const v) { return nonstd::optional<std::string>{std::to_string(v)}; })
+      | gimo::or_else([] { return std::optional<std::string>{"fallback"}; });
 ```
 
-See the full example on [godbolt.org](https://godbolt.org/z/ETWxbnhce).
+Note that *optional-lite* is just an alias for `std::optional` since C++17, unless its own implementation is selected via
+`optional_CONFIG_SELECT_OPTIONAL`, as done in the [complete example](https://github.com/DNKpp/gimo/blob/main/examples/Interchangeability.cpp).
+
 
 <a name="zero-cost-abstraction"></a>
 ### Zero Cost Abstraction
@@ -248,6 +249,8 @@ Currently, the following extensions are provided:
 - [raw-pointers](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/RawPointer.hpp)
 - [std::unique_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdUniquePtr.hpp)
 - [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp)
+- [nonstd::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/OptionalLite.hpp) ([optional-lite](https://github.com/nonstd-lite/optional-lite))
+- [nonstd::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/ExpectedLite.hpp) ([expected-lite](https://github.com/nonstd-lite/expected-lite))
 
 The following types are intentionally rejected:
 

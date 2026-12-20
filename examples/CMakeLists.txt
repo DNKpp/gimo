@@ -10,6 +10,7 @@ add_executable(${TARGET_NAME}
     "AndTap.cpp"
     "AndThen.cpp"
     "CustomNullable.cpp"
+    "Interchangeability.cpp"
     "Introduction.cpp"
     "OrTap.cpp"
     "Pipeline.cpp"
@@ -37,6 +38,7 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     gimo::gimo
     gimo::internal::enable-warnings
     Catch2::Catch2WithMain
+    nonstd::optional-lite
 )
 
 catch_discover_tests(${TARGET_NAME})
@@ -52,6 +54,7 @@ function(check_readme_snippet SOURCE_FILE SNIPPET_NAME)
 endfunction()
 
 check_readme_snippet("Introduction.cpp" "introduction")
+check_readme_snippet("Interchangeability.cpp" "interchangeability")
 check_readme_snippet("ZeroCostAbstraction.cpp" "std transform chain")
 check_readme_snippet("ZeroCostAbstraction.cpp" "gimo map chain")
 check_readme_snippet("CustomNullable.cpp" "custom traits")
