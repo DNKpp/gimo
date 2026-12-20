@@ -32,7 +32,7 @@ include(Gimo-EnableSanitizers)
 enable_sanitizers(${TARGET_NAME})
 
 include(Gimo-EnableWarnings)
-find_package(gimo-catch2 REQUIRED)
+include("${PROJECT_SOURCE_DIR}/test/cmake/Dependencies.cmake")
 target_link_libraries(${TARGET_NAME} PRIVATE
     gimo::gimo
     gimo::internal::enable-warnings
