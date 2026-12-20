@@ -12,6 +12,8 @@
 
 #include "TestCommons.hpp"
 
+#include <functional>
+
 using namespace gimo;
 
 namespace
@@ -295,4 +297,64 @@ TEMPLATE_LIST_TEST_CASE(
     {
         CHECK(!pipeline.apply(Nullable{null_v<Nullable>}));
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "and_tap algorithm invokes its action without any arguments, if the value-type is void.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    SECTION("For nullables.")
+    {
+        using Input = testing::NullableFake<void>;
+
+        mimicpp::Mock<void() const> const action{};
+        using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
+        STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
+        Algorithm const algorithm{std::cref(action)};
+
+        Input source{};
+        {
+            SCOPED_EXP action.expect_call();
+            decltype(auto) result = algorithm(with_qualification::cast(source));
+            STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+            CHECK(result);
+        }
+
+        Input empty{null_v<Input>};
+        decltype(auto) result = algorithm(with_qualification::cast(empty));
+        CHECK(!result);
+    }
+
+    SECTION("For expected-likes.")
+    {
+        using Input = testing::ExpectedFake<void>;
+
+        mimicpp::Mock<void() const> const action{};
+        using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
+        STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
+        Algorithm const algorithm{std::cref(action)};
+
+        Input source{};
+        {
+            SCOPED_EXP action.expect_call();
+            decltype(auto) result = algorithm(with_qualification::cast(source));
+            STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+            CHECK(result);
+        }
+
+        Input empty{Input::from_error("An error.")};
+        decltype(auto) result = algorithm(with_qualification::cast(empty));
+        REQUIRE(!result);
+        CHECK("An error." == result.error());
+    }
+}
+
+TEST_CASE(
+    "and_tap algorithm rejects actions requiring an argument, if the value-type is void.",
+    "[algorithm]")
+{
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::and_tap_t<decltype([](int) {})>>);
 }

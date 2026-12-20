@@ -12,7 +12,6 @@
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
-#include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
@@ -20,8 +19,8 @@
 
 namespace gimo::detail::and_tap
 {
-    template <typename Nullable>
-    using inspected_value_t = value_result_t<std::remove_cvref_t<Nullable> const&>;
+    template <typename Nullable, typename Action>
+    using result_t = value_invoke_result_t<Action, std::remove_cvref_t<Nullable> const&>;
 
     struct traits
     {
@@ -31,8 +30,7 @@ namespace gimo::detail::and_tap
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
             requires nullable<std::remove_cvref_t<Nullable> const&>;
-            requires std::invocable<Action, inspected_value_t<Nullable>>;
-            requires std::is_void_v<std::invoke_result_t<Action, inspected_value_t<Nullable>>>;
+            requires std::is_void_v<result_t<Nullable, Action>>;
             requires forwardable<Nullable>;
         };
 
@@ -40,9 +38,7 @@ namespace gimo::detail::and_tap
         [[nodiscard]]
         static constexpr Nullable&& on_value(Action&& action, Nullable&& opt)
         {
-            std::invoke(
-                std::forward<Action>(action),
-                detail::forward_value<std::remove_cvref_t<Nullable> const&>(opt));
+            detail::invoke_with_value<std::remove_cvref_t<Nullable> const&>(std::forward<Action>(action), opt);
             return std::forward<Nullable>(opt);
         }
 
@@ -60,7 +56,7 @@ namespace gimo::detail::and_tap
             {
                 static_assert(always_false_v<Nullable>, "The and_tap algorithm requires a nullable whose value is readable from a const lvalue.");
             }
-            else if constexpr (!std::invocable<Action, inspected_value_t<Nullable>>)
+            else if constexpr (!requires { typename result_t<Nullable, Action>; })
             {
                 static_assert(
                     always_false_v<Nullable>,
@@ -69,7 +65,7 @@ namespace gimo::detail::and_tap
             else
             {
                 static_assert(
-                    std::is_void_v<std::invoke_result_t<Action, inspected_value_t<Nullable>>>,
+                    std::is_void_v<result_t<Nullable, Action>>,
                     "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
             }
 
@@ -102,6 +98,7 @@ namespace gimo
      * without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref).
      * E.g., for `std::optional<T>` the `action` receives a `T const&`, thus it may accept `T const&` or `T` by value,
      * but neither `T&` nor `T&&`.
+     * If the value-type is `void`, the `action` is invoked without any arguments.
      *
      * `and_tap` is meant for side effects only (e.g., logging).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.

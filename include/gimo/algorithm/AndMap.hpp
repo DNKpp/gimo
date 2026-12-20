@@ -12,8 +12,6 @@
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
-#include <concepts>
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -23,19 +21,19 @@ namespace gimo::detail::and_map
     template <typename Nullable, typename Action>
     using result_t = rebind_value_t<
         Nullable,
-        std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        value_invoke_result_t<Action, Nullable>>;
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
-        requires transferable<std::invoke_result_t<Action, value_result_t<Nullable>>>;
-        requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        requires transferable<value_invoke_result_t<Action, Nullable>>;
+        requires rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires transferable<std::invoke_result_t<Action, value_result_t<Expected>>>;
-        requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
+        requires transferable<value_invoke_result_t<Action, Expected>>;
+        requires rebindable_value_to<Expected, value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
@@ -52,9 +50,7 @@ namespace gimo::detail::and_map
         static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
         {
             return construct_from_value<result_t<Nullable, Action>>(
-                std::invoke(
-                    std::forward<Action>(action),
-                    detail::forward_value<Nullable>(opt)));
+                detail::invoke_with_value<Nullable>(std::forward<Action>(action), opt));
         }
 
         template <typename Action, nullable Nullable>
@@ -74,21 +70,21 @@ namespace gimo::detail::and_map
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            if constexpr (!requires { typename value_invoke_result_t<Action, Nullable>; })
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
             }
-            else if constexpr (std::is_void_v<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            else if constexpr (std::is_void_v<value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
-            else if constexpr (!storable<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,
                     "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
             }
-            else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            else if constexpr (!rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,
@@ -131,6 +127,7 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
+     * or without any arguments, if the value-type is `void`,
      * while the return-type without any cv- and reference-qualifiers will become the value-type of the resulting nullable.
      * The result always owns its value: a returned reference is just forwarded into the new value.
      * \snippet AndMap.cpp map value

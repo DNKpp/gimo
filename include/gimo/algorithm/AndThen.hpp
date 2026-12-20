@@ -13,7 +13,6 @@
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
 #include <concepts>
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -21,9 +20,7 @@
 namespace gimo::detail::and_then
 {
     template <typename Nullable, typename Action>
-    using result_t = std::invoke_result_t<
-        Action,
-        value_result_t<Nullable>>;
+    using result_t = value_invoke_result_t<Action, Nullable>;
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
@@ -47,9 +44,7 @@ namespace gimo::detail::and_then
         [[nodiscard]]
         static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
         {
-            return std::invoke(
-                std::forward<Action>(action),
-                detail::forward_value<Nullable>(opt));
+            return detail::invoke_with_value<Nullable>(std::forward<Action>(action), opt);
         }
 
         template <typename Action, nullable Nullable>
@@ -69,7 +64,7 @@ namespace gimo::detail::and_then
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            if constexpr (!requires { typename result_t<Nullable, Action>; })
             {
                 static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
             }
@@ -138,6 +133,7 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
+     * or without any arguments, if the value-type is `void`,
      * while the decayed return-type will become the resulting nullable-type.
      *
      * `and_then` is meant for altering the value; hence, for `expected_like` inputs, the `action` must return an `expected_like` type
