@@ -71,6 +71,7 @@
 
 #include <concepts>
 #include <cstddef>
+#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -199,11 +200,11 @@ namespace gimo
     {
         template <typename T>
         concept trait_readable_value = requires(T&& closure) {
-            { traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure)) } -> transferable;
+            traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure));
         };
 
         template <trait_readable_value T>
-        constexpr decltype(auto) value_impl([[maybe_unused]] priority_tag<2u> const tag, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<2u> const /*tag*/, T&& closure)
         {
             return traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure));
         }
@@ -214,7 +215,7 @@ namespace gimo
         };
 
         template <indirectly_readable_value T>
-        constexpr decltype(auto) value_impl([[maybe_unused]] priority_tag<1u> const tag, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<1u> const /*tag*/, T&& closure)
         {
             return *std::forward<T>(closure);
         }
@@ -225,7 +226,7 @@ namespace gimo
         };
 
         template <adl_readable_value T>
-        constexpr decltype(auto) value_impl([[maybe_unused]] priority_tag<0u> const tag, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<0u> const /*tag*/, T&& closure)
         {
             return value(std::forward<T>(closure));
         }
@@ -234,7 +235,7 @@ namespace gimo
 
         template <typename T>
         concept readable_value = requires(T&& closure) {
-            { detail::value_impl(max_value_tag, std::forward<T>(closure)) } -> transferable;
+            detail::value_impl(max_value_tag, std::forward<T>(closure));
         };
 
         template <readable_value T>
@@ -253,6 +254,10 @@ namespace gimo
      * 2. It has a valid `gimo::traits` specialization defining a `null` data member.
      * 3. It satisfies the `null_for` relationship with that `null` (i.e. it is equality-comparable with it).
      * 4. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
+     *
+     * The value-type may be `void`, but this must be explicitly enabled by a `gimo::traits::value()` returning `void`.
+     * A member `operator*` or ADL `value()` returning `void` is never considered, as that doesn't tell whether there is no value at all,
+     * or whether it's just not accessible (e.g. `std::shared_ptr<void>`).
      */
     template <typename T>
     concept nullable = requires {
@@ -278,6 +283,7 @@ namespace gimo
      * A `nullable` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
      * which accepts `Arg` and returns `T`.
      * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
+     * If the value-type is `void`, `from_value` must be invocable without any arguments instead.
      * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
@@ -285,9 +291,11 @@ namespace gimo
         nullable<T>
         && detail::unqualified<T>
         && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
-        && requires(Arg&& arg) {
-               { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>;
-           };
+        && (requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; }
+            || requires {
+                   requires std::is_void_v<Arg>;
+                   { traits<T>::from_value() } -> std::same_as<T>;
+               });
 
     /**
      * \brief Constructs the specified `Nullable` with the provided value.
@@ -302,6 +310,19 @@ namespace gimo
     constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
     {
         return traits<Nullable>::from_value(std::forward<Arg>(arg));
+    }
+
+    /**
+     * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
+     * \tparam Nullable The target-nullable type.
+     * \return A newly created `Nullable` instance in a non-null state.
+     * \note The exception specification matches the one of `from_value`.
+     */
+    template <nullable Nullable>
+        requires constructible_from_value<Nullable, void>
+    constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
+    {
+        return traits<Nullable>::from_value();
     }
 
     /**
@@ -365,6 +386,37 @@ namespace gimo
             return detail::value(std::forward<T>(nullable));
         }
 
+        /**
+         * \brief The type yielded by `invoke_with_value`. It's ill-formed, if the `Action` is not invocable with the value.
+         */
+        template <typename Action, nullable Nullable>
+        using value_invoke_result_t = typename std::conditional_t<
+            std::is_void_v<value_result_t<Nullable>>,
+            std::invoke_result<Action>,
+            std::invoke_result<Action, value_result_t<Nullable>>>::type;
+
+        /**
+         * \brief Invokes the action with the value of the source, or without any arguments, if its value-type is `void`.
+         */
+        template <nullable Nullable, typename Action>
+        constexpr value_invoke_result_t<Action, Nullable> invoke_with_value(
+            Action&& action,
+            [[maybe_unused]] std::remove_reference_t<Nullable>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Nullable must contain a value.", source);
+
+            if constexpr (std::is_void_v<value_result_t<Nullable>>)
+            {
+                return std::invoke(std::forward<Action>(action));
+            }
+            else
+            {
+                return std::invoke(
+                    std::forward<Action>(action),
+                    detail::forward_value<Nullable>(source));
+            }
+        }
+
         template <constructible_from_null Nullable>
         [[nodiscard]]
         constexpr auto construct_empty()
@@ -376,7 +428,9 @@ namespace gimo
         [[nodiscard]]
         constexpr Nullable rebind_value(std::remove_reference_t<Source>& source)
         {
-            return construct_from_value<Nullable>(forward_value<Source>(source));
+            return detail::invoke_with_value<Source>(
+                []<typename... Value>(Value&&... value) { return construct_from_value<Nullable>(std::forward<Value>(value)...); },
+                source);
         }
 
         template <typename Result, typename Nullable>
@@ -1256,6 +1310,7 @@ namespace gimo
 #include <concepts>
 #include <functional>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace gimo::detail::and_forward
@@ -1285,7 +1340,11 @@ namespace gimo::detail::and_forward
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            if constexpr (std::is_void_v<value_result_t<Nullable>>)
+            {
+                static_assert(always_false_v<Nullable>, "The and_forward algorithm requires a nullable with a non-void value-type.");
+            }
+            else if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
             {
                 static_assert(always_false_v<Nullable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
             }
@@ -1313,6 +1372,9 @@ namespace gimo
      * - **On Value**: Invokes the `action` with the underlying value of the input.
      *      Any returned value by `action` will be discarded, thus `action` may return `void`.
      * - **On Null**: Silently terminates the pipeline.
+     *
+     * As there is nothing to forward, nullables with a `void` value-type are not supported.
+     * \note To just react to the value-state, use `and_tap`.
      */
     template <typename Action>
     [[nodiscard]]
@@ -1340,8 +1402,6 @@ namespace gimo
 
 #pragma once
 
-#include <concepts>
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -1351,19 +1411,19 @@ namespace gimo::detail::and_map
     template <typename Nullable, typename Action>
     using result_t = rebind_value_t<
         Nullable,
-        std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        value_invoke_result_t<Action, Nullable>>;
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
-        requires transferable<std::invoke_result_t<Action, value_result_t<Nullable>>>;
-        requires rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>;
+        requires transferable<value_invoke_result_t<Action, Nullable>>;
+        requires rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires transferable<std::invoke_result_t<Action, value_result_t<Expected>>>;
-        requires rebindable_value_to<Expected, std::invoke_result_t<Action, value_result_t<Expected>>>;
+        requires transferable<value_invoke_result_t<Action, Expected>>;
+        requires rebindable_value_to<Expected, value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
@@ -1380,9 +1440,7 @@ namespace gimo::detail::and_map
         static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
         {
             return construct_from_value<result_t<Nullable, Action>>(
-                std::invoke(
-                    std::forward<Action>(action),
-                    detail::forward_value<Nullable>(opt)));
+                detail::invoke_with_value<Nullable>(std::forward<Action>(action), opt));
         }
 
         template <typename Action, nullable Nullable>
@@ -1402,21 +1460,21 @@ namespace gimo::detail::and_map
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            if constexpr (!requires { typename value_invoke_result_t<Action, Nullable>; })
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
             }
-            else if constexpr (std::is_void_v<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            else if constexpr (std::is_void_v<value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
-            else if constexpr (!storable<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,
                     "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
             }
-            else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            else if constexpr (!rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,
@@ -1459,6 +1517,7 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
+     * or without any arguments, if the value-type is `void`,
      * while the return-type without any cv- and reference-qualifiers will become the value-type of the resulting nullable.
      * The result always owns its value: a returned reference is just forwarded into the new value.
      * \snippet AndMap.cpp map value
@@ -1504,7 +1563,6 @@ namespace gimo
 
 #pragma once
 
-#include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
@@ -1512,8 +1570,8 @@ namespace gimo
 
 namespace gimo::detail::and_tap
 {
-    template <typename Nullable>
-    using inspected_value_t = value_result_t<std::remove_cvref_t<Nullable> const&>;
+    template <typename Nullable, typename Action>
+    using result_t = value_invoke_result_t<Action, std::remove_cvref_t<Nullable> const&>;
 
     struct traits
     {
@@ -1523,8 +1581,7 @@ namespace gimo::detail::and_tap
         template <nullable Nullable, typename Action>
         static constexpr bool is_applicable_on = requires {
             requires nullable<std::remove_cvref_t<Nullable> const&>;
-            requires std::invocable<Action, inspected_value_t<Nullable>>;
-            requires std::is_void_v<std::invoke_result_t<Action, inspected_value_t<Nullable>>>;
+            requires std::is_void_v<result_t<Nullable, Action>>;
             requires forwardable<Nullable>;
         };
 
@@ -1532,9 +1589,7 @@ namespace gimo::detail::and_tap
         [[nodiscard]]
         static constexpr Nullable&& on_value(Action&& action, Nullable&& opt)
         {
-            std::invoke(
-                std::forward<Action>(action),
-                detail::forward_value<std::remove_cvref_t<Nullable> const&>(opt));
+            detail::invoke_with_value<std::remove_cvref_t<Nullable> const&>(std::forward<Action>(action), opt);
             return std::forward<Nullable>(opt);
         }
 
@@ -1552,7 +1607,7 @@ namespace gimo::detail::and_tap
             {
                 static_assert(always_false_v<Nullable>, "The and_tap algorithm requires a nullable whose value is readable from a const lvalue.");
             }
-            else if constexpr (!std::invocable<Action, inspected_value_t<Nullable>>)
+            else if constexpr (!requires { typename result_t<Nullable, Action>; })
             {
                 static_assert(
                     always_false_v<Nullable>,
@@ -1561,7 +1616,7 @@ namespace gimo::detail::and_tap
             else
             {
                 static_assert(
-                    std::is_void_v<std::invoke_result_t<Action, inspected_value_t<Nullable>>>,
+                    std::is_void_v<result_t<Nullable, Action>>,
                     "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
             }
 
@@ -1594,6 +1649,7 @@ namespace gimo
      * without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref).
      * E.g., for `std::optional<T>` the `action` receives a `T const&`, thus it may accept `T const&` or `T` by value,
      * but neither `T&` nor `T&&`.
+     * If the value-type is `void`, the `action` is invoked without any arguments.
      *
      * `and_tap` is meant for side effects only (e.g., logging).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
@@ -1629,7 +1685,6 @@ namespace gimo
 #pragma once
 
 #include <concepts>
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -1637,9 +1692,7 @@ namespace gimo
 namespace gimo::detail::and_then
 {
     template <typename Nullable, typename Action>
-    using result_t = std::invoke_result_t<
-        Action,
-        value_result_t<Nullable>>;
+    using result_t = value_invoke_result_t<Action, Nullable>;
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
@@ -1663,9 +1716,7 @@ namespace gimo::detail::and_then
         [[nodiscard]]
         static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
         {
-            return std::invoke(
-                std::forward<Action>(action),
-                detail::forward_value<Nullable>(opt));
+            return detail::invoke_with_value<Nullable>(std::forward<Action>(action), opt);
         }
 
         template <typename Action, nullable Nullable>
@@ -1685,7 +1736,7 @@ namespace gimo::detail::and_then
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            if constexpr (!requires { typename result_t<Nullable, Action>; })
             {
                 static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
             }
@@ -1754,6 +1805,7 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
+     * or without any arguments, if the value-type is `void`,
      * while the decayed return-type will become the resulting nullable-type.
      *
      * `and_then` is meant for altering the value; hence, for `expected_like` inputs, the `action` must return an `expected_like` type
@@ -2501,25 +2553,32 @@ namespace gimo::detail::value_or_else
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            static_assert(
-                forwardable<value_result_t<Nullable>>,
-                "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
-
-            if constexpr (!std::invocable<Action>)
+            if constexpr (std::is_void_v<value_result_t<Nullable>>)
             {
-                static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
-            }
-            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
-            {
-                static_assert(
-                    always_false_v<Nullable>,
-                    "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                static_assert(always_false_v<Nullable>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
             }
             else
             {
                 static_assert(
-                    storable<std::invoke_result_t<Action>>,
-                    "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
+                    forwardable<value_result_t<Nullable>>,
+                    "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+
+                if constexpr (!std::invocable<Action>)
+                {
+                    static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
+                }
+                else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                }
+                else
+                {
+                    static_assert(
+                        storable<std::invoke_result_t<Action>>,
+                        "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
+                }
             }
         }
     };
@@ -2594,6 +2653,7 @@ namespace gimo
      * \note If the alternative already exists or is cheap to create, `value_or` is more convenient.
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
+     * Nullables with a `void` value-type are not supported, as there is no value to return.
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -2620,6 +2680,7 @@ namespace gimo
      * Use `value_or_else` to defer an expensive construction.
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
+     * Nullables with a `void` value-type are not supported, as there is no value to return.
      */
     template <typename Alternative>
     [[nodiscard]]
