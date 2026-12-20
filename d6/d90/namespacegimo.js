@@ -31,6 +31,7 @@ var namespacegimo =
     [ "and_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97", null ],
     [ "and_then", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2", null ],
     [ "apply", "d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2", null ],
+    [ "construct_from_value", "d6/d90/namespacegimo.html#a03fc0cc8e2c595397bc636f703d687f0", null ],
     [ "construct_from_value", "d6/d90/namespacegimo.html#a09a3f3a4da0e0d6ef4f6f8a446deab12", null ],
     [ "or_else", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae", null ],
     [ "or_else_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaac83650cb529e0e5013e1424291cad20", null ],

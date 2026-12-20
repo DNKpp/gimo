@@ -144,6 +144,8 @@ requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a69
 <tr class="memitem:a9fe74f75269617d019a8d7005d36f387" id="r_a9fe74f75269617d019a8d7005d36f387"><td class="memTemplParams" colspan="2">template&lt;typename E&gt; <br />
 requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>, std::unexpect_t, E&amp;&amp;&gt;</td></tr>
 <tr class="memitem:a9fe74f75269617d019a8d7005d36f387 template"><td class="memItemLeft">static constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9fe74f75269617d019a8d7005d36f387">from_error</a> (E &amp;&amp;error)</td></tr>
+<tr class="memitem:aafda0311369f9bc0bf36e86211505fed" id="r_aafda0311369f9bc0bf36e86211505fed"><td class="memItemLeft">static constexpr void&#160;</td><td class="memItemRight"><a class="el" href="#aafda0311369f9bc0bf36e86211505fed">value</a> (<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> const &amp;) noexcept</td></tr>
+<tr class="memitem:a98266a9f0e3df6c537b478e0a589ae28" id="r_a98266a9f0e3df6c537b478e0a589ae28"><td class="memItemLeft">static constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>&#160;</td><td class="memItemRight"><a class="el" href="#a98266a9f0e3df6c537b478e0a589ae28">from_value</a> () noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -233,8 +235,35 @@ requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a69
 
 </div>
 </div>
+<a id="a98266a9f0e3df6c537b478e0a589ae28" name="a98266a9f0e3df6c537b478e0a589ae28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98266a9f0e3df6c537b478e0a589ae28">&#9670;&#160;</a></span>from_value() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Value, typename Error&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::from_value </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ae2adf6a1d6942abae98e81c728c95090" name="ae2adf6a1d6942abae98e81c728c95090"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae2adf6a1d6942abae98e81c728c95090">&#9670;&#160;</a></span>from_value()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2adf6a1d6942abae98e81c728c95090">&#9670;&#160;</a></span>from_value() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,6 +289,45 @@ requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a69
   </tr>
 </table>
 </div><div class="memdoc">
+<div id="dynsection-2" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-2-summary" class="dynsummary">
+</div>
+<div id="dynsection-2-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_ae2adf6a1d6942abae98e81c728c95090_cgraph.svg" width="362" height="67"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="aafda0311369f9bc0bf36e86211505fed" name="aafda0311369f9bc0bf36e86211505fed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafda0311369f9bc0bf36e86211505fed">&#9670;&#160;</a></span>value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Value, typename Error&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr void <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::value </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div id="dynsection-3" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-3-summary" class="dynsummary">
+</div>
+<div id="dynsection-3-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_aafda0311369f9bc0bf36e86211505fed_icgraph.svg" width="362" height="67"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 
 </div>
 </div>

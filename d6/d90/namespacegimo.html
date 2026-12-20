@@ -205,6 +205,10 @@ Functions</h2></td></tr>
 requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</td></tr>
 <tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">construct_from_value</a> (Arg &amp;&amp;arg) noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value(std::forward&lt; Arg &gt;(arg))))</td></tr>
 <tr class="memdesc:a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with the provided value.  <br /></td></tr>
+<tr class="memitem:a03fc0cc8e2c595397bc636f703d687f0" id="r_a03fc0cc8e2c595397bc636f703d687f0"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable&gt; <br />
+requires constructible_from_value&lt;Nullable, void&gt;</td></tr>
+<tr class="memitem:a03fc0cc8e2c595397bc636f703d687f0 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="#a03fc0cc8e2c595397bc636f703d687f0">construct_from_value</a> () noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value()))</td></tr>
+<tr class="memdesc:a03fc0cc8e2c595397bc636f703d687f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with <span class="tt">void</span> value-type in a non-null state.  <br /></td></tr>
 <tr class="memitem:a7d204f95db16e5b360a16091543b78d2" id="r_a7d204f95db16e5b360a16091543b78d2"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, pipeline Pipeline&gt; </td></tr>
 <tr class="memitem:a7d204f95db16e5b360a16091543b78d2 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">apply</a> (Nullable &amp;&amp;opt, <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a> &amp;&amp;steps)</td></tr>
 <tr class="memdesc:a7d204f95db16e5b360a16091543b78d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies nullable input on the pipeline.  <br /></td></tr>
@@ -269,8 +273,52 @@ template&lt;nullable Nullable, typename Value&gt; </div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a03fc0cc8e2c595397bc636f703d687f0" name="a03fc0cc8e2c595397bc636f703d687f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03fc0cc8e2c595397bc636f703d687f0">&#9670;&#160;</a></span>construct_from_value() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;nullable Nullable&gt; <br />
+requires constructible_from_value&lt;Nullable, void&gt;</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Nullable gimo::construct_from_value </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructs the specified <span class="tt">Nullable</span> with <span class="tt">void</span> value-type in a non-null state. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Nullable</td><td>The target-nullable type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A newly created <span class="tt">Nullable</span> instance in a non-null state. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The exception specification matches the one of <span class="tt">from_value</span>. </dd></dl>
+<div id="dynsection-0" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-0-summary" class="dynsummary">
+</div>
+<div id="dynsection-0-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a03fc0cc8e2c595397bc636f703d687f0_cgraph.svg" width="344" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
 <a id="a09a3f3a4da0e0d6ef4f6f8a446deab12" name="a09a3f3a4da0e0d6ef4f6f8a446deab12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">&#9670;&#160;</a></span>construct_from_value()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">&#9670;&#160;</a></span>construct_from_value() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -311,17 +359,17 @@ requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A newly created <span class="tt">Nullable</span> instance in a non-null state. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>The exception specification matches the one of <span class="tt">from_value</span>. </dd></dl>
-<div id="dynsection-0" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-0-summary" class="dynsummary">
-</div>
-<div id="dynsection-0-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_cgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div id="dynsection-1" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-1" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
 <div id="dynsection-1-summary" class="dynsummary">
 </div>
 <div id="dynsection-1-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_icgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_cgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div id="dynsection-2" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-2-summary" class="dynsummary">
+</div>
+<div id="dynsection-2-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_icgraph.svg" width="344" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

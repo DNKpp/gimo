@@ -10,6 +10,7 @@ var _common_8hpp =
     [ "gimo::rebindable_error_to", "da/d07/conceptgimo_1_1rebindable__error__to.html", null ],
     [ "gimo::rebind_error_t", "d6/d90/namespacegimo.html#a4fd99baef70bfb406fed8e99798a81c1", null ],
     [ "gimo::rebind_value_t", "d6/d90/namespacegimo.html#a398daf13427cac0f00038c103fcf5096", null ],
+    [ "gimo::construct_from_value", "d6/d90/namespacegimo.html#a03fc0cc8e2c595397bc636f703d687f0", null ],
     [ "gimo::construct_from_value", "d6/d90/namespacegimo.html#a09a3f3a4da0e0d6ef4f6f8a446deab12", null ],
     [ "gimo::null_v", "d6/d90/namespacegimo.html#a5f8f7dc253864f4942be0f9cd8c25e5c", null ]
 ];
