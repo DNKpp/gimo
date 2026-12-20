@@ -263,11 +263,11 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input has no value, the action is invoked.")
     {
         SCOPED_EXP inner.expect_call();
-        CHECK(!pipeline.apply(Nullable{null_v<Nullable>}));
+        CHECK(!pipeline(Nullable{null_v<Nullable>}));
     }
 
     SECTION("When input has a value, the action is not invoked.")
     {
-        CHECK(1337 == *pipeline.apply(Nullable{1337}));
+        CHECK(1337 == *pipeline(Nullable{1337}));
     }
 }

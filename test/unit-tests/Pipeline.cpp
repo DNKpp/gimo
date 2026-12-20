@@ -108,7 +108,7 @@ TEST_CASE(
         sequence += NullableMock<float>::is_null.expect_call()
                 and finally::returns(true);
 
-        decltype(auto) result = pipeline.apply(nullable);
+        decltype(auto) result = pipeline(nullable);
         STATIC_CHECK(std::same_as<NullableMock<bool>, decltype(result)>);
     }
 
@@ -130,7 +130,7 @@ TEST_CASE(
             sequence += action2.expect_call(1337)
                     and finally::returns_result_of([] { return NullableMock<bool>{}; });
 
-            decltype(auto) result = pipeline.apply(nullable);
+            decltype(auto) result = pipeline(nullable);
             STATIC_CHECK(std::same_as<NullableMock<bool>, decltype(result)>);
         }
 
@@ -139,7 +139,7 @@ TEST_CASE(
             sequence += NullableMock<int>::is_null.expect_call()
                     and finally::returns(true);
 
-            decltype(auto) result = pipeline.apply(nullable);
+            decltype(auto) result = pipeline(nullable);
             STATIC_CHECK(std::same_as<NullableMock<bool>, decltype(result)>);
         }
     }

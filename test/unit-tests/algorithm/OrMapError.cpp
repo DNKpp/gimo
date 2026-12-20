@@ -170,7 +170,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call("An error")
         and finally::returns(42);
-    CHECK(42 == pipeline.apply(ExpectedFake<float>::from_error("An error")).error());
+    CHECK(42 == pipeline(ExpectedFake<float>::from_error("An error")).error());
 }
 
 TEMPLATE_LIST_TEST_CASE(

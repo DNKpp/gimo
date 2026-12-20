@@ -224,7 +224,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call(1337)
         and finally::returns(4.2f);
-    CHECK(4.2f == pipeline.apply(std::optional<int>{1337}));
+    CHECK(4.2f == pipeline(std::optional<int>{1337}));
 }
 
 TEMPLATE_LIST_TEST_CASE(

@@ -18,5 +18,5 @@ void check()
 {
     // The alternative is move-only, but can not be moved out of the const pipeline.
     auto const pipeline = gimo::value_or(std::make_unique<int>(42));
-    std::ignore = pipeline.apply(std::optional<std::unique_ptr<int>>{});
+    std::ignore = gimo::apply(std::optional<std::unique_ptr<int>>{}, pipeline);
 }

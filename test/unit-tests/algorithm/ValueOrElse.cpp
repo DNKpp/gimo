@@ -132,7 +132,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call()
         and finally::returns(1337);
-    CHECK(1337 == pipeline.apply(std::optional<int>{}));
+    CHECK(1337 == pipeline(std::optional<int>{}));
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -180,7 +180,7 @@ TEMPLATE_LIST_TEST_CASE(
     STATIC_CHECK(gimo::applicable_to<std::optional<float>, detail::value_or_t<float>>);
     STATIC_CHECK(gimo::processable_by<std::optional<float>, decltype(pipeline)>);
 
-    CHECK(1337.f == pipeline.apply(std::optional<float>{1337.f}));
+    CHECK(1337.f == pipeline(std::optional<float>{1337.f}));
 }
 
 TEST_CASE(

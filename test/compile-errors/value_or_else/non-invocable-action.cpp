@@ -16,5 +16,5 @@ void check()
 {
     // The mutable lambda is not invocable as const, which it becomes by applying the const pipeline.
     auto const pipeline = gimo::value_or_else([counter = 0]() mutable { return ++counter; });
-    std::ignore = pipeline.apply(std::optional<int>{});
+    std::ignore = gimo::apply(std::optional<int>{}, pipeline);
 }

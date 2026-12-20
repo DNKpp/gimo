@@ -318,7 +318,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call("An error.")
         and finally::returns(Expected{1337});
-    CHECK(1337 == *pipeline.apply(Expected::from_error("An error.")));
+    CHECK(1337 == *pipeline(Expected::from_error("An error.")));
 }
 
 TEMPLATE_LIST_TEST_CASE(

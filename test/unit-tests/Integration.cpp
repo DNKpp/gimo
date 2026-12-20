@@ -10,6 +10,7 @@
 
 #include <array>
 #include <concepts>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -185,4 +186,37 @@ TEST_CASE("Pipelines, which are reported as processable, can actually be applied
         CHECK("value!?" == gimo::apply(input, pipeline));
         CHECK("value" == *input);
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "Pipelines are invocable with exactly those nullables, which they can process.",
+    "[pipeline]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    auto pipeline = gimo::and_map([](int const value) { return value + 1; });
+    using Pipeline = with_qualification::template type<decltype(pipeline)>;
+
+    STATIC_REQUIRE(std::invocable<Pipeline, gimo::testing::NullableFake<int>>);
+    STATIC_CHECK(std::same_as<gimo::testing::NullableFake<int>, std::invoke_result_t<Pipeline, gimo::testing::NullableFake<int>>>);
+    STATIC_CHECK(std::invocable<Pipeline, gimo::testing::ExpectedFake<int> const&>);
+    STATIC_CHECK_FALSE(std::invocable<Pipeline, gimo::testing::NullableFake<std::string>>);
+    STATIC_CHECK_FALSE(std::invocable<Pipeline, int>);
+
+    CHECK(43 == *std::invoke(with_qualification::cast(pipeline), gimo::testing::NullableFake{42}));
+}
+
+TEST_CASE(
+    "Pipelines can be used as an action of another pipeline.",
+    "[pipeline]")
+{
+    using Inner = gimo::testing::NullableFake<int>;
+    using Outer = gimo::testing::NullableFake<Inner>;
+
+    auto const pipeline = gimo::and_then(gimo::and_map([](int const value) { return value + 1; }));
+
+    CHECK(43 == *gimo::apply(Outer{Inner{42}}, pipeline));
+    CHECK(!gimo::apply(Outer{Inner{gimo::null_v<Inner>}}, pipeline));
+    CHECK(!gimo::apply(Outer{gimo::null_v<Outer>}, pipeline));
 }

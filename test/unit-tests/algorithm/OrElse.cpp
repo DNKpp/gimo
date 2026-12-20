@@ -158,7 +158,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call()
         and finally::returns(1337);
-    CHECK(1337 == *pipeline.apply(Nullable{null_v<Nullable>}));
+    CHECK(1337 == *pipeline(Nullable{null_v<Nullable>}));
 }
 
 namespace

@@ -271,11 +271,11 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input holds an error, the action is invoked.")
     {
         SCOPED_EXP inner.expect_call("An error.");
-        CHECK(!pipeline.apply(Expected::from_error("An error.")));
+        CHECK(!pipeline(Expected::from_error("An error.")));
     }
 
     SECTION("When input holds a value, the action is not invoked.")
     {
-        CHECK(1337 == *pipeline.apply(Expected{1337}));
+        CHECK(1337 == *pipeline(Expected{1337}));
     }
 }

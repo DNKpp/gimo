@@ -50,7 +50,7 @@ TEST_CASE(
         expected const source{std::unexpect, "An error."};
 
         SCOPED_EXP action.expect_call(matches::instance(source.error()));
-        expected const result = pipeline.apply(source);
+        expected const result = pipeline(source);
         REQUIRE(!result.has_value());
         CHECK("An error." == result.error());
     }
@@ -58,14 +58,14 @@ TEST_CASE(
     SECTION("When an rvalue holds an error.")
     {
         SCOPED_EXP action.expect_call("An error.");
-        expected const result = pipeline.apply(expected{std::unexpect, "An error."});
+        expected const result = pipeline(expected{std::unexpect, "An error."});
         REQUIRE(!result.has_value());
         CHECK("An error." == result.error());
     }
 
     SECTION("When a value is contained.")
     {
-        expected const result = pipeline.apply(expected{1337});
+        expected const result = pipeline(expected{1337});
         REQUIRE(result.has_value());
         CHECK(1337 == *result);
     }

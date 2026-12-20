@@ -130,7 +130,7 @@ TEMPLATE_LIST_TEST_CASE(
     STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call(42);
-    pipeline.apply(std::optional{42});
+    pipeline(std::optional{42});
 }
 
 TEST_CASE(
