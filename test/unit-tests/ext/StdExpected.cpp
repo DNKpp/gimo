@@ -31,6 +31,8 @@ TEST_CASE(
     STATIC_CHECK(gimo::nullable<expected const&>);
     STATIC_CHECK(gimo::nullable<expected&&>);
     STATIC_CHECK(gimo::nullable<expected const&&>);
+
+    STATIC_CHECK(gimo::constructible_from_value<expected, int>);
 }
 
 TEST_CASE(

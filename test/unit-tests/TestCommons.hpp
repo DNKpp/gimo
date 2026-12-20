@@ -348,6 +348,14 @@ struct gimo::traits<gimo::testing::NullableFake<Value>>
 
     template <typename V>
     using rebind_value = testing::NullableFake<V>;
+
+    template <typename V>
+        requires std::constructible_from<testing::NullableFake<Value>, V&&>
+    [[nodiscard]]
+    static constexpr testing::NullableFake<Value> from_value(V&& value) noexcept(std::is_nothrow_constructible_v<testing::NullableFake<Value>, V&&>)
+    {
+        return testing::NullableFake<Value>{std::forward<V>(value)};
+    }
 };
 
 template <typename Value, typename Error>
@@ -362,6 +370,14 @@ struct gimo::traits<gimo::testing::ExpectedFake<Value, Error>>
 
     template <typename E>
     using rebind_error = testing::ExpectedFake<Value, E>;
+
+    template <typename V>
+        requires std::constructible_from<expected, V&&>
+    [[nodiscard]]
+    static constexpr expected from_value(V&& value) noexcept(std::is_nothrow_constructible_v<expected, V&&>)
+    {
+        return expected{std::forward<V>(value)};
+    }
 
     static constexpr testing::ExpectedFake<Value, Error> from_error(Error error)
     {

@@ -8,7 +8,10 @@
 
 #pragma once
 
+#include <concepts>
 #include <optional>
+#include <type_traits>
+#include <utility>
 
 namespace gimo
 {
@@ -23,6 +26,15 @@ struct gimo::traits<std::optional<T>>
 
     template <typename V>
     using rebind_value =  std::optional<V>;
+
+    template <typename V>
+        requires(!std::is_reference_v<T>)
+             && std::constructible_from<std::optional<T>, std::in_place_t, V&&>
+    [[nodiscard]]
+    static constexpr std::optional<T> from_value(V&& value) noexcept(std::is_nothrow_constructible_v<T, V&&>)
+    {
+        return std::optional<T>{std::in_place, std::forward<V>(value)};
+    }
 };
 
 #endif

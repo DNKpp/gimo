@@ -55,6 +55,12 @@ struct gimo::traits<ExpectedWithoutFromError<T>>
 
     template <typename V>
     using rebind_value = ExpectedWithoutFromError<V>;
+
+    [[nodiscard]]
+    static constexpr ExpectedWithoutFromError<T> from_value(T value)
+    {
+        return ExpectedWithoutFromError<T>{std::move(value)};
+    }
 };
 
 static_assert(gimo::expected_like<ExpectedWithoutFromError<int>>);

@@ -45,6 +45,12 @@ struct gimo::traits<NonNullConstructible<T>>
 
     template <typename V>
     using rebind_value = NonNullConstructible<V>;
+
+    [[nodiscard]]
+    static constexpr NonNullConstructible<T> from_value(T value)
+    {
+        return NonNullConstructible<T>{std::move(value)};
+    }
 };
 
 void check()

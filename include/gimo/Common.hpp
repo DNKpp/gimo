@@ -193,73 +193,36 @@ namespace gimo
         requires detail::readable_value<T>;
     };
 
-    namespace detail
-    {
-        template <typename Nullable, typename Value>
-        concept trait_value_constructible = requires(Value&& value) {
-            { traits<Nullable>::from_value(std::forward<Value>(value)) } -> std::same_as<Nullable>;
-        };
-
-        template <typename Nullable, typename Arg>
-            requires trait_value_constructible<Nullable, Arg>
-        constexpr Nullable construct_from_value_impl([[maybe_unused]] priority_tag<1u> const tag, Arg&& arg)
-            noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
-        {
-            return traits<Nullable>::from_value(std::forward<Arg>(arg));
-        }
-
-        template <typename Nullable, typename Arg>
-            requires std::constructible_from<Nullable, Arg&&>
-        constexpr Nullable construct_from_value_impl([[maybe_unused]] priority_tag<0u> const tag, Arg&& arg)
-            noexcept(std::is_nothrow_constructible_v<Nullable, Arg&&>)
-        {
-            return Nullable{std::forward<Arg>(arg)};
-        }
-
-        inline constexpr priority_tag<1u> max_value_constructible_tag{};
-
-        template <typename Nullable, typename Value>
-        concept constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } -> std::same_as<Nullable>;
-        };
-
-        template <typename Nullable, typename Value>
-        concept nothrow_constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } noexcept;
-        };
-    }
-
     /**
-     * \brief Concept determining whether the `Nullable` is constructible with the specified argument.
+     * \brief Concept determining whether the `Nullable` is constructible from the specified value.
      * \tparam T The type to check.
-     * \tparam Arg The construction argument type to forward.
+     * \tparam Arg The value type to forward.
      * \details
-     * A `nullable` is considered *constructible from value* if at least one of the following is true:
-     * - **Priority 1:** Its `gimo::traits` specialization has an accessible `from_value` static function, which takes `Arg` as argument and returns `T`.
-     * - **Priority 2:** It's (possibly explicitly) constructible from `Arg`.
+     * A `nullable` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
+     * which accepts `Arg` and returns `T`.
+     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
-    concept constructible_from_value = nullable<T>
-                                    && detail::unqualified<T>
-                                    && detail::constructible_from_value<T, Arg&&>;
+    concept constructible_from_value =
+        nullable<T>
+        && detail::unqualified<T>
+        && requires(Arg&& arg) {
+               { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>;
+           };
 
     /**
      * \brief Constructs the specified `Nullable` with the provided value.
      * \tparam Nullable The target-nullable type.
-     * \tparam Arg The construction argument type to forward.
-     * \param arg The argument forwarded to the actual construction strategy.
+     * \tparam Arg The value type to forward.
+     * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
      * \return A newly created `Nullable` instance in a non-null state.
-     * \note The exception specification matches the underlying construction strategy.
-     * \details
-     * The construction strategy is selected based on the following precedence:
-     * - **Priority 1:** `gimo::traits<Nullable>::from_value`
-     * - **Priority 2:** Direct initialization
+     * \note The exception specification matches the one of `from_value`.
      */
     template <nullable Nullable, typename Arg>
         requires constructible_from_value<Nullable, Arg&&>
-    constexpr Nullable construct_from_value(Arg&& arg) noexcept(detail::nothrow_constructible_from_value<Nullable, Arg&&>)
+    constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
     {
-        return detail::construct_from_value_impl<Nullable>(detail::max_value_tag, std::forward<Arg>(arg));
+        return traits<Nullable>::from_value(std::forward<Arg>(arg));
     }
 
     /**

@@ -8,7 +8,10 @@
 
 #pragma once
 
+#include <concepts>
 #include <expected>
+#include <type_traits>
+#include <utility>
 
 namespace gimo
 {
@@ -37,6 +40,14 @@ struct gimo::traits<std::expected<Value, Error>>
 
     template <typename E>
     using rebind_error = std::expected<Value, E>;
+
+    template <typename V>
+        requires std::constructible_from<expected, std::in_place_t, V&&>
+    [[nodiscard]]
+    static constexpr expected from_value(V&& value) noexcept(std::is_nothrow_constructible_v<Value, V&&>)
+    {
+        return expected{std::in_place, std::forward<V>(value)};
+    }
 
     template <typename E>
         requires std::constructible_from<expected, std::unexpect_t, E&&>

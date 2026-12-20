@@ -249,14 +249,11 @@ struct gimo::traits<DirectlyConstructibleNullable>
 static_assert(gimo::nullable<DirectlyConstructibleNullable>);
 
 TEST_CASE(
-    "construct_from_value customization point supports direct initialization.",
+    "constructible_from_value ignores constructors, when the traits do not provide from_value.",
     "[customization-point]")
 {
-    STATIC_CHECK(gimo::constructible_from_value<DirectlyConstructibleNullable, int>);
-    STATIC_CHECK(gimo::detail::nothrow_constructible_from_value<DirectlyConstructibleNullable, int>);
-    constexpr auto obj = gimo::construct_from_value<DirectlyConstructibleNullable>(42);
-
-    STATIC_CHECK(42 == *obj);
+    STATIC_REQUIRE(std::constructible_from<DirectlyConstructibleNullable, int>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_value<DirectlyConstructibleNullable, int>);
 }
 
 namespace
@@ -319,7 +316,7 @@ TEST_CASE(
     "[customization-point]")
 {
     STATIC_CHECK(gimo::constructible_from_value<IndirectlyConstructibleNullable, int>);
-    STATIC_CHECK_FALSE(gimo::detail::nothrow_constructible_from_value<IndirectlyConstructibleNullable, int>);
+    STATIC_CHECK_FALSE(noexcept(gimo::construct_from_value<IndirectlyConstructibleNullable>(42)));
     constexpr auto obj = gimo::construct_from_value<IndirectlyConstructibleNullable>(42);
 
     STATIC_CHECK(42 == *obj);
