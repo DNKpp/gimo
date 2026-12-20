@@ -140,11 +140,11 @@ namespace gimo
     {
         template <typename T>
         concept trait_readable_value = requires(T&& closure) {
-            { traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure)) } -> transferable;
+            traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure));
         };
 
         template <trait_readable_value T>
-        constexpr decltype(auto) value_impl([[maybe_unused]] priority_tag<2u> const tag, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<2u> const /*tag*/, T&& closure)
         {
             return traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure));
         }
@@ -155,7 +155,7 @@ namespace gimo
         };
 
         template <indirectly_readable_value T>
-        constexpr decltype(auto) value_impl([[maybe_unused]] priority_tag<1u> const tag, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<1u> const /*tag*/, T&& closure)
         {
             return *std::forward<T>(closure);
         }
@@ -166,7 +166,7 @@ namespace gimo
         };
 
         template <adl_readable_value T>
-        constexpr decltype(auto) value_impl([[maybe_unused]] priority_tag<0u> const tag, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<0u> const /*tag*/, T&& closure)
         {
             return value(std::forward<T>(closure));
         }
@@ -175,7 +175,7 @@ namespace gimo
 
         template <typename T>
         concept readable_value = requires(T&& closure) {
-            { detail::value_impl(max_value_tag, std::forward<T>(closure)) } -> transferable;
+            detail::value_impl(max_value_tag, std::forward<T>(closure));
         };
 
         template <readable_value T>
@@ -194,6 +194,10 @@ namespace gimo
      * 2. It has a valid `gimo::traits` specialization defining a `null` data member.
      * 3. It satisfies the `null_for` relationship with that `null` (i.e. it is equality-comparable with it).
      * 4. It allows value extraction via `gimo::traits::value()`, member `operator*`, or ADL `value()` (in that priority).
+     *
+     * The value-type may be `void`, but this must be explicitly enabled by a `gimo::traits::value()` returning `void`.
+     * A member `operator*` or ADL `value()` returning `void` is never considered, as that doesn't tell whether there is no value at all,
+     * or whether it's just not accessible (e.g. `std::shared_ptr<void>`).
      */
     template <typename T>
     concept nullable = requires {

@@ -577,3 +577,128 @@ TEST_CASE(
 
     STATIC_CHECK_FALSE(constructible_from_value<std::optional<std::optional<int>>, int>);
 }
+
+namespace dummy
+{
+    namespace
+    {
+        struct VoidNull
+        {
+        };
+
+        struct TraitVoid
+        {
+            [[nodiscard, maybe_unused]]
+            friend constexpr bool operator==(TraitVoid const& /*nullable*/, VoidNull const /*tag*/) noexcept
+            {
+                return true;
+            }
+        };
+
+        // The traits take precedence over the member.
+        struct TraitVoidWithMember
+        {
+            [[nodiscard]]
+            constexpr int operator*() const noexcept
+            {
+                return 42;
+            }
+
+            [[nodiscard, maybe_unused]]
+            friend constexpr bool operator==(TraitVoidWithMember const& /*nullable*/, VoidNull const /*tag*/) noexcept
+            {
+                return true;
+            }
+        };
+
+        struct MemberVoid
+        {
+            constexpr void operator*() const noexcept
+            {
+            }
+
+            [[nodiscard, maybe_unused]]
+            friend constexpr bool operator==(MemberVoid const& /*nullable*/, VoidNull const /*tag*/) noexcept
+            {
+                return true;
+            }
+        };
+
+        struct ADLVoid
+        {
+            [[maybe_unused]]
+            friend constexpr void value(ADLVoid const& /*nullable*/) noexcept
+            {
+            }
+
+            [[nodiscard, maybe_unused]]
+            friend constexpr bool operator==(ADLVoid const& /*nullable*/, VoidNull const /*tag*/) noexcept
+            {
+                return true;
+            }
+        };
+    }
+}
+
+template <>
+struct gimo::traits<dummy::TraitVoid>
+{
+    static constexpr dummy::VoidNull null{};
+
+    static constexpr void value(dummy::TraitVoid const& /*nullable*/) noexcept
+    {
+    }
+};
+
+template <>
+struct gimo::traits<dummy::TraitVoidWithMember>
+{
+    static constexpr dummy::VoidNull null{};
+
+    static constexpr void value(dummy::TraitVoidWithMember const& /*nullable*/) noexcept
+    {
+    }
+};
+
+template <>
+struct gimo::traits<dummy::MemberVoid>
+{
+    static constexpr dummy::VoidNull null{};
+};
+
+template <>
+struct gimo::traits<dummy::ADLVoid>
+{
+    static constexpr dummy::VoidNull null{};
+};
+
+TEMPLATE_TEST_CASE(
+    "Nullables may have a void value-type, if it's explicitly enabled by their traits.",
+    "[concept]",
+    dummy::TraitVoid,
+    dummy::TraitVoidWithMember)
+{
+    STATIC_REQUIRE(gimo::nullable<TestType>);
+    STATIC_CHECK(gimo::nullable<TestType const>);
+    STATIC_CHECK(gimo::nullable<TestType&>);
+    STATIC_CHECK(gimo::nullable<TestType const&>);
+    STATIC_CHECK(gimo::nullable<TestType&&>);
+    STATIC_CHECK(gimo::nullable<TestType const&&>);
+
+    STATIC_CHECK(std::is_void_v<gimo::detail::value_result_t<TestType>>);
+    STATIC_CHECK(std::is_void_v<gimo::detail::value_t<TestType>>);
+}
+
+TEMPLATE_TEST_CASE(
+    "Types are not nullable, if just their member operator* or ADL value returns void.",
+    "[concept]",
+    dummy::MemberVoid,
+    dummy::ADLVoid)
+{
+    STATIC_CHECK_FALSE(gimo::nullable<TestType>);
+    STATIC_CHECK_FALSE(gimo::nullable<TestType const>);
+    STATIC_CHECK_FALSE(gimo::nullable<TestType&>);
+    STATIC_CHECK_FALSE(gimo::nullable<TestType const&>);
+    STATIC_CHECK_FALSE(gimo::nullable<TestType&&>);
+    STATIC_CHECK_FALSE(gimo::nullable<TestType const&&>);
+}
