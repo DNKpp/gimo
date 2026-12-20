@@ -12,22 +12,24 @@
 #include <string>
 
 // clang-format off
-
-#if defined(__cpp_lib_optional) && __cpp_lib_optional >= 202110L
+// Prevent number from getting decorated with '.
+#if defined(__cpp_lib_optional) \
+    && __cpp_lib_optional >= 202110L
+// clang-format on
 
 TEST_CASE(
     "std::optional::transform can be chained.",
     "[example][example::zero-cost-abstraction]")
 {
     //! [std transform chain]
-    std::optional<std::string> const result = std::optional{1337}
-        .transform([](int const v) { return static_cast<float>(v); })
-        .transform([](float const v) { return std::to_string(v); });
+    std::optional<std::string> const result =
+        std::optional{1337}
+            .transform([](int const v) { return static_cast<float>(v); })
+            .transform([](float const v) { return std::to_string(v); });
     //! [std transform chain]
 
     CHECK(std::to_string(1337.f) == result);
 }
-
 #endif
 
 TEST_CASE(
@@ -35,9 +37,9 @@ TEST_CASE(
     "[example][example::zero-cost-abstraction]")
 {
     //! [gimo map chain]
-    std::optional<std::string> const result = std::optional{1337}
-        >>= gimo::and_map([](int const v) { return static_cast<float>(v); })
-          | gimo::and_map([](float const v) { return std::to_string(v); });
+    std::optional<std::string> const result =
+        std::optional{1337} >>= gimo::and_map([](int const v) { return static_cast<float>(v); })
+                              | gimo::and_map([](float const v) { return std::to_string(v); });
     //! [gimo map chain]
 
     CHECK(std::to_string(1337.f) == result);
