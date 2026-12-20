@@ -141,6 +141,15 @@ namespace gimo::detail
     template <typename T>
     concept transferable = !std::is_void_v<std::remove_cvref_t<T>>;
 
+    /**
+     * \brief Determines whether an independent object can be created from the given (possibly reference) type.
+     * \details Arrays and functions are intentionally not accepted, as they would have to be stored as a pointer.
+     */
+    template <typename T>
+    concept storable = std::is_object_v<std::remove_cvref_t<T>>
+                    && !std::is_array_v<std::remove_cvref_t<T>>
+                    && std::constructible_from<std::remove_cvref_t<T>, T>;
+
     template <typename B>
     concept boolean_testable =
         std::convertible_to<B, bool>
@@ -254,92 +263,69 @@ namespace gimo
 
     namespace detail
     {
-        template <typename Nullable, typename Value>
-        concept trait_value_constructible = requires(Value&& value) {
-            { traits<Nullable>::from_value(std::forward<Value>(value)) } -> std::same_as<Nullable>;
-        };
+        template <nullable Nullable>
+        using value_result_t = decltype(value(std::declval<Nullable&&>()));
 
-        template <typename Nullable, typename Arg>
-            requires trait_value_constructible<Nullable, Arg>
-        constexpr Nullable construct_from_value_impl([[maybe_unused]] priority_tag<1u> const tag, Arg&& arg)
-            noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
-        {
-            return traits<Nullable>::from_value(std::forward<Arg>(arg));
-        }
-
-        template <typename Nullable, typename Arg>
-            requires std::constructible_from<Nullable, Arg&&>
-        constexpr Nullable construct_from_value_impl([[maybe_unused]] priority_tag<0u> const tag, Arg&& arg)
-            noexcept(std::is_nothrow_constructible_v<Nullable, Arg&&>)
-        {
-            return Nullable{std::forward<Arg>(arg)};
-        }
-
-        inline constexpr priority_tag<1u> max_value_constructible_tag{};
-
-        template <typename Nullable, typename Value>
-        concept constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } -> std::same_as<Nullable>;
-        };
-
-        template <typename Nullable, typename Value>
-        concept nothrow_constructible_from_value = requires(Value&& value) {
-            { detail::construct_from_value_impl<Nullable>(max_value_constructible_tag, std::forward<Value>(value)) } noexcept;
-        };
+        template <nullable Nullable>
+        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
     }
 
     /**
-     * \brief Concept determining whether the `Nullable` is constructible with the specified argument.
+     * \brief Concept determining whether the `Nullable` is constructible from the specified value.
      * \tparam T The type to check.
-     * \tparam Arg The construction argument type to forward.
+     * \tparam Arg The value type to forward.
      * \details
-     * A `nullable` is considered *constructible from value* if at least one of the following is true:
-     * - **Priority 1:** Its `gimo::traits` specialization has an accessible `from_value` static function, which takes `Arg` as argument and returns `T`.
-     * - **Priority 2:** It's (possibly explicitly) constructible from `Arg`.
+     * A `nullable` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
+     * which accepts `Arg` and returns `T`.
+     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
+     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
-    concept constructible_from_value = nullable<T>
-                                    && detail::unqualified<T>
-                                    && detail::constructible_from_value<T, Arg&&>;
+    concept constructible_from_value =
+        nullable<T>
+        && detail::unqualified<T>
+        && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
+        && requires(Arg&& arg) {
+               { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>;
+           };
 
     /**
      * \brief Constructs the specified `Nullable` with the provided value.
      * \tparam Nullable The target-nullable type.
-     * \tparam Arg The construction argument type to forward.
-     * \param arg The argument forwarded to the actual construction strategy.
+     * \tparam Arg The value type to forward.
+     * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
      * \return A newly created `Nullable` instance in a non-null state.
-     * \note The exception specification matches the underlying construction strategy.
-     * \details
-     * The construction strategy is selected based on the following precedence:
-     * - **Priority 1:** `gimo::traits<Nullable>::from_value`
-     * - **Priority 2:** Direct initialization
+     * \note The exception specification matches the one of `from_value`.
      */
     template <nullable Nullable, typename Arg>
         requires constructible_from_value<Nullable, Arg&&>
-    constexpr Nullable construct_from_value(Arg&& arg) noexcept(detail::nothrow_constructible_from_value<Nullable, Arg&&>)
+    constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
     {
-        return detail::construct_from_value_impl<Nullable>(detail::max_value_tag, std::forward<Arg>(arg));
+        return traits<Nullable>::from_value(std::forward<Arg>(arg));
     }
 
     /**
      * \brief Helper alias to obtain the `Nullable` type with the rebound `Value` type.
      * \tparam Nullable The source-nullable type to adapt the new value-type.
-     * \tparam Value The new value-type to rebind to.
+     * \tparam Value The new value-type to rebind to. Any cv- and reference-qualifiers are removed.
+     * \note As the traits are only ever asked for unqualified types, the resulting nullable never refers to an existing value.
      */
     template <nullable Nullable, typename Value>
-    using rebind_value_t = typename traits<std::remove_cvref_t<Nullable>>::template rebind_value<Value>;
+    using rebind_value_t = typename traits<std::remove_cvref_t<Nullable>>::template rebind_value<std::remove_cvref_t<Value>>;
 
     /**
      * \brief Concept determining whether the `Nullable` type supports rebinding its value-type.
      * \tparam Nullable The source-nullable type to adapt the new value-type.
-     * \tparam Value The new value-type to rebind to.
+     * \tparam Value The (possibly reference) type, from which the new value is constructed.
+     * \details
+     * The rebound type must be constructible from `Value` (see `gimo::constructible_from_value`).
      */
     template <typename Nullable, typename Value>
     concept rebindable_value_to =
         nullable<Nullable>
+        && detail::storable<Value>
         && requires {
                requires constructible_from_value<rebind_value_t<Nullable, Value>, Value>;
-               { detail::value(std::declval<rebind_value_t<Nullable, Value>>()) } -> std::convertible_to<Value const&>;
            };
 
     /**
@@ -364,12 +350,6 @@ namespace gimo
 
     namespace detail
     {
-        template <nullable Nullable>
-        using value_result_t = decltype(value(std::declval<Nullable&&>()));
-
-        template <nullable Nullable>
-        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
-
         template <typename Nullable>
         [[nodiscard]]
         constexpr bool has_value(Nullable const& target)
@@ -510,15 +490,28 @@ namespace gimo
     concept expected_like = nullable<T>
                          && detail::readable_error<T>;
 
+    namespace detail
+    {
+        template <expected_like Expected>
+        using error_result_t = decltype(error(std::declval<Expected&&>()));
+
+        template <expected_like Expected>
+        using error_t = std::remove_cvref_t<error_result_t<Expected>>;
+    }
+
     /**
-     * \brief Concept determining whether the `Expected` type supports rebinding its error-type.
-     * \tparam T The source-expected type to adapt the new error-type.
-     * \tparam Error The new error-type to rebind to.
+     * \brief Concept determining whether the `expected_like` type is constructible from the specified error.
+     * \tparam T The type to check.
+     * \tparam Error The error type to forward.
+     * \details
+     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
+     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
      */
     template <typename T, typename Error>
     concept constructible_from_error =
         expected_like<T>
         && detail::unqualified<T>
+        && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
         && requires(Error&& e) {
                { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
            };
@@ -526,7 +519,8 @@ namespace gimo
     /**
      * \brief Helper alias to obtain the `Expected` type with the rebound `Error` type.
      * \tparam Expected The source-expected type to adapt the new error-type.
-     * \tparam Error The new error-type to rebind to.
+     * \tparam Error The new error-type to rebind to. Any cv- and reference-qualifiers are removed.
+     * \note As the traits are only ever asked for unqualified types, the resulting expected never refers to an existing error.
      */
     template <expected_like Expected, typename Error>
     using rebind_error_t = typename traits<std::remove_cvref_t<Expected>>::template rebind_error<std::remove_cvref_t<Error>>;
@@ -534,21 +528,20 @@ namespace gimo
     /**
      * \brief Concept determining whether the `Expected` type supports rebinding its error-type.
      * \tparam Expected The source-expected type to adapt the new error-type.
-     * \tparam Error The new error-type to rebind to.
+     * \tparam Error The (possibly reference) type, from which the new error is constructed.
+     * \details
+     * The rebound type must be constructible from `Error` (see `gimo::constructible_from_error`).
      */
     template <typename Expected, typename Error>
     concept rebindable_error_to =
         expected_like<Expected>
+        && detail::storable<Error>
         && requires {
                requires constructible_from_error<rebind_error_t<Expected, Error>, Error>;
-               { detail::error(std::declval<rebind_error_t<Expected, Error>&&>()) } -> std::convertible_to<Error const&>;
            };
 
     namespace detail
     {
-        template <expected_like Expected>
-        using error_result_t = decltype(error(std::declval<Expected&&>()));
-
         template <expected_like T>
         constexpr decltype(auto) forward_error(std::remove_reference_t<T>& expected)
         {
@@ -1417,6 +1410,12 @@ namespace gimo::detail::and_map
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
+            else if constexpr (!storable<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
+            }
             else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
             {
                 static_assert(
@@ -1460,7 +1459,8 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the decayed return-type will become the value-type of the resulting nullable.
+     * while the return-type without any cv- and reference-qualifiers will become the value-type of the resulting nullable.
+     * The result always owns its value: a returned reference is just forwarded into the new value.
      * \snippet AndMap.cpp map value
      *
      * Multiple steps can be chained; the null-check is then performed only once.
@@ -1468,6 +1468,8 @@ namespace gimo
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).
+     * In contrast to `std::optional::transform` since C++26, a returned reference never leads to a nullable, which just refers to a value.
+     * If that is desired, use `and_then` and let the `action` choose the resulting nullable explicitly.
      * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
      * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
      * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
@@ -1707,9 +1709,18 @@ namespace gimo::detail::and_then
                 }
                 else if constexpr (expected_like<Nullable>)
                 {
-                    static_assert(
-                        constructible_from_error<Result, error_result_t<Nullable>>,
-                        "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+                    if constexpr (!std::same_as<error_t<Result>, error_t<Nullable>>)
+                    {
+                        static_assert(
+                            always_false_v<Nullable>,
+                            "The and_then algorithm requires an action returning an expected-like type with the same error-type. Use or_map_error to change it.");
+                    }
+                    else
+                    {
+                        static_assert(
+                            constructible_from_error<Result, error_result_t<Nullable>>,
+                            "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+                    }
                 }
                 else
                 {
@@ -1744,6 +1755,10 @@ namespace gimo
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * while the decayed return-type will become the resulting nullable-type.
+     *
+     * `and_then` is meant for altering the value; hence, for `expected_like` inputs, the `action` must return an `expected_like` type
+     * with the **exact same** error-type as the input.
+     * \note Use `or_map_error` beforehand to change the error-type.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>
@@ -2120,6 +2135,12 @@ namespace gimo::detail::or_map_error
             {
                 static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
             }
+            else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            {
+                static_assert(
+                    always_false_v<Expected>,
+                    "The or_map_error algorithm requires an action whose result can be forwarded into an independent object.");
+            }
             else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
             {
                 static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
@@ -2155,7 +2176,8 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input `expected_like`.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the decayed return-type will become the error-type of the resulting nullable.
+     * while the return-type without any cv- and reference-qualifiers will become the error-type of the resulting `expected_like`.
+     * The result always owns its error: a returned reference is just forwarded into the new error.
      * \snippet OrMapError.cpp map error
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
@@ -2442,6 +2464,7 @@ namespace gimo
 #include <concepts>
 #include <functional>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace gimo::detail::value_or_else
@@ -2454,9 +2477,10 @@ namespace gimo::detail::value_or_else
         static constexpr bool is_applicable_on = requires {
             requires forwardable<value_result_t<Nullable>>;
             requires std::invocable<Action>;
-            requires std::convertible_to<
-                std::invoke_result_t<Action>,
+            requires std::same_as<
+                std::remove_cvref_t<std::invoke_result_t<Action>>,
                 value_t<Nullable>>;
+            requires storable<std::invoke_result_t<Action>>;
         };
 
         template <typename Action, nullable Nullable>
@@ -2485,11 +2509,17 @@ namespace gimo::detail::value_or_else
             {
                 static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
             }
+            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+            }
             else
             {
                 static_assert(
-                    std::convertible_to<std::invoke_result_t<Action>, value_t<Nullable>>,
-                    "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
+                    storable<std::invoke_result_t<Action>>,
+                    "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
             }
         }
     };
@@ -2555,10 +2585,14 @@ namespace gimo
      * \return A Pipeline step containing the `value_or_else` algorithm.
      * \details
      * - **On Value**: Forwards the underlying value of the input.
-     * - **On Null**: Invokes `action` and returns its result converted to the nullable's value type.
+     * - **On Null**: Invokes `action` and returns its result.
      *
-     * The action is invoked only if the input nullable does not contain a value.
-     * The return type of `action` must be convertible to the nullable's value type.
+     * The action is invoked only if the input nullable does not contain a value; thus, the alternative is only created when it's actually needed.
+     * The `action` must return exactly the nullable's value-type (or a reference to it), as the alternative is never implicitly converted.
+     * \snippet ValueOrElse.cpp create alternative on demand
+     *
+     * \note If the alternative already exists or is cheap to create, `value_or` is more convenient.
+     * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <std::invocable Action>
@@ -2579,9 +2613,12 @@ namespace gimo
      * \return A Pipeline step containing the `value_or` algorithm.
      * \details
      * - **On Value**: Forwards the underlying value of the input.
-     * - **On Null**: Returns the specified alternative converted to the nullable's value type.
+     * - **On Null**: Returns the specified alternative.
      *
-     * `Alternative` must be convertible to the nullable's value type.
+     * The unqualified `Alternative` must be exactly the nullable's value-type, as the alternative is never implicitly converted.
+     * \note The alternative is stored in the pipeline and thus always created, even if it's never needed.
+     * Use `value_or_else` to defer an expensive construction.
+     * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <typename Alternative>
