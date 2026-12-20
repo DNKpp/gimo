@@ -20,6 +20,23 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
 }
 
+namespace
+{
+    // Must not instantiate the nullable itself, as `std::optional<T&>` is ill-formed before C++26.
+    template <typename Nullable>
+    concept has_traits = requires { gimo::traits<Nullable>::null; };
+}
+
+TEMPLATE_TEST_CASE(
+    "std::optional of references is not supported.",
+    "[ext][std::optional]",
+    int&,
+    int const&)
+{
+    STATIC_CHECK(has_traits<std::optional<int>>);
+    STATIC_CHECK_FALSE(has_traits<std::optional<TestType>>);
+}
+
 TEMPLATE_LIST_TEST_CASE(
     "std::optional can be used with and_map algorithm.",
     "[ext][std::optional]",

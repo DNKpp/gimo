@@ -19,7 +19,9 @@ namespace gimo
     struct traits;
 }
 
+// `std::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
 template <typename T>
+    requires(!std::is_reference_v<T>)
 struct gimo::traits<std::optional<T>>
 {
     static constexpr auto null{std::nullopt};
@@ -28,8 +30,7 @@ struct gimo::traits<std::optional<T>>
     using rebind_value =  std::optional<V>;
 
     template <typename V>
-        requires(!std::is_reference_v<T>)
-             && std::constructible_from<std::optional<T>, std::in_place_t, V&&>
+        requires std::constructible_from<std::optional<T>, std::in_place_t, V&&>
     [[nodiscard]]
     static constexpr std::optional<T> from_value(V&& value) noexcept(std::is_nothrow_constructible_v<T, V&&>)
     {
