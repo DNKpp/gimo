@@ -136,7 +136,7 @@ namespace
         using ExpectedFake::ExpectedFake;
 
         [[nodiscard]]
-        explicit constexpr OtherExpected(ExpectedFake expected)
+        explicit OtherExpected(ExpectedFake expected)
             : ExpectedFake{std::move(expected)}
         {
         }
@@ -149,7 +149,7 @@ struct gimo::traits<OtherExpected>
     static constexpr OtherExpected::null_t null{};
 
     [[nodiscard]]
-    static constexpr OtherExpected from_error(std::string error)
+    static OtherExpected from_error(std::string error)
     {
         return OtherExpected{testing::ExpectedFake<int>::from_error(std::move(error))};
     }
