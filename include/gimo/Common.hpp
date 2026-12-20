@@ -289,32 +289,35 @@ namespace gimo
                    { traits<T>::from_value() } -> std::same_as<T>;
                });
 
-    /**
-     * \brief Constructs the specified `Nullable` with the provided value.
-     * \tparam Nullable The target-nullable type.
-     * \tparam Arg The value type to forward.
-     * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
-     * \return A newly created `Nullable` instance in a non-null state.
-     * \note The exception specification matches the one of `from_value`.
-     */
-    template <nullable Nullable, typename Arg>
-        requires constructible_from_value<Nullable, Arg&&>
-    constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
+    namespace detail
     {
-        return traits<Nullable>::from_value(std::forward<Arg>(arg));
-    }
+        /**
+         * \brief Constructs the specified `Nullable` with the provided value.
+         * \tparam Nullable The target-nullable type.
+         * \tparam Arg The value type to forward.
+         * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
+         * \return A newly created `Nullable` instance in a non-null state.
+         * \note The exception specification matches the one of `from_value`.
+         */
+        template <nullable Nullable, typename Arg>
+            requires constructible_from_value<Nullable, Arg&&>
+        constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
+        {
+            return traits<Nullable>::from_value(std::forward<Arg>(arg));
+        }
 
-    /**
-     * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
-     * \tparam Nullable The target-nullable type.
-     * \return A newly created `Nullable` instance in a non-null state.
-     * \note The exception specification matches the one of `from_value`.
-     */
-    template <nullable Nullable>
-        requires constructible_from_value<Nullable, void>
-    constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
-    {
-        return traits<Nullable>::from_value();
+        /**
+         * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
+         * \tparam Nullable The target-nullable type.
+         * \return A newly created `Nullable` instance in a non-null state.
+         * \note The exception specification matches the one of `from_value`.
+         */
+        template <nullable Nullable>
+            requires constructible_from_value<Nullable, void>
+        constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
+        {
+            return traits<Nullable>::from_value();
+        }
     }
 
     /**

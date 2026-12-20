@@ -316,12 +316,12 @@ struct gimo::traits<IndirectlyConstructibleNullable>
 static_assert(gimo::nullable<IndirectlyConstructibleNullable>);
 
 TEST_CASE(
-    "construct_from_value customization point supports trait definition.",
+    "detail::construct_from_value uses the trait definition.",
     "[customization-point]")
 {
     STATIC_CHECK(gimo::constructible_from_value<IndirectlyConstructibleNullable, int>);
-    STATIC_CHECK_FALSE(noexcept(gimo::construct_from_value<IndirectlyConstructibleNullable>(42)));
-    constexpr auto obj = gimo::construct_from_value<IndirectlyConstructibleNullable>(42);
+    STATIC_CHECK_FALSE(noexcept(gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42)));
+    constexpr auto obj = gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
 
     STATIC_CHECK(42 == *obj);
 }
@@ -719,10 +719,10 @@ TEST_CASE(
     STATIC_CHECK_FALSE(constructible_from_value<NullableFake<void>, int>);
     STATIC_CHECK_FALSE(constructible_from_value<NullableFake<int>, void>);
 
-    constexpr auto nullable = gimo::construct_from_value<NullableFake<void>>();
+    constexpr auto nullable = gimo::detail::construct_from_value<NullableFake<void>>();
     STATIC_CHECK(std::same_as<NullableFake<void> const, decltype(nullable)>);
     STATIC_CHECK(nullable);
-    STATIC_CHECK(noexcept(gimo::construct_from_value<NullableFake<void>>()));
+    STATIC_CHECK(noexcept(gimo::detail::construct_from_value<NullableFake<void>>()));
 }
 
 TEST_CASE(
