@@ -499,3 +499,53 @@ TEST_CASE(
         STATIC_CHECK_FALSE(value_propagatable_from<int, int>);
     }
 }
+
+TEST_CASE(
+    "detail::storable determines whether an independent object can be created.",
+    "[common]")
+{
+    using gimo::detail::storable;
+
+    struct Abstract
+    {
+        virtual ~Abstract() = default;
+        virtual void foo() = 0;
+    };
+
+    STATIC_CHECK(storable<int>);
+    STATIC_CHECK(storable<int const>);
+    STATIC_CHECK(storable<int&>);
+    STATIC_CHECK(storable<int const&>);
+    STATIC_CHECK(storable<int&&>);
+    STATIC_CHECK(storable<char const*>);
+
+    STATIC_CHECK(storable<std::unique_ptr<int>>);
+    STATIC_CHECK(storable<std::unique_ptr<int>&&>);
+    STATIC_CHECK_FALSE(storable<std::unique_ptr<int>&>);
+    STATIC_CHECK_FALSE(storable<std::unique_ptr<int> const&>);
+
+    STATIC_CHECK_FALSE(storable<void>);
+    STATIC_CHECK_FALSE(storable<char const (&)[4]>);
+    STATIC_CHECK_FALSE(storable<void (&)()>);
+    STATIC_CHECK_FALSE(storable<Abstract&>);
+}
+
+TEMPLATE_TEST_CASE(
+    "Rebinding always yields a type for the unqualified value or error.",
+    "[customization-point]",
+    int,
+    int const,
+    int&,
+    int const&,
+    int&&,
+    int const&&)
+{
+    using gimo::testing::ExpectedFake;
+    using gimo::testing::NullableFake;
+
+    STATIC_CHECK(std::same_as<NullableFake<int>, gimo::rebind_value_t<NullableFake<float>, TestType>>);
+    STATIC_CHECK(gimo::rebindable_value_to<NullableFake<float>, TestType>);
+
+    STATIC_CHECK(std::same_as<ExpectedFake<float, int>, gimo::rebind_error_t<ExpectedFake<float>, TestType>>);
+    STATIC_CHECK(gimo::rebindable_error_to<ExpectedFake<float>, TestType>);
+}

@@ -82,6 +82,12 @@ namespace gimo::detail::and_map
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
+            else if constexpr (!storable<std::invoke_result_t<Action, value_result_t<Nullable>>>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
+            }
             else if constexpr (!rebindable_value_to<Nullable, std::invoke_result_t<Action, value_result_t<Nullable>>>)
             {
                 static_assert(
@@ -125,7 +131,8 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the decayed return-type will become the value-type of the resulting nullable.
+     * while the return-type without any cv- and reference-qualifiers will become the value-type of the resulting nullable.
+     * The result always owns its value: a returned reference is just forwarded into the new value.
      * \snippet AndMap.cpp map value
      *
      * Multiple steps can be chained; the null-check is then performed only once.
@@ -133,6 +140,8 @@ namespace gimo
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).
+     * In contrast to `std::optional::transform` since C++26, a returned reference never leads to a nullable, which just refers to a value.
+     * If that is desired, use `and_then` and let the `action` choose the resulting nullable explicitly.
      * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
      * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
      * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).

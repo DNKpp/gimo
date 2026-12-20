@@ -82,6 +82,15 @@ namespace gimo::detail
     template <typename T>
     concept transferable = !std::is_void_v<std::remove_cvref_t<T>>;
 
+    /**
+     * \brief Determines whether an independent object can be created from the given (possibly reference) type.
+     * \details Arrays and functions are intentionally not accepted, as they would have to be stored as a pointer.
+     */
+    template <typename T>
+    concept storable = std::is_object_v<std::remove_cvref_t<T>>
+                    && !std::is_array_v<std::remove_cvref_t<T>>
+                    && std::constructible_from<std::remove_cvref_t<T>, T>;
+
     template <typename B>
     concept boolean_testable =
         std::convertible_to<B, bool>
@@ -228,22 +237,37 @@ namespace gimo
     /**
      * \brief Helper alias to obtain the `Nullable` type with the rebound `Value` type.
      * \tparam Nullable The source-nullable type to adapt the new value-type.
-     * \tparam Value The new value-type to rebind to.
+     * \tparam Value The new value-type to rebind to. Any cv- and reference-qualifiers are removed.
+     * \note As the traits are only ever asked for unqualified types, the resulting nullable never refers to an existing value.
      */
     template <nullable Nullable, typename Value>
-    using rebind_value_t = typename traits<std::remove_cvref_t<Nullable>>::template rebind_value<Value>;
+    using rebind_value_t = typename traits<std::remove_cvref_t<Nullable>>::template rebind_value<std::remove_cvref_t<Value>>;
+
+    namespace detail
+    {
+        template <nullable Nullable>
+        using value_result_t = decltype(value(std::declval<Nullable&&>()));
+
+        template <nullable Nullable>
+        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
+    }
 
     /**
      * \brief Concept determining whether the `Nullable` type supports rebinding its value-type.
      * \tparam Nullable The source-nullable type to adapt the new value-type.
-     * \tparam Value The new value-type to rebind to.
+     * \tparam Value The (possibly reference) type, from which the new value is constructed.
+     * \details
+     * The rebound type must be constructible from `Value` and its value-type must be exactly the unqualified `Value`.
      */
     template <typename Nullable, typename Value>
     concept rebindable_value_to =
         nullable<Nullable>
+        && detail::storable<Value>
         && requires {
                requires constructible_from_value<rebind_value_t<Nullable, Value>, Value>;
-               { detail::value(std::declval<rebind_value_t<Nullable, Value>>()) } -> std::convertible_to<Value const&>;
+               requires std::same_as<
+                   std::remove_cvref_t<Value>,
+                   detail::value_t<rebind_value_t<Nullable, Value>>>;
            };
 
     /**
@@ -268,12 +292,6 @@ namespace gimo
 
     namespace detail
     {
-        template <nullable Nullable>
-        using value_result_t = decltype(value(std::declval<Nullable&&>()));
-
-        template <nullable Nullable>
-        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
-
         template <typename Nullable>
         [[nodiscard]]
         constexpr bool has_value(Nullable const& target)
@@ -430,29 +448,41 @@ namespace gimo
     /**
      * \brief Helper alias to obtain the `Expected` type with the rebound `Error` type.
      * \tparam Expected The source-expected type to adapt the new error-type.
-     * \tparam Error The new error-type to rebind to.
+     * \tparam Error The new error-type to rebind to. Any cv- and reference-qualifiers are removed.
+     * \note As the traits are only ever asked for unqualified types, the resulting expected never refers to an existing error.
      */
     template <expected_like Expected, typename Error>
     using rebind_error_t = typename traits<std::remove_cvref_t<Expected>>::template rebind_error<std::remove_cvref_t<Error>>;
-
-    /**
-     * \brief Concept determining whether the `Expected` type supports rebinding its error-type.
-     * \tparam Expected The source-expected type to adapt the new error-type.
-     * \tparam Error The new error-type to rebind to.
-     */
-    template <typename Expected, typename Error>
-    concept rebindable_error_to =
-        expected_like<Expected>
-        && requires {
-               requires constructible_from_error<rebind_error_t<Expected, Error>, Error>;
-               { detail::error(std::declval<rebind_error_t<Expected, Error>&&>()) } -> std::convertible_to<Error const&>;
-           };
 
     namespace detail
     {
         template <expected_like Expected>
         using error_result_t = decltype(error(std::declval<Expected&&>()));
 
+        template <expected_like Expected>
+        using error_t = std::remove_cvref_t<error_result_t<Expected>>;
+    }
+
+    /**
+     * \brief Concept determining whether the `Expected` type supports rebinding its error-type.
+     * \tparam Expected The source-expected type to adapt the new error-type.
+     * \tparam Error The (possibly reference) type, from which the new error is constructed.
+     * \details
+     * The rebound type must be constructible from `Error` and its error-type must be exactly the unqualified `Error`.
+     */
+    template <typename Expected, typename Error>
+    concept rebindable_error_to =
+        expected_like<Expected>
+        && detail::storable<Error>
+        && requires {
+               requires constructible_from_error<rebind_error_t<Expected, Error>, Error>;
+               requires std::same_as<
+                   std::remove_cvref_t<Error>,
+                   detail::error_t<rebind_error_t<Expected, Error>>>;
+           };
+
+    namespace detail
+    {
         template <expected_like T>
         constexpr decltype(auto) forward_error(std::remove_reference_t<T>& expected)
         {

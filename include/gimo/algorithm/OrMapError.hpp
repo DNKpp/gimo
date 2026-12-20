@@ -72,6 +72,12 @@ namespace gimo::detail::or_map_error
             {
                 static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
             }
+            else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            {
+                static_assert(
+                    always_false_v<Expected>,
+                    "The or_map_error algorithm requires an action whose result can be forwarded into an independent object.");
+            }
             else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
             {
                 static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
@@ -107,7 +113,8 @@ namespace gimo
      *
      * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input `expected_like`.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the decayed return-type will become the error-type of the resulting nullable.
+     * while the return-type without any cv- and reference-qualifiers will become the error-type of the resulting `expected_like`.
+     * The result always owns its error: a returned reference is just forwarded into the new error.
      * \snippet OrMapError.cpp map error
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *

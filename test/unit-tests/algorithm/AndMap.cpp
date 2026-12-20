@@ -8,6 +8,10 @@
 
 #include "TestCommons.hpp"
 
+#include <functional>
+#include <memory>
+#include <string>
+
 using namespace gimo;
 
 TEMPLATE_LIST_TEST_CASE(
@@ -120,6 +124,54 @@ TEMPLATE_LIST_TEST_CASE(
             result.error(),
             Catch::Matchers::Equals("An error."));
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "and_map algorithm stores an independent value, if the action returns a reference.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using ResultRef = with_qualification::template type<std::string>;
+
+    std::string source{"Hello, World!"};
+    auto const action = [&](int) -> ResultRef { return with_qualification::cast(source); };
+    using Algorithm = detail::and_map_t<decltype(action)>;
+
+    SECTION("For nullables.")
+    {
+        STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, Algorithm>);
+
+        decltype(auto) result = Algorithm{action}(testing::NullableFake{42});
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<std::string>, decltype(result)>);
+        CHECK("Hello, World!" == *result);
+        CHECK(&source != &*result);
+    }
+
+    SECTION("For expected-likes.")
+    {
+        STATIC_REQUIRE(gimo::applicable_to<testing::ExpectedFake<int>, Algorithm>);
+
+        decltype(auto) result = Algorithm{action}(testing::ExpectedFake{42});
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<std::string>, decltype(result)>);
+        CHECK("Hello, World!" == *result);
+        CHECK(&source != &*result);
+    }
+}
+
+TEST_CASE(
+    "and_map algorithm moves from returned rvalue-references.",
+    "[algorithm]")
+{
+    using Input = std::optional<std::unique_ptr<int>>;
+
+    STATIC_CHECK(!gimo::applicable_to<Input&, detail::and_map_t<std::identity>>);
+    STATIC_REQUIRE(gimo::applicable_to<Input, detail::and_map_t<std::identity>>);
+
+    decltype(auto) result = gimo::apply(Input{std::make_unique<int>(42)}, and_map(std::identity{}));
+    STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == **result);
 }
 
 TEST_CASE(

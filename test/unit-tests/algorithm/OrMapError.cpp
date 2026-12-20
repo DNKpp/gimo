@@ -100,6 +100,26 @@ TEMPLATE_LIST_TEST_CASE(
     CHECK(&input == std::addressof(result));
 }
 
+TEMPLATE_LIST_TEST_CASE(
+    "or_map_error algorithm stores an independent error, if the action returns a reference.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using ResultRef = with_qualification::template type<std::string>;
+    using Input = testing::ExpectedFake<int, int>;
+
+    std::string source{"An error."};
+    auto const action = [&](int) -> ResultRef { return with_qualification::cast(source); };
+    using Algorithm = detail::or_map_error_t<decltype(action)>;
+    STATIC_REQUIRE(gimo::applicable_to<Input, Algorithm>);
+
+    decltype(auto) result = Algorithm{action}(Input::from_error(42));
+    STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int, std::string>, decltype(result)>);
+    CHECK("An error." == result.error());
+    CHECK(&source != &result.error());
+}
+
 TEST_CASE(
     "or_map_error algorithm requires the value to be propagatable to the rebound type.",
     "[algorithm]")
