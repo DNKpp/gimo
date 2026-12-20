@@ -61,6 +61,7 @@ check_compile_error("basic_algorithm-" "basic_algorithm/invalid-state-value.cpp"
 check_compile_error("basic_algorithm-" "basic_algorithm/step-after-terminal.cpp")
 check_compile_error("basic_algorithm-" "basic_algorithm/mismatching-paths.cpp")
 check_compile_error("pipeline-" "pipeline/bound-inapplicable-action.cpp")
+check_compile_error("pipeline-" "pipeline/operator-inapplicable-action.cpp")
 check_compile_error("and_forward-" "and_forward/inapplicable-action.cpp")
 check_compile_error("and_forward-" "and_forward/void-value.cpp")
 check_compile_error("and_map-" "and_map/inapplicable-action.cpp")

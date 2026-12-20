@@ -330,6 +330,30 @@ namespace gimo
      * while the plain pipeline should be used, if that function has to determine, whether it's invocable.
      */
     inline constexpr detail::apply_fn apply{};
+
+    /**
+     * \brief Applies a nullable input on a pipeline.
+     * \relates Pipeline
+     * \tparam Nullable The input type.
+     * \tparam Pipeline The pipeline type.
+     * \param opt The input value to process.
+     * \param steps The pipeline to execute.
+     * \return The result of the pipeline execution.
+     * \details
+     * This is equivalent to `gimo::apply(opt, steps)`. In particular, the input is not assigned to, despite the look of the operator.
+     *
+     * As `operator>>=` has a lower precedence than `operator|`, the whole pipeline is composed before it's executed:
+     * \snippet Pipeline.cpp execution operator
+     *
+     * \note It also has a lower precedence than most other operators; thus, parentheses are required when the result is directly used
+     * as an operand (e.g. `(input >>= pipeline) == 42`).
+     */
+    template <nullable Nullable, pipeline Pipeline>
+    [[nodiscard]]
+    constexpr auto operator>>=(Nullable&& opt, Pipeline&& steps)
+    {
+        return apply(std::forward<Nullable>(opt), std::forward<Pipeline>(steps));
+    }
 }
 
 #endif

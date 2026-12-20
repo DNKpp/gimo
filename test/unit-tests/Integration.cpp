@@ -4,6 +4,7 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo.hpp"
+#include "gimo_ext/RawPointer.hpp"
 #include "gimo_ext/StdOptional.hpp"
 #include "gimo_ext/StdSharedPtr.hpp"
 #include "gimo_ext/StdUniquePtr.hpp"
@@ -269,4 +270,61 @@ TEST_CASE(
         gimo::apply(gimo::and_map([](int const value) { return 2 * value; }) | gimo::value_or(-1)));
 
     CHECK(std::array{2, -1, 6} == results);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "operator>>= applies the input on the pipeline.",
+    "[pipeline]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Nullable = gimo::testing::NullableFake<int>;
+
+    SECTION("For any qualification of the input.")
+    {
+        using InputRef = with_qualification::template type<int>;
+
+        mimicpp::Mock<int(InputRef) const> const action{};
+        SCOPED_EXP action.expect_call(42)
+            and finally::returns(1337);
+
+        Nullable input{42};
+        decltype(auto) result = with_qualification::cast(input) >>= gimo::and_map(std::cref(action));
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        CHECK(1337 == *result);
+        CHECK(42 == *input);
+    }
+
+    SECTION("For any qualification of the pipeline.")
+    {
+        mimicpp::Mock<
+            int(int) &,
+            int(int) const&,
+            int(int) &&,
+            int(int) const&&>
+            action{};
+        SCOPED_EXP with_qualification::cast(action).expect_call(42)
+            and finally::returns(1337);
+
+        auto pipeline = gimo::and_map(std::move(action));
+        decltype(auto) result = Nullable{42} >>= with_qualification::cast(pipeline);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        CHECK(1337 == *result);
+    }
+}
+
+TEST_CASE(
+    "operator>>= composes the whole pipeline first.",
+    "[pipeline]")
+{
+    int const value{42};
+    int const* input{&value};
+
+    int const result = input >>= gimo::and_then([](int const v) { return std::optional{v + 1}; })
+                             | gimo::and_map([](int const v) { return 2 * v; })
+                             | gimo::value_or(-1);
+    CHECK(86 == result);
+
+    input = nullptr;
+    CHECK(-1 == (input >>= gimo::and_then([](int const v) { return std::optional{v}; }) | gimo::value_or(-1)));
 }

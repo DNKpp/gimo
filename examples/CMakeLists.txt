@@ -9,6 +9,7 @@ add_executable(${TARGET_NAME}
     "AndMap.cpp"
     "AndTap.cpp"
     "OrTap.cpp"
+    "Pipeline.cpp"
     "ValueOrElse.cpp"
 )
 
