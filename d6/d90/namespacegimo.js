@@ -30,8 +30,6 @@ var namespacegimo =
     [ "and_map", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6", null ],
     [ "and_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97", null ],
     [ "and_then", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2", null ],
-    [ "construct_from_value", "d6/d90/namespacegimo.html#a03fc0cc8e2c595397bc636f703d687f0", null ],
-    [ "construct_from_value", "d6/d90/namespacegimo.html#a09a3f3a4da0e0d6ef4f6f8a446deab12", null ],
     [ "operator>>=", "d5/d89/classgimo_1_1_pipeline.html#a3d908710e4eee5b11184158a3a97789c", null ],
     [ "or_else", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae", null ],
     [ "or_else_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaac83650cb529e0e5013e1424291cad20", null ],
@@ -40,5 +38,8 @@ var namespacegimo =
     [ "or_tap_error", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c", null ],
     [ "value_or", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga7e0acef4717e898b796b37320bf4ac81", null ],
     [ "value_or_else", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02", null ],
-    [ "null_v", "d6/d90/namespacegimo.html#a5f8f7dc253864f4942be0f9cd8c25e5c", null ]
+    [ "null_v", "d6/d90/namespacegimo.html#a5f8f7dc253864f4942be0f9cd8c25e5c", null ],
+    [ "version_major", "d6/d90/namespacegimo.html#a5ab56b71a01ebafccd7ec3913c13e0ca", null ],
+    [ "version_minor", "d6/d90/namespacegimo.html#a8c2d2a017bcfbe5b215b1e8f10b4cc94", null ],
+    [ "version_patch", "d6/d90/namespacegimo.html#a138d20eda5179c15f270ae506c6a3aa5", null ]
 ];

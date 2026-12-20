@@ -1,6 +1,0 @@
-<map id="gimo::construct_from_value" name="gimo::construct_from_value">
-<area shape="rect" id="Node000001" title="Constructs the specified Nullable with the provided value." alt="" coords="196,29,338,70"/>
-<area shape="poly" id="edge2_Node000001_Node000001" title=" " alt="" coords="298,16,286,10,267,8,249,10,238,15,234,20,236,28,230,29,229,19,235,10,248,5,267,3,288,5,300,11"/>
-<area shape="rect" id="Node000002" href="$d6/d90/namespacegimo.html#a03fc0cc8e2c595397bc636f703d687f0" title="Constructs the specified Nullable with void value&#45;type in a non&#45;null state." alt="" coords="5,29,148,70"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="180,52,148,52,148,47,180,47"/>
-</map>

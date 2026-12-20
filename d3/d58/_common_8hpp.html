@@ -29,7 +29,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">gimo<span id="projectnumber">&#160;v0.4.0</span>
+   <div id="projectname">gimo<span id="projectnumber">&#160;v0.5.0</span>
    </div>
   </td>
  </tr>
@@ -161,17 +161,6 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a4fd99baef70bfb406fed8e99798a81c1" id="r_a4fd99baef70bfb406fed8e99798a81c1"><td class="memTemplParams" colspan="2">template&lt;expected_like Expected, typename Error&gt; </td></tr>
 <tr class="memitem:a4fd99baef70bfb406fed8e99798a81c1 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="../../d6/d90/namespacegimo.html#a4fd99baef70bfb406fed8e99798a81c1">gimo::rebind_error_t</a> = typename <a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Expected&gt;&gt;::template rebind_error&lt;std::remove_cvref_t&lt;Error&gt;&gt;</td></tr>
 <tr class="memdesc:a4fd99baef70bfb406fed8e99798a81c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper alias to obtain the <span class="tt">Expected</span> type with the rebound <span class="tt">Error</span> type.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
-Functions</h2></td></tr>
-<tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12" id="r_a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, typename Arg&gt; <br />
-requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</td></tr>
-<tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="../../d6/d90/namespacegimo.html#a09a3f3a4da0e0d6ef4f6f8a446deab12">gimo::construct_from_value</a> (Arg &amp;&amp;arg) noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value(std::forward&lt; Arg &gt;(arg))))</td></tr>
-<tr class="memdesc:a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with the provided value.  <br /></td></tr>
-<tr class="memitem:a03fc0cc8e2c595397bc636f703d687f0" id="r_a03fc0cc8e2c595397bc636f703d687f0"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable&gt; <br />
-requires constructible_from_value&lt;Nullable, void&gt;</td></tr>
-<tr class="memitem:a03fc0cc8e2c595397bc636f703d687f0 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="../../d6/d90/namespacegimo.html#a03fc0cc8e2c595397bc636f703d687f0">gimo::construct_from_value</a> () noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value()))</td></tr>
-<tr class="memdesc:a03fc0cc8e2c595397bc636f703d687f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with <span class="tt">void</span> value-type in a non-null state.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>

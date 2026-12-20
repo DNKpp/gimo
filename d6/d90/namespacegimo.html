@@ -29,7 +29,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">gimo<span id="projectnumber">&#160;v0.4.0</span>
+   <div id="projectname">gimo<span id="projectnumber">&#160;v0.5.0</span>
    </div>
   </td>
  </tr>
@@ -201,14 +201,6 @@ Functions</h2></td></tr>
 <tr class="memitem:ga7e0acef4717e898b796b37320bf4ac81" id="r_ga7e0acef4717e898b796b37320bf4ac81"><td class="memTemplParams" colspan="2">template&lt;typename Alternative&gt; </td></tr>
 <tr class="memitem:ga7e0acef4717e898b796b37320bf4ac81 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga7e0acef4717e898b796b37320bf4ac81">value_or</a> (Alternative &amp;&amp;alternative)</td></tr>
 <tr class="memdesc:ga7e0acef4717e898b796b37320bf4ac81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or a specified alternative if the nullable is null.  <br /></td></tr>
-<tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12" id="r_a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, typename Arg&gt; <br />
-requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</td></tr>
-<tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">construct_from_value</a> (Arg &amp;&amp;arg) noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value(std::forward&lt; Arg &gt;(arg))))</td></tr>
-<tr class="memdesc:a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with the provided value.  <br /></td></tr>
-<tr class="memitem:a03fc0cc8e2c595397bc636f703d687f0" id="r_a03fc0cc8e2c595397bc636f703d687f0"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable&gt; <br />
-requires constructible_from_value&lt;Nullable, void&gt;</td></tr>
-<tr class="memitem:a03fc0cc8e2c595397bc636f703d687f0 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="#a03fc0cc8e2c595397bc636f703d687f0">construct_from_value</a> () noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value()))</td></tr>
-<tr class="memdesc:a03fc0cc8e2c595397bc636f703d687f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with <span class="tt">void</span> value-type in a non-null state.  <br /></td></tr>
 <tr class="memitem:a3d908710e4eee5b11184158a3a97789c" id="r_a3d908710e4eee5b11184158a3a97789c"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, pipeline Pipeline&gt; </td></tr>
 <tr class="memitem:a3d908710e4eee5b11184158a3a97789c template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html#a3d908710e4eee5b11184158a3a97789c">operator&gt;&gt;=</a> (Nullable &amp;&amp;opt, <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a> &amp;&amp;steps)</td></tr>
 <tr class="memdesc:a3d908710e4eee5b11184158a3a97789c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies a nullable input on a pipeline.  <br /></td></tr>
@@ -218,6 +210,9 @@ Variables</h2></td></tr>
 <tr class="memitem:a5f8f7dc253864f4942be0f9cd8c25e5c" id="r_a5f8f7dc253864f4942be0f9cd8c25e5c"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable&gt; </td></tr>
 <tr class="memitem:a5f8f7dc253864f4942be0f9cd8c25e5c template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a5f8f7dc253864f4942be0f9cd8c25e5c">null_v</a> {<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Nullable&gt;&gt;::null}</td></tr>
 <tr class="memdesc:a5f8f7dc253864f4942be0f9cd8c25e5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper to obtain the <span class="tt">null</span> value for a specific Nullable type.  <br /></td></tr>
+<tr class="memitem:a5ab56b71a01ebafccd7ec3913c13e0ca" id="r_a5ab56b71a01ebafccd7ec3913c13e0ca"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a5ab56b71a01ebafccd7ec3913c13e0ca">version_major</a> {0}</td></tr>
+<tr class="memitem:a8c2d2a017bcfbe5b215b1e8f10b4cc94" id="r_a8c2d2a017bcfbe5b215b1e8f10b4cc94"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a8c2d2a017bcfbe5b215b1e8f10b4cc94">version_minor</a> {5}</td></tr>
+<tr class="memitem:a138d20eda5179c15f270ae506c6a3aa5" id="r_a138d20eda5179c15f270ae506c6a3aa5"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a138d20eda5179c15f270ae506c6a3aa5">version_patch</a> {0}</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a4fd99baef70bfb406fed8e99798a81c1" name="a4fd99baef70bfb406fed8e99798a81c1"></a>
@@ -272,108 +267,6 @@ template&lt;nullable Nullable, typename Value&gt; </div>
 
 </div>
 </div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a03fc0cc8e2c595397bc636f703d687f0" name="a03fc0cc8e2c595397bc636f703d687f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03fc0cc8e2c595397bc636f703d687f0">&#9670;&#160;</a></span>construct_from_value() <span class="overload">[1/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;nullable Nullable&gt; <br />
-requires constructible_from_value&lt;Nullable, void&gt;</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">Nullable gimo::construct_from_value </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Constructs the specified <span class="tt">Nullable</span> with <span class="tt">void</span> value-type in a non-null state. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Nullable</td><td>The target-nullable type. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A newly created <span class="tt">Nullable</span> instance in a non-null state. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The exception specification matches the one of <span class="tt">from_value</span>. </dd></dl>
-<div id="dynsection-0" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-0-summary" class="dynsummary">
-</div>
-<div id="dynsection-0-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a03fc0cc8e2c595397bc636f703d687f0_cgraph.svg" width="344" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a09a3f3a4da0e0d6ef4f6f8a446deab12" name="a09a3f3a4da0e0d6ef4f6f8a446deab12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">&#9670;&#160;</a></span>construct_from_value() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;nullable Nullable, typename Arg&gt; <br />
-requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">Nullable gimo::construct_from_value </td>
-          <td>(</td>
-          <td class="paramtype">Arg &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>arg</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Constructs the specified <span class="tt">Nullable</span> with the provided value. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Nullable</td><td>The target-nullable type. </td></tr>
-    <tr><td class="paramname">Arg</td><td>The value type to forward. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">arg</td><td>The value forwarded to <span class="tt"><a class="el" href="../../d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a>&lt;Nullable&gt;::from_value</span>. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A newly created <span class="tt">Nullable</span> instance in a non-null state. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The exception specification matches the one of <span class="tt">from_value</span>. </dd></dl>
-<div id="dynsection-1" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-1-summary" class="dynsummary">
-</div>
-<div id="dynsection-1-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_cgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div id="dynsection-2" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-2-summary" class="dynsummary">
-</div>
-<div id="dynsection-2-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_icgraph.svg" width="344" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a5f8f7dc253864f4942be0f9cd8c25e5c" name="a5f8f7dc253864f4942be0f9cd8c25e5c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5f8f7dc253864f4942be0f9cd8c25e5c">&#9670;&#160;</a></span>null_v</h2>
@@ -404,6 +297,72 @@ template&lt;nullable Nullable&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a5ab56b71a01ebafccd7ec3913c13e0ca" name="a5ab56b71a01ebafccd7ec3913c13e0ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ab56b71a01ebafccd7ec3913c13e0ca">&#9670;&#160;</a></span>version_major</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int gimo::version_major {0}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8c2d2a017bcfbe5b215b1e8f10b4cc94" name="a8c2d2a017bcfbe5b215b1e8f10b4cc94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c2d2a017bcfbe5b215b1e8f10b4cc94">&#9670;&#160;</a></span>version_minor</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int gimo::version_minor {5}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a138d20eda5179c15f270ae506c6a3aa5" name="a138d20eda5179c15f270ae506c6a3aa5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a138d20eda5179c15f270ae506c6a3aa5">&#9670;&#160;</a></span>version_patch</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int gimo::version_patch {0}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

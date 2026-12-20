@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['extensions_0',['Optional Extensions',['../index.html#autotoc_md8',1,'']]]
+  ['differences_20to_20the_20standard_20library_0',['Differences to the Standard Library',['../index.html#autotoc_md6',1,'']]]
 ];

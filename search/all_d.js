@@ -1,12 +1,10 @@
 var searchData=
 [
-  ['rawpointer_2ehpp_0',['RawPointer.hpp',['../de/d38/_raw_pointer_8hpp.html',1,'']]],
-  ['readme_2emd_1',['README.md',['../d9/dd6/_r_e_a_d_m_e_8md.html',1,'']]],
-  ['rebind_5ferror_2',['rebind_error',['../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html#add69a6f3060d2cb665a874a616adeaf9',1,'gimo::traits&lt; std::expected&lt; Value, Error &gt; &gt;']]],
-  ['rebind_5ferror_5ft_3',['rebind_error_t',['../d6/d90/namespacegimo.html#a4fd99baef70bfb406fed8e99798a81c1',1,'gimo']]],
-  ['rebind_5fvalue_4',['rebind_value',['../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html#ac732f968f913ebc0fba0a8728f13d226',1,'gimo::traits&lt; std::expected&lt; Value, Error &gt; &gt;::rebind_value'],['../da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html#ae03e3b9c4b92387b7b5cb835719e9497',1,'gimo::traits&lt; std::optional&lt; T &gt; &gt;::rebind_value']]],
-  ['rebind_5fvalue_5ft_5',['rebind_value_t',['../d6/d90/namespacegimo.html#a398daf13427cac0f00038c103fcf5096',1,'gimo']]],
-  ['rebindable_5ferror_5fto_6',['rebindable_error_to',['../da/d07/conceptgimo_1_1rebindable__error__to.html',1,'gimo']]],
-  ['rebindable_5fvalue_5fto_7',['rebindable_value_to',['../df/dbc/conceptgimo_1_1rebindable__value__to.html',1,'gimo']]],
-  ['requirements_8',['Minimum Toolchain Requirements',['../index.html#autotoc_md10',1,'']]]
+  ['pipeline_0',['Pipeline',['../d5/d89/classgimo_1_1_pipeline.html',1,'gimo::Pipeline&lt; Steps &gt;'],['../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf',1,'gimo::Pipeline::Pipeline'],['../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422',1,'gimo::Pipeline::Pipeline(std::tuple&lt; Steps... &gt; steps)']]],
+  ['pipeline_1',['pipeline',['../de/d0a/conceptgimo_1_1pipeline.html',1,'gimo']]],
+  ['pipeline_2ehpp_2',['Pipeline.hpp',['../d1/da8/_pipeline_8hpp.html',1,'']]],
+  ['pipelines_3',['Executing Pipelines',['../index.html#autotoc_md5',1,'']]],
+  ['pointer_4',['Pointer',['../db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4.html#a58f2f6ba0b085ad32affd6b4b570bbd5',1,'gimo::traits&lt; std::unique_ptr&lt; T, Deleter &gt; &gt;']]],
+  ['portability_5',['Portability',['../index.html#autotoc_md14',1,'']]],
+  ['processable_5fby_6',['processable_by',['../d1/d5d/conceptgimo_1_1processable__by.html',1,'gimo']]]
 ];

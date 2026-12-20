@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['of_20contents_0',['Table of Contents',['../index.html#autotoc_md1',1,'']]],
-  ['optional_20extensions_1',['Optional Extensions',['../index.html#autotoc_md8',1,'']]]
+  ['library_0',['Differences to the Standard Library',['../index.html#autotoc_md6',1,'']]]
 ];

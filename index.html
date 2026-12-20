@@ -29,7 +29,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">gimo<span id="projectnumber">&#160;v0.4.0</span>
+   <div id="projectname">gimo<span id="projectnumber">&#160;v0.5.0</span>
    </div>
   </td>
  </tr>
@@ -122,14 +122,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 Table of Contents</h2>
 <ul>
-<li><a class="el" href="#introduction" title="introduction">Introduction</a><ul>
+<li><a class="el" href="#introduction" title="introduction">Introduction</a></li>
+<li><a class="el" href="#algorithms" title="algorithms">Algorithms</a><ul>
+<li><a class="el" href="#executing-pipelines" title="executing-pipelines">Executing Pipelines</a></li>
+<li><a class="el" href="#differences" title="differences">Differences to the Standard Library</a></li>
+</ul>
+</li>
+<li><a class="el" href="#motivation" title="motivation">Motivation</a><ul>
 <li><a class="el" href="#genericity" title="genericity">Genericity</a></li>
 <li><a class="el" href="#interchangeability" title="interchangeability">Interchangeability</a></li>
 <li><a class="el" href="#zero-cost-abstraction" title="zero-cost-abstraction">Zero Cost Abstraction</a></li>
 </ul>
 </li>
 <li><a class="el" href="#integration" title="integration">Integration</a><ul>
-<li><a class="el" href="#optional-extensions" title="optional-extensions">Optional Extensions</a></li>
+<li><a class="el" href="#supported-types" title="supported-types">Supported Types</a></li>
+<li><a class="el" href="#custom-types" title="custom-types">Custom Types</a></li>
 <li><a class="el" href="#portability" title="portability">Portability</a></li>
 <li><a class="el" href="#cmake" title="cmake">CMake</a></li>
 <li><a class="el" href="#single-header" title="single-header">Single-Header</a></li>
@@ -140,29 +147,97 @@ Table of Contents</h2>
 <p><a class="anchor" id="introduction"></a> </p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Introduction</h2>
-<p><em>gimo</em> is a small C++20 library that provides reusable monadic operations as free functions. Although C++23 introduces monadic operations for std::optional (and std::expected) as member functions, their real-world usability is still quite limited.</p>
+<p><em>gimo</em> is a small C++20 library that provides reusable monadic operations as free functions. They work with all <em>nullable</em> types, like <span class="tt">std::optional</span>, <span class="tt">std::expected</span>, pointers or your own types, and can even mix them in a single pipeline.</p>
+<p>In the following example, <span class="tt">find_user</span> returns a raw pointer, while <span class="tt">User::age</span> is a <span class="tt">std::optional&lt;int&gt;</span>:</p>
+<div class="fragment"><div class="line">std::string describe_age(<span class="keywordtype">int</span> <span class="keyword">const</span> <span class="keywordtype">id</span>)</div>
+<div class="line">{</div>
+<div class="line">    <span class="keywordflow">return</span> find_user(<span class="keywordtype">id</span>)</div>
+<div class="line">       &gt;&gt;= <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a>(&amp;User::age)</div>
+<div class="line">         | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> age) { <span class="keywordflow">return</span> std::to_string(age) + <span class="stringliteral">&quot; years&quot;</span>; })</div>
+<div class="line">         | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a>([] { <span class="keywordflow">return</span> std::string{<span class="stringliteral">&quot;unknown&quot;</span>}; });</div>
+<div class="line">}</div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga00f421df375b40d755beefbf0e1019c2"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a></div><div class="ttdeci">constexpr auto and_then(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that continues with the nullable returned by the specified action.</div><div class="ttdef"><b>Definition</b> AndThen.hpp:168</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga01b4441d68a5f7859ae604510fc78fd6"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a></div><div class="ttdeci">constexpr auto and_map(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that transforms the underlying value.</div><div class="ttdef"><b>Definition</b> AndMap.hpp:150</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga06c2c7d6ce8659a8356a7460cfa43d02"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a></div><div class="ttdeci">constexpr auto value_or_else(Action &amp;&amp;action)</div><div class="ttdoc">Creates a terminating pipeline step that returns the contained value or invokes a fallback action if ...</div><div class="ttdef"><b>Definition</b> ValueOrElse.hpp:121</div></div>
+</div><!-- fragment --><p>More examples can be found in the <a href="https://github.com/DNKpp/gimo/tree/main/examples">examples</a> directory and in the <a href="https://dnkpp.github.io/gimo/">documentation</a>.</p>
+<p><a class="anchor" id="algorithms"></a></p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+Algorithms</h2>
+<p>The names follow a simple scheme: <span class="tt">and_*</span> algorithms run their action on a value, <span class="tt">or_*</span> algorithms on null. Algorithms ending with <span class="tt">_error</span> additionally provide the error to the action and are only available for <em>expected-like</em> types.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Algorithm  </th><th class="markdownTableHeadNone">Description  </th><th class="markdownTableHeadNone"><span class="tt">std</span> equivalent  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><b>On value</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">and_then</span>  </td><td class="markdownTableBodyNone">continues with the nullable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">and_then</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">and_map</span>  </td><td class="markdownTableBodyNone">replaces the value with the action's result  </td><td class="markdownTableBodyNone"><span class="tt">transform</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">and_tap</span>  </td><td class="markdownTableBodyNone">observes the value and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">and_forward</span>  </td><td class="markdownTableBodyNone">hands the value to the action and ends the pipeline  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><b>On null (or error)</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td><td class="markdownTableBodyNone">recovers with the nullable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">or_tap</span>  </td><td class="markdownTableBodyNone">observes the null-state and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">value_or</span>  </td><td class="markdownTableBodyNone">ends the pipeline with the value or the given alternative  </td><td class="markdownTableBodyNone"><span class="tt">value_or</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">value_or_else</span>  </td><td class="markdownTableBodyNone">like <span class="tt">value_or</span>, but creates the alternative on demand  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><b>On error</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">or_else_error</span>  </td><td class="markdownTableBodyNone">like <span class="tt">or_else</span>, but the action receives the error  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">or_map_error</span>  </td><td class="markdownTableBodyNone">replaces the error with the action's result  </td><td class="markdownTableBodyNone"><span class="tt">transform_error</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">or_tap_error</span>  </td><td class="markdownTableBodyNone">observes the error and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
+</table>
+<p>If the value-type is <span class="tt">void</span> (e.g. <span class="tt">std::expected&lt;void, E&gt;</span>), the <span class="tt">and_*</span> actions are invoked without any arguments. <span class="tt">and_forward</span>, <span class="tt">value_or</span> and <span class="tt">value_or_else</span> are not available in that case, as there is no value to provide.</p>
+<p><a class="anchor" id="executing-pipelines"></a></p>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+Executing Pipelines</h3>
+<p>Algorithms are composed via <span class="tt">operator|</span>. The resulting pipeline can be stored, reused and executed in several ways:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Expression  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">input &gt;&gt;= pipeline</span>  </td><td class="markdownTableBodyNone">executes the pipeline  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">gimo::apply(input, pipeline)</span>  </td><td class="markdownTableBodyNone">same as above, as a regular function call  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">gimo::apply(pipeline)</span>  </td><td class="markdownTableBodyNone">yields a function object, which executes the pipeline for each input (e.g. for <span class="tt">std::ranges::transform</span>)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">pipeline(input)</span>  </td><td class="markdownTableBodyNone">executes the pipeline, but is just not invocable with unsuitable inputs  </td></tr>
+</table>
+<p>The first three fail with a descriptive message, if the pipeline can not process the input. The last one is meant for generic code, which has to check for that (e.g. via <span class="tt">std::invocable</span>).</p>
+<p>Note that <span class="tt">operator&gt;&gt;=</span> does not assign anything to the input, despite its look.</p>
+<p><a class="anchor" id="differences"></a></p>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
+Differences to the Standard Library</h3>
+<p><em>gimo</em> is intentionally stricter than the standard library in some regards, as silent conversions and references easily lead to dangling results:</p>
+<ul>
+<li><b>Values and errors are never converted.</b> E.g., <span class="tt">value_or("text")</span> is not applicable on a <span class="tt">std::optional&lt;std::string&gt;</span>; use <span class="tt">value_or(std::string{"text"})</span>, or <span class="tt">value_or_else</span>, if the alternative should only be created when it's needed.</li>
+<li><b><span class="tt">and_map</span> always yields an owning nullable.</b> If the action returns a reference, the value is forwarded into a new object, while <span class="tt">std::optional::transform</span> may yield a <span class="tt">std::optional&lt;T&amp;&gt;</span> since C++26.</li>
+<li><b><span class="tt">and_map</span> is not available for pointers</b>, as storing the result would require a hidden allocation. Use <span class="tt">and_then</span> and return the desired nullable (e.g. a <span class="tt">std::optional</span>).</li>
+</ul>
+<p><a class="anchor" id="motivation"></a></p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+Motivation</h2>
+<p>Although C++23 introduces monadic operations for std::optional (and std::expected) as member functions, their real-world usability is still quite limited.</p>
 <p>In the following sections, I’ll explain the general idea behind <em>gimo</em>.</p>
 <p><a class="anchor" id="genericity"></a> </p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
 Genericity</h3>
 <p>The C++ standard library is well known for its generic algorithms, which decouple concrete container implementations from the operations performed on them. For example, there is no <span class="tt">std::vector::find</span>, because <span class="tt">std::find</span> (and, since C++20, <span class="tt">std::ranges::find</span>) already solves the problem generically.</p>
 <p>There is no need to reimplement the same algorithm for each container if the actual goal is simply to perform a linear search. Doing so would only result in more code, without any real benefit.</p>
-<p>This is exactly what I’d like to have for monadic operations. Therefore, gimo provides the following algorithms for all <em>nullable</em> types out of the box:</p>
-<ul>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that continues with the nullable returned by the specified action.">gimo::and_then</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6" title="Creates a pipeline step that transforms the underlying value.">gimo::and_map</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae" title="Creates a pipeline step that handles the null/error case.">gimo::or_else</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846" title="Creates a pipeline step that observes the null/error case without altering the input.">gimo::or_tap</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga7e0acef4717e898b796b37320bf4ac81" title="Creates a terminating pipeline step that returns the contained value or a specified alternative if th...">gimo::value_or</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02" title="Creates a terminating pipeline step that returns the contained value or invokes a fallback action if ...">gimo::value_or_else</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaa1997f52559a662c3b45741bf6044184" title="Creates a terminating pipeline step that forwards the contained value to the specified action.">gimo::and_forward</a></span></li>
-<li><span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97" title="Creates a pipeline step that observes the contained value without altering the input.">gimo::and_tap</a></span></li>
-</ul>
-<p>Note that <span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6" title="Creates a pipeline step that transforms the underlying value.">gimo::and_map</a></span> (known as <span class="tt">transform</span> in the C++ standard library) requires a nullable whose value-type can be rebound, which is intentionally not the case for pointers.</p>
-<p>Additionally, for <em>expected-like</em> types, <em>gimo</em> offers <span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaf22b6ba1728716400474d60165c54728" title="Creates a pipeline step that transforms the error of an expected-like type.">gimo::or_map_error</a></span> (known as <span class="tt">transform_error</span> in the C++ standard library), <span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaac83650cb529e0e5013e1424291cad20" title="Creates a pipeline step that handles the error case of an expected-like, based on its error.">gimo::or_else_error</a></span> and <span class="tt"><a class="el" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c" title="Creates a pipeline step that observes the error of an expected-like without altering the input.">gimo::or_tap_error</a></span>.</p>
+<p>This is exactly what I’d like to have for monadic operations. Therefore, <em>gimo</em> provides its <a class="el" href="#algorithms" title="algorithms">algorithms</a> for all <em>nullable</em> types out of the box.</p>
 <p>Providing these operations as free functions also enables customization. Users can add their own algorithms where needed, without being constrained by member functions.</p>
 <p><a class="anchor" id="interchangeability"></a> </p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 Interchangeability</h3>
 <p>C++ has a long history, and many codebases already use their own optional- or expected-like types. Each of these typically has to implement monadic operations on its own. Even when such operations exist, it is currently impossible to mix different vocabulary types within a single pipeline.</p>
 <p><em>gimo</em> makes it possible to build pipelines that involve different closure types. Consider a case where we want to use both <a href="https://en.cppreference.com/w/cpp/utility/optional.html">std::optional</a> and <a href="https://github.com/nonstd-lite/optional-lite">nonstd-lite/optional-lite</a> in the same pipeline. Assuming that integration for both types is in place, the following just works:</p>
@@ -171,22 +246,21 @@ Interchangeability</h3>
 <div class="line">    <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { </div>
 <div class="line">        <span class="keywordflow">return</span> nonstd::optional&lt;std::string&gt;{std::to_string(v)};</div>
 <div class="line">    }));</div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga00f421df375b40d755beefbf0e1019c2"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a></div><div class="ttdeci">constexpr auto and_then(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that continues with the nullable returned by the specified action.</div><div class="ttdef"><b>Definition</b> AndThen.hpp:159</div></div>
 </div><!-- fragment --><p>See the full example on <a href="https://godbolt.org/z/ETWxbnhce">godbolt.org</a>.</p>
 <p><a class="anchor" id="zero-cost-abstraction"></a> </p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 Zero Cost Abstraction</h3>
 <p>This section describes more of a nice side effect, but it’s something I like to point out in discussions, because it supports the idea that monadic operations should be free functions.</p>
-<p>Consider the following snippet, where several transform operations are composed in a single pipeline: </p><div class="fragment"><div class="line"><span class="keywordtype">int</span> <span class="keyword">const</span> result = std::optional{1337}</div>
+<p>Consider the following snippet, where several transform operations are composed in a single pipeline:</p>
+<div class="fragment"><div class="line">std::optional&lt;std::string&gt; <span class="keyword">const</span> result = std::optional{1337}</div>
 <div class="line">    .transform([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(v); })</div>
 <div class="line">    .transform([](<span class="keywordtype">float</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> std::to_string(v); });</div>
 </div><!-- fragment --><p>The final result is not particularly surprising. However, if we look a bit closer at what happens under the hood, some inefficiencies become apparent.</p>
 <p>We start with a non-empty <span class="tt">std::optional</span> and call transform. This operation checks whether the optional contains a value and then applies the function. The second transform has to perform the same emptiness check again, even though the first transform can never change that invariant. Each operation is fully isolated, and no information is propagated between them.</p>
-<p>Now let’s look at the same example using gimo: </p><div class="fragment"><div class="line"><span class="keywordtype">int</span> <span class="keyword">const</span> result = gimo::apply(</div>
-<div class="line">    std::optional{1337},</div>
-<div class="line">    <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(v); })</div>
-<div class="line">    | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a>([](<span class="keywordtype">float</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> std::to_string(v); }));</div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga01b4441d68a5f7859ae604510fc78fd6"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a></div><div class="ttdeci">constexpr auto and_map(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that transforms the underlying value.</div><div class="ttdef"><b>Definition</b> AndMap.hpp:152</div></div>
+<p>Now let’s look at the same example using gimo:</p>
+<div class="fragment"><div class="line">std::optional&lt;std::string&gt; <span class="keyword">const</span> result = std::optional{1337}</div>
+<div class="line">    &gt;&gt;= <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><span class="keywordtype">float</span><span class="keyword">&gt;</span>(v); })</div>
+<div class="line">      | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a>([](<span class="keywordtype">float</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> std::to_string(v); });</div>
 </div><!-- fragment --><p>Here, the first <span class="tt">and_map</span> still needs to evaluate emptiness. However, once that information is known, it can be forwarded to the next operation.</p>
 <p>In fact, this closely resembles the following rewritten code, which users may have in mind when constructing the pipeline.</p>
 <div class="fragment"><div class="line">std::optional opt{1337};</div>
@@ -199,12 +273,12 @@ Zero Cost Abstraction</h3>
 <div class="line"><span class="keywordflow">return</span> std::nullopt;</div>
 </div><!-- fragment --><p>Note that these optimizations depend on the specific algorithm, as each has different semantic properties. For instance, <span class="tt">or_else</span> preserves the emptiness state when the nullable holds a value, allowing this information to be propagated. Since the fallback action is not guaranteed to produce a non-empty nullable, the next operation must still perform its own check.</p>
 <p><a class="anchor" id="integration"></a></p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 Integration</h2>
 <p><em>gimo</em> is a header-only library, allowing users to easily access all features by simply including the <span class="tt"><a class="el" href="d4/d5a/gimo_8hpp.html">gimo.hpp</a></span> header.</p>
-<p><a class="anchor" id="optional-extensions"></a></p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
-Optional Extensions</h3>
+<p><a class="anchor" id="supported-types"></a></p>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+Supported Types</h3>
 <p>The <em>gimo</em> core is a type-agnostic framework for free-standing monadic operations. Support for specific types is available via an opt-in model through the <span class="tt">gimo_ext</span> directory. These headers provide the necessary trait specializations to adapt existing types to the gimo pipeline. For instance, to enable support for <span class="tt">std::optional</span>, simply include the corresponding adapter:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="d7/da7/_std_optional_8hpp.html">gimo_ext/StdOptional.hpp</a>&gt;</span></div>
 <div class="ttc" id="a_std_optional_8hpp_html"><div class="ttname"><a href="d7/da7/_std_optional_8hpp.html">StdOptional.hpp</a></div></div>
@@ -216,11 +290,57 @@ Optional Extensions</h3>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdUniquePtr.hpp">std::unique_ptr</a></li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp">std::shared_ptr</a></li>
 </ul>
+<p>The following types are intentionally rejected:</p>
+<ul>
+<li><span class="tt">std::optional&lt;T&amp;&gt;</span> (C++26), as views require a dedicated treatment, which is not available yet.</li>
+<li>Raw- and smart-pointers to <span class="tt">void</span>, as their value is not accessible.</li>
+<li>Smart-pointers to arrays.</li>
+</ul>
+<p><a class="anchor" id="custom-types"></a></p>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
+Custom Types</h3>
+<p>Any movable type with a distinct <em>null</em>-state can be used with <em>gimo</em>, by specializing <span class="tt"><a class="el" href="d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a></span>. For a typical optional-like type, that's already sufficient:</p>
+<div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><span class="keyword">struct </span><a class="code hl_struct" href="d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt;my::Maybe&lt;T&gt;&gt;</div>
+<div class="line">{</div>
+<div class="line">    <span class="keyword">static</span> <span class="keyword">constexpr</span> my::Nothing null{};</div>
+<div class="line"> </div>
+<div class="line">    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> V&gt;</div>
+<div class="line">    <span class="keyword">using </span>rebind_value = my::Maybe&lt;V&gt;;</div>
+<div class="line"> </div>
+<div class="line">    <span class="keyword">static</span> <span class="keyword">constexpr</span> my::Maybe&lt;T&gt; from_value(T value)</div>
+<div class="line">    {</div>
+<div class="line">        <span class="keywordflow">return</span> my::Maybe&lt;T&gt;{std::move(value)};</div>
+<div class="line">    }</div>
+<div class="line">};</div>
+<div class="ttc" id="astructgimo_1_1traits_html"><div class="ttname"><a href="d9/d18/structgimo_1_1traits.html">gimo::traits</a></div><div class="ttdoc">The central customization point for the library.</div><div class="ttdef"><b>Definition</b> Common.hpp:176</div></div>
+</div><!-- fragment --><p>The type must be equality-comparable with <span class="tt">null</span>, and its value must be accessible; everything else is optional and just enables more algorithms:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Member  </th><th class="markdownTableHeadNone">Required for  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">null</span>  </td><td class="markdownTableBodyNone">everything  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">value(nullable)</span>  </td><td class="markdownTableBodyNone">types without <span class="tt">operator*</span>, or with a <span class="tt">void</span> value-type (by returning <span class="tt">void</span>)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">rebind_value&lt;V&gt;</span>  </td><td class="markdownTableBodyNone"><span class="tt">and_map</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">from_value(value)</span>  </td><td class="markdownTableBodyNone"><span class="tt">and_map</span>, and the <span class="tt">or_*</span> algorithms that have to create a different type from the value  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">error(expected)</span>  </td><td class="markdownTableBodyNone"><em>expected-like</em> types without an <span class="tt">error()</span> member-function  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">rebind_error&lt;E&gt;</span>  </td><td class="markdownTableBodyNone"><span class="tt">or_map_error</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">from_error(error)</span>  </td><td class="markdownTableBodyNone"><span class="tt">and_then</span>, <span class="tt">and_map</span> and <span class="tt">or_map_error</span> on <em>expected-like</em> types  </td></tr>
+</table>
+<p>For plain nullables, <span class="tt">and_then</span> and <span class="tt">and_map</span> also require that the resulting type is constructible from its <span class="tt">null</span> object. If the value-type is <span class="tt">void</span>, <span class="tt">from_value</span> must be callable without any arguments.</p>
+<p>The type owns its value: <span class="tt">from_value</span> and <span class="tt">from_error</span> must never create an object, which just refers to the given argument.</p>
+<p>The <a href="https://github.com/DNKpp/gimo/blob/main/examples/CustomNullable.cpp">examples</a> contain the complete code, and the <a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdExpected.hpp">std::expected</a> extension shows the integration of an <em>expected-like</em> type.</p>
 <p><a class="anchor" id="portability"></a></p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 Portability</h3>
 <p>The <em>gimo</em> framework is architected for broad compatibility with any C++20-conforming compiler, maintaining strict independence from underlying hardware architectures or operating systems. The library has been verified across various environments, including Windows, macOS, and major Linux distributions (Ubuntu, Debian) on both <span class="tt">x86_64</span> and <span class="tt">x86_32</span> platforms.</p>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 Minimum Toolchain Requirements</h4>
 <p>The library is verified to work with the following compiler versions. While older versions supporting C++20 may work, these represent the minimums confirmed by the current test suite:</p>
 <ul>
@@ -229,7 +349,7 @@ Minimum Toolchain Requirements</h4>
 <li><b>MSVC:</b> v143+ (Visual Studio 2022)</li>
 </ul>
 <p><a class="anchor" id="cmake"></a></p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 CMake</h3>
 <p>The integration into a CMake project is straight-forward.</p>
 <div class="fragment"><div class="line">target_link_libraries(&lt;your_target_name&gt; PUBLIC gimo::gimo)</div>
@@ -237,8 +357,8 @@ CMake</h3>
 <div class="fragment"><div class="line">include(FetchContent)</div>
 <div class="line"> </div>
 <div class="line">FetchContent_Declare(gimo</div>
-<div class="line">    VERSION 0.1.0 # or GIT_TAG &lt;commit_hash&gt; </div>
 <div class="line">    GIT_REPOSITORY https://github.com/DNKpp/gimo</div>
+<div class="line">    GIT_TAG v0.5.0 # or &lt;commit_hash&gt;</div>
 <div class="line">)</div>
 <div class="line"> </div>
 <div class="line">FetchContent_MakeAvailable(gimo)</div>
@@ -246,10 +366,10 @@ CMake</h3>
 </div><!-- fragment --><p>As an alternative, I recommend using <a href="https://github.com/cpm-cmake/CPM.cmake">CPM</a>, which is a convenient wrapper based on the <span class="tt">FetchContent</span> feature:</p>
 <div class="fragment"><div class="line">include(CPM.cmake) # or include(get_cpm.cmake)</div>
 <div class="line"> </div>
-<div class="line">CPMAddPackage(&quot;gh:DNKpp/gimo@0.1.0&quot;) # or gh:DNKpp/gimo#&lt;commit_hash&gt;</div>
+<div class="line">CPMAddPackage(&quot;gh:DNKpp/gimo@0.5.0&quot;) # or gh:DNKpp/gimo#&lt;commit_hash&gt;</div>
 <div class="line"># do not forget linking via target_link_libraries as shown above</div>
 </div><!-- fragment --><p><a class="anchor" id="single-header"></a></p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
 Single-Header</h3>
 <p>For convenience, an amalgamated version is available via <a href="https://github.com/DNKpp/gimo/blob/amalgamate/gimo-amalgamate.hpp">gimo-amalgamate.hpp</a>. This file tracks the current state of the main branch as a single, self-contained header. Please note that extensions found in <span class="tt">gimo_ext</span> are excluded from this file and must be included separately. </p>
 </div></div><!-- PageDoc -->

@@ -1,6 +1,6 @@
 var _version_8hpp =
 [
-    [ "GIMO_VERSION_MAJOR", "d7/d67/_version_8hpp.html#ae3c0522dc84c86538798c0c605bc483e", null ],
-    [ "GIMO_VERSION_MINOR", "d7/d67/_version_8hpp.html#a8685bac5a2f7cc1ff7a1e652e47013cb", null ],
-    [ "GIMO_VERSION_PATCH", "d7/d67/_version_8hpp.html#a0ad869c74d6f105b4c87811ddb2d8c39", null ]
+    [ "gimo::version_major", "d6/d90/namespacegimo.html#a5ab56b71a01ebafccd7ec3913c13e0ca", null ],
+    [ "gimo::version_minor", "d6/d90/namespacegimo.html#a8c2d2a017bcfbe5b215b1e8f10b4cc94", null ],
+    [ "gimo::version_patch", "d6/d90/namespacegimo.html#a138d20eda5179c15f270ae506c6a3aa5", null ]
 ];
