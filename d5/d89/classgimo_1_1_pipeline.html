@@ -132,12 +132,15 @@ requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522
 <tr class="memitem:ac43d92641fb2a39f9b12823ebc30d8b9" id="r_ac43d92641fb2a39f9b12823ebc30d8b9"><td class="memTemplParams" colspan="2">template&lt;typename Nullable&gt; <br />
 requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a> const&amp;&gt;</td></tr>
 <tr class="memitem:ac43d92641fb2a39f9b12823ebc30d8b9 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ac43d92641fb2a39f9b12823ebc30d8b9">operator()</a> (Nullable &amp;&amp;opt) const &amp;</td></tr>
+<tr class="memdesc:ac43d92641fb2a39f9b12823ebc30d8b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the pipeline with the given input.     <br /></td></tr>
 <tr class="memitem:ae5c5f5ba538f11b336dfbb1f103644a5" id="r_ae5c5f5ba538f11b336dfbb1f103644a5"><td class="memTemplParams" colspan="2">template&lt;typename Nullable&gt; <br />
 requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&amp;&amp;&gt;</td></tr>
 <tr class="memitem:ae5c5f5ba538f11b336dfbb1f103644a5 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ae5c5f5ba538f11b336dfbb1f103644a5">operator()</a> (Nullable &amp;&amp;opt) &amp;&amp;</td></tr>
+<tr class="memdesc:ae5c5f5ba538f11b336dfbb1f103644a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the pipeline with the given input.     <br /></td></tr>
 <tr class="memitem:a6d0a0c730938536f654d57650e9fcfc8" id="r_a6d0a0c730938536f654d57650e9fcfc8"><td class="memTemplParams" colspan="2">template&lt;typename Nullable&gt; <br />
 requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a> const&amp;&amp;&gt;</td></tr>
 <tr class="memitem:a6d0a0c730938536f654d57650e9fcfc8 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a6d0a0c730938536f654d57650e9fcfc8">operator()</a> (Nullable &amp;&amp;opt) const &amp;&amp;</td></tr>
+<tr class="memdesc:a6d0a0c730938536f654d57650e9fcfc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the pipeline with the given input.     <br /></td></tr>
 <tr class="memitem:a648302a642f31053ed6749bbaa977159" id="r_a648302a642f31053ed6749bbaa977159"><td class="memTemplParams" colspan="2">template&lt;typename... SuffixSteps&gt; </td></tr>
 <tr class="memitem:a648302a642f31053ed6749bbaa977159 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a648302a642f31053ed6749bbaa977159">append</a> (<a class="el" href="#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&lt; SuffixSteps... &gt; suffix) const &amp;</td></tr>
 <tr class="memdesc:a648302a642f31053ed6749bbaa977159"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends another pipeline to the end of this one.  <br /></td></tr>
@@ -176,7 +179,7 @@ class gimo::Pipeline&lt; Steps &gt;</div><p>A composite object representing a se
   </table>
   </dd>
 </dl>
-<p>Pipelines are created by chaining algorithms (like <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6" title="Creates a pipeline step that transforms the underlying value.">and_map</a></span> or <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that applies a function returning a nullable type.">and_then</a></span>) and are executed by <span class="tt">gimo::apply</span>.</p>
+<p>Pipelines are created by chaining algorithms (like <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6" title="Creates a pipeline step that transforms the underlying value.">and_map</a></span> or <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2" title="Creates a pipeline step that continues with the nullable returned by the specified action.">and_then</a></span>) and are executed by <span class="tt">gimo::apply</span>.</p>
 <p>A pipeline is also an invocable object, which accepts exactly those nullables it can process (see <span class="tt"><a class="el" href="../../d1/d5d/conceptgimo_1_1processable__by.html" title="Evaluates whether a Nullable type can be processed by the entire pipeline.">gimo::processable_by</a></span>). Thus, it can be used like any other function object (e.g. as an action of another pipeline). </p><dl class="section note"><dt>Note</dt><dd>Prefer <span class="tt">gimo::apply</span> for the direct execution, as it explains why an input can not be processed.</dd></dl>
 <p>The result of a pipeline is always returned by value, but all steps in between just pass on references. Thus, an input is never copied or moved, unless an algorithm or one of the actions actually requires that. A step may either pass on its input or a new object, depending on the state. In that case, the next step receives</p><ul>
 <li>an rvalue-ref, if the input is an rvalue,</li>
@@ -386,7 +389,20 @@ requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522
 </table>
 </div><div class="memdoc">
 
-<p></p>
+<p>Executes the pipeline with the given input.    </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Nullable</td><td>The input type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">opt</td><td>The input value to process. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The result of the pipeline execution.    </dd></dl>
 
 </div>
 </div>
@@ -418,7 +434,20 @@ requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522
 </table>
 </div><div class="memdoc">
 
-<p></p>
+<p>Executes the pipeline with the given input.    </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Nullable</td><td>The input type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">opt</td><td>The input value to process. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The result of the pipeline execution.    </dd></dl>
 
 </div>
 </div>
@@ -450,7 +479,20 @@ requires processable_by&lt;Nullable, <a class="el" href="#af65467c6cb27f4ef42522
 </table>
 </div><div class="memdoc">
 
-<p></p>
+<p>Executes the pipeline with the given input.    </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Nullable</td><td>The input type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">opt</td><td>The input value to process. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The result of the pipeline execution.    </dd></dl>
 
 </div>
 </div>
