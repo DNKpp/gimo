@@ -250,9 +250,6 @@ namespace gimo
 
     namespace detail
     {
-        template <pipeline Pipeline>
-        class BoundPipeline;
-
         struct apply_fn
         {
             template <nullable Nullable, pipeline Pipeline>
@@ -266,53 +263,8 @@ namespace gimo
             [[nodiscard]]
             constexpr auto operator()(Pipeline&& steps) const
             {
-                return BoundPipeline<std::remove_cvref_t<Pipeline>>{std::forward<Pipeline>(steps)};
+                return BoundBack<apply_fn, std::remove_cvref_t<Pipeline>>{std::forward<Pipeline>(steps)};
             }
-        };
-
-        /**
-         * \brief Function object, which applies its input on the stored pipeline via `gimo::apply`.
-         */
-        template <pipeline Pipeline>
-        class BoundPipeline
-        {
-        public:
-            [[nodiscard]]
-            explicit constexpr BoundPipeline(Pipeline pipeline)
-                : m_Pipeline{std::move(pipeline)}
-            {
-            }
-
-            template <nullable Nullable>
-            [[nodiscard]]
-            constexpr auto operator()(Nullable&& opt) &
-            {
-                return apply_fn{}(std::forward<Nullable>(opt), m_Pipeline);
-            }
-
-            template <nullable Nullable>
-            [[nodiscard]]
-            constexpr auto operator()(Nullable&& opt) const&
-            {
-                return apply_fn{}(std::forward<Nullable>(opt), m_Pipeline);
-            }
-
-            template <nullable Nullable>
-            [[nodiscard]]
-            constexpr auto operator()(Nullable&& opt) &&
-            {
-                return apply_fn{}(std::forward<Nullable>(opt), std::move(m_Pipeline));
-            }
-
-            template <nullable Nullable>
-            [[nodiscard]]
-            constexpr auto operator()(Nullable&& opt) const&&
-            {
-                return apply_fn{}(std::forward<Nullable>(opt), std::move(m_Pipeline));
-            }
-
-        private:
-            Pipeline m_Pipeline;
         };
     }
 

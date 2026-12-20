@@ -8,6 +8,7 @@
 
 #include "TestCommons.hpp"
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -739,4 +740,39 @@ TEST_CASE(
     STATIC_CHECK_FALSE(value_propagatable_from<dummy::TraitVoid, NullableFake<void> const&>);
     STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<int>, NullableFake<void> const&>);
     STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<void>, NullableFake<int> const&>);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "detail::BoundBack invokes the function with the given arguments, followed by the stored value.",
+    "[common]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using ValueRef = with_qualification::template type<std::string>;
+
+    SECTION("The value is forwarded with the qualification of the object.")
+    {
+        gimo::detail::BoundBack<std::identity, std::string> bound{"value"};
+
+        decltype(auto) result = with_qualification::cast(bound)();
+        STATIC_REQUIRE(std::same_as<ValueRef, decltype(result)>);
+        CHECK("value" == result);
+    }
+
+    SECTION("The arguments are forwarded in front of the value.")
+    {
+        struct Fun
+        {
+            [[nodiscard]]
+            std::string operator()(std::unique_ptr<int>&& first, int& second, ValueRef value) const
+            {
+                return std::to_string(*first) + std::to_string(second) + value;
+            }
+        };
+
+        gimo::detail::BoundBack<Fun, std::string> bound{"value"};
+
+        int second{2};
+        CHECK("12value" == with_qualification::cast(bound)(std::make_unique<int>(1), second));
+    }
 }

@@ -92,6 +92,52 @@ namespace gimo::detail
                     && !std::is_array_v<std::remove_cvref_t<T>>
                     && std::constructible_from<std::remove_cvref_t<T>, T>;
 
+    /**
+     * \brief Invokes `Fun` with the given arguments, followed by the stored value.
+     * \details The value is always forwarded with the constness and value-category of this object.
+     */
+    template <std::default_initializable Fun, unqualified T>
+    class BoundBack
+    {
+    public:
+        [[nodiscard]]
+        explicit constexpr BoundBack(T value) noexcept(std::is_nothrow_move_constructible_v<T>)
+            : m_Value{std::move(value)}
+        {
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) &
+        {
+            return Fun{}(std::forward<Args>(args)..., m_Value);
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) const&
+        {
+            return Fun{}(std::forward<Args>(args)..., m_Value);
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) &&
+        {
+            return Fun{}(std::forward<Args>(args)..., std::move(m_Value));
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) const&&
+        {
+            return Fun{}(std::forward<Args>(args)..., std::move(m_Value));
+        }
+
+    private:
+        T m_Value;
+    };
+
     template <typename B>
     concept boolean_testable =
         std::convertible_to<B, bool>

@@ -92,47 +92,9 @@ namespace gimo
             value_or_else::traits,
             std::remove_cvref_t<Action>>;
 
-        template <unqualified T>
-        class ValueStorageFun
-        {
-        public:
-            [[nodiscard]]
-            explicit constexpr ValueStorageFun(T value) noexcept(std::is_nothrow_move_constructible_v<T>)
-                : m_value{std::move(value)}
-            {
-            }
-
-            [[nodiscard]]
-            constexpr T& operator()() & noexcept
-            {
-                return m_value;
-            }
-
-            [[nodiscard]]
-            constexpr T const& operator()() const& noexcept
-            {
-                return m_value;
-            }
-
-            [[nodiscard]]
-            constexpr T&& operator()() && noexcept
-            {
-                return std::move(m_value);
-            }
-
-            [[nodiscard]]
-            constexpr T const&& operator()() const&& noexcept
-            {
-                return std::move(m_value);
-            }
-
-        private:
-            T m_value;
-        };
-
         template <typename Alternative>
         using value_or_t = value_or_else_t<
-            ValueStorageFun<std::decay_t<Alternative>>>;
+            BoundBack<std::identity, std::decay_t<Alternative>>>;
     }
 
     /**
