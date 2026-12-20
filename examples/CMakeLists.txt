@@ -9,9 +9,12 @@ add_executable(${TARGET_NAME}
     "AndMap.cpp"
     "AndTap.cpp"
     "AndThen.cpp"
+    "CustomNullable.cpp"
+    "Introduction.cpp"
     "OrTap.cpp"
     "Pipeline.cpp"
     "ValueOrElse.cpp"
+    "ZeroCostAbstraction.cpp"
 )
 
 include(Gimo-HasStdExpected)
@@ -37,3 +40,18 @@ target_link_libraries(${TARGET_NAME} PRIVATE
 )
 
 catch_discover_tests(${TARGET_NAME})
+
+function(check_readme_snippet SOURCE_FILE SNIPPET_NAME)
+    add_test(NAME "readme-snippet: ${SNIPPET_NAME}"
+        COMMAND ${CMAKE_COMMAND}
+                -D "README=${gimo_SOURCE_DIR}/README.md"
+                -D "SOURCE_FILE=${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE}"
+                -D "SNIPPET_NAME=${SNIPPET_NAME}"
+                -P "${gimo_SOURCE_DIR}/cmake/CheckReadmeSnippet.cmake"
+    )
+endfunction()
+
+check_readme_snippet("Introduction.cpp" "introduction")
+check_readme_snippet("ZeroCostAbstraction.cpp" "std transform chain")
+check_readme_snippet("ZeroCostAbstraction.cpp" "gimo map chain")
+check_readme_snippet("CustomNullable.cpp" "custom traits")
