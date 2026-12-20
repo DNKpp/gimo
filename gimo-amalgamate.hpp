@@ -151,6 +151,52 @@ namespace gimo::detail
                     && !std::is_array_v<std::remove_cvref_t<T>>
                     && std::constructible_from<std::remove_cvref_t<T>, T>;
 
+    /**
+     * \brief Invokes `Fun` with the given arguments, followed by the stored value.
+     * \details The value is always forwarded with the constness and value-category of this object.
+     */
+    template <std::default_initializable Fun, unqualified T>
+    class BoundBack
+    {
+    public:
+        [[nodiscard]]
+        explicit constexpr BoundBack(T value) noexcept(std::is_nothrow_move_constructible_v<T>)
+            : m_Value{std::move(value)}
+        {
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) &
+        {
+            return Fun{}(std::forward<Args>(args)..., m_Value);
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) const&
+        {
+            return Fun{}(std::forward<Args>(args)..., m_Value);
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) &&
+        {
+            return Fun{}(std::forward<Args>(args)..., std::move(m_Value));
+        }
+
+        template <typename... Args>
+        [[nodiscard]]
+        constexpr decltype(auto) operator()(Args&&... args) const&&
+        {
+            return Fun{}(std::forward<Args>(args)..., std::move(m_Value));
+        }
+
+    private:
+        T m_Value;
+    };
+
     template <typename B>
     concept boolean_testable =
         std::convertible_to<B, bool>
@@ -1067,12 +1113,92 @@ namespace gimo
 
 namespace gimo
 {
+    template <typename... Steps>
+    class Pipeline;
+
+    namespace detail
+    {
+        template <typename T>
+        struct is_pipeline
+            : public std::false_type
+        {
+        };
+
+        template <typename... Steps>
+        struct is_pipeline<Pipeline<Steps...>>
+            : public std::true_type
+        {
+        };
+    }
+
+    /**
+     * \brief Checks whether the given type is a specialization of `gimo::Pipeline`.
+     * \tparam T The type to check.
+     */
+    template <typename T>
+    concept pipeline = detail::is_pipeline<std::remove_cvref_t<T>>::value;
+
+    namespace detail
+    {
+        template <typename Nullable, typename ConstRefSource, typename... Steps>
+        struct is_processable_by_impl
+            : public std::bool_constant<0u == sizeof...(Steps)>
+        {
+        };
+
+        template <typename Nullable, typename ConstRefSource, typename Last>
+            requires applicable_to<Nullable, const_ref_like_t<ConstRefSource, Last>>
+        struct is_processable_by_impl<Nullable, ConstRefSource, Last>
+            : public std::true_type
+        {
+        };
+
+        template <typename Nullable, typename ConstRefSource, typename First, typename Next, typename... Rest>
+            requires applicable_as_intermediate_step<Nullable, const_ref_like_t<ConstRefSource, First>>
+        struct is_processable_by_impl<Nullable, ConstRefSource, First, Next, Rest...>
+            : public is_processable_by_impl<
+                  step_output_t<Nullable, const_ref_like_t<ConstRefSource, First>>,
+                  ConstRefSource,
+                  Next,
+                  Rest...>
+        {
+        };
+
+        template <typename Nullable, typename Pipeline, typename StepList = std::remove_cvref_t<Pipeline>>
+        struct is_processable_by;
+
+        template <typename Nullable, typename ConstRefSource, typename... Steps>
+        struct is_processable_by<Nullable, ConstRefSource, Pipeline<Steps...>>
+            : public is_processable_by_impl<Nullable, ConstRefSource, Steps...>
+        {
+        };
+    }
+
+    /**
+     * \brief Evaluates whether a `Nullable` type can be processed by the entire pipeline.
+     * \tparam Nullable The nullable type.
+     * \tparam Pipeline A `Pipeline` specialization.
+     */
+    template <typename Nullable, typename Pipeline>
+    concept processable_by = nullable<Nullable>
+                          && pipeline<Pipeline>
+                          && detail::is_processable_by<Nullable, Pipeline>::value;
+
+    namespace detail
+    {
+        struct apply_fn;
+    }
+
     /**
      * \brief A composite object representing a sequence of monadic operations.
      * \tparam Steps The sequence of algorithm types contained in this pipeline.
      * \details
-     * Pipelines are created by chaining algorithms (like `and_map` or `and_then`) and are executed by calling `apply` member-function,
-     * or `gimo::apply`.
+     * Pipelines are created by chaining algorithms (like `and_map` or `and_then`) and are executed by `gimo::apply`.
+     *
+     * A pipeline is also an invocable object, which accepts exactly those nullables it can process (see `gimo::processable_by`).
+     * Thus, it can be used like any other function object (e.g. as an action of another pipeline).
+     * \note Prefer `gimo::apply` for the direct execution, as it explains why an input can not be processed.
+     * \details
      *
      * The result of a pipeline is always returned by value, but all steps in between just pass on references.
      * Thus, an input is never copied or moved, unless an algorithm or one of the actions actually requires that.
@@ -1086,6 +1212,8 @@ namespace gimo
         template <typename... Others>
         friend class Pipeline;
 
+        friend struct detail::apply_fn;
+
     public:
         /**
          * \brief Constructs a pipeline from a tuple of steps.
@@ -1098,42 +1226,50 @@ namespace gimo
         }
 
         /**
-         * \brief Applies nullable input on the pipeline.
+         * \brief Executes the pipeline with the given input.
          * \tparam Nullable The input type.
          * \param opt The input value to process.
          * \return The result of the pipeline execution.
          */
-        template <nullable Nullable>
-        constexpr auto apply(Nullable&& opt) &
+        template <typename Nullable>
+            requires processable_by<Nullable, Pipeline&>
+        [[nodiscard]]
+        constexpr auto operator()(Nullable&& opt) &
         {
-            return apply(*this, std::forward<Nullable>(opt));
+            return execute(*this, std::forward<Nullable>(opt));
         }
 
         /**
-         * \copydoc apply
+         * \copydoc operator()
          */
-        template <nullable Nullable>
-        constexpr auto apply(Nullable&& opt) const&
+        template <typename Nullable>
+            requires processable_by<Nullable, Pipeline const&>
+        [[nodiscard]]
+        constexpr auto operator()(Nullable&& opt) const&
         {
-            return apply(*this, std::forward<Nullable>(opt));
+            return execute(*this, std::forward<Nullable>(opt));
         }
 
         /**
-         * \copydoc apply
+         * \copydoc operator()
          */
-        template <nullable Nullable>
-        constexpr auto apply(Nullable&& opt) &&
+        template <typename Nullable>
+            requires processable_by<Nullable, Pipeline&&>
+        [[nodiscard]]
+        constexpr auto operator()(Nullable&& opt) &&
         {
-            return apply(std::move(*this), std::forward<Nullable>(opt));
+            return execute(std::move(*this), std::forward<Nullable>(opt));
         }
 
         /**
-         * \copydoc apply
+         * \copydoc operator()
          */
-        template <nullable Nullable>
-        constexpr auto apply(Nullable&& opt) const&&
+        template <typename Nullable>
+            requires processable_by<Nullable, Pipeline const&&>
+        [[nodiscard]]
+        constexpr auto operator()(Nullable&& opt) const&&
         {
-            return apply(std::move(*this), std::forward<Nullable>(opt));
+            return execute(std::move(*this), std::forward<Nullable>(opt));
         }
 
         /**
@@ -1181,9 +1317,10 @@ namespace gimo
     private:
         std::tuple<Steps...> m_Steps{};
 
+        // Does intentionally not require `processable_by`, so that the diagnostics become visible.
         template <typename Self, typename Nullable>
         [[nodiscard]]
-        static constexpr auto apply(Self&& self, Nullable&& opt)
+        static constexpr auto execute(Self&& self, Nullable&& opt)
         {
             return std::apply(
                 [&]<typename First, typename... Others>(First&& first, Others&&... steps) {
@@ -1208,87 +1345,62 @@ namespace gimo
 
     namespace detail
     {
-        template <typename T>
-        struct is_pipeline
-            : public std::false_type
+        struct apply_fn
         {
-        };
+            template <nullable Nullable, pipeline Pipeline>
+            [[nodiscard]]
+            constexpr auto operator()(Nullable&& opt, Pipeline&& steps) const
+            {
+                return std::remove_cvref_t<Pipeline>::execute(std::forward<Pipeline>(steps), std::forward<Nullable>(opt));
+            }
 
-        template <typename... Steps>
-        struct is_pipeline<Pipeline<Steps...>>
-            : public std::true_type
-        {
+            template <pipeline Pipeline>
+            [[nodiscard]]
+            constexpr auto operator()(Pipeline&& steps) const
+            {
+                return BoundBack<apply_fn, std::remove_cvref_t<Pipeline>>{std::forward<Pipeline>(steps)};
+            }
         };
     }
 
     /**
-     * \brief Checks whether the given type is a specialization of `gimo::Pipeline`.
-     * \tparam T The type to check.
+     * \brief Function object, which applies a nullable input on a pipeline.
+     * \relates Pipeline
+     * \details
+     * It supports the following forms:
+     * - `gimo::apply(input, pipeline)`: Executes the pipeline with the given input and returns its result.
+     * - `gimo::apply(pipeline)`: Returns a function object, which stores the pipeline and executes it for each input it's invoked with.
+     *
+     * If any step is not applicable on the input, the compilation fails with a message explaining the reason.
+     * This is the major difference to directly invoking the pipeline, which is just not invocable with such inputs.
+     * Hence, `gimo::apply(pipeline)` is a good choice for passing a pipeline to another function (e.g. `std::ranges::transform`),
+     * while the plain pipeline should be used, if that function has to determine, whether it's invocable.
      */
-    template <typename T>
-    concept pipeline = detail::is_pipeline<std::remove_cvref_t<T>>::value;
+    inline constexpr detail::apply_fn apply{};
 
     /**
-     * \brief Applies nullable input on the pipeline.
+     * \brief Applies a nullable input on a pipeline.
      * \relates Pipeline
      * \tparam Nullable The input type.
      * \tparam Pipeline The pipeline type.
      * \param opt The input value to process.
      * \param steps The pipeline to execute.
      * \return The result of the pipeline execution.
+     * \details
+     * This is equivalent to `gimo::apply(opt, steps)`. In particular, the input is not assigned to, despite the look of the operator.
+     *
+     * As `operator>>=` has a lower precedence than `operator|`, the whole pipeline is composed before it's executed:
+     * \snippet Pipeline.cpp execution operator
+     *
+     * \note It also has a lower precedence than most other operators; thus, parentheses are required when the result is directly used
+     * as an operand (e.g. `(input >>= pipeline) == 42`).
      */
     template <nullable Nullable, pipeline Pipeline>
     [[nodiscard]]
-    constexpr auto apply(Nullable&& opt, Pipeline&& steps)
+    constexpr auto operator>>=(Nullable&& opt, Pipeline&& steps)
     {
-        return std::forward<Pipeline>(steps).apply(std::forward<Nullable>(opt));
+        return apply(std::forward<Nullable>(opt), std::forward<Pipeline>(steps));
     }
-
-    namespace detail
-    {
-        template <typename Nullable, typename ConstRefSource, typename... Steps>
-        struct is_processable_by_impl
-            : public std::bool_constant<0u == sizeof...(Steps)>
-        {
-        };
-
-        template <typename Nullable, typename ConstRefSource, typename Last>
-            requires applicable_to<Nullable, const_ref_like_t<ConstRefSource, Last>>
-        struct is_processable_by_impl<Nullable, ConstRefSource, Last>
-            : public std::true_type
-        {
-        };
-
-        template <typename Nullable, typename ConstRefSource, typename First, typename Next, typename... Rest>
-            requires applicable_as_intermediate_step<Nullable, const_ref_like_t<ConstRefSource, First>>
-        struct is_processable_by_impl<Nullable, ConstRefSource, First, Next, Rest...>
-            : public is_processable_by_impl<
-                  step_output_t<Nullable, const_ref_like_t<ConstRefSource, First>>,
-                  ConstRefSource,
-                  Next,
-                  Rest...>
-        {
-        };
-
-        template <typename Nullable, typename Pipeline, typename StepList = std::remove_cvref_t<Pipeline>>
-        struct is_processable_by;
-
-        template <typename Nullable, typename ConstRefSource, typename... Steps>
-        struct is_processable_by<Nullable, ConstRefSource, Pipeline<Steps...>>
-            : public is_processable_by_impl<Nullable, ConstRefSource, Steps...>
-        {
-        };
-    }
-
-    /**
-     * \brief Evaluates whether a `Nullable` type can be processed by the entire pipeline.
-     * \tparam Nullable The nullable type.
-     * \tparam Pipeline A `Pipeline` specialization.
-     */
-    template <typename Nullable, typename Pipeline>
-    concept processable_by = nullable<Nullable>
-                          && pipeline<Pipeline>
-                          && detail::is_processable_by<Nullable, Pipeline>::value;
 }
 
 #endif
@@ -2593,47 +2705,9 @@ namespace gimo
             value_or_else::traits,
             std::remove_cvref_t<Action>>;
 
-        template <unqualified T>
-        class ValueStorageFun
-        {
-        public:
-            [[nodiscard]]
-            explicit constexpr ValueStorageFun(T value) noexcept(std::is_nothrow_move_constructible_v<T>)
-                : m_value{std::move(value)}
-            {
-            }
-
-            [[nodiscard]]
-            constexpr T& operator()() & noexcept
-            {
-                return m_value;
-            }
-
-            [[nodiscard]]
-            constexpr T const& operator()() const& noexcept
-            {
-                return m_value;
-            }
-
-            [[nodiscard]]
-            constexpr T&& operator()() && noexcept
-            {
-                return std::move(m_value);
-            }
-
-            [[nodiscard]]
-            constexpr T const&& operator()() const&& noexcept
-            {
-                return std::move(m_value);
-            }
-
-        private:
-            T m_value;
-        };
-
         template <typename Alternative>
         using value_or_t = value_or_else_t<
-            ValueStorageFun<std::decay_t<Alternative>>>;
+            BoundBack<std::identity, std::decay_t<Alternative>>>;
     }
 
     /**
