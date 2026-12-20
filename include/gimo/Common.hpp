@@ -89,13 +89,13 @@ namespace gimo::detail
     concept referenceable = requires { typename std::type_identity<T&>; };
 
     /**
-     * \brief Determines whether an independent object can be created from the given (possibly reference) type.
-     * \details Arrays and functions are intentionally not accepted, as they would have to be stored as a pointer.
+     * \brief Determines whether an object can be constructed and assigned from the given (possibly reference) type.
+     * \details Like `std::movable` and `std::copyable`, this requires both, even if only construction is syntactically needed.
      */
     template <typename T>
-    concept storable = std::is_object_v<std::remove_cvref_t<T>>
-                    && !std::is_array_v<std::remove_cvref_t<T>>
-                    && std::constructible_from<std::remove_cvref_t<T>, T>;
+    concept forwardable = referenceable<T>
+                       && std::constructible_from<std::remove_cvref_t<T>, T>
+                       && std::assignable_from<std::remove_cvref_t<T>&, T>;
 
     /**
      * \brief Invokes `Fun` with the given arguments, followed by the stored value.
@@ -158,10 +158,6 @@ namespace gimo::detail
             { u == t } -> boolean_testable;
             { u != t } -> boolean_testable;
         };
-
-    template <typename T>
-    concept forwardable = std::constructible_from<std::remove_cvref_t<T>, T>
-                       && std::assignable_from<std::remove_cvref_t<T>&, T>;
 }
 
 namespace gimo
@@ -339,7 +335,7 @@ namespace gimo
     template <typename Nullable, typename Value>
     concept rebindable_value_to =
         nullable<Nullable>
-        && detail::storable<Value>
+        && detail::forwardable<Value>
         && requires {
                requires constructible_from_value<rebind_value_t<Nullable, Value>, Value>;
            };
@@ -580,7 +576,7 @@ namespace gimo
     template <typename Expected, typename Error>
     concept rebindable_error_to =
         expected_like<Expected>
-        && detail::storable<Error>
+        && detail::forwardable<Error>
         && requires {
                requires constructible_from_error<rebind_error_t<Expected, Error>, Error>;
            };

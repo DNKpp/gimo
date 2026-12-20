@@ -25,7 +25,7 @@ namespace gimo::detail::or_else
 
     template <typename Nullable, typename Action>
     concept applicable = std::invocable<Action>
-                      && storable<std::invoke_result_t<Action>>
+                      && forwardable<std::invoke_result_t<Action>>
                       && value_propagatable_from<result_t<Action>, Nullable>;
 
     struct traits
@@ -71,7 +71,7 @@ namespace gimo::detail::or_else
                 {
                     static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!storable<std::invoke_result_t<Action>>)
+                else if constexpr (!forwardable<std::invoke_result_t<Action>>)
                 {
                     static_assert(
                         always_false_v<Nullable>,

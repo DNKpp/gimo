@@ -24,13 +24,13 @@ namespace gimo::detail::and_then
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
-        requires storable<value_invoke_result_t<Action, Nullable>>;
+        requires forwardable<value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires storable<value_invoke_result_t<Action, Expected>>;
+        requires forwardable<value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
@@ -82,7 +82,7 @@ namespace gimo::detail::and_then
                 {
                     static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
+                else if constexpr (!forwardable<value_invoke_result_t<Action, Nullable>>)
                 {
                     static_assert(
                         always_false_v<Nullable>,

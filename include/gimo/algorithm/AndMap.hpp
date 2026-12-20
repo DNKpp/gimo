@@ -76,7 +76,7 @@ namespace gimo::detail::and_map
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
-            else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
+            else if constexpr (!forwardable<value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,

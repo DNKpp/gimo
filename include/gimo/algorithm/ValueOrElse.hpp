@@ -31,7 +31,7 @@ namespace gimo::detail::value_or_else
             requires std::same_as<
                 std::remove_cvref_t<std::invoke_result_t<Action>>,
                 value_t<Nullable>>;
-            requires storable<std::invoke_result_t<Action>>;
+            requires forwardable<std::invoke_result_t<Action>>;
         };
 
         template <typename Action, nullable Nullable>
@@ -75,7 +75,7 @@ namespace gimo::detail::value_or_else
                 else
                 {
                     static_assert(
-                        storable<std::invoke_result_t<Action>>,
+                        forwardable<std::invoke_result_t<Action>>,
                         "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
                 }
             }

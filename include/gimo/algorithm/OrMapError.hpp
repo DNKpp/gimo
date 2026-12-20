@@ -71,7 +71,7 @@ namespace gimo::detail::or_map_error
             {
                 static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
             }
-            else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Expected>>>)
             {
                 static_assert(
                     always_false_v<Expected>,

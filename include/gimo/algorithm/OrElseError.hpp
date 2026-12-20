@@ -26,7 +26,7 @@ namespace gimo::detail::or_else_error
     template <typename Nullable, typename Action>
     concept applicable = expected_like<Nullable>
                       && std::invocable<Action, error_result_t<Nullable>>
-                      && storable<std::invoke_result_t<Action, error_result_t<Nullable>>>
+                      && forwardable<std::invoke_result_t<Action, error_result_t<Nullable>>>
                       && value_propagatable_from<result_t<Nullable, Action>, Nullable>;
 
     struct traits
@@ -78,7 +78,7 @@ namespace gimo::detail::or_else_error
                 {
                     static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
+                else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
                 {
                     static_assert(
                         always_false_v<Nullable>,

@@ -430,6 +430,12 @@ TEST_CASE(
         STATIC_CHECK_FALSE(gimo::detail::forwardable<T const&&>);
     }
 
+    SECTION("Non-referenceable types are not forwardable.")
+    {
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<void>);
+        STATIC_CHECK_FALSE(gimo::detail::forwardable<void const>);
+    }
+
     SECTION("Types, which are constructible but not assignable, are not forwardable.")
     {
         using T = NonAssignable;
@@ -505,10 +511,10 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "detail::storable determines whether an independent object can be created.",
+    "detail::forwardable rejects types, which can not be created from themselves.",
     "[common]")
 {
-    using gimo::detail::storable;
+    using gimo::detail::forwardable;
 
     struct Abstract
     {
@@ -516,22 +522,22 @@ TEST_CASE(
         virtual void foo() = 0;
     };
 
-    STATIC_CHECK(storable<int>);
-    STATIC_CHECK(storable<int const>);
-    STATIC_CHECK(storable<int&>);
-    STATIC_CHECK(storable<int const&>);
-    STATIC_CHECK(storable<int&&>);
-    STATIC_CHECK(storable<char const*>);
+    STATIC_CHECK(forwardable<int>);
+    STATIC_CHECK(forwardable<int const>);
+    STATIC_CHECK(forwardable<int&>);
+    STATIC_CHECK(forwardable<int const&>);
+    STATIC_CHECK(forwardable<int&&>);
+    STATIC_CHECK(forwardable<char const*>);
 
-    STATIC_CHECK(storable<std::unique_ptr<int>>);
-    STATIC_CHECK(storable<std::unique_ptr<int>&&>);
-    STATIC_CHECK_FALSE(storable<std::unique_ptr<int>&>);
-    STATIC_CHECK_FALSE(storable<std::unique_ptr<int> const&>);
+    STATIC_CHECK(forwardable<std::unique_ptr<int>>);
+    STATIC_CHECK(forwardable<std::unique_ptr<int>&&>);
+    STATIC_CHECK_FALSE(forwardable<std::unique_ptr<int>&>);
+    STATIC_CHECK_FALSE(forwardable<std::unique_ptr<int> const&>);
 
-    STATIC_CHECK_FALSE(storable<void>);
-    STATIC_CHECK_FALSE(storable<char const (&)[4]>);
-    STATIC_CHECK_FALSE(storable<void (&)()>);
-    STATIC_CHECK_FALSE(storable<Abstract&>);
+    STATIC_CHECK_FALSE(forwardable<void>);
+    STATIC_CHECK_FALSE(forwardable<char const (&)[4]>);
+    STATIC_CHECK_FALSE(forwardable<void (&)()>);
+    STATIC_CHECK_FALSE(forwardable<Abstract&>);
 }
 
 TEMPLATE_TEST_CASE(
