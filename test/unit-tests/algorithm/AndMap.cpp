@@ -4,7 +4,6 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/algorithm/AndMap.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
 #include "TestCommons.hpp"
 
@@ -29,28 +28,29 @@ TEMPLATE_LIST_TEST_CASE(
         action{};
 
     using Algorithm = detail::and_map_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<float>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the action is invoked.")
     {
         SCOPED_EXP with_qualification::cast(action).expect_call(1337.f)
             and finally::returns(42);
 
-        constexpr std::optional opt{1337.f};
+        constexpr testing::NullableFake opt{1337.f};
         Algorithm andMap{std::move(action)};
 
         decltype(auto) result = with_qualification::cast(andMap)(opt);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-        CHECK(42 == result);
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
     }
 
     SECTION("When input is empty, action is not invoked.")
     {
         Algorithm andMap{std::move(action)};
-        constexpr std::optional<float> opt{};
+        constexpr testing::NullableFake<float> opt{null_v<testing::NullableFake<float>>};
 
         decltype(auto) result = with_qualification::cast(andMap)(opt);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
         CHECK(!result);
     }
 }
@@ -68,18 +68,19 @@ TEMPLATE_LIST_TEST_CASE(
         int(float&&) const,
         int(float const&&) const> const action{};
     using Algorithm = detail::and_map_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<float>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const andThen{std::cref(action)};
-    std::optional opt{1337.f};
+    testing::NullableFake opt{1337.f};
 
     using ExpectedRef = with_qualification::template type<float>;
     SCOPED_EXP action.expect_call(matches::type<ExpectedRef>)
         and expect::arg<0>(matches::eq(1337.f))
         and finally::returns(42);
     decltype(auto) result = andThen(with_qualification::cast(opt));
-    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-    CHECK(42 == result);
+    STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == *result);
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -163,7 +164,7 @@ TEST_CASE(
     "and_map algorithm moves from returned rvalue-references.",
     "[algorithm]")
 {
-    using Input = std::optional<std::unique_ptr<int>>;
+    using Input = testing::NullableFake<std::unique_ptr<int>>;
 
     STATIC_CHECK(!gimo::applicable_to<Input&, detail::and_map_t<std::identity>>);
     STATIC_REQUIRE(gimo::applicable_to<Input, detail::and_map_t<std::identity>>);
@@ -196,12 +197,12 @@ TEMPLATE_LIST_TEST_CASE(
 
     decltype(auto) pipeline = and_map(with_qualification::cast(action));
     STATIC_CHECK(std::same_as<Pipeline<detail::and_map_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::and_map_t<DummyAction>>);
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<testing::NullableFake<int>, detail::and_map_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<testing::NullableFake<int>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call(1337)
         and finally::returns(4.2f);
-    CHECK(std::optional{4.2f} == pipeline(std::optional<int>{1337}));
+    CHECK(testing::NullableFake{4.2f} == pipeline(testing::NullableFake{1337}));
 }
 
 TEMPLATE_LIST_TEST_CASE(
