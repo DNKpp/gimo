@@ -702,3 +702,41 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK_FALSE(gimo::nullable<TestType&&>);
     STATIC_CHECK_FALSE(gimo::nullable<TestType const&&>);
 }
+
+TEST_CASE(
+    "Nullables with a void value-type are constructible from value, if their traits provide a nullary from_value.",
+    "[customization-point]")
+{
+    using gimo::constructible_from_value;
+    using gimo::testing::ExpectedFake;
+    using gimo::testing::NullableFake;
+
+    STATIC_CHECK(constructible_from_value<NullableFake<void>, void>);
+    STATIC_CHECK(constructible_from_value<ExpectedFake<void>, void>);
+    STATIC_CHECK_FALSE(constructible_from_value<dummy::TraitVoid, void>);
+
+    STATIC_CHECK_FALSE(constructible_from_value<NullableFake<void>, int>);
+    STATIC_CHECK_FALSE(constructible_from_value<NullableFake<int>, void>);
+
+    constexpr auto nullable = gimo::construct_from_value<NullableFake<void>>();
+    STATIC_CHECK(std::same_as<NullableFake<void> const, decltype(nullable)>);
+    STATIC_CHECK(nullable);
+    STATIC_CHECK(noexcept(gimo::construct_from_value<NullableFake<void>>()));
+}
+
+TEST_CASE(
+    "detail::value_propagatable_from supports void value-types.",
+    "[common]")
+{
+    using gimo::detail::value_propagatable_from;
+    using gimo::testing::ExpectedFake;
+    using gimo::testing::NullableFake;
+
+    STATIC_CHECK(value_propagatable_from<ExpectedFake<void>, NullableFake<void> const&>);
+    STATIC_CHECK(value_propagatable_from<NullableFake<void>, ExpectedFake<void> const&>);
+    STATIC_CHECK(value_propagatable_from<dummy::TraitVoid, dummy::TraitVoid const&>);
+
+    STATIC_CHECK_FALSE(value_propagatable_from<dummy::TraitVoid, NullableFake<void> const&>);
+    STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<int>, NullableFake<void> const&>);
+    STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<void>, NullableFake<int> const&>);
+}

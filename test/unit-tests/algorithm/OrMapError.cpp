@@ -5,6 +5,7 @@
 
 #include "gimo/algorithm/OrMapError.hpp"
 
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -170,4 +171,41 @@ TEMPLATE_LIST_TEST_CASE(
     SCOPED_EXP inner.expect_call("An error")
         and finally::returns(42);
     CHECK(42 == pipeline.apply(ExpectedFake<float>::from_error("An error")).error());
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_map_error algorithm supports void value-types.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::ExpectedFake<void>;
+    using Output = testing::ExpectedFake<void, int>;
+
+    mimicpp::Mock<int(std::string const&) const> const action{};
+    using Algorithm = detail::or_map_error_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
+    Algorithm const algorithm{std::cref(action)};
+
+    SECTION("When input holds the value-state, it's transferred into the result.")
+    {
+        Input input{};
+
+        decltype(auto) result = algorithm(with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Output, decltype(result)>);
+        CHECK(result);
+    }
+
+    SECTION("When input doesn't hold the value-state, the action is invoked.")
+    {
+        Input input{Input::from_error("An error.")};
+
+        SCOPED_EXP action.expect_call("An error.")
+            and finally::returns(42);
+
+        decltype(auto) result = algorithm(with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Output, decltype(result)>);
+        REQUIRE(!result);
+        CHECK(42 == result.error());
+    }
 }

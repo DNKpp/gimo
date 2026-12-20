@@ -495,6 +495,12 @@ struct gimo::traits<gimo::testing::NullableFake<void>>
     static constexpr void value(testing::NullableFake<void> const& /*nullable*/) noexcept
     {
     }
+
+    [[nodiscard]]
+    static constexpr testing::NullableFake<void> from_value() noexcept
+    {
+        return testing::NullableFake<void>{};
+    }
 };
 
 template <typename Error>
@@ -512,6 +518,12 @@ struct gimo::traits<gimo::testing::ExpectedFake<void, Error>>
 
     static constexpr void value(expected const& /*expected*/) noexcept
     {
+    }
+
+    [[nodiscard]]
+    static constexpr expected from_value() noexcept
+    {
+        return expected{};
     }
 
     static constexpr expected from_error(Error error)

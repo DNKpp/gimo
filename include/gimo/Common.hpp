@@ -224,6 +224,7 @@ namespace gimo
      * A `nullable` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
      * which accepts `Arg` and returns `T`.
      * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
+     * If the value-type is `void`, `from_value` must be invocable without any arguments instead.
      * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
@@ -231,9 +232,11 @@ namespace gimo
         nullable<T>
         && detail::unqualified<T>
         && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
-        && requires(Arg&& arg) {
-               { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>;
-           };
+        && (requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; }
+            || requires {
+                   requires std::is_void_v<Arg>;
+                   { traits<T>::from_value() } -> std::same_as<T>;
+               });
 
     /**
      * \brief Constructs the specified `Nullable` with the provided value.
@@ -248,6 +251,19 @@ namespace gimo
     constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
     {
         return traits<Nullable>::from_value(std::forward<Arg>(arg));
+    }
+
+    /**
+     * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
+     * \tparam Nullable The target-nullable type.
+     * \return A newly created `Nullable` instance in a non-null state.
+     * \note The exception specification matches the one of `from_value`.
+     */
+    template <nullable Nullable>
+        requires constructible_from_value<Nullable, void>
+    constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
+    {
+        return traits<Nullable>::from_value();
     }
 
     /**
@@ -353,7 +369,9 @@ namespace gimo
         [[nodiscard]]
         constexpr Nullable rebind_value(std::remove_reference_t<Source>& source)
         {
-            return construct_from_value<Nullable>(forward_value<Source>(source));
+            return detail::invoke_with_value<Source>(
+                []<typename... Value>(Value&&... value) { return construct_from_value<Nullable>(std::forward<Value>(value)...); },
+                source);
         }
 
         template <typename Result, typename Nullable>

@@ -5,6 +5,7 @@
 
 #include "gimo/algorithm/OrElse.hpp"
 
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -454,3 +455,39 @@ TEMPLATE_LIST_TEST_CASE(
     CHECK(42 == (*result).value);
 }
 
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm supports void value-types.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<void>;
+    using Output = testing::ExpectedFake<void>;
+
+    mimicpp::Mock<Output() const> const action{};
+    using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
+    Algorithm const algorithm{std::cref(action)};
+
+    SECTION("When input holds the value-state, it's transferred into the result.")
+    {
+        Input input{};
+
+        decltype(auto) result = algorithm(with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Output, decltype(result)>);
+        CHECK(result);
+    }
+
+    SECTION("When input doesn't hold the value-state, the action is invoked.")
+    {
+        Input input{null_v<Input>};
+
+        SCOPED_EXP action.expect_call()
+            and finally::returns(Output::from_error("An error."));
+
+        decltype(auto) result = algorithm(with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<Output, decltype(result)>);
+        REQUIRE(!result);
+        CHECK("An error." == result.error());
+    }
+}
