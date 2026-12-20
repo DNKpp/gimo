@@ -132,3 +132,11 @@ TEMPLATE_LIST_TEST_CASE(
     SCOPED_EXP inner.expect_call(42);
     pipeline.apply(std::optional{42});
 }
+
+TEST_CASE(
+    "and_forward algorithm rejects nullables with a void value-type.",
+    "[algorithm]")
+{
+    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::and_forward_t<decltype([] {})>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::and_forward_t<decltype([] {})>>);
+}

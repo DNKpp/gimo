@@ -15,6 +15,7 @@
 #include <concepts>
 #include <functional>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace gimo::detail::and_forward
@@ -44,7 +45,11 @@ namespace gimo::detail::and_forward
         template <typename Nullable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            if constexpr (std::is_void_v<value_result_t<Nullable>>)
+            {
+                static_assert(always_false_v<Nullable>, "The and_forward algorithm requires a nullable with a non-void value-type.");
+            }
+            else if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
             {
                 static_assert(always_false_v<Nullable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
             }
@@ -72,6 +77,9 @@ namespace gimo
      * - **On Value**: Invokes the `action` with the underlying value of the input.
      *      Any returned value by `action` will be discarded, thus `action` may return `void`.
      * - **On Null**: Silently terminates the pipeline.
+     *
+     * As there is nothing to forward, nullables with a `void` value-type are not supported.
+     * \note To just react to the value-state, use `and_tap`.
      */
     template <typename Action>
     [[nodiscard]]
