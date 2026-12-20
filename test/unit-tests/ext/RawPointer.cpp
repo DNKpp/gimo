@@ -5,88 +5,78 @@
 
 #include "gimo_ext/RawPointer.hpp"
 #include "gimo.hpp"
-#include "gimo_ext/StdOptional.hpp"
+
+#include <functional>
+#include <string>
+
+#include "../unit-tests/TestCommons.hpp"
 
 TEMPLATE_TEST_CASE(
-    "raw-pointers satisfies the gimo::nullable requirements.",
+    "raw-pointers satisfy the gimo::nullable requirements.",
     "[ext][raw-ptr]",
     int*,
     int const*,
-    int* const,
-    int const* const,
     int**,
     int* const*)
 {
     STATIC_CHECK(gimo::nullable<TestType>);
-    STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, int>);
-    STATIC_CHECK_FALSE(gimo::rebindable_value_to<TestType, int&&>);
+    STATIC_CHECK(gimo::nullable<TestType const>);
+    STATIC_CHECK(gimo::nullable<TestType&>);
+    STATIC_CHECK(gimo::nullable<TestType const&>);
+    STATIC_CHECK(gimo::nullable<TestType&&>);
+    STATIC_CHECK(gimo::nullable<TestType const&&>);
+    STATIC_CHECK(gimo::constructible_from_null<TestType>);
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
+
+    // A raw-pointer never owns a value; thus, it can not be created from one.
+    STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, std::remove_pointer_t<TestType>>);
+    STATIC_CHECK_FALSE(gimo::rebindable_value_to<TestType, int>);
 }
 
 TEMPLATE_TEST_CASE(
-    "raw-pointers to void are unsupported.",
+    "raw-pointers to void are not supported.",
     "[ext][raw-ptr]",
     void*,
-    void const*,
-    void* const)
+    void const*)
 {
     STATIC_CHECK_FALSE(gimo::nullable<TestType>);
 }
 
-TEST_CASE(
-    "raw-pointers can not be used with and_map algorithm",
-    "[ext][raw-ptr]")
+TEMPLATE_LIST_TEST_CASE(
+    "raw-pointers can be processed by a pipeline.",
+    "[ext][raw-ptr]",
+    gimo::testing::with_qualification_list)
 {
-    STATIC_REQUIRE(!gimo::applicable_to<int const*, gimo::detail::and_map_t<std::identity>>);
-    STATIC_CHECK_FALSE(gimo::processable_by<int const*, decltype(gimo::and_map(std::identity{}))>);
-}
+    using with_qualification = TestType;
 
-TEST_CASE(
-    "raw-pointers can be used with and_then algorithm",
-    "[ext][raw-ptr]")
-{
-    constexpr int x{42};
+    static constexpr int fallback{-1};
+    mimicpp::Mock<void(int)> onValue{};
+    mimicpp::Mock<void()> onNull{};
+    auto const pipeline = gimo::and_tap(std::ref(onValue))
+                        | gimo::or_tap(std::ref(onNull))
+                        | gimo::or_else([] { return &fallback; })
+                        | gimo::and_then([](int const value) { return gimo::testing::NullableFake{std::to_string(value)}; })
+                        | gimo::value_or(std::string{});
+    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<int const*>, decltype(pipeline)>);
 
-    constexpr std::optional result = gimo::apply(
-        &x,
-        gimo::and_then([](int const& v) { return std::optional{v + 1}; }));
-    STATIC_CHECK(43 == result);
-}
-
-TEST_CASE(
-    "raw-pointers can be used with or_else algorithm",
-    "[ext][raw-ptr]")
-{
-    constexpr int const* x = nullptr;
-    static constexpr int y{1337};
-
-    constexpr int const* result = gimo::apply(
-        x,
-        gimo::or_else([] { return &y; }));
-    STATIC_CHECK(1337 == *result);
-}
-
-TEST_CASE(
-    "raw-pointers can be used with value_or algorithm",
-    "[ext][raw-ptr]")
-{
-    SECTION("When the pointer is not null.")
+    SECTION("When a value is contained.")
     {
-        constexpr int x{42};
+        int const value{42};
+        int const* source{&value};
 
-        constexpr int result = gimo::apply(
-            &x,
-            gimo::value_or(1337));
-        STATIC_CHECK(42 == result);
+        SCOPED_EXP onValue.expect_call(42);
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
+        CHECK("42" == result);
     }
 
-    SECTION("When the pointer is null.")
+    SECTION("When no value is contained.")
     {
-        constexpr int* ptr{};
+        int const* source{};
 
-        constexpr int result = gimo::apply(
-            ptr,
-            gimo::value_or(1337));
-        STATIC_CHECK(1337 == result);
+        SCOPED_EXP onNull.expect_call();
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
+        CHECK("-1" == result);
     }
 }

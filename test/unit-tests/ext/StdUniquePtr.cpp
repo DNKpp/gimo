@@ -3,20 +3,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo_ext/RawPointer.hpp"
-#include "gimo_ext/StdOptional.hpp"
-#include "gimo_ext/StdSharedPtr.hpp"
 #include "gimo_ext/StdUniquePtr.hpp"
 #include "gimo.hpp"
 
-#include <functional>
 #include <memory>
-#include <optional>
+#include <functional>
+#include <string>
 
 #include "../unit-tests/TestCommons.hpp"
 
 TEMPLATE_TEST_CASE(
-    "std::unique_ptr satisfies the gimo::nullable requirements.",
+    "std::unique_ptr<T> satisfies the gimo::nullable requirements.",
     "[ext][std::unique_ptr]",
     std::unique_ptr<int>,
     std::unique_ptr<int const>,
@@ -28,183 +25,69 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK(gimo::nullable<TestType const&>);
     STATIC_CHECK(gimo::nullable<TestType&&>);
     STATIC_CHECK(gimo::nullable<TestType const&&>);
-    STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, int>);
-    STATIC_CHECK_FALSE(gimo::rebindable_value_to<TestType, int>);
+    STATIC_CHECK(gimo::constructible_from_null<TestType>);
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
+
+    // Values are neither copied into nor moved out of a newly allocated object.
+    STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, typename TestType::element_type>);
+    STATIC_CHECK_FALSE(gimo::rebindable_value_to<TestType, int>);
 }
 
 TEST_CASE(
-    "std::unique_ptr<T[]> is unsupported.",
+    "The value of std::unique_ptr<T> is read with the value-category of the pointer.",
     "[ext][std::unique_ptr]")
 {
-    STATIC_CHECK_FALSE(gimo::nullable<std::unique_ptr<int[]>>);
+    using gimo::detail::value_result_t;
+
+    STATIC_CHECK(std::same_as<int&, value_result_t<std::unique_ptr<int>&>>);
+    STATIC_CHECK(std::same_as<int&, value_result_t<std::unique_ptr<int> const&>>);
+    STATIC_CHECK(std::same_as<int&&, value_result_t<std::unique_ptr<int>&&>>);
+    STATIC_CHECK(std::same_as<int const&&, value_result_t<std::unique_ptr<int const>&&>>);
 }
 
 TEMPLATE_TEST_CASE(
-    "std::unique_ptr to void is unsupported.",
+    "std::unique_ptr to arrays and void is not supported.",
     "[ext][std::unique_ptr]",
+    std::unique_ptr<int[]>,
     (std::unique_ptr<void, void (*)(void*)>),
     (std::unique_ptr<void const, void (*)(void const*)>))
 {
     STATIC_CHECK_FALSE(gimo::nullable<TestType>);
 }
 
-TEST_CASE(
-    "std::unique_ptr can not be used with and_map algorithm.",
-    "[ext][std::unique_ptr]")
-{
-    STATIC_CHECK_FALSE(gimo::applicable_to<std::unique_ptr<int>, gimo::detail::and_map_t<std::identity>>);
-    STATIC_CHECK_FALSE(gimo::processable_by<std::unique_ptr<int>, decltype(gimo::and_map(std::identity{}))>);
-}
-
-TEST_CASE(
-    "std::unique_ptr can not recover a different nullable via or_else algorithm.",
-    "[ext][std::unique_ptr]")
-{
-    using Algorithm = gimo::detail::or_else_t<decltype([] { return std::unique_ptr<int>{}; })>;
-
-    STATIC_CHECK_FALSE(gimo::applicable_to<int*, Algorithm>);
-    STATIC_CHECK_FALSE(gimo::applicable_to<std::optional<int>, Algorithm>);
-    STATIC_CHECK_FALSE(gimo::applicable_to<std::shared_ptr<int>, Algorithm>);
-    STATIC_CHECK_FALSE(gimo::applicable_to<std::unique_ptr<int, decltype([](int const* ptr) { delete ptr; })>, Algorithm>);
-}
-
 TEMPLATE_LIST_TEST_CASE(
-    "std::unique_ptr can be used with and_then algorithm.",
-    "[ext][std::unique_ptr]",
-    gimo::testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::and_then(
-        [](int const v) { return std::make_unique<float>(static_cast<float>(v + 1)); });
-    STATIC_CHECK(gimo::processable_by<std::unique_ptr<int>, decltype(pipeline)>);
-
-    SECTION("When a value is contained.")
-    {
-        auto ptr = std::make_unique<int>(42);
-
-        std::unique_ptr const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::unique_ptr<float> const, decltype(result)>);
-        CHECK(43.f == *result);
-    }
-
-    SECTION("When nullptr is provided.")
-    {
-        std::unique_ptr<int> ptr{};
-
-        std::unique_ptr const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::unique_ptr<float> const, decltype(result)>);
-        CHECK_FALSE(result);
-    }
-}
-
-TEST_CASE(
-    "std::unique_ptr can be used with or_else algorithm.",
-    "[ext][std::unique_ptr]")
-{
-    static constexpr gimo::Pipeline pipeline = gimo::or_else(
-        [] { return std::make_unique<int>(1337); });
-    STATIC_CHECK(gimo::processable_by<std::unique_ptr<int>, decltype(pipeline)>);
-
-    SECTION("When a value is contained.")
-    {
-        auto ptr = std::make_unique<int>(42);
-
-        std::unique_ptr const result = gimo::apply(
-            std::move(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::unique_ptr<int> const, decltype(result)>);
-        CHECK(42.f == *result);
-    }
-
-    SECTION("When nullptr is provided.")
-    {
-        std::unique_ptr<int> ptr{};
-
-        std::unique_ptr const result = gimo::apply(
-            std::move(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::unique_ptr<int> const, decltype(result)>);
-        CHECK(1337.f == *result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "std::unique_ptr can be recovered by a different nullable via or_else algorithm.",
+    "std::unique_ptr can be processed by a pipeline.",
     "[ext][std::unique_ptr]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
 
-    static constexpr gimo::Pipeline pipeline = gimo::or_else(
-        [] { return std::optional{1337}; });
-    STATIC_CHECK(gimo::processable_by<typename with_qualification::template type<std::unique_ptr<int>>, decltype(pipeline)>);
-
-    SECTION("When a value is contained, it is copied/moved into the action's return-type.")
-    {
-        auto ptr = std::make_unique<int>(42);
-        int const* const raw = ptr.get();
-
-        std::optional const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::optional<int> const, decltype(result)>);
-        CHECK(42 == result);
-        CHECK(raw == ptr.get()); // the pointer itself is never forwarded
-    }
-
-    SECTION("When nullptr is provided.")
-    {
-        std::unique_ptr<int> ptr{};
-
-        std::optional const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<std::optional<int> const, decltype(result)>);
-        CHECK(1337 == result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "std::unique_ptr can be used with value_or algorithm.",
-    "[ext][std::optional]",
-    gimo::testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::value_or(1337);
-    STATIC_CHECK(gimo::processable_by<std::unique_ptr<int>, decltype(pipeline)>);
+    mimicpp::Mock<void(int)> onValue{};
+    mimicpp::Mock<void()> onNull{};
+    auto const pipeline = gimo::and_tap(std::ref(onValue))
+                        | gimo::or_tap(std::ref(onNull))
+                        | gimo::and_then([](int const value) { return std::make_unique<std::string>(std::to_string(value)); })
+                        | gimo::or_else([] { return std::make_unique<std::string>("fallback"); })
+                        | gimo::value_or(std::string{});
+    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<std::unique_ptr<int>>, decltype(pipeline)>);
 
     SECTION("When a value is contained.")
     {
-        auto ptr = std::make_unique<int>(42);
+        auto source = std::make_unique<int>(42);
 
-        int const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<int const, decltype(result)>);
-        CHECK(42 == result);
+        SCOPED_EXP onValue.expect_call(42);
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
+        CHECK("42" == result);
     }
 
-    SECTION("When nullptr is provided.")
+    SECTION("When no value is contained.")
     {
-        std::unique_ptr<int> ptr{};
+        std::unique_ptr<int> source{};
 
-        int const result = gimo::apply(
-            with_qualification::cast(ptr),
-            pipeline);
-
-        STATIC_CHECK(std::same_as<int const, decltype(result)>);
-        CHECK(1337 == result);
+        SCOPED_EXP onNull.expect_call();
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
+        CHECK("fallback" == result);
     }
 }

@@ -6,6 +6,10 @@
 #include "gimo_ext/StdOptional.hpp"
 #include "gimo.hpp"
 
+#include <optional>
+#include <functional>
+#include <string>
+
 #include "../unit-tests/TestCommons.hpp"
 
 TEMPLATE_TEST_CASE(
@@ -15,6 +19,7 @@ TEMPLATE_TEST_CASE(
     std::optional<std::optional<int>>)
 {
     STATIC_CHECK(gimo::nullable<TestType>);
+    STATIC_CHECK(gimo::constructible_from_null<TestType>);
     STATIC_CHECK(gimo::constructible_from_value<TestType, typename TestType::value_type>);
     STATIC_CHECK(gimo::rebindable_value_to<TestType, int>);
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
@@ -38,156 +43,38 @@ TEMPLATE_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "std::optional can be used with and_map algorithm.",
+    "std::optional can be processed by a pipeline.",
     "[ext][std::optional]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::and_map(
-        [](int const v) { return static_cast<float>(v + 1); });
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
+
+    mimicpp::Mock<void(int)> onValue{};
+    mimicpp::Mock<void()> onNull{};
+    auto const pipeline = gimo::and_tap(std::ref(onValue))
+                        | gimo::or_tap(std::ref(onNull))
+                        | gimo::and_map([](int const value) { return std::to_string(value); })
+                        | gimo::or_else([] { return std::optional<std::string>{"fallback"}; })
+                        | gimo::value_or(std::string{});
+    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<std::optional<int>>, decltype(pipeline)>);
 
     SECTION("When a value is contained.")
     {
-        constexpr std::optional result = [] {
-            std::optional opt{42};
+        std::optional source{42};
 
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<std::optional<float> const, decltype(result)>);
-        STATIC_CHECK(43.f == result);
+        SCOPED_EXP onValue.expect_call(42);
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
+        CHECK("42" == result);
     }
 
-    SECTION("When nullopt is provided.")
+    SECTION("When no value is contained.")
     {
-        constexpr std::optional result = [] {
-            std::optional<int> opt{};
+        std::optional<int> source{};
 
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<std::optional<float> const, decltype(result)>);
-        STATIC_CHECK_FALSE(result.has_value());
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "std::optional can be used with and_then algorithm.",
-    "[ext][std::optional]",
-    gimo::testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::and_then(
-        [](int const v) { return std::optional{static_cast<float>(v + 1)}; });
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
-
-    SECTION("When a value is contained.")
-    {
-        constexpr std::optional result = [] {
-            std::optional opt{42};
-
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<std::optional<float> const, decltype(result)>);
-        STATIC_CHECK(43.f == result);
-    }
-
-    SECTION("When nullopt is provided.")
-    {
-        constexpr std::optional result = [] {
-            std::optional<int> opt{};
-
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<std::optional<float> const, decltype(result)>);
-        STATIC_CHECK_FALSE(result.has_value());
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "std::optional can be used with or_else algorithm.",
-    "[ext][std::optional]",
-    gimo::testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::or_else(
-        [] { return std::optional{1337}; });
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
-
-    SECTION("When a value is contained.")
-    {
-        constexpr std::optional result = [] {
-            std::optional opt{42};
-
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<std::optional<int> const, decltype(result)>);
-        STATIC_CHECK(42 == result);
-    }
-
-    SECTION("When nullopt is provided.")
-    {
-        constexpr std::optional result = [] {
-            std::optional<int> opt{};
-
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<std::optional<int> const, decltype(result)>);
-        STATIC_CHECK(1337 == result);
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE(
-    "std::optional can be used with value_or algorithm.",
-    "[ext][std::optional]",
-    gimo::testing::with_qualification_list)
-{
-    using with_qualification = TestType;
-    static constexpr gimo::Pipeline pipeline = gimo::value_or(1337);
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
-
-    SECTION("When a value is contained.")
-    {
-        constexpr int result = [] {
-            std::optional opt{42};
-
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<int const, decltype(result)>);
-        STATIC_CHECK(42 == result);
-    }
-
-    SECTION("When nullopt is provided.")
-    {
-        constexpr int result = [] {
-            std::optional<int> opt{};
-
-            return gimo::apply(
-                with_qualification::cast(opt),
-                pipeline);
-        }();
-
-        STATIC_CHECK(std::same_as<int const, decltype(result)>);
-        STATIC_CHECK(1337 == result);
+        SCOPED_EXP onNull.expect_call();
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
+        CHECK("fallback" == result);
     }
 }
