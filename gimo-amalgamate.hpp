@@ -151,13 +151,13 @@ namespace gimo::detail
     concept referenceable = requires { typename std::type_identity<T&>; };
 
     /**
-     * \brief Determines whether an independent object can be created from the given (possibly reference) type.
-     * \details Arrays and functions are intentionally not accepted, as they would have to be stored as a pointer.
+     * \brief Determines whether an object can be constructed and assigned from the given (possibly reference) type.
+     * \details Like `std::movable` and `std::copyable`, this requires both, even if only construction is syntactically needed.
      */
     template <typename T>
-    concept storable = std::is_object_v<std::remove_cvref_t<T>>
-                    && !std::is_array_v<std::remove_cvref_t<T>>
-                    && std::constructible_from<std::remove_cvref_t<T>, T>;
+    concept forwardable = referenceable<T>
+                       && std::constructible_from<std::remove_cvref_t<T>, T>
+                       && std::assignable_from<std::remove_cvref_t<T>&, T>;
 
     /**
      * \brief Invokes `Fun` with the given arguments, followed by the stored value.
@@ -220,10 +220,6 @@ namespace gimo::detail
             { u == t } -> boolean_testable;
             { u != t } -> boolean_testable;
         };
-
-    template <typename T>
-    concept forwardable = std::constructible_from<std::remove_cvref_t<T>, T>
-                       && std::assignable_from<std::remove_cvref_t<T>&, T>;
 }
 
 namespace gimo
@@ -401,7 +397,7 @@ namespace gimo
     template <typename Nullable, typename Value>
     concept rebindable_value_to =
         nullable<Nullable>
-        && detail::storable<Value>
+        && detail::forwardable<Value>
         && requires {
                requires constructible_from_value<rebind_value_t<Nullable, Value>, Value>;
            };
@@ -642,7 +638,7 @@ namespace gimo
     template <typename Expected, typename Error>
     concept rebindable_error_to =
         expected_like<Expected>
-        && detail::storable<Error>
+        && detail::forwardable<Error>
         && requires {
                requires constructible_from_error<rebind_error_t<Expected, Error>, Error>;
            };
@@ -796,6 +792,16 @@ namespace gimo
             value_path_t<Traits, Nullable, Action>,
             null_path_t<Traits, Nullable, Action>>;
 
+        /**
+         * \brief Determines whether the given type can be the result of a pipeline, which is always returned by value.
+         */
+        template <typename T>
+        concept returnable = std::is_void_v<T> || forwardable<T>;
+
+        template <typename Traits, typename Nullable, typename Action>
+        concept yields_returnable = returnable<value_path_t<Traits, Nullable, Action>>
+                                 && returnable<null_path_t<Traits, Nullable, Action>>;
+
         // The following helpers continue with code, which is unreachable if the action always throws.
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
@@ -837,6 +843,14 @@ namespace gimo
             else if constexpr (!yields_same_type<Traits, Nullable, Action>)
             {
                 static_assert(always_false_v<Traits>, "Both paths of an algorithm must yield the same type (except for its value-category).");
+
+                return make_dummy<std::remove_cvref_t<Nullable>>();
+            }
+            else if constexpr (!hasNext && !yields_returnable<Traits, Nullable, Action>)
+            {
+                static_assert(
+                    always_false_v<Traits>,
+                    "The last step of a pipeline must yield a forwardable result, as the pipeline returns it by value.");
 
                 return make_dummy<std::remove_cvref_t<Nullable>>();
             }
@@ -926,6 +940,20 @@ namespace gimo
         concept applicable_as_intermediate_step = applicable_to<Nullable, Algorithm>
                                                && !is_terminal_v<typename std::remove_cvref_t<Algorithm>::traits_type>
                                                && requires { typename step_output_t<Nullable, Algorithm>; };
+
+        /**
+         * \brief Determines whether the specific `Algorithm` can process the `Nullable` as the last step of a pipeline.
+         */
+        template <typename Nullable, typename Algorithm>
+        concept applicable_as_final_step = applicable_to<Nullable, Algorithm>
+                                        && yields_same_type<
+                                               typename std::remove_cvref_t<Algorithm>::traits_type,
+                                               Nullable,
+                                               const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>
+                                        && yields_returnable<
+                                               typename std::remove_cvref_t<Algorithm>::traits_type,
+                                               Nullable,
+                                               const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
     }
 
     /**
@@ -952,6 +980,9 @@ namespace gimo
      * - `state_after_value` and `state_after_null`: the `gimo::state` of the result of the respective path.
      * The next step only checks the state, if it's `unknown` (the default).
      * - `is_terminal`: `true`, if the algorithm must be the last step of a pipeline (`false` by default).
+     *
+     * As the result of a pipeline is returned by value, the last step must yield a forwardable type (or `void`).
+     * This is checked here, so that algorithms, which just pass on their input, don't have to require that.
      */
     template <detail::unqualified Traits, detail::unqualified Action>
     class BasicAlgorithm
@@ -1154,7 +1185,7 @@ namespace gimo
         };
 
         template <typename Nullable, typename ConstRefSource, typename Last>
-            requires applicable_to<Nullable, const_ref_like_t<ConstRefSource, Last>>
+            requires applicable_as_final_step<Nullable, const_ref_like_t<ConstRefSource, Last>>
         struct is_processable_by_impl<Nullable, ConstRefSource, Last>
             : public std::true_type
         {
@@ -1585,7 +1616,7 @@ namespace gimo::detail::and_map
             {
                 static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
-            else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
+            else if constexpr (!forwardable<value_invoke_result_t<Action, Nullable>>)
             {
                 static_assert(
                     always_false_v<Nullable>,
@@ -1699,7 +1730,6 @@ namespace gimo::detail::and_tap
         static constexpr bool is_applicable_on = requires {
             requires nullable<std::remove_cvref_t<Nullable> const&>;
             requires std::is_void_v<result_t<Nullable, Action>>;
-            requires forwardable<Nullable>;
         };
 
         template <typename Action, nullable Nullable>
@@ -1736,8 +1766,6 @@ namespace gimo::detail::and_tap
                     std::is_void_v<result_t<Nullable, Action>>,
                     "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
             }
-
-            static_assert(forwardable<Nullable>, "The and_tap algorithm requires a forwardable nullable.");
         }
     };
 }
@@ -1813,13 +1841,13 @@ namespace gimo::detail::and_then
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
-        requires storable<value_invoke_result_t<Action, Nullable>>;
+        requires forwardable<value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires storable<value_invoke_result_t<Action, Expected>>;
+        requires forwardable<value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
@@ -1871,7 +1899,7 @@ namespace gimo::detail::and_then
                 {
                     static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
+                else if constexpr (!forwardable<value_invoke_result_t<Action, Nullable>>)
                 {
                     static_assert(
                         always_false_v<Nullable>,
@@ -1991,7 +2019,7 @@ namespace gimo::detail::or_else
 
     template <typename Nullable, typename Action>
     concept applicable = std::invocable<Action>
-                      && storable<std::invoke_result_t<Action>>
+                      && forwardable<std::invoke_result_t<Action>>
                       && value_propagatable_from<result_t<Action>, Nullable>;
 
     struct traits
@@ -2037,7 +2065,7 @@ namespace gimo::detail::or_else
                 {
                     static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!storable<std::invoke_result_t<Action>>)
+                else if constexpr (!forwardable<std::invoke_result_t<Action>>)
                 {
                     static_assert(
                         always_false_v<Nullable>,
@@ -2147,7 +2175,7 @@ namespace gimo::detail::or_else_error
     template <typename Nullable, typename Action>
     concept applicable = expected_like<Nullable>
                       && std::invocable<Action, error_result_t<Nullable>>
-                      && storable<std::invoke_result_t<Action, error_result_t<Nullable>>>
+                      && forwardable<std::invoke_result_t<Action, error_result_t<Nullable>>>
                       && value_propagatable_from<result_t<Nullable, Action>, Nullable>;
 
     struct traits
@@ -2199,7 +2227,7 @@ namespace gimo::detail::or_else_error
                 {
                     static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
+                else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
                 {
                     static_assert(
                         always_false_v<Nullable>,
@@ -2344,7 +2372,7 @@ namespace gimo::detail::or_map_error
             {
                 static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
             }
-            else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Expected>>>)
             {
                 static_assert(
                     always_false_v<Expected>,
@@ -2438,7 +2466,6 @@ namespace gimo::detail::or_tap
         static constexpr bool is_applicable_on = requires {
             requires std::invocable<Action>;
             requires std::is_void_v<std::invoke_result_t<Action>>;
-            requires forwardable<Nullable>;
         };
 
         template <typename Action, nullable Nullable>
@@ -2475,8 +2502,6 @@ namespace gimo::detail::or_tap
                     std::is_void_v<std::invoke_result_t<Action>>,
                     "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
             }
-
-            static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
         }
     };
 }
@@ -2557,7 +2582,6 @@ namespace gimo::detail::or_tap_error
             requires expected_like<std::remove_cvref_t<Nullable> const&>;
             requires std::invocable<Action, inspected_error_t<Nullable>>;
             requires std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>;
-            requires forwardable<Nullable>;
         };
 
         template <typename Action, expected_like Expected>
@@ -2604,8 +2628,6 @@ namespace gimo::detail::or_tap_error
                     std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
                     "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
             }
-
-            static_assert(forwardable<Nullable>, "The or_tap_error algorithm requires a forwardable expected-like.");
         }
     };
 }
@@ -2689,7 +2711,7 @@ namespace gimo::detail::value_or_else
             requires std::same_as<
                 std::remove_cvref_t<std::invoke_result_t<Action>>,
                 value_t<Nullable>>;
-            requires storable<std::invoke_result_t<Action>>;
+            requires forwardable<std::invoke_result_t<Action>>;
         };
 
         template <typename Action, nullable Nullable>
@@ -2733,7 +2755,7 @@ namespace gimo::detail::value_or_else
                 else
                 {
                     static_assert(
-                        storable<std::invoke_result_t<Action>>,
+                        forwardable<std::invoke_result_t<Action>>,
                         "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
                 }
             }
