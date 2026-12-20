@@ -4,7 +4,7 @@ var dir_7b80b7bebfe849b9687fffbfb039db57 =
     [ "AndMap.hpp", "d9/d90/_and_map_8hpp.html", "d9/d90/_and_map_8hpp" ],
     [ "AndTap.hpp", "df/d77/_and_tap_8hpp.html", "df/d77/_and_tap_8hpp" ],
     [ "AndThen.hpp", "d6/d3f/_and_then_8hpp.html", "d6/d3f/_and_then_8hpp" ],
-    [ "BasicAlgorithm.hpp", "de/dca/_basic_algorithm_8hpp.html", null ],
+    [ "BasicAlgorithm.hpp", "de/dca/_basic_algorithm_8hpp.html", "de/dca/_basic_algorithm_8hpp" ],
     [ "OrElse.hpp", "d4/d96/_or_else_8hpp.html", "d4/d96/_or_else_8hpp" ],
     [ "OrElseError.hpp", "d2/d14/_or_else_error_8hpp.html", "d2/d14/_or_else_error_8hpp" ],
     [ "OrMapError.hpp", "db/d48/_or_map_error_8hpp.html", "db/d48/_or_map_error_8hpp" ],

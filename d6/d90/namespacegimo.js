@@ -21,6 +21,11 @@ var namespacegimo =
     [ "rebindable_value_to", "df/dbc/conceptgimo_1_1rebindable__value__to.html", null ],
     [ "rebind_error_t", "d6/d90/namespacegimo.html#a4fd99baef70bfb406fed8e99798a81c1", null ],
     [ "rebind_value_t", "d6/d90/namespacegimo.html#af08a266fb3e85bc739e3e8a1d895f6ee", null ],
+    [ "state", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga04405740ee16936f475c6127b3bec37a", [
+      [ "unknown", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gga04405740ee16936f475c6127b3bec37aaad921d60486366258809553a3db49a4a", null ],
+      [ "value", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gga04405740ee16936f475c6127b3bec37aa2063c1608d6e0baf80249c42e2be5804", null ],
+      [ "null", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd", null ]
+    ] ],
     [ "and_forward", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaa1997f52559a662c3b45741bf6044184", null ],
     [ "and_map", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6", null ],
     [ "and_tap", "d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97", null ],

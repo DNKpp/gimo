@@ -123,6 +123,14 @@ Classes</h2></td></tr>
 <tr class="memitem:gimo_3A_3ABasicAlgorithm_3C_20Traits_2C_20Action_20_3E" id="r_gimo_3A_3ABasicAlgorithm_3C_20Traits_2C_20Action_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="../../d5/dfb/classgimo_1_1_basic_algorithm.html">gimo::BasicAlgorithm&lt; Traits, Action &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The basic building block for every monadic operation.  <a href="../../d5/dfb/classgimo_1_1_basic_algorithm.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga04405740ee16936f475c6127b3bec37a" id="r_ga04405740ee16936f475c6127b3bec37a"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#ga04405740ee16936f475c6127b3bec37a">gimo::state</a> { <a class="el" href="#gga04405740ee16936f475c6127b3bec37aaad921d60486366258809553a3db49a4a">gimo::state::unknown</a> = 0
+, <a class="el" href="#gga04405740ee16936f475c6127b3bec37aa2063c1608d6e0baf80249c42e2be5804">gimo::state::value</a>
+, <a class="el" href="#gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd">gimo::state::null</a>
+ }</td></tr>
+<tr class="memdesc:ga04405740ee16936f475c6127b3bec37a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Describes what is known about the state of a nullable, after it has been processed by an algorithm.  <a href="#ga04405740ee16936f475c6127b3bec37a">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:gaa1997f52559a662c3b45741bf6044184" id="r_gaa1997f52559a662c3b45741bf6044184"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
@@ -161,7 +169,40 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Monadic algorithms. </p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga04405740ee16936f475c6127b3bec37a" name="ga04405740ee16936f475c6127b3bec37a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga04405740ee16936f475c6127b3bec37a">&#9670;&#160;</a></span>state</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ga04405740ee16936f475c6127b3bec37a">gimo::state</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Describes what is known about the state of a nullable, after it has been processed by an algorithm. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga04405740ee16936f475c6127b3bec37aaad921d60486366258809553a3db49a4a" name="gga04405740ee16936f475c6127b3bec37aaad921d60486366258809553a3db49a4a"></a>unknown&#160;</td><td class="fielddoc"><p>The next step has to check the state. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga04405740ee16936f475c6127b3bec37aa2063c1608d6e0baf80249c42e2be5804" name="gga04405740ee16936f475c6127b3bec37aa2063c1608d6e0baf80249c42e2be5804"></a>value&#160;</td><td class="fielddoc"><p>The nullable is guaranteed to hold a value. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd" name="gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd"></a>null&#160;</td><td class="fielddoc"><p>The nullable is guaranteed to be null (or to hold an error). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="gaa1997f52559a662c3b45741bf6044184" name="gaa1997f52559a662c3b45741bf6044184"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gaa1997f52559a662c3b45741bf6044184">&#9670;&#160;</a></span>and_forward()</h2>
 
@@ -479,7 +520,7 @@ template&lt;typename Action&gt; </div>
 <li>If both types are the same and the input can be used to construct the result, the input itself is propagated.</li>
 <li>Otherwise, the result is constructed from the input's value.</li>
 </ul>
-<p>In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved. E.g., an lvalue <span class="tt">std::unique_ptr&lt;int&gt;</span> can not be recovered by another <span class="tt">std::unique_ptr&lt;int&gt;</span>, but by a <span class="tt">std::optional&lt;int&gt;</span>, which receives a copy of the contained <span class="tt">int</span>. </p><div class="fragment"><div class="line">    <span class="keyword">auto</span> <span class="keyword">const</span> ptr = std::make_unique&lt;int&gt;(1337);</div>
+<p>In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved. If the input itself is propagated to another step, it's neither copied nor moved; an lvalue is then received as const-ref by that step, regardless of which path has been taken. E.g., an lvalue <span class="tt">std::unique_ptr&lt;int&gt;</span> can not be recovered by another <span class="tt">std::unique_ptr&lt;int&gt;</span>, but by a <span class="tt">std::optional&lt;int&gt;</span>, which receives a copy of the contained <span class="tt">int</span>. </p><div class="fragment"><div class="line">    <span class="keyword">auto</span> <span class="keyword">const</span> ptr = std::make_unique&lt;int&gt;(1337);</div>
 <div class="line">    std::optional&lt;int&gt; <span class="keyword">const</span> result = <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">gimo::apply</a>(</div>
 <div class="line">        ptr,</div>
 <div class="line">        <a class="code hl_function" href="#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a>([] { <span class="keywordflow">return</span> std::optional{42}; }));</div>

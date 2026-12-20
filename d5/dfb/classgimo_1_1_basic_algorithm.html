@@ -166,7 +166,17 @@ class gimo::BasicAlgorithm&lt; Traits, Action &gt;</div><p>The basic building bl
   </table>
   </dd>
 </dl>
-<p>This class wraps a user-provided callable (<span class="tt">Action</span>) and associates it with specific behavior traits that dictate how the action is applied to a Nullable input. </p>
+<p>This class wraps a user-provided callable (<span class="tt">Action</span>) and associates it with specific behavior traits that dictate how the action is applied to a Nullable input.</p>
+<p>The <span class="tt">Traits</span> only describe a single step; invoking the next one is up to this class. They must provide:</p><ul>
+<li><span class="tt">is_applicable_on&lt;Nullable, Action&gt;</span>: whether the algorithm can process the input.</li>
+<li><span class="tt">on_value(action, nullable)</span> and <span class="tt">on_null(action, nullable)</span>: the actual behavior for each state.</li>
+<li><span class="tt">print_diagnostics&lt;Nullable, Action&gt;()</span>: explains why the algorithm is not applicable.</li>
+</ul>
+<p>Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object. It's up to this class to keep that object alive and to determine the common type, which is received by the next step. </p><dl class="section attention"><dt>Attention</dt><dd>The return-types of <span class="tt"><a class="el" href="#ae870321344f6bdb6e7e0f7f4ffc958a2">on_value</a></span> and <span class="tt"><a class="el" href="#a5b914663106d4adc97299d9270985a2a">on_null</a></span> should be explicitly specified (i.e. no placeholders like <span class="tt">auto</span>). Otherwise, their bodies must be instantiated, just to determine whether the next step is applicable.</dd></dl>
+<p>Additionally, they may declare:</p><ul>
+<li><span class="tt">state_after_value</span> and <span class="tt">state_after_null</span>: the <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga04405740ee16936f475c6127b3bec37a" title="Describes what is known about the state of a nullable, after it has been processed by an algorithm.">gimo::state</a></span> of the result of the respective path. The next step only checks the state, if it's <span class="tt">unknown</span> (the default).</li>
+<li><span class="tt">is_terminal</span>: <span class="tt">true</span>, if the algorithm must be the last step of a pipeline (<span class="tt">false</span> by default). </li>
+</ul>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a3fa273fa5b8fa65cb72a010c26202f84" name="a3fa273fa5b8fa65cb72a010c26202f84"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3fa273fa5b8fa65cb72a010c26202f84">&#9670;&#160;</a></span>action_type</h2>
