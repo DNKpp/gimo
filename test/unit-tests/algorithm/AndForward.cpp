@@ -4,7 +4,6 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/algorithm/AndForward.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
 #include "TestCommons.hpp"
 
@@ -25,11 +24,11 @@ TEMPLATE_LIST_TEST_CASE(
         action{};
 
     using Algorithm = detail::and_forward_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input contains a value, the action is invoked.")
     {
-        constexpr std::optional opt{1337};
+        constexpr testing::NullableFake opt{1337};
 
         SCOPED_EXP with_qualification::cast(action).expect_call(1337);
 
@@ -41,7 +40,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input contains no value, the pipeline silently terminates.")
     {
-        constexpr std::optional<int> opt{};
+        constexpr testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
         Algorithm algorithm{std::move(action)};
         STATIC_REQUIRE(std::same_as<void, decltype(with_qualification::cast(algorithm)(opt))>);
 
@@ -63,10 +62,10 @@ TEMPLATE_LIST_TEST_CASE(
         void(int const&&) const> const action{};
 
     using Algorithm = detail::and_forward_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const algorithm{std::cref(action)};
-    std::optional opt{42};
+    testing::NullableFake opt{42};
 
     SCOPED_EXP action.expect_call(matches::type<typename with_qualification::template type<int>>)
         and expect::arg<0>(matches::eq(42));
@@ -88,7 +87,7 @@ TEMPLATE_LIST_TEST_CASE(
         action{};
 
     using Algorithm = detail::and_forward_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::ExpectedFake<int>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input contains a value, the action is invoked.")
     {
@@ -126,11 +125,11 @@ TEMPLATE_LIST_TEST_CASE(
 
     decltype(auto) pipeline = and_forward(with_qualification::cast(action));
     STATIC_CHECK(std::same_as<Pipeline<detail::and_forward_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::and_forward_t<DummyAction>>);
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<testing::NullableFake<int>, detail::and_forward_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<testing::NullableFake<int>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call(42);
-    pipeline(std::optional{42});
+    pipeline(testing::NullableFake{42});
 }
 
 TEST_CASE(
