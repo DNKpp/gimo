@@ -35,7 +35,6 @@ namespace gimo::detail::or_tap_error
             requires expected_like<std::remove_cvref_t<Nullable> const&>;
             requires std::invocable<Action, inspected_error_t<Nullable>>;
             requires std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>;
-            requires forwardable<Nullable>;
         };
 
         template <typename Action, expected_like Expected>
@@ -82,8 +81,6 @@ namespace gimo::detail::or_tap_error
                     std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
                     "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
             }
-
-            static_assert(forwardable<Nullable>, "The or_tap_error algorithm requires a forwardable expected-like.");
         }
     };
 }

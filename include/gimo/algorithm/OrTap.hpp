@@ -30,7 +30,6 @@ namespace gimo::detail::or_tap
         static constexpr bool is_applicable_on = requires {
             requires std::invocable<Action>;
             requires std::is_void_v<std::invoke_result_t<Action>>;
-            requires forwardable<Nullable>;
         };
 
         template <typename Action, nullable Nullable>
@@ -67,8 +66,6 @@ namespace gimo::detail::or_tap
                     std::is_void_v<std::invoke_result_t<Action>>,
                     "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
             }
-
-            static_assert(forwardable<Nullable>, "The or_tap algorithm requires a forwardable nullable.");
         }
     };
 }

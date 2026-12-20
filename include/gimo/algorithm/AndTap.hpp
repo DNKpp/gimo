@@ -31,7 +31,6 @@ namespace gimo::detail::and_tap
         static constexpr bool is_applicable_on = requires {
             requires nullable<std::remove_cvref_t<Nullable> const&>;
             requires std::is_void_v<result_t<Nullable, Action>>;
-            requires forwardable<Nullable>;
         };
 
         template <typename Action, nullable Nullable>
@@ -68,8 +67,6 @@ namespace gimo::detail::and_tap
                     std::is_void_v<result_t<Nullable, Action>>,
                     "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
             }
-
-            static_assert(forwardable<Nullable>, "The and_tap algorithm requires a forwardable nullable.");
         }
     };
 }

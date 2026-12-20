@@ -180,17 +180,17 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "or_tap_error algorithm requires a forwardable input.",
+    "or_tap_error algorithm does not require a forwardable input, as it just passes it on.",
     "[algorithm]")
 {
     using Input = testing::ExpectedFake<std::unique_ptr<int>>;
-    using Action = ReturnAsWith<void, std::string const&>;
+    using Algorithm = detail::or_tap_error_t<ReturnAsWith<void, std::string const&>>;
 
-    STATIC_CHECK(gimo::applicable_to<Input, detail::or_tap_error_t<Action>>);
-    STATIC_CHECK(gimo::applicable_to<Input&&, detail::or_tap_error_t<Action>>);
-    STATIC_CHECK(!gimo::applicable_to<Input&, detail::or_tap_error_t<Action>>);
-    STATIC_CHECK(!gimo::applicable_to<Input const&, detail::or_tap_error_t<Action>>);
-    STATIC_CHECK(!gimo::applicable_to<Input const&&, detail::or_tap_error_t<Action>>);
+    STATIC_CHECK(gimo::applicable_to<Input, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Input&&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Input&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Input const&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Input const&&, Algorithm>);
 }
 
 TEST_CASE(

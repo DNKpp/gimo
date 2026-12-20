@@ -173,16 +173,17 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "or_tap algorithm requires a forwardable input.",
+    "or_tap algorithm does not require a forwardable input, as it just passes it on.",
     "[algorithm]")
 {
     using Opt = testing::NullableFake<std::unique_ptr<int>>;
+    using Algorithm = detail::or_tap_t<ReturnAs<void>>;
 
-    STATIC_CHECK(gimo::applicable_to<Opt, detail::or_tap_t<ReturnAs<void>>>);
-    STATIC_CHECK(gimo::applicable_to<Opt&&, detail::or_tap_t<ReturnAs<void>>>);
-    STATIC_CHECK(!gimo::applicable_to<Opt&, detail::or_tap_t<ReturnAs<void>>>);
-    STATIC_CHECK(!gimo::applicable_to<Opt const&, detail::or_tap_t<ReturnAs<void>>>);
-    STATIC_CHECK(!gimo::applicable_to<Opt const&&, detail::or_tap_t<ReturnAs<void>>>);
+    STATIC_CHECK(gimo::applicable_to<Opt, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt&&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt const&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt const&&, Algorithm>);
 }
 
 TEST_CASE(
