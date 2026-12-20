@@ -80,8 +80,13 @@ namespace gimo::detail
     template <typename T>
     concept unqualified = std::same_as<T, std::remove_cvref_t<T>>;
 
+    /**
+     * \brief Determines whether a reference to `T` can be formed (i.e. `T` is not `void`).
+     * \details This is equivalent to the exposition-only *can-reference* concept of the standard library.
+     * \see https://eel.is/c++draft/iterator.synopsis
+     */
     template <typename T>
-    concept transferable = !std::is_void_v<std::remove_cvref_t<T>>;
+    concept referenceable = requires { typename std::type_identity<T&>; };
 
     /**
      * \brief Determines whether an independent object can be created from the given (possibly reference) type.
@@ -198,7 +203,7 @@ namespace gimo
 
         template <typename T>
         concept indirectly_readable_value = requires(T&& closure) {
-            { *std::forward<T>(closure) } -> transferable;
+            { *std::forward<T>(closure) } -> referenceable;
         };
 
         template <indirectly_readable_value T>
@@ -209,7 +214,7 @@ namespace gimo
 
         template <typename T>
         concept adl_readable_value = requires(T&& closure) {
-            { value(std::forward<T>(closure)) } -> transferable;
+            { value(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <adl_readable_value T>
@@ -475,7 +480,7 @@ namespace gimo
     {
         template <typename T>
         concept trait_readable_error = requires(T&& closure) {
-            { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> transferable;
+            { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <trait_readable_error T>
@@ -486,7 +491,7 @@ namespace gimo
 
         template <typename T>
         concept member_readable_error = requires(T&& closure) {
-            { std::forward<T>(closure).error() } -> transferable;
+            { std::forward<T>(closure).error() } -> referenceable;
         };
 
         template <member_readable_error T>
@@ -497,7 +502,7 @@ namespace gimo
 
         template <typename T>
         concept adl_readable_error = requires(T&& closure) {
-            { error(std::forward<T>(closure)) } -> transferable;
+            { error(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <adl_readable_error T>
@@ -510,7 +515,7 @@ namespace gimo
 
         template <typename T>
         concept readable_error = requires(T&& closure) {
-            { detail::error_impl(max_error_tag, std::forward<T>(closure)) } -> transferable;
+            detail::error_impl(max_error_tag, std::forward<T>(closure));
         };
 
         template <readable_error T>

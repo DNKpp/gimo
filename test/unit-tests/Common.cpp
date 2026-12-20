@@ -776,3 +776,20 @@ TEMPLATE_LIST_TEST_CASE(
         CHECK("12value" == with_qualification::cast(bound)(std::make_unique<int>(1), second));
     }
 }
+
+TEST_CASE(
+    "detail::referenceable determines whether a reference to the type can be formed.",
+    "[common]")
+{
+    using gimo::detail::referenceable;
+
+    STATIC_CHECK(referenceable<int>);
+    STATIC_CHECK(referenceable<int const>);
+    STATIC_CHECK(referenceable<int&>);
+    STATIC_CHECK(referenceable<int&&>);
+    STATIC_CHECK(referenceable<int[3]>);
+    STATIC_CHECK(referenceable<void (&)()>);
+
+    STATIC_CHECK_FALSE(referenceable<void>);
+    STATIC_CHECK_FALSE(referenceable<void const>);
+}
