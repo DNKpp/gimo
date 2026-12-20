@@ -46,6 +46,8 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     gimo::internal::enable-warnings
     gimo::internal::enable-test-flags
 
+    Boost::optional
+    Boost::system
     nonstd::optional-lite
     nonstd::expected-lite
     tl::expected
@@ -78,6 +80,12 @@ if (GIMO_ENABLE_INCLUDE_CLEANER)
         REQUIRED
     )
 
+    # Regexes of (private) third-party headers, which must not be suggested by the include-cleaner.
+    set(IGNORED_HEADERS
+        "boost/optional/detail/.*"
+    )
+    list(JOIN IGNORED_HEADERS "," IGNORED_HEADERS_ARG)
+
     # The headers are analyzed with the same flags, which are used for the header-tests.
     set(INCLUDE_DIRS "$<FILTER:$<TARGET_PROPERTY:${TARGET_NAME},INCLUDE_DIRECTORIES>,EXCLUDE,^$>")
     set(DEFINITIONS "$<FILTER:$<TARGET_PROPERTY:${TARGET_NAME},COMPILE_DEFINITIONS>,EXCLUDE,^$>")
@@ -85,7 +93,8 @@ if (GIMO_ENABLE_INCLUDE_CLEANER)
     file(GENERATE
         OUTPUT "${ARGS_FILE}"
         CONTENT
-"\"--extra-arg-before=-xc++-header\"
+"\"--ignore-headers=${IGNORED_HEADERS_ARG}\"
+\"--extra-arg-before=-xc++-header\"
 \"--extra-arg=-std=c++${GIMO_CONFIG_CXX_STANDARD}\"
 \"--extra-arg=-I$<JOIN:${INCLUDE_DIRS},\"\n\"--extra-arg=-I>\"
 $<$<BOOL:${DEFINITIONS}>:\"--extra-arg=-D$<JOIN:${DEFINITIONS},\"\n\"--extra-arg=-D>\">

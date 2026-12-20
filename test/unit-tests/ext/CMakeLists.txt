@@ -6,17 +6,18 @@
 include(Gimo-HasStdExpected)
 
 target_sources(${TARGET_NAME} PRIVATE
-    "raw-pointer.cpp"
-    "std-optional.cpp"
-    "std-unique-ptr.cpp"
-    "std-shared-ptr.cpp"
-    "std-default-sentinel.cpp"
-    "std-errc.cpp"
-    "std-exception-ptr.cpp"
-    "std-error-code.cpp"
-    "optional-lite.cpp"
+    "boost-optional.cpp"
     "expected-lite.cpp"
     "lite-aliases.cpp"
+    "optional-lite.cpp"
+    "raw-pointer.cpp"
+    "std-default-sentinel.cpp"
+    "std-errc.cpp"
+    "std-error-code.cpp"
+    "std-exception-ptr.cpp"
+    "std-optional.cpp"
+    "std-shared-ptr.cpp"
+    "std-unique-ptr.cpp"
     "tl-expected.cpp"
     "tl-optional.cpp"
 )
@@ -26,6 +27,7 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     nonstd::expected-lite
     tl::expected
     tl::optional
+    Boost::optional
 )
 
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23

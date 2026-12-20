@@ -46,3 +46,14 @@ CPMAddPackage(
 		"OPTIONAL_BUILD_TESTS OFF"
 		"OPTIONAL_BUILD_PACKAGE OFF"
 )
+
+# The cmake-specific release archive is much faster to obtain than the git repository with its submodules.
+set(BOOST_INCLUDE_LIBRARIES optional system outcome)
+CPMAddPackage(
+    NAME Boost
+    VERSION 1.93.0
+    URL https://github.com/boostorg/boost/releases/download/boost-1.93.0/boost-1.93.0-cmake.tar.gz
+    URL_HASH SHA256=6c13d1746f4b84a860f584a525eaaf7a6f12293be674d84df2298f73a26fa47a
+    EXCLUDE_FROM_ALL YES
+    SYSTEM YES
+)
