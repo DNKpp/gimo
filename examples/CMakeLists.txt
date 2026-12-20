@@ -8,6 +8,7 @@ set(TARGET_NAME gimo-examples)
 add_executable(${TARGET_NAME}
     "AndMap.cpp"
     "AndTap.cpp"
+    "AndThen.cpp"
     "OrTap.cpp"
     "Pipeline.cpp"
     "ValueOrElse.cpp"
