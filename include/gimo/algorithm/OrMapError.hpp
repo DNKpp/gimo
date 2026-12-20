@@ -28,7 +28,6 @@ namespace gimo::detail::or_map_error
     template <typename Expected, typename Action>
     concept applicable = expected_like<Expected>
                       && std::invocable<Action, error_result_t<Expected>>
-                      && transferable<std::invoke_result_t<Action, error_result_t<Expected>>>
                       && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
                       && value_propagatable_from<result_t<Expected, Action>, Expected>;
 

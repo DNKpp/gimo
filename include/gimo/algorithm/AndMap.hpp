@@ -25,14 +25,12 @@ namespace gimo::detail::and_map
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
-        requires transferable<value_invoke_result_t<Action, Nullable>>;
         requires rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires transferable<value_invoke_result_t<Action, Expected>>;
         requires rebindable_value_to<Expected, value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
