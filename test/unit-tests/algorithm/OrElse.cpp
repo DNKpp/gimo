@@ -7,16 +7,10 @@
 
 #include <functional>
 #include <memory>
-#include <optional>
 
 #include "TestCommons.hpp"
 
 using namespace gimo;
-
-namespace
-{
-    using Nullable = testing::NullableFake<int>;
-}
 
 TEMPLATE_LIST_TEST_CASE(
     "or_else algorithm invokes its action only when the input has no value.",
@@ -24,11 +18,12 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Nullable = testing::NullableFake<int>;
 
     mimicpp::Mock<
-        Nullable()&,
+        Nullable() &,
         Nullable() const&,
-        Nullable()&&,
+        Nullable() &&,
         Nullable() const&&>
         action{};
 
@@ -67,6 +62,7 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Nullable = testing::NullableFake<int>;
 
     mimicpp::Mock<Nullable() const> const action{};
 
@@ -107,9 +103,9 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        testing::ExpectedFake<int>()&,
+        testing::ExpectedFake<int>() &,
         testing::ExpectedFake<int>() const&,
-        testing::ExpectedFake<int>()&&,
+        testing::ExpectedFake<int>() &&,
         testing::ExpectedFake<int>() const&&>
         action{};
 
@@ -146,8 +142,9 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Nullable = testing::NullableFake<int>;
 
-    mimicpp::Mock<Nullable() const> const inner{};
+    mimicpp::Mock<testing::NullableFake<int>() const> const inner{};
     auto action = [&] { return inner(); };
     using DummyAction = decltype(action);
 
@@ -174,7 +171,7 @@ TEST_CASE(
     "or_else algorithm is only applicable, if the action returns the same nullable-type or a nullable with the same value-type.",
     "[algorithm]")
 {
-    using Opt = Nullable;
+    using Opt = testing::NullableFake<int>;
 
     SECTION("Actions returning the exact same nullable-type are accepted.")
     {
@@ -204,13 +201,18 @@ TEST_CASE(
         STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<int>, detail::or_else_t<ReturnAs<void>>>);
     }
 
-    SECTION("Actions returning a qualified type are rejected.")
+    SECTION("Actions returning a qualified type are accepted, if an independent object can be created.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt const&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt const>>>);
-        STATIC_CHECK(!gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::ExpectedFake<int>&>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt const&>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt&&>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<Opt const>>>);
+        STATIC_CHECK(gimo::applicable_to<Opt, detail::or_else_t<ReturnAs<testing::ExpectedFake<int>&>>>);
+
+        using MoveOnly = testing::NullableFake<std::unique_ptr<int>>;
+        STATIC_CHECK(gimo::applicable_to<MoveOnly, detail::or_else_t<ReturnAs<MoveOnly&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<MoveOnly, detail::or_else_t<ReturnAs<MoveOnly&>>>);
+        STATIC_CHECK(!gimo::applicable_to<MoveOnly, detail::or_else_t<ReturnAs<MoveOnly const&>>>);
     }
 }
 
@@ -250,13 +252,13 @@ TEMPLATE_LIST_TEST_CASE(
     mimicpp::Mock<testing::ExpectedFake<int>() const> const action{};
 
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Nullable>, Algorithm const&>);
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<testing::NullableFake<int>>, Algorithm const&>);
 
     Algorithm const orElse{std::cref(action)};
 
     SECTION("When input has a value, the action is not invoked and the value is transferred into the action's return-type.")
     {
-        Nullable opt{1337};
+        testing::NullableFake<int> opt{1337};
 
         decltype(auto) result = orElse(with_qualification::cast(opt));
         STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
@@ -266,7 +268,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked and its result is returned.")
     {
-        Nullable opt{null_v<Nullable>};
+        testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
 
         SCOPED_EXP action.expect_call()
             and finally::returns(testing::ExpectedFake{42});
@@ -282,7 +284,7 @@ TEST_CASE(
     "or_else algorithm can recover expected_like types by a different nullable with the same value-type.",
     "[algorithm]")
 {
-    mimicpp::Mock<Nullable() const> const action{};
+    mimicpp::Mock<testing::NullableFake<int>() const> const action{};
 
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
     Algorithm const orElse{std::cref(action)};
@@ -292,7 +294,7 @@ TEST_CASE(
         testing::ExpectedFake const expected{1337};
 
         decltype(auto) result = orElse(expected);
-        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
     }
@@ -302,10 +304,10 @@ TEST_CASE(
         auto const expected = testing::ExpectedFake<int>::from_error("An error.");
 
         SCOPED_EXP action.expect_call()
-            and finally::returns(Nullable{42});
+            and finally::returns(testing::NullableFake<int>{42});
 
         decltype(auto) result = orElse(expected);
-        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
         REQUIRE(result);
         CHECK(42 == *result);
     }
@@ -372,12 +374,12 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using InputRef = with_qualification::template type<Nullable>;
+    using InputRef = with_qualification::template type<testing::NullableFake<int>>;
     using Traits = detail::or_else::traits;
 
-    auto const action = [] { return Nullable{43}; };
+    auto const action = [] { return testing::NullableFake<int>{43}; };
 
-    Nullable input{42};
+    testing::NullableFake<int> input{42};
 
     decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
     STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
@@ -405,7 +407,7 @@ TEMPLATE_LIST_TEST_CASE(
     auto const orElse = detail::or_else_t<decltype([] { return Input{null_v<Input>}; })>{};
 
     Input input{1337}; // constructed in-place, no move involved
-    SCOPED_EXP (*input).expect_relocate()
+    SCOPED_EXP(*input).expect_relocate()
         and expect::times(expected_moves_v<with_qualification>);
 
     decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
@@ -426,7 +428,7 @@ TEMPLATE_LIST_TEST_CASE(
     auto const orElse = detail::or_else_t<decltype([] { return Other::from_error("An error."); })>{};
 
     Input input{1337};
-    SCOPED_EXP (*input).expect_relocate()
+    SCOPED_EXP(*input).expect_relocate()
         and expect::times(expected_moves_v<with_qualification>);
 
     decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
@@ -490,4 +492,24 @@ TEMPLATE_LIST_TEST_CASE(
         REQUIRE(!result);
         CHECK("An error." == result.error());
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else algorithm yields an independent nullable, if the action returns a reference.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Nullable = testing::NullableFake<int>;
+    using ResultRef = with_qualification::template type<Nullable>;
+
+    Nullable source{42};
+    auto const action = [&]() -> ResultRef { return with_qualification::cast(source); };
+    using Algorithm = detail::or_else_t<decltype(action)>;
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, Algorithm>);
+
+    decltype(auto) result = Algorithm{action}(testing::NullableFake<int>{null_v<testing::NullableFake<int>>});
+    STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == *result);
 }

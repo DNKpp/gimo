@@ -20,9 +20,13 @@
 
 namespace gimo::detail::or_else
 {
+    template <typename Action>
+    using result_t = std::remove_cvref_t<std::invoke_result_t<Action>>;
+
     template <typename Nullable, typename Action>
     concept applicable = std::invocable<Action>
-                      && value_propagatable_from<std::invoke_result_t<Action>, Nullable>;
+                      && storable<std::invoke_result_t<Action>>
+                      && value_propagatable_from<result_t<Action>, Nullable>;
 
     struct traits
     {
@@ -34,14 +38,14 @@ namespace gimo::detail::or_else
 
         template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr propagated_value_t<std::invoke_result_t<Action>, Nullable> on_value(Action&& /*action*/, Nullable&& opt)
+        static constexpr propagated_value_t<result_t<Action>, Nullable> on_value(Action&& /*action*/, Nullable&& opt)
         {
-            return detail::propagate_value<std::invoke_result_t<Action>, Nullable>(opt);
+            return detail::propagate_value<result_t<Action>, Nullable>(opt);
         }
 
         template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr std::invoke_result_t<Action> on_null(Action&& action, Nullable&& /*opt*/)
+        static constexpr result_t<Action> on_null(Action&& action, Nullable&& /*opt*/)
         {
             return std::invoke(std::forward<Action>(action));
         }
@@ -57,15 +61,21 @@ namespace gimo::detail::or_else
             }
             else
             {
-                using Result = std::invoke_result_t<Action>;
+                using Result = result_t<Action>;
 
                 if constexpr (std::is_void_v<Result>)
                 {
                     static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
                 }
-                else if constexpr (!nullable<Result> || !unqualified<Result>)
+                else if constexpr (!nullable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning an unqualified nullable.");
+                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable.");
+                }
+                else if constexpr (!storable<std::invoke_result_t<Action>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_else algorithm requires an action whose result can be forwarded into an independent object.");
                 }
                 else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
                 {
@@ -101,8 +111,8 @@ namespace gimo
      * - **On Null**: Invokes the `action` and yields its result.
      *
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
-     * - the **exact same** (unqualified) `nullable` type as the input
-     * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
+     * - the **exact same** `nullable` type as the input
+     * - a **different** `nullable` type, whose value-type is the same as the input's
      * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
      *
      * \snippet OrElse.cpp recover with fallback
@@ -110,7 +120,8 @@ namespace gimo
      * The `action` is always nullary, even for `expected_like` inputs, whose error is then simply not queried.
      * \note Use `or_else_error` to receive the error of an expected-like.
      * \details
-     * The resulting type is the `action`'s return-type.
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers;
+     * a returned reference is just forwarded into the new nullable.
      * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
      * \details
      * On the value path, the resulting nullable must be constructible from the input or its value:

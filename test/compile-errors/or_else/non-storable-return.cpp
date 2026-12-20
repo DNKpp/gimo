@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires an action returning an unqualified nullable\.
+The or_else algorithm requires an action whose result can be forwarded into an independent object\.
 <end-expected-compile-error>
 */
 
