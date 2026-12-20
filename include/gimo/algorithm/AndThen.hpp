@@ -93,9 +93,18 @@ namespace gimo::detail::and_then
                 }
                 else if constexpr (expected_like<Nullable>)
                 {
-                    static_assert(
-                        constructible_from_error<Result, error_result_t<Nullable>>,
-                        "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+                    if constexpr (!std::same_as<error_t<Result>, error_t<Nullable>>)
+                    {
+                        static_assert(
+                            always_false_v<Nullable>,
+                            "The and_then algorithm requires an action returning an expected-like type with the same error-type. Use or_map_error to change it.");
+                    }
+                    else
+                    {
+                        static_assert(
+                            constructible_from_error<Result, error_result_t<Nullable>>,
+                            "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
+                    }
                 }
                 else
                 {
@@ -130,6 +139,10 @@ namespace gimo
      * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * while the decayed return-type will become the resulting nullable-type.
+     *
+     * `and_then` is meant for altering the value; hence, for `expected_like` inputs, the `action` must return an `expected_like` type
+     * with the **exact same** error-type as the input.
+     * \note Use `or_map_error` beforehand to change the error-type.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>

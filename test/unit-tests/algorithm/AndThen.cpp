@@ -8,6 +8,10 @@
 
 #include "TestCommons.hpp"
 
+#include <functional>
+#include <string>
+#include <string_view>
+
 using namespace gimo;
 
 TEMPLATE_LIST_TEST_CASE(
@@ -123,63 +127,83 @@ TEMPLATE_LIST_TEST_CASE(
     }
 }
 
+namespace
+{
+    class OtherExpected
+        : public testing::ExpectedFake<int>
+    {
+    public:
+        using ExpectedFake::ExpectedFake;
+
+        [[nodiscard]]
+        explicit constexpr OtherExpected(ExpectedFake expected)
+            : ExpectedFake{std::move(expected)}
+        {
+        }
+    };
+}
+
+template <>
+struct gimo::traits<OtherExpected>
+{
+    static constexpr OtherExpected::null_t null{};
+
+    [[nodiscard]]
+    static constexpr OtherExpected from_error(std::string error)
+    {
+        return OtherExpected{testing::ExpectedFake<int>::from_error(std::move(error))};
+    }
+};
+
 TEMPLATE_LIST_TEST_CASE(
-    "and_then algorithm supports expected_like results with a different, but constructible, error type.",
+    "and_then algorithm supports different expected_like results, if the error-type is the same.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using Source = testing::ExpectedFake<float, char const*>;
-    using Result = testing::ExpectedFake<int, std::string>;
+    using Source = testing::ExpectedFake<float>;
 
-    mimicpp::Mock<
-        Result(float)&,
-        Result(float) const&,
-        Result(float)&&,
-        Result(float) const&&>
-        action{};
-
-    using Algorithm = detail::and_then_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<Source, typename with_qualification::template type<Algorithm>>);
-    STATIC_REQUIRE(!std::same_as<detail::error_result_t<Source>, detail::error_result_t<Result>>);
+    mimicpp::Mock<OtherExpected(float) const> const action{};
+    using Algorithm = detail::and_then_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Source>, Algorithm>);
+    Algorithm const andThen{std::cref(action)};
 
     SECTION("When input has a value, the action is invoked.")
     {
-        Source const expected{1337.f};
+        Source source{1337.f};
 
-        SCOPED_EXP with_qualification::cast(action).expect_call(1337.f)
-            and finally::returns(42);
+        SCOPED_EXP action.expect_call(1337.f)
+            and finally::returns(OtherExpected{42});
 
-        Algorithm andThen{std::move(action)};
-        decltype(auto) result = std::invoke(with_qualification::cast(andThen), expected);
-        STATIC_REQUIRE(std::same_as<Result, decltype(result)>);
+        decltype(auto) result = andThen(with_qualification::cast(source));
+        STATIC_REQUIRE(std::same_as<OtherExpected, decltype(result)>);
+        REQUIRE(result);
         CHECK(42 == *result);
     }
 
-    SECTION("When an lvalue input holds an error, the error is converted.")
+    SECTION("When input holds an error, the error is forwarded.")
     {
-        auto const expected = Source::from_error("An error.");
-        Algorithm andThen{std::move(action)};
+        auto source = Source::from_error("An error.");
 
-        decltype(auto) result = std::invoke(with_qualification::cast(andThen), expected);
-        STATIC_REQUIRE(std::same_as<Result, decltype(result)>);
-        CHECK(!result);
-        CHECK_THAT(
-            result.error(),
-            Catch::Matchers::Equals("An error."));
+        decltype(auto) result = andThen(with_qualification::cast(source));
+        STATIC_REQUIRE(std::same_as<OtherExpected, decltype(result)>);
+        REQUIRE(!result);
+        CHECK("An error." == result.error());
     }
+}
 
-    SECTION("When an rvalue input holds an error, the error is converted.")
-    {
-        Algorithm andThen{std::move(action)};
+TEST_CASE(
+    "and_then algorithm rejects expected_like results with a different error-type.",
+    "[algorithm]")
+{
+    using testing::ExpectedFake;
 
-        decltype(auto) result = std::invoke(with_qualification::cast(andThen), Source::from_error("An error."));
-        STATIC_REQUIRE(std::same_as<Result, decltype(result)>);
-        CHECK(!result);
-        CHECK_THAT(
-            result.error(),
-            Catch::Matchers::Equals("An error."));
-    }
+    STATIC_CHECK(!gimo::applicable_to<
+                 ExpectedFake<int, std::string>,
+                 detail::and_then_t<decltype([](int const v) { return ExpectedFake<int, std::string_view>{v}; })>>);
+    STATIC_CHECK(!gimo::applicable_to<
+                 ExpectedFake<int, int>,
+                 detail::and_then_t<decltype([](int const v) { return ExpectedFake<int, long>{v}; })>>);
 }
 
 TEMPLATE_LIST_TEST_CASE(
