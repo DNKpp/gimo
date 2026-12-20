@@ -11,10 +11,12 @@ target_sources(${TARGET_NAME} PRIVATE
     "StdUniquePtr.cpp"
     "StdSharedPtr.cpp"
     "OptionalLite.cpp"
+    "ExpectedLite.cpp"
 )
 
 target_link_libraries(${TARGET_NAME} PRIVATE
     nonstd::optional-lite
+    nonstd::expected-lite
 )
 
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
