@@ -8,6 +8,7 @@
 #include "gimo_ext/StdSharedPtr.hpp"
 #include "gimo_ext/StdUniquePtr.hpp"
 
+#include <algorithm>
 #include <array>
 #include <concepts>
 #include <functional>
@@ -219,4 +220,53 @@ TEST_CASE(
     CHECK(43 == *gimo::apply(Outer{Inner{42}}, pipeline));
     CHECK(!gimo::apply(Outer{Inner{gimo::null_v<Inner>}}, pipeline));
     CHECK(!gimo::apply(Outer{gimo::null_v<Outer>}, pipeline));
+}
+
+TEST_CASE(
+    "gimo::apply is a function object.",
+    "[pipeline]")
+{
+    auto const pipeline = gimo::and_map([](int const value) { return value + 1; });
+
+    CHECK(43 == *std::invoke(gimo::apply, gimo::testing::NullableFake{42}, pipeline));
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "gimo::apply can bind a pipeline.",
+    "[pipeline]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Nullable = gimo::testing::NullableFake<int>;
+
+    mimicpp::Mock<
+        int(int) &,
+        int(int) const&,
+        int(int) &&,
+        int(int) const&&>
+        action{};
+    SCOPED_EXP with_qualification::cast(action).expect_call(42)
+        and finally::returns(1337);
+
+    auto bound = gimo::apply(gimo::and_map(std::move(action)));
+
+    decltype(auto) result = with_qualification::cast(bound)(Nullable{42});
+    STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+    CHECK(1337 == *result);
+    CHECK(!with_qualification::cast(bound)(Nullable{gimo::null_v<Nullable>}));
+}
+
+TEST_CASE(
+    "A bound pipeline can be used with algorithms.",
+    "[pipeline]")
+{
+    std::array<std::optional<int>, 3u> const inputs{1, std::nullopt, 3};
+    std::array<int, 3u> results{};
+
+    std::ranges::transform(
+        inputs,
+        results.begin(),
+        gimo::apply(gimo::and_map([](int const value) { return 2 * value; }) | gimo::value_or(-1)));
+
+    CHECK(std::array{2, -1, 6} == results);
 }

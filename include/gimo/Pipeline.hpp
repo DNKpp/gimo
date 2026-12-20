@@ -89,6 +89,11 @@ namespace gimo
                           && pipeline<Pipeline>
                           && detail::is_processable_by<Nullable, Pipeline>::value;
 
+    namespace detail
+    {
+        struct apply_fn;
+    }
+
     /**
      * \brief A composite object representing a sequence of monadic operations.
      * \tparam Steps The sequence of algorithm types contained in this pipeline.
@@ -112,8 +117,7 @@ namespace gimo
         template <typename... Others>
         friend class Pipeline;
 
-        template <nullable Nullable, pipeline Other>
-        friend constexpr auto apply(Nullable&& opt, Other&& steps);
+        friend struct detail::apply_fn;
 
     public:
         /**
@@ -244,22 +248,88 @@ namespace gimo
         }
     };
 
-    /**
-     * \brief Applies nullable input on the pipeline.
-     * \relates Pipeline
-     * \details If any step is not applicable, the compilation fails with a message explaining the reason.
-     * \tparam Nullable The input type.
-     * \tparam Pipeline The pipeline type.
-     * \param opt The input value to process.
-     * \param steps The pipeline to execute.
-     * \return The result of the pipeline execution.
-     */
-    template <nullable Nullable, pipeline Pipeline>
-    [[nodiscard]]
-    constexpr auto apply(Nullable&& opt, Pipeline&& steps)
+    namespace detail
     {
-        return std::remove_cvref_t<Pipeline>::execute(std::forward<Pipeline>(steps), std::forward<Nullable>(opt));
+        template <pipeline Pipeline>
+        class BoundPipeline;
+
+        struct apply_fn
+        {
+            template <nullable Nullable, pipeline Pipeline>
+            [[nodiscard]]
+            constexpr auto operator()(Nullable&& opt, Pipeline&& steps) const
+            {
+                return std::remove_cvref_t<Pipeline>::execute(std::forward<Pipeline>(steps), std::forward<Nullable>(opt));
+            }
+
+            template <pipeline Pipeline>
+            [[nodiscard]]
+            constexpr auto operator()(Pipeline&& steps) const
+            {
+                return BoundPipeline<std::remove_cvref_t<Pipeline>>{std::forward<Pipeline>(steps)};
+            }
+        };
+
+        /**
+         * \brief Function object, which applies its input on the stored pipeline via `gimo::apply`.
+         */
+        template <pipeline Pipeline>
+        class BoundPipeline
+        {
+        public:
+            [[nodiscard]]
+            explicit constexpr BoundPipeline(Pipeline pipeline)
+                : m_Pipeline{std::move(pipeline)}
+            {
+            }
+
+            template <nullable Nullable>
+            [[nodiscard]]
+            constexpr auto operator()(Nullable&& opt) &
+            {
+                return apply_fn{}(std::forward<Nullable>(opt), m_Pipeline);
+            }
+
+            template <nullable Nullable>
+            [[nodiscard]]
+            constexpr auto operator()(Nullable&& opt) const&
+            {
+                return apply_fn{}(std::forward<Nullable>(opt), m_Pipeline);
+            }
+
+            template <nullable Nullable>
+            [[nodiscard]]
+            constexpr auto operator()(Nullable&& opt) &&
+            {
+                return apply_fn{}(std::forward<Nullable>(opt), std::move(m_Pipeline));
+            }
+
+            template <nullable Nullable>
+            [[nodiscard]]
+            constexpr auto operator()(Nullable&& opt) const&&
+            {
+                return apply_fn{}(std::forward<Nullable>(opt), std::move(m_Pipeline));
+            }
+
+        private:
+            Pipeline m_Pipeline;
+        };
     }
+
+    /**
+     * \brief Function object, which applies a nullable input on a pipeline.
+     * \relates Pipeline
+     * \details
+     * It supports the following forms:
+     * - `gimo::apply(input, pipeline)`: Executes the pipeline with the given input and returns its result.
+     * - `gimo::apply(pipeline)`: Returns a function object, which stores the pipeline and executes it for each input it's invoked with.
+     *
+     * If any step is not applicable on the input, the compilation fails with a message explaining the reason.
+     * This is the major difference to directly invoking the pipeline, which is just not invocable with such inputs.
+     * Hence, `gimo::apply(pipeline)` is a good choice for passing a pipeline to another function (e.g. `std::ranges::transform`),
+     * while the plain pipeline should be used, if that function has to determine, whether it's invocable.
+     */
+    inline constexpr detail::apply_fn apply{};
 }
 
 #endif
