@@ -12,6 +12,7 @@
 
 #include <concepts>
 #include <cstddef>
+#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -308,6 +309,37 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(nullable), "Nullable must contain a value.", nullable);
 
             return detail::value(std::forward<T>(nullable));
+        }
+
+        /**
+         * \brief The type yielded by `invoke_with_value`. It's ill-formed, if the `Action` is not invocable with the value.
+         */
+        template <typename Action, nullable Nullable>
+        using value_invoke_result_t = typename std::conditional_t<
+            std::is_void_v<value_result_t<Nullable>>,
+            std::invoke_result<Action>,
+            std::invoke_result<Action, value_result_t<Nullable>>>::type;
+
+        /**
+         * \brief Invokes the action with the value of the source, or without any arguments, if its value-type is `void`.
+         */
+        template <nullable Nullable, typename Action>
+        constexpr value_invoke_result_t<Action, Nullable> invoke_with_value(
+            Action&& action,
+            [[maybe_unused]] std::remove_reference_t<Nullable>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Nullable must contain a value.", source);
+
+            if constexpr (std::is_void_v<value_result_t<Nullable>>)
+            {
+                return std::invoke(std::forward<Action>(action));
+            }
+            else
+            {
+                return std::invoke(
+                    std::forward<Action>(action),
+                    detail::forward_value<Nullable>(source));
+            }
         }
 
         template <constructible_from_null Nullable>
