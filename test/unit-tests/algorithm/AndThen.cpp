@@ -4,7 +4,6 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/algorithm/AndThen.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
 #include "TestCommons.hpp"
 
@@ -23,35 +22,36 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        std::optional<int>(float) &,
-        std::optional<int>(float) const&,
-        std::optional<int>(float) &&,
-        std::optional<int>(float) const&&>
+        testing::NullableFake<int>(float) &,
+        testing::NullableFake<int>(float) const&,
+        testing::NullableFake<int>(float) &&,
+        testing::NullableFake<int>(float) const&&>
         action{};
 
     using Algorithm = detail::and_then_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<float>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the action is invoked.")
     {
-        constexpr std::optional opt{1337.f};
+        constexpr testing::NullableFake opt{1337.f};
 
         SCOPED_EXP with_qualification::cast(action).expect_call(1337.f)
-            and finally::returns(std::optional{42});
+            and finally::returns(testing::NullableFake{42});
 
         Algorithm andThen{std::move(action)};
         decltype(auto) result = with_qualification::cast(andThen)(opt);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-        CHECK(42 == result);
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
     }
 
     SECTION("When input is empty, action is not invoked.")
     {
-        constexpr std::optional<float> opt{};
+        constexpr testing::NullableFake<float> opt{null_v<testing::NullableFake<float>>};
         Algorithm andThen{std::move(action)};
 
         decltype(auto) result = with_qualification::cast(andThen)(opt);
-        STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
         CHECK(!result);
     }
 }
@@ -64,24 +64,25 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        std::optional<int>(float&) const,
-        std::optional<int>(float const&) const,
-        std::optional<int>(float&&) const,
-        std::optional<int>(float const&&) const>
+        testing::NullableFake<int>(float&) const,
+        testing::NullableFake<int>(float const&) const,
+        testing::NullableFake<int>(float&&) const,
+        testing::NullableFake<int>(float const&&) const>
         action{};
     using Algorithm = detail::and_then_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<float>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const andThen{std::cref(action)};
-    std::optional opt{1337.f};
+    testing::NullableFake opt{1337.f};
 
     using ExpectedRef = with_qualification::template type<float>;
     SCOPED_EXP action.expect_call(matches::type<ExpectedRef>)
         and expect::arg<0>(matches::eq(1337.f))
-        and finally::returns(std::optional{42});
+        and finally::returns(testing::NullableFake{42});
     decltype(auto) result = andThen(with_qualification::cast(opt));
-    STATIC_REQUIRE(std::same_as<std::optional<int>, decltype(result)>);
-    CHECK(42 == result);
+    STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == *result);
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -214,18 +215,18 @@ TEMPLATE_LIST_TEST_CASE(
 {
     using with_qualification = TestType;
 
-    mimicpp::Mock<std::optional<float>(int) const> const inner{};
+    mimicpp::Mock<testing::NullableFake<float>(int) const> const inner{};
     auto action = [&](int const v) { return inner(v); };
     using DummyAction = decltype(action);
 
     decltype(auto) pipeline = and_then(with_qualification::cast(action));
     STATIC_CHECK(std::same_as<Pipeline<detail::and_then_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::and_then_t<DummyAction>>);
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<testing::NullableFake<int>, detail::and_then_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<testing::NullableFake<int>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call(1337)
-        and finally::returns(4.2f);
-    CHECK(4.2f == pipeline(std::optional<int>{1337}));
+        and finally::returns(testing::NullableFake{4.2f});
+    CHECK(testing::NullableFake{4.2f} == pipeline(testing::NullableFake{1337}));
 }
 
 TEMPLATE_LIST_TEST_CASE(
