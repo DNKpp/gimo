@@ -219,6 +219,26 @@ namespace gimo
             detail::const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
     };
 
+    namespace detail
+    {
+        /**
+         * \brief The type, which is received by the step after the specific `Algorithm`.
+         */
+        template <typename Nullable, typename Algorithm>
+        using step_output_t = output_t<
+            typename std::remove_cvref_t<Algorithm>::traits_type,
+            Nullable,
+            const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
+
+        /**
+         * \brief Determines whether the specific `Algorithm` can process the `Nullable` and may be followed by another step.
+         */
+        template <typename Nullable, typename Algorithm>
+        concept applicable_as_intermediate_step = applicable_to<Nullable, Algorithm>
+                                               && !is_terminal_v<typename std::remove_cvref_t<Algorithm>::traits_type>
+                                               && requires { typename step_output_t<Nullable, Algorithm>; };
+    }
+
     /**
      * \brief The basic building block for every monadic operation.
      * \ingroup ALGORITHM

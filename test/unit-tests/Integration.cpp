@@ -89,3 +89,100 @@ TEST_CASE("Pipelines never alter or copy an lvalue input, if a step may replace 
         CHECK(!input);
     }
 }
+
+namespace
+{
+    template <typename Arg, typename Result>
+    struct Returning
+    {
+        Result operator()(Arg) const;
+    };
+}
+
+TEST_CASE("processable_by considers what each step actually receives.")
+{
+    using Nullable = gimo::testing::NullableFake<std::string>;
+    using Expected = gimo::testing::ExpectedFake<int>;
+
+    constexpr auto consume = gimo::and_map(Returning<std::string&&, int>{});
+    constexpr auto modify = gimo::and_map(Returning<std::string&, int>{});
+    constexpr auto read = gimo::and_map(Returning<std::string const&, int>{});
+
+    SECTION("When a step may replace its input.")
+    {
+        auto const recover = gimo::or_else([] { return Nullable{"fallback"}; });
+
+        STATIC_CHECK(gimo::processable_by<Nullable&, decltype(recover | read)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(recover | consume)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(recover | modify)>);
+
+        STATIC_CHECK(gimo::processable_by<Nullable&&, decltype(recover | read)>);
+        STATIC_CHECK(gimo::processable_by<Nullable&&, decltype(recover | consume)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable&&, decltype(recover | modify)>);
+    }
+
+    SECTION("When a step passes on its input.")
+    {
+        auto const tap = gimo::and_tap([](std::string const&) {});
+
+        STATIC_CHECK(gimo::processable_by<Nullable&, decltype(tap | read)>);
+        STATIC_CHECK(gimo::processable_by<Nullable&, decltype(tap | modify)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(tap | consume)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable const&, decltype(tap | modify)>);
+        STATIC_CHECK(gimo::processable_by<Nullable&&, decltype(tap | consume)>);
+    }
+
+    SECTION("When a step always creates a new object.")
+    {
+        auto const map = gimo::and_map([](std::string const& value) { return value + "!"; });
+
+        STATIC_CHECK(gimo::processable_by<Nullable&, decltype(map | consume)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(map | modify)>);
+    }
+
+    SECTION("When the error is handled multiple times.")
+    {
+        auto const map = gimo::or_map_error([](std::string const& error) { return error + "!"; });
+
+        STATIC_CHECK(gimo::processable_by<Expected&, decltype(map | gimo::or_map_error(Returning<std::string const&, int>{}))>);
+        STATIC_CHECK(!gimo::processable_by<Expected&, decltype(map | gimo::or_map_error(Returning<std::string&&, int>{}))>);
+        STATIC_CHECK(gimo::processable_by<Expected&&, decltype(map | gimo::or_map_error(Returning<std::string&&, int>{}))>);
+    }
+
+    SECTION("When a terminal algorithm is not the last step.")
+    {
+        auto const terminal = gimo::value_or("alternative");
+
+        STATIC_CHECK(gimo::processable_by<Nullable, decltype(terminal)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable, decltype(terminal | read)>);
+    }
+}
+
+TEST_CASE("Pipelines, which are reported as processable, can actually be applied.")
+{
+    using Nullable = gimo::testing::NullableFake<std::string>;
+
+    Nullable input{"value"};
+
+    SECTION("When the input is modified after being passed on.")
+    {
+        auto const pipeline = gimo::and_tap([](std::string const&) {})
+                            | gimo::and_map([](std::string& value) { return (value += "!").size(); })
+                            | gimo::value_or(0u);
+        STATIC_REQUIRE(gimo::processable_by<Nullable&, decltype(pipeline)>);
+
+        CHECK(6u == gimo::apply(input, pipeline));
+        CHECK("value!" == *input);
+    }
+
+    SECTION("When a new object is consumed.")
+    {
+        auto const pipeline = gimo::and_map([](std::string const& value) { return value + "!"; })
+                            | gimo::and_map([](std::string&& value) { return std::move(value) + "?"; })
+                            | gimo::value_or("");
+        STATIC_REQUIRE(gimo::processable_by<Nullable&, decltype(pipeline)>);
+
+        CHECK("value!?" == gimo::apply(input, pipeline));
+        CHECK("value" == *input);
+    }
+}

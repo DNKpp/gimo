@@ -203,12 +203,20 @@ namespace gimo
         {
         };
 
-        template <typename Nullable, typename ConstRefSource, typename First, typename... Rest>
-            requires applicable_to<Nullable, const_ref_like_t<ConstRefSource, First>>
-        struct is_processable_by_impl<Nullable, ConstRefSource, First, Rest...>
+        template <typename Nullable, typename ConstRefSource, typename Last>
+            requires applicable_to<Nullable, const_ref_like_t<ConstRefSource, Last>>
+        struct is_processable_by_impl<Nullable, ConstRefSource, Last>
+            : public std::true_type
+        {
+        };
+
+        template <typename Nullable, typename ConstRefSource, typename First, typename Next, typename... Rest>
+            requires applicable_as_intermediate_step<Nullable, const_ref_like_t<ConstRefSource, First>>
+        struct is_processable_by_impl<Nullable, ConstRefSource, First, Next, Rest...>
             : public is_processable_by_impl<
-                  std::invoke_result_t<const_ref_like_t<ConstRefSource, First>, Nullable>,
+                  step_output_t<Nullable, const_ref_like_t<ConstRefSource, First>>,
                   ConstRefSource,
+                  Next,
                   Rest...>
         {
         };
