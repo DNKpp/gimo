@@ -7,7 +7,6 @@
 
 #include <functional>
 #include <memory>
-#include <optional>
 #include <string>
 #include <utility>
 
@@ -17,9 +16,6 @@ using namespace gimo;
 
 namespace
 {
-    using Expected = testing::ExpectedFake<int>;
-    using Nullable = testing::NullableFake<int>;
-
     template <typename Result, typename Arg = std::string const&>
     struct ReturnAsWith
     {
@@ -33,11 +29,12 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Expected = testing::ExpectedFake<int>;
 
     mimicpp::Mock<
-        Expected(std::string const&)&,
+        Expected(std::string const&) &,
         Expected(std::string const&) const&,
-        Expected(std::string const&)&&,
+        Expected(std::string const&) &&,
         Expected(std::string const&) const&&>
         action{};
 
@@ -76,6 +73,7 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Expected = testing::ExpectedFake<int>;
     using ErrorRef = with_qualification::template type<std::string>;
 
     mimicpp::Mock<
@@ -121,10 +119,12 @@ TEST_CASE(
     "or_else_error algorithm is only applicable, if the action accepts the error and returns a nullable with the same value-type.",
     "[algorithm]")
 {
+    using Expected = testing::ExpectedFake<int>;
+
     SECTION("Actions returning the same type or a different nullable with the same value-type are accepted.")
     {
         STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Expected>>>);
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Nullable>>>);
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<testing::NullableFake<int>>>>);
         STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<testing::ExpectedFake<int, int>>>>);
     }
 
@@ -146,9 +146,17 @@ TEST_CASE(
         STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<void>>>);
         STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<int>>>);
         STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<testing::ExpectedFake<long>>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Expected&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Expected const>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Nullable const&>>>);
+    }
+
+    SECTION("Actions returning a qualified type are accepted, if an independent object can be created.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Expected&>>>);
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<Expected const>>>);
+        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_else_error_t<ReturnAsWith<testing::NullableFake<int> const&>>>);
+
+        using MoveOnly = testing::ExpectedFake<std::unique_ptr<int>>;
+        STATIC_CHECK(gimo::applicable_to<MoveOnly, detail::or_else_error_t<ReturnAsWith<MoveOnly&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<MoveOnly, detail::or_else_error_t<ReturnAsWith<MoveOnly&>>>);
     }
 }
 
@@ -156,6 +164,7 @@ TEST_CASE(
     "or_else_error algorithm is not applicable on plain nullables.",
     "[algorithm]")
 {
+    using Nullable = testing::NullableFake<int>;
     STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_else_error_t<decltype([] { return Nullable{42}; })>>);
     STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_else_error_t<decltype([](auto const&) { return Nullable{42}; })>>);
 }
@@ -223,6 +232,7 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Expected = testing::ExpectedFake<int>;
     using Other = testing::ExpectedFake<int, int>;
 
     mimicpp::Mock<Other(std::string const&) const> const action{};
@@ -258,6 +268,7 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Expected = testing::ExpectedFake<int>;
     using InputRef = with_qualification::template type<Expected>;
     using Traits = detail::or_else_error::traits;
 
@@ -280,7 +291,7 @@ TEMPLATE_LIST_TEST_CASE(
     constexpr int expected_moves = std::same_as<with_qualification, testing::as_rvalue_ref> ? 1 : 0;
 
     Input input{1337};
-    SCOPED_EXP (*input).expect_relocate()
+    SCOPED_EXP(*input).expect_relocate()
         and expect::times(expected_moves);
 
     SECTION("When the input itself is propagated.")
@@ -307,6 +318,7 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
+    using Expected = testing::ExpectedFake<int>;
 
     mimicpp::Mock<Expected(std::string const&) const> const inner{};
     auto action = [&](std::string const& error) { return inner(error); };
@@ -356,4 +368,24 @@ TEMPLATE_LIST_TEST_CASE(
         REQUIRE(!result);
         CHECK(42 == result.error());
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_else_error algorithm yields an independent nullable, if the action returns a reference.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Nullable = testing::ExpectedFake<int>;
+    using ResultRef = with_qualification::template type<Nullable>;
+
+    Nullable source{42};
+    auto const action = [&](std::string const&) -> ResultRef { return with_qualification::cast(source); };
+    using Algorithm = detail::or_else_error_t<decltype(action)>;
+    STATIC_REQUIRE(gimo::applicable_to<testing::ExpectedFake<int>, Algorithm>);
+
+    decltype(auto) result = Algorithm{action}(testing::ExpectedFake<int>::from_error("An error."));
+    STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+    REQUIRE(result);
+    CHECK(42 == *result);
 }

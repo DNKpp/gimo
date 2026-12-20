@@ -21,11 +21,12 @@
 namespace gimo::detail::or_else_error
 {
     template <typename Expected, typename Action>
-    using result_t = std::invoke_result_t<Action, error_result_t<Expected>>;
+    using result_t = std::remove_cvref_t<std::invoke_result_t<Action, error_result_t<Expected>>>;
 
     template <typename Nullable, typename Action>
     concept applicable = expected_like<Nullable>
                       && std::invocable<Action, error_result_t<Nullable>>
+                      && storable<std::invoke_result_t<Action, error_result_t<Nullable>>>
                       && value_propagatable_from<result_t<Nullable, Action>, Nullable>;
 
     struct traits
@@ -73,9 +74,15 @@ namespace gimo::detail::or_else_error
                         always_false_v<Nullable>,
                         "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
                 }
-                else if constexpr (!nullable<Result> || !unqualified<Result>)
+                else if constexpr (!nullable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning an unqualified nullable.");
+                    static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable.");
+                }
+                else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_else_error algorithm requires an action whose result can be forwarded into an independent object.");
                 }
                 else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
                 {
@@ -116,11 +123,12 @@ namespace gimo
      * The error is forwarded with the input's value-category, i.e. the `action` may move the error from an rvalue input.
      *
      * `or_else_error` is meant for recovery, not for transformation; hence the `action` must return one of the following:
-     * - the **exact same** (unqualified) type as the input
-     * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's.
+     * - the **exact same** type as the input
+     * - a **different** `nullable` type, whose value-type is the same as the input's.
      * This may also be an expected-like with a different error-type.
      *
-     * The resulting type is the `action`'s return-type.
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers;
+     * a returned reference is just forwarded into the new nullable.
      * \note For side effects only (e.g., logging or throwing), use `or_tap_error` instead.
      * To just transform the error, use `or_map_error`.
      * \details

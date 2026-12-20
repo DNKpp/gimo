@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else_error algorithm requires an action returning an unqualified nullable\.
+The or_else_error algorithm requires an action whose result can be forwarded into an independent object\.
 <end-expected-compile-error>
 */
 
@@ -20,6 +20,10 @@ namespace
     struct Expected
         : public std::optional<int>
     {
+        Expected() = default;
+        Expected(Expected&&) = default;
+        Expected& operator=(Expected&&) = default;
+
         std::string const& error() const&;
     };
 }

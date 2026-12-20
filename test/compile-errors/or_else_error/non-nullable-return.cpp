@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else_error algorithm requires an action returning an unqualified nullable\.
+The or_else_error algorithm requires an action returning a nullable\.
 <end-expected-compile-error>
 */
 
