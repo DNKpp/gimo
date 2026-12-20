@@ -12,6 +12,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "StdSharedPtr.cpp"
     "OptionalLite.cpp"
     "ExpectedLite.cpp"
+    "LiteAliases.cpp"
 )
 
 target_link_libraries(${TARGET_NAME} PRIVATE
