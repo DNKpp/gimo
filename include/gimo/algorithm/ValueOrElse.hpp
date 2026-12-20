@@ -15,6 +15,7 @@
 #include <concepts>
 #include <functional>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace gimo::detail::value_or_else
@@ -27,9 +28,10 @@ namespace gimo::detail::value_or_else
         static constexpr bool is_applicable_on = requires {
             requires forwardable<value_result_t<Nullable>>;
             requires std::invocable<Action>;
-            requires std::convertible_to<
-                std::invoke_result_t<Action>,
+            requires std::same_as<
+                std::remove_cvref_t<std::invoke_result_t<Action>>,
                 value_t<Nullable>>;
+            requires storable<std::invoke_result_t<Action>>;
         };
 
         template <typename Action, nullable Nullable>
@@ -58,11 +60,17 @@ namespace gimo::detail::value_or_else
             {
                 static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
             }
+            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
+            {
+                static_assert(
+                    always_false_v<Nullable>,
+                    "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+            }
             else
             {
                 static_assert(
-                    std::convertible_to<std::invoke_result_t<Action>, value_t<Nullable>>,
-                    "The value_or(_else) algorithm requires an alternative that is convertible to the nullable's value-type.");
+                    storable<std::invoke_result_t<Action>>,
+                    "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
             }
         }
     };
@@ -128,10 +136,14 @@ namespace gimo
      * \return A Pipeline step containing the `value_or_else` algorithm.
      * \details
      * - **On Value**: Forwards the underlying value of the input.
-     * - **On Null**: Invokes `action` and returns its result converted to the nullable's value type.
+     * - **On Null**: Invokes `action` and returns its result.
      *
-     * The action is invoked only if the input nullable does not contain a value.
-     * The return type of `action` must be convertible to the nullable's value type.
+     * The action is invoked only if the input nullable does not contain a value; thus, the alternative is only created when it's actually needed.
+     * The `action` must return exactly the nullable's value-type (or a reference to it), as the alternative is never implicitly converted.
+     * \snippet ValueOrElse.cpp create alternative on demand
+     *
+     * \note If the alternative already exists or is cheap to create, `value_or` is more convenient.
+     * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <std::invocable Action>
@@ -152,9 +164,12 @@ namespace gimo
      * \return A Pipeline step containing the `value_or` algorithm.
      * \details
      * - **On Value**: Forwards the underlying value of the input.
-     * - **On Null**: Returns the specified alternative converted to the nullable's value type.
+     * - **On Null**: Returns the specified alternative.
      *
-     * `Alternative` must be convertible to the nullable's value type.
+     * The unqualified `Alternative` must be exactly the nullable's value-type, as the alternative is never implicitly converted.
+     * \note The alternative is stored in the pipeline and thus always created, even if it's never needed.
+     * Use `value_or_else` to defer an expensive construction.
+     * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      */
     template <typename Alternative>

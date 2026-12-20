@@ -70,7 +70,7 @@ TEST_CASE("Pipelines never alter or copy an lvalue input, if a step may replace 
                               address = &value;
                               return value.size();
                           })
-                        | gimo::value_or(0u);
+                        | gimo::value_or(std::size_t{0});
 
     SECTION("When input has a value.")
     {
@@ -151,7 +151,7 @@ TEST_CASE("processable_by considers what each step actually receives.")
 
     SECTION("When a terminal algorithm is not the last step.")
     {
-        auto const terminal = gimo::value_or("alternative");
+        auto const terminal = gimo::value_or(std::string{"alternative"});
 
         STATIC_CHECK(gimo::processable_by<Nullable, decltype(terminal)>);
         STATIC_CHECK(!gimo::processable_by<Nullable, decltype(terminal | read)>);
@@ -168,7 +168,7 @@ TEST_CASE("Pipelines, which are reported as processable, can actually be applied
     {
         auto const pipeline = gimo::and_tap([](std::string const&) {})
                             | gimo::and_map([](std::string& value) { return (value += "!").size(); })
-                            | gimo::value_or(0u);
+                            | gimo::value_or(std::size_t{0});
         STATIC_REQUIRE(gimo::processable_by<Nullable&, decltype(pipeline)>);
 
         CHECK(6u == gimo::apply(input, pipeline));
@@ -179,7 +179,7 @@ TEST_CASE("Pipelines, which are reported as processable, can actually be applied
     {
         auto const pipeline = gimo::and_map([](std::string const& value) { return value + "!"; })
                             | gimo::and_map([](std::string&& value) { return std::move(value) + "?"; })
-                            | gimo::value_or("");
+                            | gimo::value_or(std::string{});
         STATIC_REQUIRE(gimo::processable_by<Nullable&, decltype(pipeline)>);
 
         CHECK("value!?" == gimo::apply(input, pipeline));

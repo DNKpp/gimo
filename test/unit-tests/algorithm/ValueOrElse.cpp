@@ -8,6 +8,10 @@
 
 #include "TestCommons.hpp"
 
+#include <memory>
+#include <string>
+#include <string_view>
+
 using namespace gimo;
 
 TEMPLATE_LIST_TEST_CASE(
@@ -177,4 +181,46 @@ TEMPLATE_LIST_TEST_CASE(
     STATIC_CHECK(gimo::processable_by<std::optional<float>, decltype(pipeline)>);
 
     CHECK(1337.f == pipeline.apply(std::optional<float>{1337.f}));
+}
+
+TEST_CASE(
+    "value_or and value_or_else algorithms require an alternative of exactly the value-type.",
+    "[algorithm]")
+{
+    using testing::NullableFake;
+
+    SECTION("References are accepted.")
+    {
+        STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<decltype([]() -> int { return 42; })>>);
+        STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int& (*)()>>);
+        STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int const& (*)()>>);
+        STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int && (*)()>>);
+    }
+
+    SECTION("Conversions are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<NullableFake<std::string_view>, detail::value_or_else_t<std::string (*)()>>);
+        STATIC_CHECK(!gimo::applicable_to<NullableFake<std::string_view>, detail::value_or_t<std::string>>);
+        STATIC_CHECK(!gimo::applicable_to<NullableFake<std::string>, detail::value_or_else_t<char const* (*)()>>);
+        STATIC_CHECK(!gimo::applicable_to<NullableFake<std::string>, detail::value_or_t<char const*>>);
+        STATIC_CHECK(!gimo::applicable_to<NullableFake<int>, detail::value_or_t<float>>);
+        STATIC_CHECK(!gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<void (*)()>>);
+    }
+}
+
+TEST_CASE(
+    "value_or algorithm supports move-only alternatives, if the pipeline is a non-const rvalue.",
+    "[algorithm]")
+{
+    using Input = testing::NullableFake<std::unique_ptr<int>>;
+    using Algorithm = detail::value_or_t<std::unique_ptr<int>>;
+
+    STATIC_CHECK(!gimo::applicable_to<Input, Algorithm&>);
+    STATIC_CHECK(!gimo::applicable_to<Input, Algorithm const&>);
+    STATIC_CHECK(!gimo::applicable_to<Input, Algorithm const&&>);
+    STATIC_REQUIRE(gimo::applicable_to<Input, Algorithm&&>);
+
+    std::unique_ptr<int> const result = gimo::apply(Input{null_v<Input>}, value_or(std::make_unique<int>(42)));
+    REQUIRE(result);
+    CHECK(42 == *result);
 }

@@ -9,6 +9,7 @@ add_executable(${TARGET_NAME}
     "AndMap.cpp"
     "AndTap.cpp"
     "OrTap.cpp"
+    "ValueOrElse.cpp"
 )
 
 include(Gimo-HasStdExpected)
