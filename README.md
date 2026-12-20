@@ -16,11 +16,16 @@
 ## Table of Contents
 
 - [Introduction](#introduction)
+- [Algorithms](#algorithms)
+  - [Executing Pipelines](#executing-pipelines)
+  - [Differences to the Standard Library](#differences)
+- [Motivation](#motivation)
   - [Genericity](#genericity)
   - [Interchangeability](#interchangeability)
   - [Zero Cost Abstraction](#zero-cost-abstraction)
 - [Integration](#integration)
-  - [Optional Extensions](#optional-extensions)
+  - [Supported Types](#supported-types)
+  - [Custom Types](#custom-types)
   - [Portability](#portability)
   - [CMake](#cmake)
   - [Single-Header](#single-header)
@@ -31,6 +36,92 @@
 ## Introduction
 
 *gimo* is a small C++20 library that provides reusable monadic operations as free functions.
+They work with all *nullable* types, like `std::optional`, `std::expected`, pointers or your own types, and can even mix
+them in a single pipeline.
+
+In the following example, `find_user` returns a raw pointer, while `User::age` is a `std::optional<int>`:
+
+<!-- snippet: Introduction.cpp [introduction] -->
+
+```cpp
+std::string describe_age(int const id)
+{
+    return find_user(id)
+       >>= gimo::and_then(&User::age)
+         | gimo::and_map([](int const age) { return std::to_string(age) + " years"; })
+         | gimo::value_or_else([] { return std::string{"unknown"}; });
+}
+```
+
+More examples can be found in the [examples](https://github.com/DNKpp/gimo/tree/main/examples) directory
+and in the [documentation](https://dnkpp.github.io/gimo/).
+
+<a name="algorithms"></a>
+
+## Algorithms
+
+The names follow a simple scheme: `and_*` algorithms run their action on a value, `or_*` algorithms on null.
+Algorithms ending with `_error` additionally provide the error to the action and are only available for *expected-like*
+types.
+
+| Algorithm              | Description                                               | `std` equivalent  |
+|------------------------|-----------------------------------------------------------|-------------------|
+| **On value**           |                                                           |                   |
+| `and_then`             | continues with the nullable returned by the action        | `and_then`        |
+| `and_map`              | replaces the value with the action's result               | `transform`       |
+| `and_tap`              | observes the value and passes the input on                | -                 |
+| `and_forward`          | hands the value to the action and ends the pipeline       | -                 |
+| **On null (or error)** |                                                           |                   |
+| `or_else`              | recovers with the nullable returned by the action         | `or_else`         |
+| `or_tap`               | observes the null-state and passes the input on           | -                 |
+| `value_or`             | ends the pipeline with the value or the given alternative | `value_or`        |
+| `value_or_else`        | like `value_or`, but creates the alternative on demand    | -                 |
+| **On error**           |                                                           |                   |
+| `or_else_error`        | like `or_else`, but the action receives the error         | `or_else`         |
+| `or_map_error`         | replaces the error with the action's result               | `transform_error` |
+| `or_tap_error`         | observes the error and passes the input on                | -                 |
+
+If the value-type is `void` (e.g. `std::expected<void, E>`), the `and_*` actions are invoked without any arguments.
+`and_forward`, `value_or` and `value_or_else` are not available in that case, as there is no value to provide.
+
+<a name="executing-pipelines"></a>
+
+### Executing Pipelines
+
+Algorithms are composed via `operator|`. The resulting pipeline can be stored, reused and executed in several ways:
+
+| Expression                     | Description                                                                                              |
+|--------------------------------|----------------------------------------------------------------------------------------------------------|
+| `input >>= pipeline`           | executes the pipeline                                                                                    |
+| `gimo::apply(input, pipeline)` | same as above, as a regular function call                                                                |
+| `gimo::apply(pipeline)`        | yields a function object, which executes the pipeline for each input (e.g. for `std::ranges::transform`) |
+| `pipeline(input)`              | executes the pipeline, but is just not invocable with unsuitable inputs                                  |
+
+The first three fail with a descriptive message, if the pipeline can not process the input.
+The last one is meant for generic code, which has to check for that (e.g. via `std::invocable`).
+
+Note that `operator>>=` does not assign anything to the input, despite its look.
+
+<a name="differences"></a>
+
+### Differences to the Standard Library
+
+*gimo* is intentionally stricter than the standard library in some regards, as silent conversions and references easily
+lead to dangling results:
+
+- **Values and errors are never converted.**
+  E.g., `value_or("text")` is not applicable on a `std::optional<std::string>`; use `value_or(std::string{"text"})`,
+  or `value_or_else`, if the alternative should only be created when it's needed.
+- **`and_map` always yields an owning nullable.** If the action returns a reference, the value is forwarded into a new
+  object,
+  while `std::optional::transform` may yield a `std::optional<T&>` since C++26.
+- **`and_map` is not available for pointers**, as storing the result would require a hidden allocation.
+  Use `and_then` and return the desired nullable (e.g. a `std::optional`).
+
+<a name="motivation"></a>
+
+## Motivation
+
 Although C++23 introduces monadic operations for std::optional (and std::expected) as member functions,
 their real-world usability is still quite limited.
 
@@ -49,20 +140,7 @@ if the actual goal is simply to perform a linear search.
 Doing so would only result in more code, without any real benefit.
 
 This is exactly what I’d like to have for monadic operations.
-Therefore, gimo provides the following algorithms for all *nullable* types out of the box:
-
-- `gimo::and_then`
-- `gimo::and_map`
-- `gimo::or_else`
-- `gimo::or_tap`
-- `gimo::value_or`
-- `gimo::value_or_else`
-- `gimo::and_forward`
-- `gimo::and_tap`
-
-Note that `gimo::and_map` (known as `transform` in the C++ standard library) requires a nullable whose value-type can be rebound, which is intentionally not the case for pointers.
-
-Additionally, for *expected-like* types, *gimo* offers `gimo::or_map_error` (known as `transform_error` in the C++ standard library), `gimo::or_else_error` and `gimo::or_tap_error`.
+Therefore, *gimo* provides its [algorithms](#algorithms) for all *nullable* types out of the box.
 
 Providing these operations as free functions also enables customization.
 Users can add their own algorithms where needed, without being constrained by member functions.
@@ -97,8 +175,9 @@ but it’s something I like to point out in discussions,
 because it supports the idea that monadic operations should be free functions.
 
 Consider the following snippet, where several transform operations are composed in a single pipeline:
+<!-- snippet: ZeroCostAbstraction.cpp [std transform chain] -->
 ```cpp
-int const result = std::optional{1337}
+std::optional<std::string> const result = std::optional{1337}
     .transform([](int const v) { return static_cast<float>(v); })
     .transform([](float const v) { return std::to_string(v); });
 ```
@@ -113,11 +192,11 @@ even though the first transform can never change that invariant.
 Each operation is fully isolated, and no information is propagated between them.
 
 Now let’s look at the same example using gimo:
+<!-- snippet: ZeroCostAbstraction.cpp [gimo map chain] -->
 ```cpp
-int const result = gimo::apply(
-    std::optional{1337},
-    gimo::and_map([](int const v) { return static_cast<float>(v); })
-    | gimo::and_map([](float const v) { return std::to_string(v); }));
+std::optional<std::string> const result = std::optional{1337}
+    >>= gimo::and_map([](int const v) { return static_cast<float>(v); })
+      | gimo::and_map([](float const v) { return std::to_string(v); });
 ```
 
 Here, the first `and_map` still needs to evaluate emptiness.
@@ -149,9 +228,9 @@ the next operation must still perform its own check.
 
 *gimo* is a header-only library, allowing users to easily access all features by simply including the `gimo.hpp` header.
 
-<a name="optional-extensions"></a>
+<a name="supported-types"></a>
 
-### Optional Extensions
+### Supported Types
 
 The *gimo* core is a type-agnostic framework for free-standing monadic operations.
 Support for specific types is available via an opt-in model through the `gimo_ext` directory.
@@ -169,6 +248,61 @@ Currently, the following extensions are provided:
 - [raw-pointers](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/RawPointer.hpp)
 - [std::unique_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdUniquePtr.hpp)
 - [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp)
+
+The following types are intentionally rejected:
+
+- `std::optional<T&>` (C++26), as views require a dedicated treatment, which is not available yet.
+- Raw- and smart-pointers to `void`, as their value is not accessible.
+- Smart-pointers to arrays.
+
+<a name="custom-types"></a>
+
+### Custom Types
+
+Any movable type with a distinct *null*-state can be used with *gimo*, by specializing `gimo::traits`.
+For a typical optional-like type, that's already sufficient:
+
+<!-- snippet: CustomNullable.cpp [custom traits] -->
+
+```cpp
+template <typename T>
+struct gimo::traits<my::Maybe<T>>
+{
+    static constexpr my::Nothing null{};
+
+    template <typename V>
+    using rebind_value = my::Maybe<V>;
+
+    static constexpr my::Maybe<T> from_value(T value)
+    {
+        return my::Maybe<T>{std::move(value)};
+    }
+};
+```
+
+The type must be equality-comparable with `null`, and its value must be accessible; everything else is optional and just
+enables more algorithms:
+
+| Member              | Required for                                                                             |
+|---------------------|------------------------------------------------------------------------------------------|
+| `null`              | everything                                                                               |
+| `value(nullable)`   | types without `operator*`, or with a `void` value-type (by returning `void`)             |
+| `rebind_value<V>`   | `and_map`                                                                                |
+| `from_value(value)` | `and_map`, and the `or_*` algorithms that have to create a different type from the value |
+| `error(expected)`   | *expected-like* types without an `error()` member-function                               |
+| `rebind_error<E>`   | `or_map_error`                                                                           |
+| `from_error(error)` | `and_then`, `and_map` and `or_map_error` on *expected-like* types                        |
+
+For plain nullables, `and_then` and `and_map` also require that the resulting type is constructible from its `null`
+object.
+If the value-type is `void`, `from_value` must be callable without any arguments.
+
+The type owns its value: `from_value` and `from_error` must never create an object, which just refers to the given
+argument.
+
+The [examples](https://github.com/DNKpp/gimo/blob/main/examples/CustomNullable.cpp) contain the complete code,
+and the [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdExpected.hpp) extension shows the
+integration of an *expected-like* type.
 
 <a name="portability"></a>
 
@@ -204,8 +338,8 @@ Users can either select a commit in the **main** branch or a version tag and uti
 include(FetchContent)
 
 FetchContent_Declare(gimo
-    VERSION 0.1.0 # or GIT_TAG <commit_hash> 
     GIT_REPOSITORY https://github.com/DNKpp/gimo
+    GIT_TAG v0.5.0 # or <commit_hash>
 )
 
 FetchContent_MakeAvailable(gimo)
@@ -218,7 +352,7 @@ which is a convenient wrapper based on the ``FetchContent`` feature:
 ```cmake
 include(CPM.cmake) # or include(get_cpm.cmake)
 
-CPMAddPackage("gh:DNKpp/gimo@0.1.0") # or gh:DNKpp/gimo#<commit_hash>
+CPMAddPackage("gh:DNKpp/gimo@0.5.0") # or gh:DNKpp/gimo#<commit_hash>
 # do not forget linking via target_link_libraries as shown above
 ```
 
