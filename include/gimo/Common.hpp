@@ -202,6 +202,15 @@ namespace gimo
         requires detail::readable_value<T>;
     };
 
+    namespace detail
+    {
+        template <nullable Nullable>
+        using value_result_t = decltype(value(std::declval<Nullable&&>()));
+
+        template <nullable Nullable>
+        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
+    }
+
     /**
      * \brief Concept determining whether the `Nullable` is constructible from the specified value.
      * \tparam T The type to check.
@@ -209,12 +218,14 @@ namespace gimo
      * \details
      * A `nullable` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
      * which accepts `Arg` and returns `T`.
+     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
      * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
     concept constructible_from_value =
         nullable<T>
         && detail::unqualified<T>
+        && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
         && requires(Arg&& arg) {
                { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>;
            };
@@ -243,21 +254,12 @@ namespace gimo
     template <nullable Nullable, typename Value>
     using rebind_value_t = typename traits<std::remove_cvref_t<Nullable>>::template rebind_value<std::remove_cvref_t<Value>>;
 
-    namespace detail
-    {
-        template <nullable Nullable>
-        using value_result_t = decltype(value(std::declval<Nullable&&>()));
-
-        template <nullable Nullable>
-        using value_t = std::remove_cvref_t<value_result_t<Nullable>>;
-    }
-
     /**
      * \brief Concept determining whether the `Nullable` type supports rebinding its value-type.
      * \tparam Nullable The source-nullable type to adapt the new value-type.
      * \tparam Value The (possibly reference) type, from which the new value is constructed.
      * \details
-     * The rebound type must be constructible from `Value` and its value-type must be exactly the unqualified `Value`.
+     * The rebound type must be constructible from `Value` (see `gimo::constructible_from_value`).
      */
     template <typename Nullable, typename Value>
     concept rebindable_value_to =
@@ -265,9 +267,6 @@ namespace gimo
         && detail::storable<Value>
         && requires {
                requires constructible_from_value<rebind_value_t<Nullable, Value>, Value>;
-               requires std::same_as<
-                   std::remove_cvref_t<Value>,
-                   detail::value_t<rebind_value_t<Nullable, Value>>>;
            };
 
     /**
@@ -432,15 +431,28 @@ namespace gimo
     concept expected_like = nullable<T>
                          && detail::readable_error<T>;
 
+    namespace detail
+    {
+        template <expected_like Expected>
+        using error_result_t = decltype(error(std::declval<Expected&&>()));
+
+        template <expected_like Expected>
+        using error_t = std::remove_cvref_t<error_result_t<Expected>>;
+    }
+
     /**
-     * \brief Concept determining whether the `Expected` type supports rebinding its error-type.
-     * \tparam T The source-expected type to adapt the new error-type.
-     * \tparam Error The new error-type to rebind to.
+     * \brief Concept determining whether the `expected_like` type is constructible from the specified error.
+     * \tparam T The type to check.
+     * \tparam Error The error type to forward.
+     * \details
+     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
+     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
      */
     template <typename T, typename Error>
     concept constructible_from_error =
         expected_like<T>
         && detail::unqualified<T>
+        && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
         && requires(Error&& e) {
                { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
            };
@@ -454,21 +466,12 @@ namespace gimo
     template <expected_like Expected, typename Error>
     using rebind_error_t = typename traits<std::remove_cvref_t<Expected>>::template rebind_error<std::remove_cvref_t<Error>>;
 
-    namespace detail
-    {
-        template <expected_like Expected>
-        using error_result_t = decltype(error(std::declval<Expected&&>()));
-
-        template <expected_like Expected>
-        using error_t = std::remove_cvref_t<error_result_t<Expected>>;
-    }
-
     /**
      * \brief Concept determining whether the `Expected` type supports rebinding its error-type.
      * \tparam Expected The source-expected type to adapt the new error-type.
      * \tparam Error The (possibly reference) type, from which the new error is constructed.
      * \details
-     * The rebound type must be constructible from `Error` and its error-type must be exactly the unqualified `Error`.
+     * The rebound type must be constructible from `Error` (see `gimo::constructible_from_error`).
      */
     template <typename Expected, typename Error>
     concept rebindable_error_to =
@@ -476,9 +479,6 @@ namespace gimo
         && detail::storable<Error>
         && requires {
                requires constructible_from_error<rebind_error_t<Expected, Error>, Error>;
-               requires std::same_as<
-                   std::remove_cvref_t<Error>,
-                   detail::error_t<rebind_error_t<Expected, Error>>>;
            };
 
     namespace detail

@@ -15,7 +15,7 @@ TEMPLATE_TEST_CASE(
     std::optional<std::optional<int>>)
 {
     STATIC_CHECK(gimo::nullable<TestType>);
-    STATIC_CHECK(gimo::constructible_from_value<TestType, int>);
+    STATIC_CHECK(gimo::constructible_from_value<TestType, typename TestType::value_type>);
     STATIC_CHECK(gimo::rebindable_value_to<TestType, int>);
     STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
 }

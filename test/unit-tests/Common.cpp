@@ -9,6 +9,9 @@
 #include "TestCommons.hpp"
 
 #include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
 
 // see: https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2445r1.pdf
 TEMPLATE_TEST_CASE_SIG(
@@ -548,4 +551,29 @@ TEMPLATE_TEST_CASE(
 
     STATIC_CHECK(std::same_as<ExpectedFake<float, int>, gimo::rebind_error_t<ExpectedFake<float>, TestType>>);
     STATIC_CHECK(gimo::rebindable_error_to<ExpectedFake<float>, TestType>);
+}
+
+TEST_CASE(
+    "Nullables are only constructible from exactly their value- or error-type.",
+    "[customization-point]")
+{
+    using gimo::constructible_from_error;
+    using gimo::constructible_from_value;
+    using gimo::testing::ExpectedFake;
+
+    using T = ExpectedFake<std::string, std::string>;
+    STATIC_CHECK(constructible_from_value<T, std::string>);
+    STATIC_CHECK(constructible_from_value<T, std::string&>);
+    STATIC_CHECK(constructible_from_value<T, std::string const&>);
+    STATIC_CHECK_FALSE(constructible_from_value<T, char const*>);
+    STATIC_CHECK(constructible_from_error<T, std::string>);
+    STATIC_CHECK(constructible_from_error<T, std::string&>);
+    STATIC_CHECK(constructible_from_error<T, std::string const&>);
+    STATIC_CHECK_FALSE(constructible_from_error<T, char const*>);
+
+    using View = ExpectedFake<std::string_view, std::string_view>;
+    STATIC_CHECK_FALSE(constructible_from_value<View, std::string>);
+    STATIC_CHECK_FALSE(constructible_from_error<View, std::string>);
+
+    STATIC_CHECK_FALSE(constructible_from_value<std::optional<std::optional<int>>, int>);
 }
