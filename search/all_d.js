@@ -1,9 +1,12 @@
 var searchData=
 [
-  ['single_20header_0',['Single-Header',['../index.html#autotoc_md12',1,'']]],
-  ['state_1',['state',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga04405740ee16936f475c6127b3bec37a',1,'gimo']]],
-  ['stdexpected_2ehpp_2',['StdExpected.hpp',['../d7/d0f/_std_expected_8hpp.html',1,'']]],
-  ['stdoptional_2ehpp_3',['StdOptional.hpp',['../d7/da7/_std_optional_8hpp.html',1,'']]],
-  ['stdsharedptr_2ehpp_4',['StdSharedPtr.hpp',['../dc/d10/_std_shared_ptr_8hpp.html',1,'']]],
-  ['stduniqueptr_2ehpp_5',['StdUniquePtr.hpp',['../d1/d2b/_std_unique_ptr_8hpp.html',1,'']]]
+  ['rawpointer_2ehpp_0',['RawPointer.hpp',['../de/d38/_raw_pointer_8hpp.html',1,'']]],
+  ['readme_2emd_1',['README.md',['../d9/dd6/_r_e_a_d_m_e_8md.html',1,'']]],
+  ['rebind_5ferror_2',['rebind_error',['../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html#add69a6f3060d2cb665a874a616adeaf9',1,'gimo::traits&lt; std::expected&lt; Value, Error &gt; &gt;']]],
+  ['rebind_5ferror_5ft_3',['rebind_error_t',['../d6/d90/namespacegimo.html#a4fd99baef70bfb406fed8e99798a81c1',1,'gimo']]],
+  ['rebind_5fvalue_4',['rebind_value',['../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html#ac732f968f913ebc0fba0a8728f13d226',1,'gimo::traits&lt; std::expected&lt; Value, Error &gt; &gt;::rebind_value'],['../da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html#ae03e3b9c4b92387b7b5cb835719e9497',1,'gimo::traits&lt; std::optional&lt; T &gt; &gt;::rebind_value']]],
+  ['rebind_5fvalue_5ft_5',['rebind_value_t',['../d6/d90/namespacegimo.html#a398daf13427cac0f00038c103fcf5096',1,'gimo']]],
+  ['rebindable_5ferror_5fto_6',['rebindable_error_to',['../da/d07/conceptgimo_1_1rebindable__error__to.html',1,'gimo']]],
+  ['rebindable_5fvalue_5fto_7',['rebindable_value_to',['../df/dbc/conceptgimo_1_1rebindable__value__to.html',1,'gimo']]],
+  ['requirements_8',['Minimum Toolchain Requirements',['../index.html#autotoc_md10',1,'']]]
 ];

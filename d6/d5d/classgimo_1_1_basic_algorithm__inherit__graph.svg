@@ -47,7 +47,7 @@
   </g>
 </defs>
 <script type="application/ecmascript" xlink:href="../../svg.min.js"/>
-<svg id="graph" class="graph" data-view-width="766" data-view-height="726" data-section-id="dynsection-0">
+<svg id="graph" class="graph" data-view-width="777" data-view-height="726" data-section-id="dynsection-0">
 <g id="viewport">
 <title>gimo::BasicAlgorithm&lt; Traits, Action &gt;</title>
 <!-- Node1 -->
@@ -294,12 +294,12 @@
 <g id="Node000012" class="node">
 <title>Node12</title>
 <g id="a_Node000012"><a xlink:href="../../d5/dfb/classgimo_1_1_basic_algorithm.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="757.5,-64.25 617.75,-64.25 617.75,0 757.5,0 757.5,-64.25"/>
+<polygon fill="white" stroke="#666666" points="768.75,-64.25 617.75,-64.25 617.75,0 768.75,0 768.75,-64.25"/>
 <text text-anchor="start" x="625.75" y="-50.75" font-family="Helvetica,sans-Serif" font-size="10.00">gimo::BasicAlgorithm</text>
 <text text-anchor="start" x="625.75" y="-39.5" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; value_or_else::traits,</text>
 <text text-anchor="start" x="625.75" y="-28.25" font-family="Helvetica,sans-Serif" font-size="10.00"> std::remove_cvref_t&lt; Action</text>
-<text text-anchor="start" x="625.75" y="-17" font-family="Helvetica,sans-Serif" font-size="10.00"> &gt; &gt;&lt; ValueStorageFun&lt; std</text>
-<text text-anchor="middle" x="687.62" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">::decay_t&lt; Alternative &gt; &gt; &gt;</text>
+<text text-anchor="start" x="625.75" y="-17" font-family="Helvetica,sans-Serif" font-size="10.00"> &gt; &gt;&lt; BoundBack&lt; std::identity,</text>
+<text text-anchor="middle" x="693.25" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00"> std::decay_t&lt; Alternative &gt; &gt; &gt;</text>
 </a>
 </g>
 </g>
@@ -307,11 +307,11 @@
 <g id="edge11_Node000011_Node000012" class="edge">
 <title>Node11&#45;&gt;Node12</title>
 <g id="a_edge11_Node000011_Node000012"><a xlink:title=" ">
-<path fill="none" stroke="orange" stroke-dasharray="5,2" d="M448.23,-32.12C501.46,-32.12 568.09,-32.12 617.36,-32.12"/>
-<polygon fill="orange" stroke="orange" points="448.25,-28.63 438.25,-32.13 448.25,-35.63 448.25,-28.63"/>
+<path fill="none" stroke="orange" stroke-dasharray="5,2" d="M447.8,-32.12C500.72,-32.12 567.16,-32.12 617.41,-32.12"/>
+<polygon fill="orange" stroke="orange" points="447.9,-28.63 437.9,-32.13 447.9,-35.63 447.9,-28.63"/>
 </a>
 </g>
-<text text-anchor="start" x="457.25" y="-52.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="grey">&lt; ValueStorageFun&lt;</text>
+<text text-anchor="start" x="457.25" y="-52.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="grey">&lt; BoundBack&lt; std::identity,</text>
 <text text-anchor="start" x="457.25" y="-36.88" font-family="Helvetica,sans-Serif" font-size="10.00" fill="grey">   std::decay_t&lt; Alternative &gt; &gt; &gt;</text>
 </g>
 </g>

@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['operator_3d_3d_0',['operator==',['../d1/d8a/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_1_1null__t.html#a684379c6e2439762a65b84112f322653',1,'gimo::traits&lt; std::expected&lt; Value, Error &gt; &gt;::null_t']]],
-  ['operator_7c_1',['operator|',['../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7',1,'gimo::Pipeline::operator|(Pipeline const &amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)'],['../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad',1,'gimo::Pipeline::operator|(Pipeline &amp;&amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)']]]
+  ['detail_3a_3aapply_5ffn_0',['apply_fn',['../d5/d89/classgimo_1_1_pipeline.html#a36f88defa3623c9144ebd682dac0cc06',1,'gimo::Pipeline']]]
 ];
