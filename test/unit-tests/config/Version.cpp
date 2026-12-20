@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025 - 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -6,26 +6,26 @@
 #include "gimo/Version.hpp"
 
 TEST_CASE(
-"GIMO_VERSION_MAJOR is an integral number.",
-"[config]")
+    "gimo::version_major is an integral number.",
+    "[config]")
 {
-    constexpr int version{GIMO_VERSION_MAJOR};
+    constexpr int version{gimo::version_major};
     STATIC_REQUIRE(0 <= version);
 }
 
 TEST_CASE(
-    "GIMO_VERSION_MINOR is an integral number.",
+    "gimo::version_minor is an integral number.",
     "[config]")
 {
-    constexpr int version{GIMO_VERSION_MINOR};
+    constexpr int version{gimo::version_minor};
     STATIC_REQUIRE(0 <= version);
 }
 
 TEST_CASE(
-    "GIMO_VERSION_PATCH is an integral number.",
+    "gimo::version_patch is an integral number.",
     "[config]")
 {
-    constexpr int version{GIMO_VERSION_PATCH};
+    constexpr int version{gimo::version_patch};
     STATIC_REQUIRE(0 <= version);
 }
 
@@ -33,6 +33,6 @@ TEST_CASE(
     "Accumulated version is greater 0.",
     "[config]")
 {
-    constexpr int accumulatedVersion{GIMO_VERSION_MAJOR + GIMO_VERSION_MINOR + GIMO_VERSION_PATCH};
+    constexpr int accumulatedVersion{gimo::version_major + gimo::version_minor + gimo::version_patch};
     STATIC_REQUIRE(0 < accumulatedVersion);
 }

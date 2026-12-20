@@ -8,8 +8,11 @@
 
 #pragma once
 
-#define GIMO_VERSION_MAJOR 0
-#define GIMO_VERSION_MINOR 4
-#define GIMO_VERSION_PATCH 0
+namespace gimo
+{
+    inline constexpr int version_major{0};
+    inline constexpr int version_minor{4};
+    inline constexpr int version_patch{0};
+}
 
 #endif
