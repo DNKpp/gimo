@@ -362,13 +362,23 @@ namespace gimo
                                            || constructible_from_input_value<Result, Nullable>);
 
         /**
+         * \brief The type yielded by `propagate_value`, i.e. either a reference to the source or a newly constructed `Result`.
+         */
+        template <nullable Result, nullable Nullable>
+            requires value_propagatable_from<Result, Nullable>
+        using propagated_value_t = std::conditional_t<
+            constructible_from_input<Result, Nullable>,
+            Nullable&&,
+            Result>;
+
+        /**
          * \brief Propagates the value-state of the source as `Result`.
          * \return The forwarded source, if `Result` is constructible from it; a newly constructed `Result` otherwise.
          */
         template <nullable Result, nullable Nullable>
             requires value_propagatable_from<Result, Nullable>
         [[nodiscard]]
-        constexpr decltype(auto) propagate_value(std::remove_reference_t<Nullable>& source)
+        constexpr propagated_value_t<Result, Nullable> propagate_value(std::remove_reference_t<Nullable>& source)
         {
             if constexpr (constructible_from_input<Result, Nullable>)
             {

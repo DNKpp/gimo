@@ -10,6 +10,7 @@
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 #include "gimo_ext/StdOptional.hpp"
 
+#include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
@@ -417,6 +418,27 @@ namespace
         }
     };
 
+    /**
+     * \brief Yields the input itself on the value path, but a new object on the null path.
+     */
+    struct MixedTraits
+    {
+        template <nullable Input, typename Action>
+        static constexpr bool is_applicable_on = true;
+
+        template <typename Action, nullable Input>
+        static constexpr Input&& on_value(Action&& /*action*/, Input&& input)
+        {
+            return std::forward<Input>(input);
+        }
+
+        template <typename Action, nullable Input>
+        static constexpr std::invoke_result_t<Action> on_null(Action&& action, Input&& /*input*/)
+        {
+            return std::invoke(std::forward<Action>(action));
+        }
+    };
+
     template <state expected, typename Step>
     [[nodiscard]]
     auto& entry_point(Step& step)
@@ -543,5 +565,65 @@ TEST_CASE(
     SECTION("When input is empty.")
     {
         CHECK(1337 == algorithm(Nullable{null_v<Nullable>}, next, rest));
+    }
+}
+
+TEST_CASE(
+    "detail::common_output_t is the common reference-type of both paths.",
+    "[algorithm]")
+{
+    SECTION("When both paths yield the same.")
+    {
+        STATIC_CHECK(std::same_as<int&&, detail::common_output_t<int, int>>);
+        STATIC_CHECK(std::same_as<int&, detail::common_output_t<int&, int&>>);
+        STATIC_CHECK(std::same_as<int const&, detail::common_output_t<int const&, int const&>>);
+        STATIC_CHECK(std::same_as<int&&, detail::common_output_t<int&&, int&&>>);
+        STATIC_CHECK(std::same_as<int const&&, detail::common_output_t<int const&&, int const&&>>);
+    }
+
+    SECTION("When one path yields a reference and the other one a new object.")
+    {
+        STATIC_CHECK(std::same_as<int const&, detail::common_output_t<int&, int>>);
+        STATIC_CHECK(std::same_as<int const&, detail::common_output_t<int const&, int>>);
+        STATIC_CHECK(std::same_as<int&&, detail::common_output_t<int&&, int>>);
+        STATIC_CHECK(std::same_as<int const&&, detail::common_output_t<int const&&, int>>);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "BasicAlgorithm passes on the same type on both paths, even if they yield different value-categories.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+    using Output = detail::common_output_t<typename with_qualification::template type<Input>, Input>;
+
+    // Neither the input nor the returned object have any relocation-expectations,
+    // thus any move of them will be reported as a violation.
+    auto action = [] { return Input{42}; };
+    BasicAlgorithm<MixedTraits, decltype(action)> const algorithm{action};
+    testing::StepMock<int, Input> next{};
+    testing::RemainingSteps rest{};
+
+    SECTION("When the input itself is passed on.")
+    {
+        Input input{1337};
+
+        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Output>, matches::instance(rest))
+            and expect::arg<0>(matches::instance(input))
+            and finally::returns(1337);
+
+        CHECK(1337 == algorithm(with_qualification::cast(input), next, rest));
+    }
+
+    SECTION("When a new object is passed on.")
+    {
+        Input input{null_v<Input>};
+
+        SCOPED_EXP next.on_unknown_.expect_call(matches::type<Output>, matches::instance(rest))
+            and finally::returns(1337);
+
+        CHECK(1337 == algorithm(with_qualification::cast(input), next, rest));
     }
 }

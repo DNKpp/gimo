@@ -78,7 +78,36 @@ namespace gimo
             requires requires { Traits::is_terminal; }
         inline constexpr bool is_terminal_v<Traits> = Traits::is_terminal;
 
-        // Both helpers continue with code, which is unreachable if the action always throws.
+        /**
+         * \brief The type, which is received by the next step, when both paths yield the given types.
+         * \details As this is always a reference, no path has to create a new object just to please the other one.
+         * E.g., if one path yields the lvalue input itself and the other one a new object, the next step receives a const-ref.
+         */
+        template <typename ValuePath, typename NullPath>
+            requires std::same_as<std::remove_cvref_t<ValuePath>, std::remove_cvref_t<NullPath>>
+        using common_output_t = std::common_reference_t<ValuePath&&, NullPath&&>;
+
+        template <typename Traits, typename Nullable, typename Action>
+        using value_path_t = decltype(Traits::on_value(std::declval<Action>(), std::declval<Nullable>()));
+
+        template <typename Traits, typename Nullable, typename Action>
+        using null_path_t = decltype(Traits::on_null(std::declval<Action>(), std::declval<Nullable>()));
+
+        template <typename Traits, typename Nullable, typename Action>
+        concept yields_same_type = std::same_as<
+            std::remove_cvref_t<value_path_t<Traits, Nullable, Action>>,
+            std::remove_cvref_t<null_path_t<Traits, Nullable, Action>>>;
+
+        /**
+         * \brief The type, which is received by the step after the given algorithm.
+         */
+        template <typename Traits, typename Nullable, typename Action>
+            requires yields_same_type<Traits, Nullable, Action>
+        using output_t = common_output_t<
+            value_path_t<Traits, Nullable, Action>,
+            null_path_t<Traits, Nullable, Action>>;
+
+        // The following helpers continue with code, which is unreachable if the action always throws.
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
         template <state current, typename Nullable, typename Next, typename... Steps>
@@ -116,33 +145,40 @@ namespace gimo
 
                 return make_dummy<std::remove_cvref_t<Nullable>>();
             }
-            else if constexpr (path == state::value)
+            else if constexpr (!yields_same_type<Traits, Nullable, Action>)
             {
-                if constexpr (hasNext)
+                static_assert(always_false_v<Traits>, "Both paths of an algorithm must yield the same type (except for its value-category).");
+
+                return make_dummy<std::remove_cvref_t<Nullable>>();
+            }
+            else if constexpr (hasNext)
+            {
+                using Output = output_t<Traits, Nullable, Action>;
+
+                if constexpr (path == state::value)
                 {
                     return detail::invoke_next<state_after_value_v<Traits>>(
-                        Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt)),
+                        static_cast<Output>(Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt))),
                         std::forward<Steps>(steps)...);
                 }
                 else
                 {
-                    return Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt));
+                    static_assert(path == state::null, "The path must be known.");
+
+                    return detail::invoke_next<state_after_null_v<Traits>>(
+                        static_cast<Output>(Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt))),
+                        std::forward<Steps>(steps)...);
                 }
+            }
+            else if constexpr (path == state::value)
+            {
+                return Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt));
             }
             else
             {
                 static_assert(path == state::null, "The path must be known.");
 
-                if constexpr (hasNext)
-                {
-                    return detail::invoke_next<state_after_null_v<Traits>>(
-                        Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt)),
-                        std::forward<Steps>(steps)...);
-                }
-                else
-                {
-                    return Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt));
-                }
+                return Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt));
             }
         }
 
@@ -196,6 +232,12 @@ namespace gimo
      * - `is_applicable_on<Nullable, Action>`: whether the algorithm can process the input.
      * - `on_value(action, nullable)` and `on_null(action, nullable)`: the actual behavior for each state.
      * - `print_diagnostics<Nullable, Action>()`: explains why the algorithm is not applicable.
+     *
+     * Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object.
+     * It's up to this class to keep that object alive and to determine the common type, which is received by the next step.
+     * \attention The return-types of `on_value` and `on_null` should be explicitly specified (i.e. no placeholders like `auto`).
+     * Otherwise, their bodies must be instantiated, just to determine whether the next step is applicable.
+     * \details
      *
      * Additionally, they may declare:
      * - `state_after_value` and `state_after_null`: the `gimo::state` of the result of the respective path.

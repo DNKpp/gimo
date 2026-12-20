@@ -38,7 +38,7 @@ namespace gimo::detail::or_else_error
 
         template <typename Action, expected_like Expected>
         [[nodiscard]]
-        static constexpr decltype(auto) on_value(Action&& /*action*/, Expected&& expected)
+        static constexpr propagated_value_t<result_t<Expected, Action>, Expected> on_value(Action&& /*action*/, Expected&& expected)
         {
             return detail::propagate_value<result_t<Expected, Action>, Expected>(expected);
         }

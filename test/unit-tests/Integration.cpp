@@ -9,6 +9,7 @@
 #include "gimo_ext/StdUniquePtr.hpp"
 
 #include <array>
+#include <concepts>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,4 +57,35 @@ TEST_CASE("Testing gimo integration with expected-like types.")
     CHECK(84 == gimo::apply(Expected{42}, pipeline));
     CHECK(14 == gimo::apply(Expected::from_error("Recoverable"), pipeline));
     CHECK(-1 == gimo::apply(Expected::from_error("Unrecoverable"), pipeline));
+}
+
+TEST_CASE("Pipelines never alter or copy an lvalue input, if a step may replace it.")
+{
+    using Nullable = gimo::testing::NullableFake<std::string>;
+
+    std::string const* address{};
+    auto const pipeline = gimo::or_else([] { return Nullable{"fallback"}; })
+                        | gimo::and_map([&](auto&& value) {
+                              STATIC_CHECK(std::same_as<std::string const&, decltype(value)>);
+                              address = &value;
+                              return value.size();
+                          })
+                        | gimo::value_or(0u);
+
+    SECTION("When input has a value.")
+    {
+        Nullable input{"value"};
+
+        CHECK(5u == gimo::apply(input, pipeline));
+        CHECK(address == &*input);
+        CHECK("value" == *input);
+    }
+
+    SECTION("When input is empty.")
+    {
+        Nullable input{gimo::null_v<Nullable>};
+
+        CHECK(8u == gimo::apply(input, pipeline));
+        CHECK(!input);
+    }
 }

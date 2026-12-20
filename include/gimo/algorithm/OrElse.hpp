@@ -34,7 +34,7 @@ namespace gimo::detail::or_else
 
         template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr decltype(auto) on_value(Action&& /*action*/, Nullable&& opt)
+        static constexpr propagated_value_t<std::invoke_result_t<Action>, Nullable> on_value(Action&& /*action*/, Nullable&& opt)
         {
             return detail::propagate_value<std::invoke_result_t<Action>, Nullable>(opt);
         }
@@ -118,6 +118,8 @@ namespace gimo
      * - Otherwise, the result is constructed from the input's value.
      *
      * In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved.
+     * If the input itself is propagated to another step, it's neither copied nor moved;
+     * an lvalue is then received as const-ref by that step, regardless of which path has been taken.
      * E.g., an lvalue `std::unique_ptr<int>` can not be recovered by another `std::unique_ptr<int>`,
      * but by a `std::optional<int>`, which receives a copy of the contained `int`.
      * \snippet OrElse.cpp recover with different nullable

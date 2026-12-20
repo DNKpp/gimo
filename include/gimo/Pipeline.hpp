@@ -24,6 +24,12 @@ namespace gimo
      * \details
      * Pipelines are created by chaining algorithms (like `and_map` or `and_then`) and are executed by calling `apply` member-function,
      * or `gimo::apply`.
+     *
+     * The result of a pipeline is always returned by value, but all steps in between just pass on references.
+     * Thus, an input is never copied or moved, unless an algorithm or one of the actions actually requires that.
+     * A step may either pass on its input or a new object, depending on the state. In that case, the next step receives
+     * - an rvalue-ref, if the input is an rvalue,
+     * - a const lvalue-ref, if the input is an lvalue.
      */
     template <typename... Steps>
     class Pipeline
