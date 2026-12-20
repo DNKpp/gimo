@@ -129,6 +129,12 @@ Public Types</h2></td></tr>
 <tr class="memitem:ae03e3b9c4b92387b7b5cb835719e9497" id="r_ae03e3b9c4b92387b7b5cb835719e9497"><td class="memTemplParams" colspan="2">template&lt;typename V&gt; </td></tr>
 <tr class="memitem:ae03e3b9c4b92387b7b5cb835719e9497 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ae03e3b9c4b92387b7b5cb835719e9497">rebind_value</a> = std::optional&lt;V&gt;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a91d6a4c4188214b53a2e44ac7f534281" id="r_a91d6a4c4188214b53a2e44ac7f534281"><td class="memTemplParams" colspan="2">template&lt;typename V&gt; <br />
+requires std::constructible_from&lt;std::optional&lt;T&gt;, std::in_place_t, V&amp;&amp;&gt;</td></tr>
+<tr class="memitem:a91d6a4c4188214b53a2e44ac7f534281 template"><td class="memItemLeft">static constexpr std::optional&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a91d6a4c4188214b53a2e44ac7f534281">from_value</a> (V &amp;&amp;value) noexcept(std::is_nothrow_constructible_v&lt; T, V &amp;&amp; &gt;)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a5ac9354efc538ede118843b708784895" id="r_a5ac9354efc538ede118843b708784895"><td class="memItemLeft">static constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a5ac9354efc538ede118843b708784895">null</a> {std::nullopt}</td></tr>
@@ -148,6 +154,37 @@ template&lt;typename V&gt; </div>
           <td class="memname">using <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::optional&lt; T &gt; &gt;::rebind_value = std::optional&lt;V&gt;</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a91d6a4c4188214b53a2e44ac7f534281" name="a91d6a4c4188214b53a2e44ac7f534281"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91d6a4c4188214b53a2e44ac7f534281">&#9670;&#160;</a></span>from_value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<div class="memtemplate">
+template&lt;typename V&gt; <br />
+requires std::constructible_from&lt;std::optional&lt;T&gt;, std::in_place_t, V&amp;&amp;&gt;</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr std::optional&lt; T &gt; <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::optional&lt; T &gt; &gt;::from_value </td>
+          <td>(</td>
+          <td class="paramtype">V &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

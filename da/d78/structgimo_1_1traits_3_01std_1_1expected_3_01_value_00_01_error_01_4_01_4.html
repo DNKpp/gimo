@@ -138,6 +138,9 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:ae2adf6a1d6942abae98e81c728c95090" id="r_ae2adf6a1d6942abae98e81c728c95090"><td class="memTemplParams" colspan="2">template&lt;typename V&gt; <br />
+requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>, std::in_place_t, V&amp;&amp;&gt;</td></tr>
+<tr class="memitem:ae2adf6a1d6942abae98e81c728c95090 template"><td class="memItemLeft">static constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae2adf6a1d6942abae98e81c728c95090">from_value</a> (V &amp;&amp;value) noexcept(std::is_nothrow_constructible_v&lt; Value, V &amp;&amp; &gt;)</td></tr>
 <tr class="memitem:a9fe74f75269617d019a8d7005d36f387" id="r_a9fe74f75269617d019a8d7005d36f387"><td class="memTemplParams" colspan="2">template&lt;typename E&gt; <br />
 requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>, std::unexpect_t, E&amp;&amp;&gt;</td></tr>
 <tr class="memitem:a9fe74f75269617d019a8d7005d36f387 template"><td class="memItemLeft">static constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9fe74f75269617d019a8d7005d36f387">from_error</a> (E &amp;&amp;error)</td></tr>
@@ -224,6 +227,36 @@ requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a69
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae2adf6a1d6942abae98e81c728c95090" name="ae2adf6a1d6942abae98e81c728c95090"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2adf6a1d6942abae98e81c728c95090">&#9670;&#160;</a></span>from_value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Value, typename Error&gt; </div>
+<div class="memtemplate">
+template&lt;typename V&gt; <br />
+requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>, std::in_place_t, V&amp;&amp;&gt;</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::from_value </td>
+          <td>(</td>
+          <td class="paramtype">V &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

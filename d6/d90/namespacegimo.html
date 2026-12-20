@@ -129,11 +129,11 @@ Concepts</h2></td></tr>
 <tr class="memitem:applicable_5Fto" id="r_applicable_5Fto"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="../../d4/d8f/conceptgimo_1_1applicable__to.html">applicable_to</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates whether a <span class="tt">Nullable</span> type is compatible with the specific <span class="tt">Algorithm</span>. <br /></td></tr>
 <tr class="memitem:constructible_5Ffrom_5Ferror" id="r_constructible_5Ffrom_5Ferror"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="../../d3/df0/conceptgimo_1_1constructible__from__error.html">constructible_from_error</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concept determining whether the <span class="tt">Expected</span> type supports rebinding its error-type. <br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concept determining whether the <span class="tt">expected_like</span> type is constructible from the specified error. <br /></td></tr>
 <tr class="memitem:constructible_5Ffrom_5Fnull" id="r_constructible_5Ffrom_5Fnull"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="../../d6/d57/conceptgimo_1_1constructible__from__null.html">constructible_from_null</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concept determining whether the <span class="tt">Nullable</span> can be constructed in its null-state. <br /></td></tr>
 <tr class="memitem:constructible_5Ffrom_5Fvalue" id="r_constructible_5Ffrom_5Fvalue"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="../../da/d82/conceptgimo_1_1constructible__from__value.html">constructible_from_value</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concept determining whether the <span class="tt">Nullable</span> is constructible with the specified argument. <br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concept determining whether the <span class="tt">Nullable</span> is constructible from the specified value. <br /></td></tr>
 <tr class="memitem:expected_5Flike" id="r_expected_5Flike"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="../../dc/dcd/conceptgimo_1_1expected__like.html">expected_like</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concept describing a type that acts like <span class="tt">std::expected</span> (has both a value and an error channel). <br /></td></tr>
 <tr class="memitem:null_5Ffor" id="r_null_5Ffor"><td class="memItemLeft">concept &#160;</td><td class="memItemRight"><a class="el" href="../../d8/db7/conceptgimo_1_1null__for.html">null_for</a></td></tr>
@@ -151,9 +151,9 @@ Concepts</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:af08a266fb3e85bc739e3e8a1d895f6ee" id="r_af08a266fb3e85bc739e3e8a1d895f6ee"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, typename Value&gt; </td></tr>
-<tr class="memitem:af08a266fb3e85bc739e3e8a1d895f6ee template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#af08a266fb3e85bc739e3e8a1d895f6ee">rebind_value_t</a> = typename <a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Nullable&gt;&gt;::template rebind_value&lt;Value&gt;</td></tr>
-<tr class="memdesc:af08a266fb3e85bc739e3e8a1d895f6ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper alias to obtain the <span class="tt">Nullable</span> type with the rebound <span class="tt">Value</span> type.  <br /></td></tr>
+<tr class="memitem:a398daf13427cac0f00038c103fcf5096" id="r_a398daf13427cac0f00038c103fcf5096"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, typename Value&gt; </td></tr>
+<tr class="memitem:a398daf13427cac0f00038c103fcf5096 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a398daf13427cac0f00038c103fcf5096">rebind_value_t</a> = typename <a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Nullable&gt;&gt;::template rebind_value&lt;std::remove_cvref_t&lt;Value&gt;&gt;</td></tr>
+<tr class="memdesc:a398daf13427cac0f00038c103fcf5096"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper alias to obtain the <span class="tt">Nullable</span> type with the rebound <span class="tt">Value</span> type.  <br /></td></tr>
 <tr class="memitem:a4fd99baef70bfb406fed8e99798a81c1" id="r_a4fd99baef70bfb406fed8e99798a81c1"><td class="memTemplParams" colspan="2">template&lt;expected_like Expected, typename Error&gt; </td></tr>
 <tr class="memitem:a4fd99baef70bfb406fed8e99798a81c1 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a4fd99baef70bfb406fed8e99798a81c1">rebind_error_t</a> = typename <a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Expected&gt;&gt;::template rebind_error&lt;std::remove_cvref_t&lt;Error&gt;&gt;</td></tr>
 <tr class="memdesc:a4fd99baef70bfb406fed8e99798a81c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper alias to obtain the <span class="tt">Expected</span> type with the rebound <span class="tt">Error</span> type.  <br /></td></tr>
@@ -201,10 +201,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ga7e0acef4717e898b796b37320bf4ac81" id="r_ga7e0acef4717e898b796b37320bf4ac81"><td class="memTemplParams" colspan="2">template&lt;typename Alternative&gt; </td></tr>
 <tr class="memitem:ga7e0acef4717e898b796b37320bf4ac81 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga7e0acef4717e898b796b37320bf4ac81">value_or</a> (Alternative &amp;&amp;alternative)</td></tr>
 <tr class="memdesc:ga7e0acef4717e898b796b37320bf4ac81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or a specified alternative if the nullable is null.  <br /></td></tr>
-<tr class="memitem:aa8096b9ac7dce4934e3fce490846caa6" id="r_aa8096b9ac7dce4934e3fce490846caa6"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, typename Arg&gt; <br />
+<tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12" id="r_a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, typename Arg&gt; <br />
 requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</td></tr>
-<tr class="memitem:aa8096b9ac7dce4934e3fce490846caa6 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="#aa8096b9ac7dce4934e3fce490846caa6">construct_from_value</a> (Arg &amp;&amp;arg) noexcept(detail::nothrow_constructible_from_value&lt; Nullable, Arg &amp;&amp; &gt;)</td></tr>
-<tr class="memdesc:aa8096b9ac7dce4934e3fce490846caa6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with the provided value.  <br /></td></tr>
+<tr class="memitem:a09a3f3a4da0e0d6ef4f6f8a446deab12 template"><td class="memItemLeft">constexpr Nullable&#160;</td><td class="memItemRight"><a class="el" href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">construct_from_value</a> (Arg &amp;&amp;arg) noexcept(noexcept(<a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt; Nullable &gt;::from_value(std::forward&lt; Arg &gt;(arg))))</td></tr>
+<tr class="memdesc:a09a3f3a4da0e0d6ef4f6f8a446deab12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the specified <span class="tt">Nullable</span> with the provided value.  <br /></td></tr>
 <tr class="memitem:a7d204f95db16e5b360a16091543b78d2" id="r_a7d204f95db16e5b360a16091543b78d2"><td class="memTemplParams" colspan="2">template&lt;nullable Nullable, pipeline Pipeline&gt; </td></tr>
 <tr class="memitem:a7d204f95db16e5b360a16091543b78d2 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html#a7d204f95db16e5b360a16091543b78d2">apply</a> (Nullable &amp;&amp;opt, <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a> &amp;&amp;steps)</td></tr>
 <tr class="memdesc:a7d204f95db16e5b360a16091543b78d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies nullable input on the pipeline.  <br /></td></tr>
@@ -234,15 +234,16 @@ template&lt;expected_like Expected, typename Error&gt; </div>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Expected</td><td>The source-expected type to adapt the new error-type. </td></tr>
-    <tr><td class="paramname">Error</td><td>The new error-type to rebind to. </td></tr>
+    <tr><td class="paramname">Error</td><td>The new error-type to rebind to. Any cv- and reference-qualifiers are removed. </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd>As the traits are only ever asked for unqualified types, the resulting expected never refers to an existing error. </dd></dl>
 
 </div>
 </div>
-<a id="af08a266fb3e85bc739e3e8a1d895f6ee" name="af08a266fb3e85bc739e3e8a1d895f6ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af08a266fb3e85bc739e3e8a1d895f6ee">&#9670;&#160;</a></span>rebind_value_t</h2>
+<a id="a398daf13427cac0f00038c103fcf5096" name="a398daf13427cac0f00038c103fcf5096"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a398daf13427cac0f00038c103fcf5096">&#9670;&#160;</a></span>rebind_value_t</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -250,7 +251,7 @@ template&lt;expected_like Expected, typename Error&gt; </div>
 template&lt;nullable Nullable, typename Value&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#af08a266fb3e85bc739e3e8a1d895f6ee">gimo::rebind_value_t</a> = typename <a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Nullable&gt;&gt;::template rebind_value&lt;Value&gt;</td>
+          <td class="memname">using <a class="el" href="#a398daf13427cac0f00038c103fcf5096">gimo::rebind_value_t</a> = typename <a class="el" href="../../d9/d18/structgimo_1_1traits.html">traits</a>&lt;std::remove_cvref_t&lt;Nullable&gt;&gt;::template rebind_value&lt;std::remove_cvref_t&lt;Value&gt;&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -259,16 +260,17 @@ template&lt;nullable Nullable, typename Value&gt; </div>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Nullable</td><td>The source-nullable type to adapt the new value-type. </td></tr>
-    <tr><td class="paramname">Value</td><td>The new value-type to rebind to. </td></tr>
+    <tr><td class="paramname">Value</td><td>The new value-type to rebind to. Any cv- and reference-qualifiers are removed. </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd>As the traits are only ever asked for unqualified types, the resulting nullable never refers to an existing value. </dd></dl>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="aa8096b9ac7dce4934e3fce490846caa6" name="aa8096b9ac7dce4934e3fce490846caa6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa8096b9ac7dce4934e3fce490846caa6">&#9670;&#160;</a></span>construct_from_value()</h2>
+<a id="a09a3f3a4da0e0d6ef4f6f8a446deab12" name="a09a3f3a4da0e0d6ef4f6f8a446deab12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09a3f3a4da0e0d6ef4f6f8a446deab12">&#9670;&#160;</a></span>construct_from_value()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -297,33 +299,29 @@ requires constructible_from_value&lt;Nullable, Arg&amp;&amp;&gt;</div>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Nullable</td><td>The target-nullable type. </td></tr>
-    <tr><td class="paramname">Arg</td><td>The construction argument type to forward. </td></tr>
+    <tr><td class="paramname">Arg</td><td>The value type to forward. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">arg</td><td>The argument forwarded to the actual construction strategy. </td></tr>
+    <tr><td class="paramname">arg</td><td>The value forwarded to <span class="tt"><a class="el" href="../../d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a>&lt;Nullable&gt;::from_value</span>. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A newly created <span class="tt">Nullable</span> instance in a non-null state. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The exception specification matches the underlying construction strategy.</dd></dl>
-<p>The construction strategy is selected based on the following precedence:</p><ul>
-<li><b>Priority 1:</b> <span class="tt"><a class="el" href="../../d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a>&lt;Nullable&gt;::from_value</span></li>
-<li><b>Priority 2:</b> Direct initialization </li>
-</ul>
+<dl class="section note"><dt>Note</dt><dd>The exception specification matches the one of <span class="tt">from_value</span>. </dd></dl>
 <div id="dynsection-0" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
 <div id="dynsection-0-summary" class="dynsummary">
 </div>
 <div id="dynsection-0-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_aa8096b9ac7dce4934e3fce490846caa6_cgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_cgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div id="dynsection-1" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
 <div id="dynsection-1-summary" class="dynsummary">
 </div>
 <div id="dynsection-1-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_aa8096b9ac7dce4934e3fce490846caa6_icgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_a09a3f3a4da0e0d6ef4f6f8a446deab12_icgraph.svg" width="154" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
