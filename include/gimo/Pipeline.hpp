@@ -52,7 +52,7 @@ namespace gimo
         };
 
         template <typename Nullable, typename ConstRefSource, typename Last>
-            requires applicable_to<Nullable, const_ref_like_t<ConstRefSource, Last>>
+            requires applicable_as_final_step<Nullable, const_ref_like_t<ConstRefSource, Last>>
         struct is_processable_by_impl<Nullable, ConstRefSource, Last>
             : public std::true_type
         {

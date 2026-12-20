@@ -328,3 +328,37 @@ TEST_CASE(
     input = nullptr;
     CHECK(-1 == (input >>= gimo::and_then([](int const v) { return std::optional{v}; }) | gimo::value_or(-1)));
 }
+
+TEST_CASE(
+    "The last step of a pipeline must yield a forwardable result.",
+    "[pipeline]")
+{
+    using Nullable = gimo::testing::NullableFake<std::unique_ptr<int>>;
+
+    auto const tap = gimo::and_tap([](std::unique_ptr<int> const&) {});
+    auto const then = gimo::and_then([](std::unique_ptr<int> const& ptr) { return gimo::testing::NullableFake{*ptr}; });
+
+    SECTION("A step, which just passes on an lvalue, can not be the last one.")
+    {
+        STATIC_CHECK(gimo::processable_by<Nullable, decltype(tap)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(tap)>);
+        STATIC_CHECK(!gimo::processable_by<Nullable const&, decltype(tap)>);
+        STATIC_CHECK(!std::invocable<decltype(tap), Nullable&>);
+    }
+
+    SECTION("But it can be followed by another step.")
+    {
+        STATIC_REQUIRE(gimo::processable_by<Nullable&, decltype(tap | then)>);
+
+        Nullable input{std::make_unique<int>(42)};
+        auto const result = gimo::apply(input, tap | then);
+        CHECK(42 == *result);
+        REQUIRE(input);
+        CHECK(42 == **input);
+    }
+
+    SECTION("Terminal steps, which yield void, are accepted.")
+    {
+        STATIC_CHECK(gimo::processable_by<Nullable&, decltype(gimo::and_forward([](std::unique_ptr<int> const&) {}))>);
+    }
+}

@@ -107,6 +107,16 @@ namespace gimo
             value_path_t<Traits, Nullable, Action>,
             null_path_t<Traits, Nullable, Action>>;
 
+        /**
+         * \brief Determines whether the given type can be the result of a pipeline, which is always returned by value.
+         */
+        template <typename T>
+        concept returnable = std::is_void_v<T> || forwardable<T>;
+
+        template <typename Traits, typename Nullable, typename Action>
+        concept yields_returnable = returnable<value_path_t<Traits, Nullable, Action>>
+                                 && returnable<null_path_t<Traits, Nullable, Action>>;
+
         // The following helpers continue with code, which is unreachable if the action always throws.
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
@@ -148,6 +158,14 @@ namespace gimo
             else if constexpr (!yields_same_type<Traits, Nullable, Action>)
             {
                 static_assert(always_false_v<Traits>, "Both paths of an algorithm must yield the same type (except for its value-category).");
+
+                return make_dummy<std::remove_cvref_t<Nullable>>();
+            }
+            else if constexpr (!hasNext && !yields_returnable<Traits, Nullable, Action>)
+            {
+                static_assert(
+                    always_false_v<Traits>,
+                    "The last step of a pipeline must yield a forwardable result, as the pipeline returns it by value.");
 
                 return make_dummy<std::remove_cvref_t<Nullable>>();
             }
@@ -237,6 +255,20 @@ namespace gimo
         concept applicable_as_intermediate_step = applicable_to<Nullable, Algorithm>
                                                && !is_terminal_v<typename std::remove_cvref_t<Algorithm>::traits_type>
                                                && requires { typename step_output_t<Nullable, Algorithm>; };
+
+        /**
+         * \brief Determines whether the specific `Algorithm` can process the `Nullable` as the last step of a pipeline.
+         */
+        template <typename Nullable, typename Algorithm>
+        concept applicable_as_final_step = applicable_to<Nullable, Algorithm>
+                                        && yields_same_type<
+                                               typename std::remove_cvref_t<Algorithm>::traits_type,
+                                               Nullable,
+                                               const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>
+                                        && yields_returnable<
+                                               typename std::remove_cvref_t<Algorithm>::traits_type,
+                                               Nullable,
+                                               const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
     }
 
     /**
@@ -263,6 +295,9 @@ namespace gimo
      * - `state_after_value` and `state_after_null`: the `gimo::state` of the result of the respective path.
      * The next step only checks the state, if it's `unknown` (the default).
      * - `is_terminal`: `true`, if the algorithm must be the last step of a pipeline (`false` by default).
+     *
+     * As the result of a pipeline is returned by value, the last step must yield a forwardable type (or `void`).
+     * This is checked here, so that algorithms, which just pass on their input, don't have to require that.
      */
     template <detail::unqualified Traits, detail::unqualified Action>
     class BasicAlgorithm
