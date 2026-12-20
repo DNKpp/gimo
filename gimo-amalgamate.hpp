@@ -18,9 +18,12 @@
 
 #pragma once
 
-#define GIMO_VERSION_MAJOR 0
-#define GIMO_VERSION_MINOR 4
-#define GIMO_VERSION_PATCH 0
+namespace gimo
+{
+    inline constexpr int version_major{0};
+    inline constexpr int version_minor{5};
+    inline constexpr int version_patch{0};
+}
 
 #endif
 
@@ -139,8 +142,13 @@ namespace gimo::detail
     template <typename T>
     concept unqualified = std::same_as<T, std::remove_cvref_t<T>>;
 
+    /**
+     * \brief Determines whether a reference to `T` can be formed (i.e. `T` is not `void`).
+     * \details This is equivalent to the exposition-only *can-reference* concept of the standard library.
+     * \see https://eel.is/c++draft/iterator.synopsis
+     */
     template <typename T>
-    concept transferable = !std::is_void_v<std::remove_cvref_t<T>>;
+    concept referenceable = requires { typename std::type_identity<T&>; };
 
     /**
      * \brief Determines whether an independent object can be created from the given (possibly reference) type.
@@ -257,7 +265,7 @@ namespace gimo
 
         template <typename T>
         concept indirectly_readable_value = requires(T&& closure) {
-            { *std::forward<T>(closure) } -> transferable;
+            { *std::forward<T>(closure) } -> referenceable;
         };
 
         template <indirectly_readable_value T>
@@ -268,7 +276,7 @@ namespace gimo
 
         template <typename T>
         concept adl_readable_value = requires(T&& closure) {
-            { value(std::forward<T>(closure)) } -> transferable;
+            { value(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <adl_readable_value T>
@@ -343,32 +351,35 @@ namespace gimo
                    { traits<T>::from_value() } -> std::same_as<T>;
                });
 
-    /**
-     * \brief Constructs the specified `Nullable` with the provided value.
-     * \tparam Nullable The target-nullable type.
-     * \tparam Arg The value type to forward.
-     * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
-     * \return A newly created `Nullable` instance in a non-null state.
-     * \note The exception specification matches the one of `from_value`.
-     */
-    template <nullable Nullable, typename Arg>
-        requires constructible_from_value<Nullable, Arg&&>
-    constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
+    namespace detail
     {
-        return traits<Nullable>::from_value(std::forward<Arg>(arg));
-    }
+        /**
+         * \brief Constructs the specified `Nullable` with the provided value.
+         * \tparam Nullable The target-nullable type.
+         * \tparam Arg The value type to forward.
+         * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
+         * \return A newly created `Nullable` instance in a non-null state.
+         * \note The exception specification matches the one of `from_value`.
+         */
+        template <nullable Nullable, typename Arg>
+            requires constructible_from_value<Nullable, Arg&&>
+        constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
+        {
+            return traits<Nullable>::from_value(std::forward<Arg>(arg));
+        }
 
-    /**
-     * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
-     * \tparam Nullable The target-nullable type.
-     * \return A newly created `Nullable` instance in a non-null state.
-     * \note The exception specification matches the one of `from_value`.
-     */
-    template <nullable Nullable>
-        requires constructible_from_value<Nullable, void>
-    constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
-    {
-        return traits<Nullable>::from_value();
+        /**
+         * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
+         * \tparam Nullable The target-nullable type.
+         * \return A newly created `Nullable` instance in a non-null state.
+         * \note The exception specification matches the one of `from_value`.
+         */
+        template <nullable Nullable>
+            requires constructible_from_value<Nullable, void>
+        constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
+        {
+            return traits<Nullable>::from_value();
+        }
     }
 
     /**
@@ -483,10 +494,6 @@ namespace gimo
         concept constructible_from_input = std::same_as<Result, std::remove_cvref_t<Nullable>>
                                         && std::constructible_from<Result, Nullable>;
 
-        template <typename Result, typename Nullable>
-        concept constructible_from_input_value = std::same_as<value_t<Result>, value_t<Nullable>>
-                                              && gimo::constructible_from_value<Result, value_result_t<Nullable>>;
-
         /**
          * \brief Determines whether the value-state of the `Nullable` can be propagated as `Result`.
          * \details This is the case, if `Result` is constructible from either the input itself (only considered for the same type) or its value.
@@ -498,7 +505,7 @@ namespace gimo
                                        && nullable<Result>
                                        && unqualified<Result>
                                        && (constructible_from_input<Result, Nullable>
-                                           || constructible_from_input_value<Result, Nullable>);
+                                           || gimo::constructible_from_value<Result, value_result_t<Nullable>>);
 
         /**
          * \brief The type yielded by `propagate_value`, i.e. either a reference to the source or a newly constructed `Result`.
@@ -534,7 +541,7 @@ namespace gimo
     {
         template <typename T>
         concept trait_readable_error = requires(T&& closure) {
-            { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> transferable;
+            { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <trait_readable_error T>
@@ -545,7 +552,7 @@ namespace gimo
 
         template <typename T>
         concept member_readable_error = requires(T&& closure) {
-            { std::forward<T>(closure).error() } -> transferable;
+            { std::forward<T>(closure).error() } -> referenceable;
         };
 
         template <member_readable_error T>
@@ -556,7 +563,7 @@ namespace gimo
 
         template <typename T>
         concept adl_readable_error = requires(T&& closure) {
-            { error(std::forward<T>(closure)) } -> transferable;
+            { error(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <adl_readable_error T>
@@ -569,7 +576,7 @@ namespace gimo
 
         template <typename T>
         concept readable_error = requires(T&& closure) {
-            { detail::error_impl(max_error_tag, std::forward<T>(closure)) } -> transferable;
+            detail::error_impl(max_error_tag, std::forward<T>(closure));
         };
 
         template <readable_error T>
@@ -1527,14 +1534,12 @@ namespace gimo::detail::and_map
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
-        requires transferable<value_invoke_result_t<Action, Nullable>>;
         requires rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires transferable<value_invoke_result_t<Action, Expected>>;
         requires rebindable_value_to<Expected, value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
@@ -1804,15 +1809,17 @@ namespace gimo
 namespace gimo::detail::and_then
 {
     template <typename Nullable, typename Action>
-    using result_t = value_invoke_result_t<Action, Nullable>;
+    using result_t = std::remove_cvref_t<value_invoke_result_t<Action, Nullable>>;
 
     template <nullable Nullable, typename Action>
     inline constexpr bool is_applicable_v = requires {
+        requires storable<value_invoke_result_t<Action, Nullable>>;
         requires constructible_from_null<result_t<Nullable, Action>>;
     };
 
     template <expected_like Expected, typename Action>
     inline constexpr bool is_applicable_v<Expected, Action> = requires {
+        requires storable<value_invoke_result_t<Action, Expected>>;
         requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
     };
 
@@ -1860,9 +1867,15 @@ namespace gimo::detail::and_then
                 {
                     static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
                 }
-                else if constexpr (!nullable<Result> || !unqualified<Result>)
+                else if constexpr (!nullable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning an unqualified nullable.");
+                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable.");
+                }
+                else if constexpr (!storable<value_invoke_result_t<Action, Nullable>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The and_then algorithm requires an action whose result can be forwarded into an independent object.");
                 }
                 else if constexpr (expected_like<Nullable> && !expected_like<Result>)
                 {
@@ -1918,7 +1931,8 @@ namespace gimo
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * or without any arguments, if the value-type is `void`.
      *
-     * The resulting type is exactly the `action`'s return-type, which must be an unqualified `nullable` (i.e. no reference).
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers, which must be a `nullable`.
+     * A returned reference is just forwarded into the new nullable.
      * It's neither required to have the same value-type as the input, nor to be the same kind of nullable.
      * \snippet AndThen.cpp chain fallible operations
      *
@@ -1972,9 +1986,13 @@ namespace gimo
 
 namespace gimo::detail::or_else
 {
+    template <typename Action>
+    using result_t = std::remove_cvref_t<std::invoke_result_t<Action>>;
+
     template <typename Nullable, typename Action>
     concept applicable = std::invocable<Action>
-                      && value_propagatable_from<std::invoke_result_t<Action>, Nullable>;
+                      && storable<std::invoke_result_t<Action>>
+                      && value_propagatable_from<result_t<Action>, Nullable>;
 
     struct traits
     {
@@ -1986,14 +2004,14 @@ namespace gimo::detail::or_else
 
         template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr propagated_value_t<std::invoke_result_t<Action>, Nullable> on_value(Action&& /*action*/, Nullable&& opt)
+        static constexpr propagated_value_t<result_t<Action>, Nullable> on_value(Action&& /*action*/, Nullable&& opt)
         {
-            return detail::propagate_value<std::invoke_result_t<Action>, Nullable>(opt);
+            return detail::propagate_value<result_t<Action>, Nullable>(opt);
         }
 
         template <typename Action, nullable Nullable>
         [[nodiscard]]
-        static constexpr std::invoke_result_t<Action> on_null(Action&& action, Nullable&& /*opt*/)
+        static constexpr result_t<Action> on_null(Action&& action, Nullable&& /*opt*/)
         {
             return std::invoke(std::forward<Action>(action));
         }
@@ -2009,15 +2027,21 @@ namespace gimo::detail::or_else
             }
             else
             {
-                using Result = std::invoke_result_t<Action>;
+                using Result = result_t<Action>;
 
                 if constexpr (std::is_void_v<Result>)
                 {
                     static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
                 }
-                else if constexpr (!nullable<Result> || !unqualified<Result>)
+                else if constexpr (!nullable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning an unqualified nullable.");
+                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable.");
+                }
+                else if constexpr (!storable<std::invoke_result_t<Action>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_else algorithm requires an action whose result can be forwarded into an independent object.");
                 }
                 else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
                 {
@@ -2053,8 +2077,8 @@ namespace gimo
      * - **On Null**: Invokes the `action` and yields its result.
      *
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
-     * - the **exact same** (unqualified) `nullable` type as the input
-     * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's
+     * - the **exact same** `nullable` type as the input
+     * - a **different** `nullable` type, whose value-type is the same as the input's
      * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
      *
      * \snippet OrElse.cpp recover with fallback
@@ -2062,7 +2086,8 @@ namespace gimo
      * The `action` is always nullary, even for `expected_like` inputs, whose error is then simply not queried.
      * \note Use `or_else_error` to receive the error of an expected-like.
      * \details
-     * The resulting type is the `action`'s return-type.
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers;
+     * a returned reference is just forwarded into the new nullable.
      * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
      * \details
      * On the value path, the resulting nullable must be constructible from the input or its value:
@@ -2117,11 +2142,12 @@ namespace gimo
 namespace gimo::detail::or_else_error
 {
     template <typename Expected, typename Action>
-    using result_t = std::invoke_result_t<Action, error_result_t<Expected>>;
+    using result_t = std::remove_cvref_t<std::invoke_result_t<Action, error_result_t<Expected>>>;
 
     template <typename Nullable, typename Action>
     concept applicable = expected_like<Nullable>
                       && std::invocable<Action, error_result_t<Nullable>>
+                      && storable<std::invoke_result_t<Action, error_result_t<Nullable>>>
                       && value_propagatable_from<result_t<Nullable, Action>, Nullable>;
 
     struct traits
@@ -2169,9 +2195,15 @@ namespace gimo::detail::or_else_error
                         always_false_v<Nullable>,
                         "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
                 }
-                else if constexpr (!nullable<Result> || !unqualified<Result>)
+                else if constexpr (!nullable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning an unqualified nullable.");
+                    static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable.");
+                }
+                else if constexpr (!storable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
+                {
+                    static_assert(
+                        always_false_v<Nullable>,
+                        "The or_else_error algorithm requires an action whose result can be forwarded into an independent object.");
                 }
                 else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
                 {
@@ -2212,11 +2244,12 @@ namespace gimo
      * The error is forwarded with the input's value-category, i.e. the `action` may move the error from an rvalue input.
      *
      * `or_else_error` is meant for recovery, not for transformation; hence the `action` must return one of the following:
-     * - the **exact same** (unqualified) type as the input
-     * - a **different** (unqualified) `nullable` type, whose value-type is the same as the input's.
+     * - the **exact same** type as the input
+     * - a **different** `nullable` type, whose value-type is the same as the input's.
      * This may also be an expected-like with a different error-type.
      *
-     * The resulting type is the `action`'s return-type.
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers;
+     * a returned reference is just forwarded into the new nullable.
      * \note For side effects only (e.g., logging or throwing), use `or_tap_error` instead.
      * To just transform the error, use `or_map_error`.
      * \details
@@ -2268,7 +2301,6 @@ namespace gimo::detail::or_map_error
     template <typename Expected, typename Action>
     concept applicable = expected_like<Expected>
                       && std::invocable<Action, error_result_t<Expected>>
-                      && transferable<std::invoke_result_t<Action, error_result_t<Expected>>>
                       && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
                       && value_propagatable_from<result_t<Expected, Action>, Expected>;
 
