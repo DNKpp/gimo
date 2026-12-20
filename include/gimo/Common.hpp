@@ -429,10 +429,6 @@ namespace gimo
         concept constructible_from_input = std::same_as<Result, std::remove_cvref_t<Nullable>>
                                         && std::constructible_from<Result, Nullable>;
 
-        template <typename Result, typename Nullable>
-        concept constructible_from_input_value = std::same_as<value_t<Result>, value_t<Nullable>>
-                                              && gimo::constructible_from_value<Result, value_result_t<Nullable>>;
-
         /**
          * \brief Determines whether the value-state of the `Nullable` can be propagated as `Result`.
          * \details This is the case, if `Result` is constructible from either the input itself (only considered for the same type) or its value.
@@ -444,7 +440,7 @@ namespace gimo
                                        && nullable<Result>
                                        && unqualified<Result>
                                        && (constructible_from_input<Result, Nullable>
-                                           || constructible_from_input_value<Result, Nullable>);
+                                           || gimo::constructible_from_value<Result, value_result_t<Nullable>>);
 
         /**
          * \brief The type yielded by `propagate_value`, i.e. either a reference to the source or a newly constructed `Result`.
