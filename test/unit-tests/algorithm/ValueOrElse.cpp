@@ -4,7 +4,6 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/algorithm/ValueOrElse.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
 #include "TestCommons.hpp"
 
@@ -29,11 +28,11 @@ TEMPLATE_LIST_TEST_CASE(
         action{};
 
     using Algorithm = detail::value_or_else_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has no value, the action is invoked.")
     {
-        constexpr std::optional<int> opt{};
+        constexpr testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
 
         SCOPED_EXP with_qualification::cast(action).expect_call()
             and finally::returns(42);
@@ -47,7 +46,7 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input has a value, that value is forwarded.")
     {
         Algorithm algorithm{std::move(action)};
-        constexpr std::optional opt{1337};
+        constexpr testing::NullableFake opt{1337};
 
         decltype(auto) result = with_qualification::cast(algorithm)(opt);
         STATIC_REQUIRE(std::same_as<int, decltype(result)>);
@@ -65,10 +64,10 @@ TEMPLATE_LIST_TEST_CASE(
     mimicpp::Mock<int() const> const action{};
 
     using Algorithm = detail::value_or_else_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<int>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const algorithm{std::cref(action)};
-    std::optional<int> opt{};
+    testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
 
     SCOPED_EXP action.expect_call()
         and finally::returns(42);
@@ -127,12 +126,12 @@ TEMPLATE_LIST_TEST_CASE(
 
     decltype(auto) pipeline = value_or_else(with_qualification::cast(action));
     STATIC_CHECK(std::same_as<Pipeline<detail::value_or_else_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<int>, detail::value_or_else_t<DummyAction>>);
-    STATIC_CHECK(gimo::processable_by<std::optional<int>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<testing::NullableFake<int>, detail::value_or_else_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<testing::NullableFake<int>, decltype(pipeline)>);
 
     SCOPED_EXP inner.expect_call()
         and finally::returns(1337);
-    CHECK(1337 == pipeline(std::optional<int>{}));
+    CHECK(1337 == pipeline(testing::NullableFake<int>{null_v<testing::NullableFake<int>>}));
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -143,11 +142,11 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     using Algorithm = detail::value_or_t<float>;
-    STATIC_REQUIRE(gimo::applicable_to<std::optional<float>, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<float>, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input has a value, the contained value is forwarded.")
     {
-        constexpr std::optional opt{1337.f};
+        constexpr testing::NullableFake opt{1337.f};
 
         Algorithm algorithm{42.f};
         decltype(auto) result = with_qualification::cast(algorithm)(opt);
@@ -157,7 +156,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty, the alternative is forwarded.")
     {
-        constexpr std::optional<float> opt{};
+        constexpr testing::NullableFake<float> opt{null_v<testing::NullableFake<float>>};
         Algorithm algorithm{42.f};
 
         decltype(auto) result = with_qualification::cast(algorithm)(opt);
@@ -177,10 +176,10 @@ TEMPLATE_LIST_TEST_CASE(
 
     decltype(auto) pipeline = value_or(with_qualification::cast(alternative));
     STATIC_CHECK(std::same_as<Pipeline<detail::value_or_t<float>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<std::optional<float>, detail::value_or_t<float>>);
-    STATIC_CHECK(gimo::processable_by<std::optional<float>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<testing::NullableFake<float>, detail::value_or_t<float>>);
+    STATIC_CHECK(gimo::processable_by<testing::NullableFake<float>, decltype(pipeline)>);
 
-    CHECK(1337.f == pipeline(std::optional<float>{1337.f}));
+    CHECK(1337.f == pipeline(testing::NullableFake{1337.f}));
 }
 
 TEST_CASE(
