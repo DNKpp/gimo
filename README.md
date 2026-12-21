@@ -257,11 +257,13 @@ Currently, the following extensions are provided:
 - [tl::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp) ([TartanLlama/optional](https://github.com/TartanLlama/optional))
 - [tl::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-expected.hpp) ([TartanLlama/expected](https://github.com/TartanLlama/expected))
 - [boost::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-optional.hpp)
+- [boost::outcome_v2::result](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-outcome-result.hpp)
 - [boost::system::result](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-system-result.hpp)
 
 The following types are intentionally rejected:
 
-- `std::optional<T&>` (C++26), `tl::optional<T&>` and `boost::optional<T&>`, as views require a dedicated treatment, which is not available yet.
+- `std::optional<T&>` (C++26), `tl::optional<T&>`, `boost::optional<T&>` and `boost::system::result<T&, E>`, as views require a dedicated
+  treatment, which is not available yet.
 - Raw- and smart-pointers to `void`, as their value is not accessible.
 - Smart-pointers to arrays.
 - Iterators yielding proxies (e.g. `std::counted_iterator<std::vector<bool>::iterator>`).

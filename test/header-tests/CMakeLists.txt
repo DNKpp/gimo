@@ -47,6 +47,7 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     gimo::internal::enable-test-flags
 
     Boost::optional
+    Boost::outcome
     Boost::system
     nonstd::optional-lite
     nonstd::expected-lite

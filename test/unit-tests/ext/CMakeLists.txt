@@ -7,6 +7,7 @@ include(Gimo-HasStdExpected)
 
 target_sources(${TARGET_NAME} PRIVATE
     "boost-optional.cpp"
+    "boost-outcome-result.cpp"
     "boost-system-result.cpp"
     "expected-lite.cpp"
     "lite-aliases.cpp"
@@ -25,6 +26,7 @@ target_sources(${TARGET_NAME} PRIVATE
 
 target_link_libraries(${TARGET_NAME} PRIVATE
     Boost::optional
+    Boost::outcome
     Boost::system
     nonstd::optional-lite
     nonstd::expected-lite
