@@ -11,6 +11,7 @@
 #include "gimo/Common.hpp"
 
 #include <concepts>
+#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -39,6 +40,10 @@ namespace gimo::next
     {
         template <typename T>
         concept defines_null = requires { traits<T>::null; };
+
+        template <typename Nullable>
+            requires defines_null<std::remove_cvref_t<Nullable>>
+        inline constexpr auto null_v{traits<std::remove_cvref_t<Nullable>>::null};
 
         template <typename T>
         concept defines_has_value = requires(T const& closure) {
@@ -76,10 +81,10 @@ namespace gimo::next
             if constexpr (defines_null<T>)
             {
                 static_assert(
-                    null_for<std::remove_cvref_t<decltype(traits<T>::null)>, T>,
+                    null_for<std::remove_cvref_t<decltype(null_v<T>)>, T>,
                     "The null defined by the traits must satisfy gimo::next::null_for.");
 
-                return closure != traits<T>::null;
+                return closure != null_v<T>;
             }
             else
             {
@@ -120,7 +125,7 @@ namespace gimo::next
     template <typename T>
     concept nullable = observable<T>
                     && detail::defines_null<std::remove_cvref_t<T>>
-                    && null_for<std::remove_cvref_t<decltype(traits<std::remove_cvref_t<T>>::null)>, std::remove_cvref_t<T>>
+                    && null_for<std::remove_cvref_t<decltype(null_v<T>)>, std::remove_cvref_t<T>>
                     && readable_value<T>;
 
     /**
@@ -140,7 +145,7 @@ namespace gimo::next
      * \tparam T The type to check.
      * \details
      * A type is `fallible`, if:
-     * 1. It is `observable`, but its `gimo::traits` specialization does not define a `null` (i.e. it is never `nullable`).
+     * 1. It is `observable` via a static `has_value` function in its `gimo::traits` specialization (i.e. it is never `nullable`).
      * 2. Its `gimo::traits` specialization defines a static `error` function, which yields a non-void result.
      *
      * A value is optional. If the `gimo::traits` specialization does not define a static `value` function,
@@ -152,8 +157,332 @@ namespace gimo::next
      */
     template <typename T>
     concept fallible = observable<T>
-                    && !detail::defines_null<std::remove_cvref_t<T>>
+                    && detail::defines_has_value<std::remove_cvref_t<T>>
                     && readable_error<T>;
+
+    namespace detail
+    {
+        template <readable_value T>
+        [[nodiscard]]
+        constexpr decltype(auto) value(T&& closure)
+        {
+            return traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure));
+        }
+
+        template <readable_error T>
+        [[nodiscard]]
+        constexpr decltype(auto) error(T&& closure)
+        {
+            return traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure));
+        }
+
+        template <typename T>
+        struct value_result
+        {
+            using type = void;
+        };
+
+        template <readable_value T>
+        struct value_result<T>
+        {
+            using type = decltype(detail::value(std::declval<T&&>()));
+        };
+
+        /**
+         * \brief The type yielded by reading the value, or `void`, if there is no readable value.
+         */
+        template <observable T>
+        using value_result_t = typename value_result<T>::type;
+
+        template <observable T>
+        using value_t = std::remove_cvref_t<value_result_t<T>>;
+
+        template <fallible T>
+        using error_result_t = decltype(detail::error(std::declval<T&&>()));
+
+        template <fallible T>
+        using error_t = std::remove_cvref_t<error_result_t<T>>;
+    }
+
+    /**
+     * \brief Concept determining whether `T` is constructible from the specified value.
+     * \tparam T The type to check.
+     * \tparam Arg The value type to forward.
+     * \details
+     * `T` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
+     * which accepts `Arg` and returns `T`.
+     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
+     * If the value-type is `void`, `from_value` must be invocable without any arguments instead.
+     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
+     */
+    template <typename T, typename Arg>
+    concept constructible_from_value =
+        observable<T>
+        && gimo::detail::unqualified<T>
+        && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
+        && (requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; } || requires {
+                   requires std::is_void_v<Arg>;
+                   { traits<T>::from_value() } -> std::same_as<T>; });
+
+    /**
+     * \brief Helper alias to obtain the `Source` type with the rebound `Value` type.
+     * \tparam Source The source type to adapt the new value-type.
+     * \tparam Value The new value-type to rebind to. Any cv- and reference-qualifiers are removed.
+     * \note As the traits are only ever asked for unqualified types, the result never refers to an existing value.
+     */
+    template <observable Source, typename Value>
+    using rebind_value_t = typename traits<std::remove_cvref_t<Source>>::template rebind_value<std::remove_cvref_t<Value>>;
+
+    /**
+     * \brief Concept determining whether the `Source` type supports rebinding its value-type.
+     * \tparam Source The source type to adapt the new value-type.
+     * \tparam Value The (possibly reference) type, from which the new value is constructed.
+     * \details
+     * The rebound type must be constructible from `Value` (see `gimo::next::constructible_from_value`).
+     */
+    template <typename Source, typename Value>
+    concept rebindable_value_to =
+        observable<Source>
+        && gimo::detail::forwardable<Value>
+        && requires {
+               requires constructible_from_value<rebind_value_t<Source, Value>, Value>;
+           };
+
+    /**
+     * \brief Concept determining whether `T` is constructible from the specified error.
+     * \tparam T The type to check.
+     * \tparam Error The error type to forward.
+     * \details
+     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
+     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
+     */
+    template <typename T, typename Error>
+    concept constructible_from_error =
+        fallible<T>
+        && gimo::detail::unqualified<T>
+        && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
+        && requires(Error&& e) {
+               { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
+           };
+
+    /**
+     * \brief Helper alias to obtain the `Fallible` type with the rebound `Error` type.
+     * \tparam Fallible The source type to adapt the new error-type.
+     * \tparam Error The new error-type to rebind to. Any cv- and reference-qualifiers are removed.
+     * \note As the traits are only ever asked for unqualified types, the result never refers to an existing error.
+     */
+    template <fallible Fallible, typename Error>
+    using rebind_error_t = typename traits<std::remove_cvref_t<Fallible>>::template rebind_error<std::remove_cvref_t<Error>>;
+
+    /**
+     * \brief Concept determining whether the `Fallible` type supports rebinding its error-type.
+     * \tparam Fallible The source type to adapt the new error-type.
+     * \tparam Error The (possibly reference) type, from which the new error is constructed.
+     * \details
+     * The rebound type must be constructible from `Error` (see `gimo::next::constructible_from_error`).
+     */
+    template <typename Fallible, typename Error>
+    concept rebindable_error_to =
+        fallible<Fallible>
+        && gimo::detail::forwardable<Error>
+        && requires {
+               requires constructible_from_error<rebind_error_t<Fallible, Error>, Error>;
+           };
+
+    namespace detail
+    {
+        /**
+         * \brief Constructs the specified `T` with the provided value.
+         * \tparam T The target type.
+         * \tparam Arg The value type to forward.
+         * \param arg The value forwarded to `gimo::traits<T>::from_value`.
+         * \return A newly created `T` instance, which has a value.
+         */
+        template <typename T, typename Arg>
+            requires constructible_from_value<T, Arg&&>
+        constexpr T construct_from_value(Arg&& arg)
+        {
+            T result = traits<T>::from_value(std::forward<Arg>(arg));
+            GIMO_ASSERT(detail::has_value(result), "Object constructed from a value must contain a value.", result);
+
+            return result;
+        }
+
+        /**
+         * \brief Constructs the specified `T` with `void` value-type, which has a value.
+         * \tparam T The target type.
+         * \return A newly created `T` instance, which has a value.
+         */
+        template <typename T>
+            requires constructible_from_value<T, void>
+        constexpr T construct_from_value()
+        {
+            T result = traits<T>::from_value();
+            GIMO_ASSERT(detail::has_value(result), "Object constructed from a value must contain a value.", result);
+
+            return result;
+        }
+
+        template <fallible T, typename Error>
+            requires constructible_from_error<T, Error&&>
+        constexpr T construct_from_error(Error&& error)
+        {
+            T result = traits<T>::from_error(std::forward<Error>(error));
+            GIMO_ASSERT(!detail::has_value(result), "Object constructed from an error must not contain a value.", result);
+
+            return result;
+        }
+
+        template <nullable T>
+        [[nodiscard]]
+        constexpr T construct_empty()
+        {
+            T result{null_v<T>};
+            GIMO_ASSERT(!detail::has_value(result), "Object constructed from null must not contain a value.", result);
+
+            return result;
+        }
+
+        template <readable_value T>
+        constexpr decltype(auto) forward_value(std::remove_reference_t<T>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
+
+            return detail::value(std::forward<T>(source));
+        }
+
+        template <fallible T>
+        constexpr decltype(auto) forward_error(std::remove_reference_t<T>& source)
+        {
+            GIMO_ASSERT(!detail::has_value(source), "Object must hold an error.", source);
+
+            return detail::error(std::forward<T>(source));
+        }
+
+        /**
+         * \brief The type yielded by `invoke_with_value`. It's ill-formed, if the `Action` is not invocable with the value.
+         */
+        template <typename Action, observable Source>
+        using value_invoke_result_t = typename std::conditional_t<
+            std::is_void_v<value_result_t<Source>>,
+            std::invoke_result<Action>,
+            std::invoke_result<Action, value_result_t<Source>>>::type;
+
+        /**
+         * \brief Invokes the action with the value of the source, or without any arguments, if its value-type is `void`.
+         */
+        template <observable Source, typename Action>
+        constexpr value_invoke_result_t<Action, Source> invoke_with_value(
+            Action&& action,
+            [[maybe_unused]] std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
+
+            if constexpr (std::is_void_v<value_result_t<Source>>)
+            {
+                return std::invoke(std::forward<Action>(action));
+            }
+            else
+            {
+                return std::invoke(
+                    std::forward<Action>(action),
+                    detail::forward_value<Source>(source));
+            }
+        }
+
+        template <observable Result, observable Source>
+            requires constructible_from_value<Result, value_result_t<Source>>
+        [[nodiscard]]
+        constexpr Result rebind_value(std::remove_reference_t<Source>& source)
+        {
+            return detail::construct_from_value<Result>(detail::forward_value<Source>(source));
+        }
+
+        template <fallible Result, fallible Source>
+        [[nodiscard]]
+        constexpr Result rebind_error(std::remove_reference_t<Source>& source)
+        {
+            return detail::construct_from_error<Result>(detail::forward_error<Source>(source));
+        }
+
+        template <typename Result, typename Source>
+        concept constructible_from_input = std::same_as<Result, std::remove_cvref_t<Source>>
+                                        && std::constructible_from<Result, Source>;
+
+        /**
+         * \brief Propagates the value-state of the source by forwarding it, as `Result` is the same type.
+         */
+        template <observable Result, observable Source>
+            requires constructible_from_input<Result, Source>
+        [[nodiscard]]
+        constexpr Source&& propagate_value(std::remove_reference_t<Source>& source) noexcept
+        {
+            return std::forward<Source>(source);
+        }
+
+        /**
+         * \brief Propagates the value-state of the source, by constructing a new `Result` from its value.
+         * \details Conversions between different types are intentionally never considered, as these may alter the value-state
+         * (e.g., `std::expected<bool, E>` is constructible from `std::optional<bool>`, but doesn't receive the contained value).
+         */
+        template <observable Result, observable Source>
+            requires(!constructible_from_input<Result, Source>)
+                 && requires(std::remove_reference_t<Source>& source) {
+                        { detail::rebind_value<Result, Source>(source) } -> std::same_as<Result>;
+                    }
+        [[nodiscard]]
+        constexpr Result propagate_value(std::remove_reference_t<Source>& source)
+        {
+            return detail::rebind_value<Result, Source>(source);
+        }
+
+        /**
+         * \brief Determines whether the value-state of the `Source` can be propagated as `Result`.
+         */
+        template <typename Result, typename Source>
+        concept value_propagatable_from = requires(std::remove_reference_t<Source>& source) {
+            detail::propagate_value<Result, Source>(source);
+        };
+
+        /**
+         * \brief The type yielded by `propagate_value`, i.e. either a reference to the source or a newly constructed `Result`.
+         */
+        template <typename Result, typename Source>
+        using propagated_value_t = decltype(detail::propagate_value<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));
+
+        /**
+         * \brief Propagates the null-state of a `nullable` source, by constructing an empty `Result`.
+         */
+        template <nullable Result, nullable Source>
+            requires gimo::detail::unqualified<Result>
+        [[nodiscard]]
+        constexpr Result propagate_null([[maybe_unused]] std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(!detail::has_value(source), "Object must not contain a value.", source);
+
+            return detail::construct_empty<Result>();
+        }
+
+        /**
+         * \brief Propagates the null-state of a `fallible` source, by constructing a `Result` from its error.
+         */
+        template <fallible Result, fallible Source>
+            requires readable_error<Source>
+                  && constructible_from_error<Result, error_result_t<Source>>
+        [[nodiscard]]
+        constexpr Result propagate_null(std::remove_reference_t<Source>& source)
+        {
+            return detail::rebind_error<Result, Source>(source);
+        }
+
+        /**
+         * \brief Determines whether the null-state of the `Source` can be propagated as `Result`.
+         */
+        template <typename Result, typename Source>
+        concept null_propagatable_from = requires(std::remove_reference_t<Source>& source) {
+            { detail::propagate_null<Result, Source>(source) } -> std::same_as<Result>;
+        };
+    }
 }
 
 #endif
