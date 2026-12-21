@@ -6,6 +6,7 @@
 include(Gimo-HasStdExpected)
 
 target_sources(${TARGET_NAME} PRIVATE
+    "absl-statusor.cpp"
     "boost-intrusive-ptr.cpp"
     "boost-optional.cpp"
     "boost-outcome-result.cpp"
@@ -36,6 +37,8 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     nonstd::expected-lite
     tl::expected
     tl::optional
+    absl::status
+    absl::statusor
 )
 
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23

@@ -79,6 +79,19 @@ CPMAddPackage(
         "OPTIONAL_BUILD_TESTS OFF"
         "OPTIONAL_BUILD_PACKAGE OFF"
 )
+CPMAddPackage(
+    NAME abseil
+    GITHUB_REPOSITORY abseil/abseil-cpp
+    GIT_TAG 20260817.0
+    SYSTEM YES
+    EXCLUDE_FROM_ALL YES
+    OPTIONS
+        "ABSL_BUILD_TESTING OFF"
+        "ABSL_PROPAGATE_CXX_STD ON"
+        # Abseil must be built with the same standard as its users, as its ABI depends on it.
+        "CMAKE_CXX_STANDARD ${GIMO_CONFIG_CXX_STANDARD}"
+        "ABSL_ENABLE_INSTALL OFF"
+)
 
 # The cmake-specific release archive is much faster to obtain than the git repository with its submodules.
 set(BOOST_INCLUDE_LIBRARIES optional outcome smart_ptr system)

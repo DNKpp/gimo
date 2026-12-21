@@ -54,6 +54,8 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     nonstd::expected-lite
     tl::expected
     tl::optional
+    absl::status
+    absl::statusor
 )
 
 if (ENFORCE_NONSTD_EXPECTED)

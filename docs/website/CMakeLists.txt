@@ -52,6 +52,8 @@ target_link_libraries(gimo-website-dependencies PRIVATE
     nonstd::optional-lite
     tl::expected
     tl::optional
+    absl::status
+    absl::statusor
 )
 
 configure_file(zensical.toml.in zensical.toml @ONLY)
