@@ -267,19 +267,19 @@ namespace
         struct null_t
         {
             [[nodiscard, maybe_unused]]
-            friend constexpr bool operator==(IndirectlyConstructibleNullable const& nullable, [[maybe_unused]] null_t const tag) noexcept
-            {
-                return !nullable.m_HasValue;
-            }
-
-            [[nodiscard, maybe_unused]]
             explicit(false) constexpr operator IndirectlyConstructibleNullable() const noexcept
             {
                 return IndirectlyConstructibleNullable{};
             }
         };
 
-        static constexpr IndirectlyConstructibleNullable Make([[maybe_unused]] int const value)
+        [[nodiscard, maybe_unused]]
+        friend constexpr bool operator==(IndirectlyConstructibleNullable const& nullable, null_t const /*tag*/) noexcept
+        {
+            return !nullable.m_HasValue;
+        }
+
+        static constexpr IndirectlyConstructibleNullable Make(int const value)
         {
             IndirectlyConstructibleNullable obj{};
             obj.m_HasValue = true;
@@ -445,6 +445,7 @@ TEST_CASE(
         STATIC_CHECK_FALSE(gimo::detail::forwardable<T&&>);
     }
 }
+
 TEMPLATE_TEST_CASE_SIG(
     "constructible_from_null determines whether the specified type can be constructed from its null.",
     "[concept]",
@@ -536,7 +537,7 @@ TEST_CASE(
     STATIC_CHECK_FALSE(forwardable<std::unique_ptr<int> const&>);
 
     STATIC_CHECK_FALSE(forwardable<void>);
-    STATIC_CHECK_FALSE(forwardable<char const (&)[4]>);
+    STATIC_CHECK_FALSE(forwardable<char const(&)[4]>);
     STATIC_CHECK_FALSE(forwardable<void (&)()>);
     STATIC_CHECK_FALSE(forwardable<Abstract&>);
 }
