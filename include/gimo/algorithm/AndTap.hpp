@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -19,52 +20,50 @@
 
 namespace gimo::detail::and_tap
 {
-    template <typename Nullable, typename Action>
-    using result_t = value_invoke_result_t<Action, std::remove_cvref_t<Nullable> const&>;
+    template <typename Observable>
+    using const_ref_t = std::remove_cvref_t<Observable> const&;
+
+    template <typename Observable, typename Action>
+    using result_t = next::detail::value_invoke_result_t<Action, const_ref_t<Observable>>;
 
     struct traits
     {
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <nullable Nullable, typename Action>
+        template <next::observable Observable, typename Action>
         static constexpr bool is_applicable_on = requires {
-            requires nullable<std::remove_cvref_t<Nullable> const&>;
-            requires std::is_void_v<result_t<Nullable, Action>>;
+            requires std::is_void_v<result_t<Observable, Action>>;
         };
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr Nullable&& on_value(Action&& action, Nullable&& opt)
+        static constexpr Observable&& on_value(Action&& action, Observable&& opt)
         {
-            detail::invoke_with_value<std::remove_cvref_t<Nullable> const&>(std::forward<Action>(action), opt);
-            return std::forward<Nullable>(opt);
+            next::detail::invoke_with_value<const_ref_t<Observable>>(std::forward<Action>(action), opt);
+            return std::forward<Observable>(opt);
         }
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr Nullable&& on_null(Action&& /*action*/, Nullable&& opt) noexcept
+        static constexpr Observable&& on_null(Action&& /*action*/, Observable&& opt) noexcept
         {
-            return std::forward<Nullable>(opt);
+            return std::forward<Observable>(opt);
         }
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!nullable<std::remove_cvref_t<Nullable> const&>)
-            {
-                static_assert(always_false_v<Nullable>, "The and_tap algorithm requires a nullable whose value is readable from a const lvalue.");
-            }
-            else if constexpr (!requires { typename result_t<Nullable, Action>; })
+            if constexpr (!requires { typename result_t<Observable, Action>; })
             {
                 static_assert(
-                    always_false_v<Nullable>,
+                    always_false_v<Observable>,
                     "The and_tap algorithm requires an action invocable with the nullable's value, as read from a const lvalue.");
             }
             else
             {
                 static_assert(
-                    std::is_void_v<result_t<Nullable, Action>>,
+                    std::is_void_v<result_t<Observable, Action>>,
                     "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
             }
         }

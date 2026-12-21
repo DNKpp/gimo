@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -19,101 +20,64 @@
 
 namespace gimo::detail::and_then
 {
-    template <typename Nullable, typename Action>
-    using result_t = std::remove_cvref_t<value_invoke_result_t<Action, Nullable>>;
-
-    template <nullable Nullable, typename Action>
-    inline constexpr bool is_applicable_v = requires {
-        requires forwardable<value_invoke_result_t<Action, Nullable>>;
-        requires constructible_from_null<result_t<Nullable, Action>>;
-    };
-
-    template <expected_like Expected, typename Action>
-    inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires forwardable<value_invoke_result_t<Action, Expected>>;
-        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
-    };
+    template <typename Observable, typename Action>
+    using result_t = std::remove_cvref_t<next::detail::value_invoke_result_t<Action, Observable>>;
 
     struct traits
     {
         static constexpr state state_after_value = state::unknown;
         static constexpr state state_after_null = state::null;
 
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = and_then::is_applicable_v<Nullable, Action>;
+        template <next::observable Observable, typename Action>
+        static constexpr bool is_applicable_on = requires {
+            requires forwardable<next::detail::value_invoke_result_t<Action, Observable>>;
+            requires next::detail::null_propagatable_from<result_t<Observable, Action>, Observable>;
+        };
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
+        static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
-            return detail::invoke_with_value<Nullable>(std::forward<Action>(action), opt);
+            return next::detail::invoke_with_value<Observable>(std::forward<Action>(action), opt);
         }
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr result_t<Nullable, Action> on_null(Action&& /*action*/, Nullable&& /*opt*/)
+        static constexpr result_t<Observable, Action> on_null(Action&& /*action*/, Observable&& opt)
         {
-            return detail::construct_empty<result_t<Nullable, Action>>();
+            return next::detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
         }
 
-        template <typename Action, expected_like Expected>
-        [[nodiscard]]
-        static constexpr result_t<Expected, Action> on_null(Action&& /*action*/, Expected&& expected)
-        {
-            return detail::rebind_error<result_t<Expected, Action>, Expected>(expected);
-        }
-
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!requires { typename result_t<Nullable, Action>; })
+            if constexpr (!requires { typename result_t<Observable, Action>; })
             {
-                static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action invocable with the nullable's value.");
+                static_assert(always_false_v<Observable>, "The and_then algorithm requires an action invocable with the nullable's value.");
             }
             else
             {
-                using Result = result_t<Nullable, Action>;
+                using Result = result_t<Observable, Action>;
 
                 if constexpr (std::is_void_v<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
+                    static_assert(always_false_v<Observable>, "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
                 }
-                else if constexpr (!nullable<Result>)
+                else if constexpr (!next::observable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The and_then algorithm requires an action returning a nullable.");
+                    static_assert(always_false_v<Observable>, "The and_then algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!forwardable<value_invoke_result_t<Action, Nullable>>)
+                else if constexpr (!forwardable<next::detail::value_invoke_result_t<Action, Observable>>)
                 {
                     static_assert(
-                        always_false_v<Nullable>,
+                        always_false_v<Observable>,
                         "The and_then algorithm requires an action whose result can be forwarded into an independent object.");
-                }
-                else if constexpr (expected_like<Nullable> && !expected_like<Result>)
-                {
-                    static_assert(
-                        always_false_v<Nullable>,
-                        "The and_then algorithm requires an action returning an expected-like type, when applied on an expected-like type.");
-                }
-                else if constexpr (expected_like<Nullable>)
-                {
-                    if constexpr (!std::same_as<error_t<Result>, error_t<Nullable>>)
-                    {
-                        static_assert(
-                            always_false_v<Nullable>,
-                            "The and_then algorithm requires an action returning an expected-like type with the same error-type. Use or_map_error to change it.");
-                    }
-                    else
-                    {
-                        static_assert(
-                            constructible_from_error<Result, error_result_t<Nullable>>,
-                            "The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error.");
-                    }
                 }
                 else
                 {
                     static_assert(
-                        constructible_from_null<Result>,
-                        "The and_then algorithm requires an action returning a nullable, which is constructible from null.");
+                        next::detail::null_propagatable_from<Result, Observable>,
+                        "The and_then algorithm requires an action returning a type, into which the input's null-state can be propagated.");
                 }
             }
         }

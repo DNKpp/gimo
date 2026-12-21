@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -20,71 +21,70 @@
 
 namespace gimo::detail::or_map_error
 {
-    template <typename Expected, typename Action>
-    using result_t = rebind_error_t<
-        Expected,
-        std::invoke_result_t<Action, error_result_t<Expected>>>;
-
-    template <typename Expected, typename Action>
-    concept applicable = expected_like<Expected>
-                      && std::invocable<Action, error_result_t<Expected>>
-                      && rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>
-                      && value_propagatable_from<result_t<Expected, Action>, Expected>;
+    template <typename Fallible, typename Action>
+    using result_t = next::rebind_error_t<
+        Fallible,
+        std::invoke_result_t<Action, next::detail::error_result_t<Fallible>>>;
 
     struct traits
     {
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <nullable Expected, typename Action>
-        static constexpr bool is_applicable_on = or_map_error::applicable<Expected, Action>;
+        template <next::observable Observable, typename Action>
+        static constexpr bool is_applicable_on = requires {
+            requires next::fallible<Observable>;
+            requires std::invocable<Action, next::detail::error_result_t<Observable>>;
+            requires next::rebindable_error_to<Observable, std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>;
+            requires next::detail::value_propagatable_from<result_t<Observable, Action>, Observable>;
+        };
 
-        template <typename Action, expected_like Expected>
+        template <typename Action, next::fallible Fallible>
         [[nodiscard]]
-        static constexpr propagated_value_t<result_t<Expected, Action>, Expected> on_value(Action&& /*action*/, Expected&& closure)
+        static constexpr next::detail::propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& closure)
         {
-            return detail::propagate_value<result_t<Expected, Action>, Expected>(closure);
+            return next::detail::propagate_value<result_t<Fallible, Action>, Fallible>(closure);
         }
 
-        template <typename Action, expected_like Expected>
+        template <typename Action, next::fallible Fallible>
         [[nodiscard]]
-        static constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& closure)
+        static constexpr result_t<Fallible, Action> on_null(Action&& action, Fallible&& closure)
         {
-            return detail::construct_from_error<result_t<Expected, Action>>(
+            return next::detail::construct_from_error<result_t<Fallible, Action>>(
                 std::invoke(
                     std::forward<Action>(action),
-                    detail::forward_error<Expected>(closure)));
+                    next::detail::forward_error<Fallible>(closure)));
         }
 
-        template <typename Expected, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!expected_like<Expected>)
+            if constexpr (!next::fallible<Observable>)
             {
-                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like input.");
+                static_assert(always_false_v<Observable>, "The or_map_error algorithm requires an expected-like input.");
             }
-            else if constexpr (!std::invocable<Action, error_result_t<Expected>>)
+            else if constexpr (!std::invocable<Action, next::detail::error_result_t<Observable>>)
             {
-                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action invocable with the expected's error.");
+                static_assert(always_false_v<Observable>, "The or_map_error algorithm requires an action invocable with the expected's error.");
             }
-            else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            else if constexpr (std::is_void_v<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
             {
-                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
+                static_assert(always_false_v<Observable>, "The or_map_error algorithm requires an action returning a value. Use or_tap_error for side effects.");
             }
-            else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Expected>>>)
+            else if constexpr (!forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
             {
                 static_assert(
-                    always_false_v<Expected>,
+                    always_false_v<Observable>,
                     "The or_map_error algorithm requires an action whose result can be forwarded into an independent object.");
             }
-            else if constexpr (!rebindable_error_to<Expected, std::invoke_result_t<Action, error_result_t<Expected>>>)
+            else if constexpr (!next::rebindable_error_to<Observable, std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
             {
-                static_assert(always_false_v<Expected>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
+                static_assert(always_false_v<Observable>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
             }
             else
             {
                 static_assert(
-                    value_propagatable_from<result_t<Expected, Action>, Expected>,
+                    next::detail::value_propagatable_from<result_t<Observable, Action>, Observable>,
                     "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
             }
         }

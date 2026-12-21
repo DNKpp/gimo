@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -18,87 +19,65 @@
 
 namespace gimo::detail::and_map
 {
-    template <typename Nullable, typename Action>
-    using result_t = rebind_value_t<
-        Nullable,
-        value_invoke_result_t<Action, Nullable>>;
-
-    template <nullable Nullable, typename Action>
-    inline constexpr bool is_applicable_v = requires {
-        requires rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>;
-        requires constructible_from_null<result_t<Nullable, Action>>;
-    };
-
-    template <expected_like Expected, typename Action>
-    inline constexpr bool is_applicable_v<Expected, Action> = requires {
-        requires rebindable_value_to<Expected, value_invoke_result_t<Action, Expected>>;
-        requires constructible_from_error<result_t<Expected, Action>, error_result_t<Expected>>;
-    };
+    template <typename Observable, typename Action>
+    using result_t = next::rebind_value_t<
+        Observable,
+        next::detail::value_invoke_result_t<Action, Observable>>;
 
     struct traits
     {
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = and_map::is_applicable_v<Nullable, Action>;
+        template <next::observable Observable, typename Action>
+        static constexpr bool is_applicable_on = requires {
+            requires next::rebindable_value_to<Observable, next::detail::value_invoke_result_t<Action, Observable>>;
+            requires next::detail::null_propagatable_from<result_t<Observable, Action>, Observable>;
+        };
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr result_t<Nullable, Action> on_value(Action&& action, Nullable&& opt)
+        static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
-            return construct_from_value<result_t<Nullable, Action>>(
-                detail::invoke_with_value<Nullable>(std::forward<Action>(action), opt));
+            return next::detail::construct_from_value<result_t<Observable, Action>>(
+                next::detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
         }
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr result_t<Nullable, Action> on_null(Action&& /*action*/, Nullable&& /*opt*/)
+        static constexpr result_t<Observable, Action> on_null(Action&& /*action*/, Observable&& opt)
         {
-            return detail::construct_empty<result_t<Nullable, Action>>();
+            return next::detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
         }
 
-        template <typename Action, expected_like Expected>
-        [[nodiscard]]
-        static constexpr result_t<Expected, Action> on_null(Action&& /*action*/, Expected&& expected)
-        {
-            return detail::rebind_error<result_t<Expected, Action>, Expected>(expected);
-        }
-
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!requires { typename value_invoke_result_t<Action, Nullable>; })
+            if constexpr (!requires { typename next::detail::value_invoke_result_t<Action, Observable>; })
             {
-                static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action invocable with the nullable's value.");
+                static_assert(always_false_v<Observable>, "The and_map algorithm requires an action invocable with the nullable's value.");
             }
-            else if constexpr (std::is_void_v<value_invoke_result_t<Action, Nullable>>)
+            else if constexpr (std::is_void_v<next::detail::value_invoke_result_t<Action, Observable>>)
             {
-                static_assert(always_false_v<Nullable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
+                static_assert(always_false_v<Observable>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
             }
-            else if constexpr (!forwardable<value_invoke_result_t<Action, Nullable>>)
+            else if constexpr (!forwardable<next::detail::value_invoke_result_t<Action, Observable>>)
             {
                 static_assert(
-                    always_false_v<Nullable>,
+                    always_false_v<Observable>,
                     "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
             }
-            else if constexpr (!rebindable_value_to<Nullable, value_invoke_result_t<Action, Nullable>>)
+            else if constexpr (!next::rebindable_value_to<Observable, next::detail::value_invoke_result_t<Action, Observable>>)
             {
                 static_assert(
-                    always_false_v<Nullable>,
+                    always_false_v<Observable>,
                     "The and_map algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
-            }
-            else if constexpr (expected_like<Nullable>)
-            {
-                static_assert(
-                    constructible_from_error<result_t<Nullable, Action>, error_result_t<Nullable>>,
-                    "The and_map algorithm requires an expected-like whose rebound type is constructible from the input's error.");
             }
             else
             {
                 static_assert(
-                    constructible_from_null<result_t<Nullable, Action>>,
-                    "The and_map algorithm requires a nullable whose rebound type is constructible from null.");
+                    next::detail::null_propagatable_from<result_t<Observable, Action>, Observable>,
+                    "The and_map algorithm requires a rebound type, into which the input's null-state can be propagated.");
             }
         }
     };

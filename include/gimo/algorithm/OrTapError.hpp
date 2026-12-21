@@ -10,6 +10,7 @@
 
 #include "gimo/Common.hpp"
 #include "gimo/Config.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -21,64 +22,59 @@
 
 namespace gimo::detail::or_tap_error
 {
-    template <typename Expected>
-    using inspected_error_t = error_result_t<std::remove_cvref_t<Expected> const&>;
+    template <typename Fallible>
+    using inspected_error_t = next::detail::error_result_t<std::remove_cvref_t<Fallible> const&>;
 
     struct traits
     {
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <nullable Nullable, typename Action>
+        template <next::observable Observable, typename Action>
         static constexpr bool is_applicable_on = requires {
-            requires expected_like<Nullable>;
-            requires expected_like<std::remove_cvref_t<Nullable> const&>;
-            requires std::invocable<Action, inspected_error_t<Nullable>>;
-            requires std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>;
+            requires next::fallible<Observable>;
+            requires std::invocable<Action, inspected_error_t<Observable>>;
+            requires std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>;
         };
 
-        template <typename Action, expected_like Expected>
+        template <typename Action, next::fallible Fallible>
         [[nodiscard]]
-        static constexpr Expected&& on_value(Action&& /*action*/, Expected&& expected) noexcept
+        static constexpr Fallible&& on_value(Action&& /*action*/, Fallible&& fallible) noexcept
         {
-            return std::forward<Expected>(expected);
+            return std::forward<Fallible>(fallible);
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
-        template <typename Action, expected_like Expected>
+        template <typename Action, next::fallible Fallible>
         [[nodiscard]]
-        static constexpr Expected&& on_null(Action&& action, Expected&& expected)
+        static constexpr Fallible&& on_null(Action&& action, Fallible&& fallible)
         {
             std::invoke(
                 std::forward<Action>(action),
-                detail::forward_error<std::remove_cvref_t<Expected> const&>(expected));
-            return std::forward<Expected>(expected);
+                next::detail::forward_error<std::remove_cvref_t<Fallible> const&>(fallible));
+            return std::forward<Fallible>(fallible);
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!expected_like<Nullable>)
+            if constexpr (!next::fallible<Observable>)
             {
-                static_assert(always_false_v<Nullable>, "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
+                static_assert(always_false_v<Observable>, "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
             }
-            else if constexpr (!expected_like<std::remove_cvref_t<Nullable> const&>)
-            {
-                static_assert(always_false_v<Nullable>, "The or_tap_error algorithm requires an expected-like whose error is readable from a const lvalue.");
-            }
-            else if constexpr (!std::invocable<Action, inspected_error_t<Nullable>>)
+            else if constexpr (!std::invocable<Action, inspected_error_t<Observable>>)
             {
                 static_assert(
-                    always_false_v<Nullable>,
+                    always_false_v<Observable>,
                     "The or_tap_error algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
             }
             else
             {
                 static_assert(
-                    std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Nullable>>>,
+                    std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>,
                     "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
             }
         }

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Config.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
@@ -26,38 +27,38 @@ namespace gimo::detail::or_tap
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <nullable Nullable, typename Action>
+        template <next::observable Observable, typename Action>
         static constexpr bool is_applicable_on = requires {
             requires std::invocable<Action>;
             requires std::is_void_v<std::invoke_result_t<Action>>;
         };
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr Nullable&& on_value(Action&& /*action*/, Nullable&& opt) noexcept
+        static constexpr Observable&& on_value(Action&& /*action*/, Observable&& opt) noexcept
         {
-            return std::forward<Nullable>(opt);
+            return std::forward<Observable>(opt);
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr Nullable&& on_null(Action&& action, Nullable&& opt)
+        static constexpr Observable&& on_null(Action&& action, Observable&& opt)
         {
             std::invoke(std::forward<Action>(action));
-            return std::forward<Nullable>(opt);
+            return std::forward<Observable>(opt);
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
             if constexpr (!std::invocable<Action>)
             {
                 static_assert(
-                    always_false_v<Nullable>,
+                    always_false_v<Observable>,
                     "The or_tap algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_tap_error.");
             }
             else

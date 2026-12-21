@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -20,78 +21,73 @@
 
 namespace gimo::detail::or_else_error
 {
-    template <typename Expected, typename Action>
-    using result_t = std::remove_cvref_t<std::invoke_result_t<Action, error_result_t<Expected>>>;
-
-    template <typename Nullable, typename Action>
-    concept applicable = expected_like<Nullable>
-                      && std::invocable<Action, error_result_t<Nullable>>
-                      && forwardable<std::invoke_result_t<Action, error_result_t<Nullable>>>
-                      && value_propagatable_from<result_t<Nullable, Action>, Nullable>;
+    template <typename Fallible, typename Action>
+    using result_t = std::remove_cvref_t<std::invoke_result_t<Action, next::detail::error_result_t<Fallible>>>;
 
     struct traits
     {
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::unknown;
 
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = detail::or_else_error::applicable<Nullable, Action>;
+        template <next::observable Observable, typename Action>
+        static constexpr bool is_applicable_on = requires {
+            requires next::fallible<Observable>;
+            requires std::invocable<Action, next::detail::error_result_t<Observable>>;
+            requires forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>;
+            requires next::detail::value_propagatable_from<result_t<Observable, Action>, Observable>;
+        };
 
-        template <typename Action, expected_like Expected>
+        template <typename Action, next::fallible Fallible>
         [[nodiscard]]
-        static constexpr propagated_value_t<result_t<Expected, Action>, Expected> on_value(Action&& /*action*/, Expected&& expected)
+        static constexpr next::detail::propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& fallible)
         {
-            return detail::propagate_value<result_t<Expected, Action>, Expected>(expected);
+            return next::detail::propagate_value<result_t<Fallible, Action>, Fallible>(fallible);
         }
 
-        template <typename Action, expected_like Expected>
+        template <typename Action, next::fallible Fallible>
         [[nodiscard]]
-        static constexpr result_t<Expected, Action> on_null(Action&& action, Expected&& expected)
+        static constexpr result_t<Fallible, Action> on_null(Action&& action, Fallible&& fallible)
         {
             return std::invoke(
                 std::forward<Action>(action),
-                detail::forward_error<Expected>(expected));
+                next::detail::forward_error<Fallible>(fallible));
         }
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (!expected_like<Nullable>)
+            if constexpr (!next::fallible<Observable>)
             {
-                static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
+                static_assert(always_false_v<Observable>, "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
             }
-            else if constexpr (!std::invocable<Action, error_result_t<Nullable>>)
+            else if constexpr (!std::invocable<Action, next::detail::error_result_t<Observable>>)
             {
-                static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action invocable with the expected's error.");
+                static_assert(always_false_v<Observable>, "The or_else_error algorithm requires an action invocable with the expected's error.");
             }
             else
             {
-                using Result = result_t<Nullable, Action>;
+                using Result = result_t<Observable, Action>;
 
                 if constexpr (std::is_void_v<Result>)
                 {
                     static_assert(
-                        always_false_v<Nullable>,
+                        always_false_v<Observable>,
                         "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
                 }
-                else if constexpr (!nullable<Result>)
+                else if constexpr (!next::observable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable.");
+                    static_assert(always_false_v<Observable>, "The or_else_error algorithm requires an action returning a nullable.");
                 }
-                else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Nullable>>>)
+                else if constexpr (!forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
                 {
                     static_assert(
-                        always_false_v<Nullable>,
+                        always_false_v<Observable>,
                         "The or_else_error algorithm requires an action whose result can be forwarded into an independent object.");
-                }
-                else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
-                {
-                    static_assert(always_false_v<Nullable>, "The or_else_error algorithm requires an action returning a nullable with the same value-type.");
                 }
                 else
                 {
                     static_assert(
-                        value_propagatable_from<Result, Nullable>,
+                        next::detail::value_propagatable_from<Result, Observable>,
                         "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
                 }
             }

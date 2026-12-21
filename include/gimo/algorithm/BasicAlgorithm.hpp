@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -10,6 +10,7 @@
 
 #include "gimo/Common.hpp"
 #include "gimo/Config.hpp"
+#include "gimo/Next.hpp"
 
 #include <concepts>
 #include <functional>
@@ -87,25 +88,25 @@ namespace gimo
             requires std::same_as<std::remove_cvref_t<ValuePath>, std::remove_cvref_t<NullPath>>
         using common_output_t = std::common_reference_t<ValuePath&&, NullPath&&>;
 
-        template <typename Traits, typename Nullable, typename Action>
-        using value_path_t = decltype(Traits::on_value(std::declval<Action>(), std::declval<Nullable>()));
+        template <typename Traits, typename Observable, typename Action>
+        using value_path_t = decltype(Traits::on_value(std::declval<Action>(), std::declval<Observable>()));
 
-        template <typename Traits, typename Nullable, typename Action>
-        using null_path_t = decltype(Traits::on_null(std::declval<Action>(), std::declval<Nullable>()));
+        template <typename Traits, typename Observable, typename Action>
+        using null_path_t = decltype(Traits::on_null(std::declval<Action>(), std::declval<Observable>()));
 
-        template <typename Traits, typename Nullable, typename Action>
+        template <typename Traits, typename Observable, typename Action>
         concept yields_same_type = std::same_as<
-            std::remove_cvref_t<value_path_t<Traits, Nullable, Action>>,
-            std::remove_cvref_t<null_path_t<Traits, Nullable, Action>>>;
+            std::remove_cvref_t<value_path_t<Traits, Observable, Action>>,
+            std::remove_cvref_t<null_path_t<Traits, Observable, Action>>>;
 
         /**
          * \brief The type, which is received by the step after the given algorithm.
          */
-        template <typename Traits, typename Nullable, typename Action>
-            requires yields_same_type<Traits, Nullable, Action>
+        template <typename Traits, typename Observable, typename Action>
+            requires yields_same_type<Traits, Observable, Action>
         using output_t = common_output_t<
-            value_path_t<Traits, Nullable, Action>,
-            null_path_t<Traits, Nullable, Action>>;
+            value_path_t<Traits, Observable, Action>,
+            null_path_t<Traits, Observable, Action>>;
 
         /**
          * \brief Determines whether the given type can be the result of a pipeline, which is always returned by value.
@@ -113,33 +114,33 @@ namespace gimo
         template <typename T>
         concept returnable = std::is_void_v<T> || forwardable<T>;
 
-        template <typename Traits, typename Nullable, typename Action>
-        concept yields_returnable = returnable<value_path_t<Traits, Nullable, Action>>
-                                 && returnable<null_path_t<Traits, Nullable, Action>>;
+        template <typename Traits, typename Observable, typename Action>
+        concept yields_returnable = returnable<value_path_t<Traits, Observable, Action>>
+                                 && returnable<null_path_t<Traits, Observable, Action>>;
 
         // The following helpers continue with code, which is unreachable if the action always throws.
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
-        template <state current, typename Nullable, typename Next, typename... Steps>
+        template <state current, typename Observable, typename Next, typename... Steps>
         [[nodiscard]]
-        constexpr auto invoke_next(Nullable&& opt, Next&& next, Steps&&... steps)
+        constexpr auto invoke_next(Observable&& opt, Next&& next, Steps&&... steps)
         {
             if constexpr (current == state::value)
             {
-                return std::forward<Next>(next).on_value(std::forward<Nullable>(opt), std::forward<Steps>(steps)...);
+                return std::forward<Next>(next).on_value(std::forward<Observable>(opt), std::forward<Steps>(steps)...);
             }
             else if constexpr (current == state::null)
             {
-                return std::forward<Next>(next).on_null(std::forward<Nullable>(opt), std::forward<Steps>(steps)...);
+                return std::forward<Next>(next).on_null(std::forward<Observable>(opt), std::forward<Steps>(steps)...);
             }
             else
             {
-                return std::invoke(std::forward<Next>(next), std::forward<Nullable>(opt), std::forward<Steps>(steps)...);
+                return std::invoke(std::forward<Next>(next), std::forward<Observable>(opt), std::forward<Steps>(steps)...);
             }
         }
 
-        template <state path, typename Traits, typename Action, typename Nullable, typename... Steps>
-        constexpr auto execute_path(Action&& action, Nullable&& opt, Steps&&... steps)
+        template <state path, typename Traits, typename Action, typename Observable, typename... Steps>
+        constexpr auto execute_path(Action&& action, Observable&& opt, Steps&&... steps)
         {
             constexpr bool hasNext = 0u < sizeof...(Steps);
 
@@ -147,36 +148,36 @@ namespace gimo
             {
                 static_assert(always_false_v<Traits>, "A terminal algorithm must be the last step of a pipeline.");
 
-                return make_dummy<std::remove_cvref_t<Nullable>>();
+                return make_dummy<std::remove_cvref_t<Observable>>();
             }
-            else if constexpr (!Traits::template is_applicable_on<Nullable, Action>)
+            else if constexpr (!Traits::template is_applicable_on<Observable, Action>)
             {
-                Traits::template print_diagnostics<Nullable, Action>();
+                Traits::template print_diagnostics<Observable, Action>();
 
-                return make_dummy<std::remove_cvref_t<Nullable>>();
+                return make_dummy<std::remove_cvref_t<Observable>>();
             }
-            else if constexpr (!yields_same_type<Traits, Nullable, Action>)
+            else if constexpr (!yields_same_type<Traits, Observable, Action>)
             {
                 static_assert(always_false_v<Traits>, "Both paths of an algorithm must yield the same type (except for its value-category).");
 
-                return make_dummy<std::remove_cvref_t<Nullable>>();
+                return make_dummy<std::remove_cvref_t<Observable>>();
             }
-            else if constexpr (!hasNext && !yields_returnable<Traits, Nullable, Action>)
+            else if constexpr (!hasNext && !yields_returnable<Traits, Observable, Action>)
             {
                 static_assert(
                     always_false_v<Traits>,
                     "The last step of a pipeline must yield a forwardable result, as the pipeline returns it by value.");
 
-                return make_dummy<std::remove_cvref_t<Nullable>>();
+                return make_dummy<std::remove_cvref_t<Observable>>();
             }
             else if constexpr (hasNext)
             {
-                using Output = output_t<Traits, Nullable, Action>;
+                using Output = output_t<Traits, Observable, Action>;
 
                 if constexpr (path == state::value)
                 {
                     return detail::invoke_next<state_after_value_v<Traits>>(
-                        static_cast<Output>(Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt))),
+                        static_cast<Output>(Traits::on_value(std::forward<Action>(action), std::forward<Observable>(opt))),
                         std::forward<Steps>(steps)...);
                 }
                 else
@@ -184,55 +185,55 @@ namespace gimo
                     static_assert(path == state::null, "The path must be known.");
 
                     return detail::invoke_next<state_after_null_v<Traits>>(
-                        static_cast<Output>(Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt))),
+                        static_cast<Output>(Traits::on_null(std::forward<Action>(action), std::forward<Observable>(opt))),
                         std::forward<Steps>(steps)...);
                 }
             }
             else if constexpr (path == state::value)
             {
-                return Traits::on_value(std::forward<Action>(action), std::forward<Nullable>(opt));
+                return Traits::on_value(std::forward<Action>(action), std::forward<Observable>(opt));
             }
             else
             {
                 static_assert(path == state::null, "The path must be known.");
 
-                return Traits::on_null(std::forward<Action>(action), std::forward<Nullable>(opt));
+                return Traits::on_null(std::forward<Action>(action), std::forward<Observable>(opt));
             }
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
-        template <typename Traits, typename Action, typename Nullable, typename... Steps>
-        constexpr auto test_and_execute(Action&& action, Nullable&& opt, Steps&&... steps)
+        template <typename Traits, typename Action, next::observable Observable, typename... Steps>
+        constexpr auto test_and_execute(Action&& action, Observable&& opt, Steps&&... steps)
         {
-            if (detail::has_value(opt))
+            if (next::detail::has_value(opt))
             {
                 return detail::execute_path<state::value, Traits>(
                     std::forward<Action>(action),
-                    std::forward<Nullable>(opt),
+                    std::forward<Observable>(opt),
                     std::forward<Steps>(steps)...);
             }
 
             return detail::execute_path<state::null, Traits>(
                 std::forward<Action>(action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename Traits, typename Action>
-        concept applicable_to_impl = Traits::template is_applicable_on<Nullable, Action>;
+        template <typename Observable, typename Traits, typename Action>
+        concept applicable_to_impl = Traits::template is_applicable_on<Observable, Action>;
     }
 
     /**
-     * \brief Evaluates whether a `Nullable` type is compatible with the specific `Algorithm`.
+     * \brief Evaluates whether a `Observable` type is compatible with the specific `Algorithm`.
      * \ingroup ALGORITHM
-     * \tparam Nullable The nullable type.
+     * \tparam Observable The nullable type.
      * \tparam Algorithm The monadic operation to be performed.
      */
-    template <typename Nullable, typename Algorithm>
+    template <typename Observable, typename Algorithm>
     concept applicable_to = requires {
         requires detail::applicable_to_impl<
-            Nullable,
+            Observable,
             typename std::remove_cvref_t<Algorithm>::traits_type,
             detail::const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
     };
@@ -242,32 +243,32 @@ namespace gimo
         /**
          * \brief The type, which is received by the step after the specific `Algorithm`.
          */
-        template <typename Nullable, typename Algorithm>
+        template <typename Observable, typename Algorithm>
         using step_output_t = output_t<
             typename std::remove_cvref_t<Algorithm>::traits_type,
-            Nullable,
+            Observable,
             const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
 
         /**
-         * \brief Determines whether the specific `Algorithm` can process the `Nullable` and may be followed by another step.
+         * \brief Determines whether the specific `Algorithm` can process the `Observable` and may be followed by another step.
          */
-        template <typename Nullable, typename Algorithm>
-        concept applicable_as_intermediate_step = applicable_to<Nullable, Algorithm>
+        template <typename Observable, typename Algorithm>
+        concept applicable_as_intermediate_step = applicable_to<Observable, Algorithm>
                                                && !is_terminal_v<typename std::remove_cvref_t<Algorithm>::traits_type>
-                                               && requires { typename step_output_t<Nullable, Algorithm>; };
+                                               && requires { typename step_output_t<Observable, Algorithm>; };
 
         /**
-         * \brief Determines whether the specific `Algorithm` can process the `Nullable` as the last step of a pipeline.
+         * \brief Determines whether the specific `Algorithm` can process the `Observable` as the last step of a pipeline.
          */
-        template <typename Nullable, typename Algorithm>
-        concept applicable_as_final_step = applicable_to<Nullable, Algorithm>
+        template <typename Observable, typename Algorithm>
+        concept applicable_as_final_step = applicable_to<Observable, Algorithm>
                                         && yields_same_type<
                                                typename std::remove_cvref_t<Algorithm>::traits_type,
-                                               Nullable,
+                                               Observable,
                                                const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>
                                         && yields_returnable<
                                                typename std::remove_cvref_t<Algorithm>::traits_type,
-                                               Nullable,
+                                               Observable,
                                                const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
     }
 
@@ -281,9 +282,9 @@ namespace gimo
      * that dictate how the action is applied to a Nullable input.
      *
      * The `Traits` only describe a single step; invoking the next one is up to this class. They must provide:
-     * - `is_applicable_on<Nullable, Action>`: whether the algorithm can process the input.
+     * - `is_applicable_on<Observable, Action>`: whether the algorithm can process the input.
      * - `on_value(action, nullable)` and `on_null(action, nullable)`: the actual behavior for each state.
-     * - `print_diagnostics<Nullable, Action>()`: explains why the algorithm is not applicable.
+     * - `print_diagnostics<Observable, Action>()`: explains why the algorithm is not applicable.
      *
      * Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object.
      * It's up to this class to keep that object alive and to determine the common type, which is received by the next step.
@@ -314,139 +315,139 @@ namespace gimo
         {
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt, Steps&&... steps) &
+        constexpr auto operator()(Observable&& opt, Steps&&... steps) &
         {
             return detail::test_and_execute<Traits>(
                 m_Action,
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt, Steps&&... steps) const&
+        constexpr auto operator()(Observable&& opt, Steps&&... steps) const&
         {
             return detail::test_and_execute<Traits>(
                 m_Action,
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt, Steps&&... steps) &&
+        constexpr auto operator()(Observable&& opt, Steps&&... steps) &&
         {
             return detail::test_and_execute<Traits>(
                 std::move(m_Action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt, Steps&&... steps) const&&
+        constexpr auto operator()(Observable&& opt, Steps&&... steps) const&&
         {
             return detail::test_and_execute<Traits>(
                 std::move(m_Action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_value(Nullable&& opt, Steps&&... steps) &
+        constexpr auto on_value(Observable&& opt, Steps&&... steps) &
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 m_Action,
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_value(Nullable&& opt, Steps&&... steps) const&
+        constexpr auto on_value(Observable&& opt, Steps&&... steps) const&
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 m_Action,
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_value(Nullable&& opt, Steps&&... steps) &&
+        constexpr auto on_value(Observable&& opt, Steps&&... steps) &&
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_value(Nullable&& opt, Steps&&... steps) const&&
+        constexpr auto on_value(Observable&& opt, Steps&&... steps) const&&
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_null(Nullable&& opt, Steps&&... steps) &
+        constexpr auto on_null(Observable&& opt, Steps&&... steps) &
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 m_Action,
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_null(Nullable&& opt, Steps&&... steps) const&
+        constexpr auto on_null(Observable&& opt, Steps&&... steps) const&
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 m_Action,
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_null(Nullable&& opt, Steps&&... steps) &&
+        constexpr auto on_null(Observable&& opt, Steps&&... steps) &&
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 
-        template <typename Nullable, typename... Steps>
+        template <next::observable Observable, typename... Steps>
         [[nodiscard]]
-        constexpr auto on_null(Nullable&& opt, Steps&&... steps) const&&
+        constexpr auto on_null(Observable&& opt, Steps&&... steps) const&&
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),
-                std::forward<Nullable>(opt),
+                std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
 

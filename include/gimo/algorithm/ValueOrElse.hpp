@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -24,52 +25,53 @@ namespace gimo::detail::value_or_else
     {
         static constexpr bool is_terminal = true;
 
-        template <nullable Nullable, typename Action>
+        template <next::observable Observable, typename Action>
         static constexpr bool is_applicable_on = requires {
-            requires forwardable<value_result_t<Nullable>>;
+            requires next::readable_value<Observable>;
+            requires forwardable<next::detail::value_result_t<Observable>>;
             requires std::invocable<Action>;
+            requires forwardable<std::invoke_result_t<Action>>;
             requires std::same_as<
                 std::remove_cvref_t<std::invoke_result_t<Action>>,
-                value_t<Nullable>>;
-            requires forwardable<std::invoke_result_t<Action>>;
+                next::detail::value_t<Observable>>;
         };
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr auto on_value(Action&& /*action*/, Nullable&& opt)
+        static constexpr auto on_value(Action&& /*action*/, Observable&& opt)
         {
-            return detail::forward_value<Nullable>(opt);
+            return next::detail::forward_value<Observable>(opt);
         }
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr auto on_null(Action&& action, Nullable&& /*opt*/)
+        static constexpr auto on_null(Action&& action, Observable&& /*opt*/)
         {
-            return static_cast<value_t<Nullable>>(
+            return static_cast<next::detail::value_t<Observable>>(
                 std::invoke(std::forward<Action>(action)));
         }
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (std::is_void_v<value_result_t<Nullable>>)
+            if constexpr (!next::readable_value<Observable>)
             {
-                static_assert(always_false_v<Nullable>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
+                static_assert(always_false_v<Observable>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
             }
             else
             {
                 static_assert(
-                    forwardable<value_result_t<Nullable>>,
+                    forwardable<next::detail::value_result_t<Observable>>,
                     "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
 
                 if constexpr (!std::invocable<Action>)
                 {
-                    static_assert(always_false_v<Nullable>, "The value_or_else algorithm requires an action invocable without any arguments.");
+                    static_assert(always_false_v<Observable>, "The value_or_else algorithm requires an action invocable without any arguments.");
                 }
-                else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Nullable>>)
+                else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, next::detail::value_t<Observable>>)
                 {
                     static_assert(
-                        always_false_v<Nullable>,
+                        always_false_v<Observable>,
                         "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
                 }
                 else

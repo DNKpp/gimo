@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -24,34 +25,35 @@ namespace gimo::detail::and_forward
     {
         static constexpr bool is_terminal = true;
 
-        template <nullable Nullable, typename Action>
+        template <next::observable Observable, typename Action>
         static constexpr bool is_applicable_on = requires {
-            requires std::invocable<Action, value_result_t<Nullable>>;
+            requires next::readable_value<Observable>;
+            requires std::invocable<Action, next::detail::value_result_t<Observable>>;
         };
 
-        template <typename Action, nullable Nullable>
-        static constexpr void on_value(Action&& action, Nullable&& opt)
+        template <typename Action, next::observable Observable>
+        static constexpr void on_value(Action&& action, Observable&& opt)
         {
             std::invoke(
                 std::forward<Action>(action),
-                detail::forward_value<Nullable>(opt));
+                next::detail::forward_value<Observable>(opt));
         }
 
-        template <typename Action, nullable Nullable>
-        static constexpr void on_null(Action&& /*action*/, Nullable&& /*opt*/)
+        template <typename Action, next::observable Observable>
+        static constexpr void on_null(Action&& /*action*/, Observable&& /*opt*/)
         {
         }
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
-            if constexpr (std::is_void_v<value_result_t<Nullable>>)
+            if constexpr (!next::readable_value<Observable>)
             {
-                static_assert(always_false_v<Nullable>, "The and_forward algorithm requires a nullable with a non-void value-type.");
+                static_assert(always_false_v<Observable>, "The and_forward algorithm requires a nullable with a non-void value-type.");
             }
-            else if constexpr (!std::invocable<Action, value_result_t<Nullable>>)
+            else if constexpr (!std::invocable<Action, next::detail::value_result_t<Observable>>)
             {
-                static_assert(always_false_v<Nullable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
+                static_assert(always_false_v<Observable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
             }
         }
     };

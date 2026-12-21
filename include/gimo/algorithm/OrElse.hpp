@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
@@ -23,40 +24,39 @@ namespace gimo::detail::or_else
     template <typename Action>
     using result_t = std::remove_cvref_t<std::invoke_result_t<Action>>;
 
-    template <typename Nullable, typename Action>
-    concept applicable = std::invocable<Action>
-                      && forwardable<std::invoke_result_t<Action>>
-                      && value_propagatable_from<result_t<Action>, Nullable>;
-
     struct traits
     {
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::unknown;
 
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = detail::or_else::applicable<Nullable, Action>;
+        template <next::observable Observable, typename Action>
+        static constexpr bool is_applicable_on = requires {
+            requires std::invocable<Action>;
+            requires forwardable<std::invoke_result_t<Action>>;
+            requires next::detail::value_propagatable_from<result_t<Action>, Observable>;
+        };
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr propagated_value_t<result_t<Action>, Nullable> on_value(Action&& /*action*/, Nullable&& opt)
+        static constexpr next::detail::propagated_value_t<result_t<Action>, Observable> on_value(Action&& /*action*/, Observable&& opt)
         {
-            return detail::propagate_value<result_t<Action>, Nullable>(opt);
+            return next::detail::propagate_value<result_t<Action>, Observable>(opt);
         }
 
-        template <typename Action, nullable Nullable>
+        template <typename Action, next::observable Observable>
         [[nodiscard]]
-        static constexpr result_t<Action> on_null(Action&& action, Nullable&& /*opt*/)
+        static constexpr result_t<Action> on_null(Action&& action, Observable&& /*opt*/)
         {
             return std::invoke(std::forward<Action>(action));
         }
 
-        template <typename Nullable, typename Action>
+        template <typename Observable, typename Action>
         static consteval void print_diagnostics()
         {
             if constexpr (!std::invocable<Action>)
             {
                 static_assert(
-                    always_false_v<Nullable>,
+                    always_false_v<Observable>,
                     "The or_else algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_else_error.");
             }
             else
@@ -65,26 +65,22 @@ namespace gimo::detail::or_else
 
                 if constexpr (std::is_void_v<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
+                    static_assert(always_false_v<Observable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
                 }
-                else if constexpr (!nullable<Result>)
+                else if constexpr (!next::observable<Result>)
                 {
-                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable.");
+                    static_assert(always_false_v<Observable>, "The or_else algorithm requires an action returning a nullable.");
                 }
                 else if constexpr (!forwardable<std::invoke_result_t<Action>>)
                 {
                     static_assert(
-                        always_false_v<Nullable>,
+                        always_false_v<Observable>,
                         "The or_else algorithm requires an action whose result can be forwarded into an independent object.");
-                }
-                else if constexpr (!std::same_as<value_t<Result>, value_t<Nullable>>)
-                {
-                    static_assert(always_false_v<Nullable>, "The or_else algorithm requires an action returning a nullable with the same value-type.");
                 }
                 else
                 {
                     static_assert(
-                        value_propagatable_from<Result, Nullable>,
+                        next::detail::value_propagatable_from<Result, Observable>,
                         "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
                 }
             }

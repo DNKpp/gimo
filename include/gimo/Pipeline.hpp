@@ -9,6 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Next.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
 #include <functional>
@@ -45,49 +46,49 @@ namespace gimo
 
     namespace detail
     {
-        template <typename Nullable, typename ConstRefSource, typename... Steps>
+        template <typename Observable, typename ConstRefSource, typename... Steps>
         struct is_processable_by_impl
             : public std::bool_constant<0u == sizeof...(Steps)>
         {
         };
 
-        template <typename Nullable, typename ConstRefSource, typename Last>
-            requires applicable_as_final_step<Nullable, const_ref_like_t<ConstRefSource, Last>>
-        struct is_processable_by_impl<Nullable, ConstRefSource, Last>
+        template <typename Observable, typename ConstRefSource, typename Last>
+            requires applicable_as_final_step<Observable, const_ref_like_t<ConstRefSource, Last>>
+        struct is_processable_by_impl<Observable, ConstRefSource, Last>
             : public std::true_type
         {
         };
 
-        template <typename Nullable, typename ConstRefSource, typename First, typename Next, typename... Rest>
-            requires applicable_as_intermediate_step<Nullable, const_ref_like_t<ConstRefSource, First>>
-        struct is_processable_by_impl<Nullable, ConstRefSource, First, Next, Rest...>
+        template <typename Observable, typename ConstRefSource, typename First, typename Next, typename... Rest>
+            requires applicable_as_intermediate_step<Observable, const_ref_like_t<ConstRefSource, First>>
+        struct is_processable_by_impl<Observable, ConstRefSource, First, Next, Rest...>
             : public is_processable_by_impl<
-                  step_output_t<Nullable, const_ref_like_t<ConstRefSource, First>>,
+                  step_output_t<Observable, const_ref_like_t<ConstRefSource, First>>,
                   ConstRefSource,
                   Next,
                   Rest...>
         {
         };
 
-        template <typename Nullable, typename Pipeline, typename StepList = std::remove_cvref_t<Pipeline>>
+        template <typename Observable, typename Pipeline, typename StepList = std::remove_cvref_t<Pipeline>>
         struct is_processable_by;
 
-        template <typename Nullable, typename ConstRefSource, typename... Steps>
-        struct is_processable_by<Nullable, ConstRefSource, Pipeline<Steps...>>
-            : public is_processable_by_impl<Nullable, ConstRefSource, Steps...>
+        template <typename Observable, typename ConstRefSource, typename... Steps>
+        struct is_processable_by<Observable, ConstRefSource, Pipeline<Steps...>>
+            : public is_processable_by_impl<Observable, ConstRefSource, Steps...>
         {
         };
     }
 
     /**
-     * \brief Evaluates whether a `Nullable` type can be processed by the entire pipeline.
-     * \tparam Nullable The nullable type.
+     * \brief Evaluates whether a `Observable` type can be processed by the entire pipeline.
+     * \tparam Observable The nullable type.
      * \tparam Pipeline A `Pipeline` specialization.
      */
-    template <typename Nullable, typename Pipeline>
-    concept processable_by = nullable<Nullable>
+    template <typename Observable, typename Pipeline>
+    concept processable_by = next::observable<Observable>
                           && pipeline<Pipeline>
-                          && detail::is_processable_by<Nullable, Pipeline>::value;
+                          && detail::is_processable_by<Observable, Pipeline>::value;
 
     namespace detail
     {
@@ -132,49 +133,49 @@ namespace gimo
 
         /**
          * \brief Executes the pipeline with the given input.
-         * \tparam Nullable The input type.
+         * \tparam Observable The input type.
          * \param opt The input value to process.
          * \return The result of the pipeline execution.
          */
-        template <typename Nullable>
-            requires processable_by<Nullable, Pipeline&>
+        template <typename Observable>
+            requires processable_by<Observable, Pipeline&>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt) &
+        constexpr auto operator()(Observable&& opt) &
         {
-            return execute(*this, std::forward<Nullable>(opt));
+            return execute(*this, std::forward<Observable>(opt));
         }
 
         /**
-         * \copydoc operator()(Nullable &&) &
+         * \copydoc operator()(Observable &&) &
          */
-        template <typename Nullable>
-            requires processable_by<Nullable, Pipeline const&>
+        template <typename Observable>
+            requires processable_by<Observable, Pipeline const&>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt) const&
+        constexpr auto operator()(Observable&& opt) const&
         {
-            return execute(*this, std::forward<Nullable>(opt));
+            return execute(*this, std::forward<Observable>(opt));
         }
 
         /**
-         * \copydoc operator()(Nullable &&) &
+         * \copydoc operator()(Observable &&) &
          */
-        template <typename Nullable>
-            requires processable_by<Nullable, Pipeline&&>
+        template <typename Observable>
+            requires processable_by<Observable, Pipeline&&>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt) &&
+        constexpr auto operator()(Observable&& opt) &&
         {
-            return execute(std::move(*this), std::forward<Nullable>(opt));
+            return execute(std::move(*this), std::forward<Observable>(opt));
         }
 
         /**
-         * \copydoc operator()(Nullable &&) &
+         * \copydoc operator()(Observable &&) &
          */
-        template <typename Nullable>
-            requires processable_by<Nullable, Pipeline const&&>
+        template <typename Observable>
+            requires processable_by<Observable, Pipeline const&&>
         [[nodiscard]]
-        constexpr auto operator()(Nullable&& opt) const&&
+        constexpr auto operator()(Observable&& opt) const&&
         {
-            return execute(std::move(*this), std::forward<Nullable>(opt));
+            return execute(std::move(*this), std::forward<Observable>(opt));
         }
 
         /**
@@ -223,15 +224,15 @@ namespace gimo
         std::tuple<Steps...> m_Steps{};
 
         // Does intentionally not require `processable_by`, so that the diagnostics become visible.
-        template <typename Self, typename Nullable>
+        template <typename Self, typename Observable>
         [[nodiscard]]
-        static constexpr auto execute(Self&& self, Nullable&& opt)
+        static constexpr auto execute(Self&& self, Observable&& opt)
         {
             return std::apply(
                 [&]<typename First, typename... Others>(First&& first, Others&&... steps) {
                     return std::invoke(
                         std::forward<First>(first),
-                        std::forward<Nullable>(opt),
+                        std::forward<Observable>(opt),
                         std::forward<Others>(steps)...);
                 },
                 std::forward<Self>(self).m_Steps);
@@ -252,11 +253,11 @@ namespace gimo
     {
         struct apply_fn
         {
-            template <nullable Nullable, pipeline Pipeline>
+            template <next::observable Observable, pipeline Pipeline>
             [[nodiscard]]
-            constexpr auto operator()(Nullable&& opt, Pipeline&& steps) const
+            constexpr auto operator()(Observable&& opt, Pipeline&& steps) const
             {
-                return std::remove_cvref_t<Pipeline>::execute(std::forward<Pipeline>(steps), std::forward<Nullable>(opt));
+                return std::remove_cvref_t<Pipeline>::execute(std::forward<Pipeline>(steps), std::forward<Observable>(opt));
             }
 
             template <pipeline Pipeline>
@@ -286,7 +287,7 @@ namespace gimo
     /**
      * \brief Applies a nullable input on a pipeline.
      * \relates Pipeline
-     * \tparam Nullable The input type.
+     * \tparam Observable The input type.
      * \tparam Pipeline The pipeline type.
      * \param opt The input value to process.
      * \param steps The pipeline to execute.
@@ -300,11 +301,11 @@ namespace gimo
      * \note It also has a lower precedence than most other operators; thus, parentheses are required when the result is directly used
      * as an operand (e.g. `(input >>= pipeline) == 42`).
      */
-    template <nullable Nullable, pipeline Pipeline>
+    template <next::observable Observable, pipeline Pipeline>
     [[nodiscard]]
-    constexpr auto operator>>=(Nullable&& opt, Pipeline&& steps)
+    constexpr auto operator>>=(Observable&& opt, Pipeline&& steps)
     {
-        return apply(std::forward<Nullable>(opt), std::forward<Pipeline>(steps));
+        return apply(std::forward<Observable>(opt), std::forward<Pipeline>(steps));
     }
 }
 
