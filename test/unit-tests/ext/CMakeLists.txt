@@ -13,11 +13,13 @@ target_sources(${TARGET_NAME} PRIVATE
     "OptionalLite.cpp"
     "ExpectedLite.cpp"
     "LiteAliases.cpp"
+    "TlExpected.cpp"
 )
 
 target_link_libraries(${TARGET_NAME} PRIVATE
     nonstd::optional-lite
     nonstd::expected-lite
+    tl::expected
 )
 
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23

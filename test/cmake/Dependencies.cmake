@@ -23,3 +23,11 @@ CPMAddPackage("gh:DNKpp/mimicpp@10.0.2")
 # The latest release (3.6.0) still requires an outdated CMake version, which causes a deprecation warning.
 CPMAddPackage("gh:nonstd-lite/optional-lite#7d844752e9ed8b3659e3b442f3596be8e665a691")
 CPMAddPackage("gh:nonstd-lite/expected-lite@0.10.0")
+CPMAddPackage(
+	NAME tl-expected
+	GITHUB_REPOSITORY TartanLlama/expected
+	VERSION 1.3.1
+	OPTIONS
+		"EXPECTED_BUILD_TESTS OFF"
+		"EXPECTED_BUILD_PACKAGE OFF"
+)

@@ -251,6 +251,7 @@ Currently, the following extensions are provided:
 - [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp)
 - [nonstd::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/OptionalLite.hpp) ([optional-lite](https://github.com/nonstd-lite/optional-lite))
 - [nonstd::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/ExpectedLite.hpp) ([expected-lite](https://github.com/nonstd-lite/expected-lite))
+- [tl::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/TlExpected.hpp) ([TartanLlama/expected](https://github.com/TartanLlama/expected))
 
 The following types are intentionally rejected:
 
