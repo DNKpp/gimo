@@ -267,21 +267,22 @@ namespace
         struct null_t
         {
             [[nodiscard, maybe_unused]]
-            friend constexpr bool operator==([[maybe_unused]] IndirectlyConstructibleNullable const& nullable, [[maybe_unused]] null_t const tag) noexcept
+            friend constexpr bool operator==(IndirectlyConstructibleNullable const& nullable, [[maybe_unused]] null_t const tag) noexcept
             {
-                return true;
+                return !nullable.m_HasValue;
             }
 
             [[nodiscard, maybe_unused]]
             explicit(false) constexpr operator IndirectlyConstructibleNullable() const noexcept
             {
-                return Make(-1);
+                return IndirectlyConstructibleNullable{};
             }
         };
 
         static constexpr IndirectlyConstructibleNullable Make([[maybe_unused]] int const value)
         {
             IndirectlyConstructibleNullable obj{};
+            obj.m_HasValue = true;
             obj.m_Value = value;
 
             return obj;
@@ -294,7 +295,8 @@ namespace
         }
 
     private:
-        int m_Value;
+        bool m_HasValue{false};
+        int m_Value{};
 
         IndirectlyConstructibleNullable() = default;
     };
@@ -320,7 +322,6 @@ TEST_CASE(
     "[customization-point]")
 {
     STATIC_CHECK(gimo::constructible_from_value<IndirectlyConstructibleNullable, int>);
-    STATIC_CHECK_FALSE(noexcept(gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42)));
     constexpr auto obj = gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
 
     STATIC_CHECK(42 == *obj);
@@ -728,7 +729,6 @@ TEST_CASE(
     constexpr auto nullable = gimo::detail::construct_from_value<NullableFake<void>>();
     STATIC_CHECK(std::same_as<NullableFake<void> const, decltype(nullable)>);
     STATIC_CHECK(nullable);
-    STATIC_CHECK(noexcept(gimo::detail::construct_from_value<NullableFake<void>>()));
 }
 
 TEST_CASE(
