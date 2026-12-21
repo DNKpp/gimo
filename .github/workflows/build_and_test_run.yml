@@ -160,13 +160,21 @@ jobs:
       #
       # Start Build
       #
+      - name: Cache CPM sources
+        uses: actions/cache@v6
+        with:
+          path: .cpm-cache
+          key: cpm-${{ runner.os }}-${{ matrix.build_mode }}-${{ hashFiles('test/cmake/Dependencies.cmake', 'cmake/*.cmake', 'benchmarks/CMakeLists.txt') }}
+          restore-keys: cpm-${{ runner.os }}-${{ matrix.build_mode }}-
+
       - name: Configure Framework
         shell: bash
         run: |
           cmake \
               -S . \
               -B build \
-              ${{ env.CMAKE_BASE_OPTIONS }}
+              ${{ env.CMAKE_BASE_OPTIONS }} \
+              -D CPM_SOURCE_CACHE="${PWD}/.cpm-cache"
 
       # Verify that the job really uses, what its name claims.
       - name: Verify compiler, architecture and standard library

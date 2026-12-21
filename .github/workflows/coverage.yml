@@ -47,6 +47,14 @@ jobs:
           gcov --version
           gcovr --version
 
+      # Only restores; the build workflow fills the cache with the (larger) set of Debug packages.
+      - name: Restore CPM sources
+        uses: actions/cache/restore@v6
+        with:
+          path: .cpm-cache
+          key: cpm-${{ runner.os }}-Debug-${{ hashFiles('test/cmake/Dependencies.cmake', 'cmake/*.cmake', 'benchmarks/CMakeLists.txt') }}
+          restore-keys: cpm-${{ runner.os }}-Debug-
+
       - name: Configure
         shell: bash
         env:
@@ -68,7 +76,8 @@ jobs:
               -D GIMO_CONFIG_CXX_STANDARD=23 \
               -D GIMO_BUILD_BENCHMARKS=NO \
               -D GIMO_BUILD_EXAMPLES=YES \
-              -D GIMO_BUILD_TESTS=YES
+              -D GIMO_BUILD_TESTS=YES \
+              -D CPM_SOURCE_CACHE="${PWD}/.cpm-cache"
 
       - name: Build
         run: |
