@@ -12,7 +12,7 @@ include(Gimo-get_cpm)
 set(CATCH_CONFIG_CONSOLE_WIDTH 800 CACHE STRING "")
 CPMAddPackage("gh:catchorg/Catch2@3.16.1")
 if (Catch2_ADDED)
-	include("${Catch2_SOURCE_DIR}/extras/Catch.cmake")
+    include("${Catch2_SOURCE_DIR}/extras/Catch.cmake")
 endif ()
 
 set(MIMICPP_CONFIG_STACKTRACE "cpptrace" CACHE BOOL "")
@@ -24,18 +24,22 @@ CPMAddPackage("gh:DNKpp/mimicpp@10.0.2")
 CPMAddPackage("gh:nonstd-lite/optional-lite#7d844752e9ed8b3659e3b442f3596be8e665a691")
 CPMAddPackage("gh:nonstd-lite/expected-lite@0.10.0")
 CPMAddPackage(
-	NAME tl-expected
-	GITHUB_REPOSITORY TartanLlama/expected
-	VERSION 1.3.1
-	OPTIONS
+    NAME tl-expected
+    GITHUB_REPOSITORY TartanLlama/expected
+    VERSION 1.3.1
+    SYSTEM YES
+    EXCLUDE_FROM_ALL YES
+    OPTIONS
 		"EXPECTED_BUILD_TESTS OFF"
 		"EXPECTED_BUILD_PACKAGE OFF"
 )
 CPMAddPackage(
-	NAME tl-optional
-	GITHUB_REPOSITORY TartanLlama/optional
-	VERSION 1.1.0
-	OPTIONS
+    NAME tl-optional
+    GITHUB_REPOSITORY TartanLlama/optional
+    VERSION 1.1.0
+	SYSTEM YES
+	EXCLUDE_FROM_ALL YES
+    OPTIONS
 		"OPTIONAL_BUILD_TESTS OFF"
 		"OPTIONAL_BUILD_PACKAGE OFF"
 )
