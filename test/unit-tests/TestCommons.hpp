@@ -172,6 +172,13 @@ namespace gimo::testing
         {
         }
 
+        constexpr NullableFake& operator=([[maybe_unused]] null_t const tag) noexcept
+        {
+            m_Value.reset();
+
+            return *this;
+        }
+
         /**
          * \brief Constructs the value in-place from the given argument (like `std::optional`).
          * \details The value is directly constructed from the argument, so no additional copies or moves are introduced.
@@ -445,6 +452,14 @@ struct gimo::traits<gimo::testing::NullableFake<Value>>
 {
     static constexpr typename testing::NullableFake<Value>::null_t null{};
 
+    template <typename Self>
+        requires std::same_as<std::remove_cvref_t<Self>, testing::NullableFake<Value>>
+    [[nodiscard]]
+    static constexpr decltype(auto) value(Self&& self)
+    {
+        return *std::forward<Self>(self);
+    }
+
     template <typename V>
     using rebind_value = testing::NullableFake<V>;
 
@@ -463,6 +478,28 @@ struct gimo::traits<gimo::testing::ExpectedFake<Value, Error>>
     using expected = testing::ExpectedFake<Value, Error>;
 
     static constexpr expected::null_t null{};
+
+    [[nodiscard]]
+    static constexpr bool has_value(expected const& expected) noexcept
+    {
+        return static_cast<bool>(expected);
+    }
+
+    template <typename Self>
+        requires std::same_as<std::remove_cvref_t<Self>, expected>
+    [[nodiscard]]
+    static constexpr decltype(auto) value(Self&& self)
+    {
+        return *std::forward<Self>(self);
+    }
+
+    template <typename Self>
+        requires std::same_as<std::remove_cvref_t<Self>, expected>
+    [[nodiscard]]
+    static constexpr decltype(auto) error(Self&& self)
+    {
+        return std::forward<Self>(self).error();
+    }
 
     template <typename V>
     using rebind_value = testing::ExpectedFake<V, Error>;
@@ -509,6 +546,20 @@ struct gimo::traits<gimo::testing::ExpectedFake<void, Error>>
     using expected = testing::ExpectedFake<void, Error>;
 
     static constexpr typename expected::null_t null{};
+
+    [[nodiscard]]
+    static constexpr bool has_value(expected const& expected) noexcept
+    {
+        return static_cast<bool>(expected);
+    }
+
+    template <typename Self>
+        requires std::same_as<std::remove_cvref_t<Self>, expected>
+    [[nodiscard]]
+    static constexpr decltype(auto) error(Self&& self)
+    {
+        return std::forward<Self>(self).error();
+    }
 
     template <typename V>
     using rebind_value = testing::ExpectedFake<V, Error>;
