@@ -10,6 +10,8 @@ var namespacegimo =
     [ "traits&lt; std::shared_ptr&lt; T &gt; &gt;", "d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.html", "d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4" ],
     [ "traits&lt; std::unique_ptr&lt; T, Deleter &gt; &gt;", "db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4.html", "db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4" ],
     [ "traits&lt; T * &gt;", "db/d87/structgimo_1_1traits_3_01_t_01_5_01_4.html", "db/d87/structgimo_1_1traits_3_01_t_01_5_01_4" ],
+    [ "traits&lt; tl::expected&lt; Value, Error &gt; &gt;", "d5/d26/structgimo_1_1traits_3_01tl_1_1expected_3_01_value_00_01_error_01_4_01_4.html", "d5/d26/structgimo_1_1traits_3_01tl_1_1expected_3_01_value_00_01_error_01_4_01_4" ],
+    [ "traits&lt; tl::optional&lt; T &gt; &gt;", "d4/d23/structgimo_1_1traits_3_01tl_1_1optional_3_01_t_01_4_01_4.html", "d4/d23/structgimo_1_1traits_3_01tl_1_1optional_3_01_t_01_4_01_4" ],
     [ "applicable_to", "d4/d8f/conceptgimo_1_1applicable__to.html", null ],
     [ "constructible_from_error", "d3/df0/conceptgimo_1_1constructible__from__error.html", null ],
     [ "constructible_from_null", "d6/d57/conceptgimo_1_1constructible__from__null.html", null ],

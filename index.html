@@ -290,10 +290,12 @@ Supported Types</h3>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp">std::shared_ptr</a></li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/OptionalLite.hpp">nonstd::optional</a> (<a href="https://github.com/nonstd-lite/optional-lite">optional-lite</a>)</li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/ExpectedLite.hpp">nonstd::expected</a> (<a href="https://github.com/nonstd-lite/expected-lite">expected-lite</a>)</li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/TlOptional.hpp">tl::optional</a> (<a href="https://github.com/TartanLlama/optional">TartanLlama/optional</a>)</li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/TlExpected.hpp">tl::expected</a> (<a href="https://github.com/TartanLlama/expected">TartanLlama/expected</a>)</li>
 </ul>
 <p>The following types are intentionally rejected:</p>
 <ul>
-<li><span class="tt">std::optional&lt;T&amp;&gt;</span> (C++26), as views require a dedicated treatment, which is not available yet.</li>
+<li><span class="tt">std::optional&lt;T&amp;&gt;</span> (C++26) and <span class="tt">tl::optional&lt;T&amp;&gt;</span>, as views require a dedicated treatment, which is not available yet.</li>
 <li>Raw- and smart-pointers to <span class="tt">void</span>, as their value is not accessible.</li>
 <li>Smart-pointers to arrays.</li>
 </ul>

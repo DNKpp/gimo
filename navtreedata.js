@@ -62,7 +62,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"index.html#autotoc_md9"
+"de/dca/_basic_algorithm_8hpp_source.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
