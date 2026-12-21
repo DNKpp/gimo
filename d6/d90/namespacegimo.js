@@ -3,6 +3,8 @@ var namespacegimo =
     [ "BasicAlgorithm", "d5/dfb/classgimo_1_1_basic_algorithm.html", "d5/dfb/classgimo_1_1_basic_algorithm" ],
     [ "Pipeline", "d5/d89/classgimo_1_1_pipeline.html", "d5/d89/classgimo_1_1_pipeline" ],
     [ "traits", "d9/d18/structgimo_1_1traits.html", null ],
+    [ "traits&lt; nonstd::expected&lt; Value, Error &gt; &gt;", "db/dcc/structgimo_1_1traits_3_01nonstd_1_1expected_3_01_value_00_01_error_01_4_01_4.html", "db/dcc/structgimo_1_1traits_3_01nonstd_1_1expected_3_01_value_00_01_error_01_4_01_4" ],
+    [ "traits&lt; nonstd::optional&lt; T &gt; &gt;", "da/daa/structgimo_1_1traits_3_01nonstd_1_1optional_3_01_t_01_4_01_4.html", "da/daa/structgimo_1_1traits_3_01nonstd_1_1optional_3_01_t_01_4_01_4" ],
     [ "traits&lt; std::expected&lt; Value, Error &gt; &gt;", "da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html", "da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4" ],
     [ "traits&lt; std::optional&lt; T &gt; &gt;", "da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html", "da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4" ],
     [ "traits&lt; std::shared_ptr&lt; T &gt; &gt;", "d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.html", "d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4" ],

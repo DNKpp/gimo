@@ -240,13 +240,12 @@ Genericity</h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 Interchangeability</h3>
 <p>C++ has a long history, and many codebases already use their own optional- or expected-like types. Each of these typically has to implement monadic operations on its own. Even when such operations exist, it is currently impossible to mix different vocabulary types within a single pipeline.</p>
-<p><em>gimo</em> makes it possible to build pipelines that involve different closure types. Consider a case where we want to use both <a href="https://en.cppreference.com/w/cpp/utility/optional.html">std::optional</a> and <a href="https://github.com/nonstd-lite/optional-lite">nonstd-lite/optional-lite</a> in the same pipeline. Assuming that integration for both types is in place, the following just works:</p>
-<div class="fragment"><div class="line"><span class="keyword">auto</span> <span class="keyword">const</span> result = gimo::apply(</div>
-<div class="line">    std::optional{1337},</div>
-<div class="line">    <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { </div>
-<div class="line">        <span class="keywordflow">return</span> nonstd::optional&lt;std::string&gt;{std::to_string(v)};</div>
-<div class="line">    }));</div>
-</div><!-- fragment --><p>See the full example on <a href="https://godbolt.org/z/ETWxbnhce">godbolt.org</a>.</p>
+<p><em>gimo</em> makes it possible to build pipelines that involve different closure types. Consider a case where we want to use both <a href="https://en.cppreference.com/w/cpp/utility/optional.html">std::optional</a> and <a href="https://github.com/nonstd-lite/optional-lite">nonstd-lite/optional-lite</a> in the same pipeline. With the integrations for both types included, the following just works:</p>
+<div class="fragment"><div class="line">std::optional&lt;std::string&gt; <span class="keyword">const</span> result = std::optional{1337}</div>
+<div class="line">    &gt;&gt;= <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> nonstd::optional&lt;std::string&gt;{std::to_string(v)}; })</div>
+<div class="line">      | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a>([] { <span class="keywordflow">return</span> std::optional&lt;std::string&gt;{<span class="stringliteral">&quot;fallback&quot;</span>}; });</div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga1562cdcb003130aab0cdb9e52a8069ae"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a></div><div class="ttdeci">constexpr auto or_else(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that handles the null/error case.</div><div class="ttdef"><b>Definition</b> OrElse.hpp:146</div></div>
+</div><!-- fragment --><p>Note that <em>optional-lite</em> is just an alias for <span class="tt">std::optional</span> since C++17, unless its own implementation is selected via <span class="tt">optional_CONFIG_SELECT_OPTIONAL</span>, as done in the <a href="https://github.com/DNKpp/gimo/blob/main/examples/Interchangeability.cpp">complete example</a>.</p>
 <p><a class="anchor" id="zero-cost-abstraction"></a> </p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 Zero Cost Abstraction</h3>
@@ -289,6 +288,8 @@ Supported Types</h3>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/RawPointer.hpp">raw-pointers</a></li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdUniquePtr.hpp">std::unique_ptr</a></li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp">std::shared_ptr</a></li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/OptionalLite.hpp">nonstd::optional</a> (<a href="https://github.com/nonstd-lite/optional-lite">optional-lite</a>)</li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/ExpectedLite.hpp">nonstd::expected</a> (<a href="https://github.com/nonstd-lite/expected-lite">expected-lite</a>)</li>
 </ul>
 <p>The following types are intentionally rejected:</p>
 <ul>
