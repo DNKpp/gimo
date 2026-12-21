@@ -347,37 +347,6 @@ namespace gimo
                    { traits<T>::from_value() } -> std::same_as<T>;
                });
 
-    namespace detail
-    {
-        /**
-         * \brief Constructs the specified `Nullable` with the provided value.
-         * \tparam Nullable The target-nullable type.
-         * \tparam Arg The value type to forward.
-         * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
-         * \return A newly created `Nullable` instance in a non-null state.
-         * \note The exception specification matches the one of `from_value`.
-         */
-        template <nullable Nullable, typename Arg>
-            requires constructible_from_value<Nullable, Arg&&>
-        constexpr Nullable construct_from_value(Arg&& arg) noexcept(noexcept(traits<Nullable>::from_value(std::forward<Arg>(arg))))
-        {
-            return traits<Nullable>::from_value(std::forward<Arg>(arg));
-        }
-
-        /**
-         * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
-         * \tparam Nullable The target-nullable type.
-         * \return A newly created `Nullable` instance in a non-null state.
-         * \note The exception specification matches the one of `from_value`.
-         */
-        template <nullable Nullable>
-            requires constructible_from_value<Nullable, void>
-        constexpr Nullable construct_from_value() noexcept(noexcept(traits<Nullable>::from_value()))
-        {
-            return traits<Nullable>::from_value();
-        }
-    }
-
     /**
      * \brief Helper alias to obtain the `Nullable` type with the rebound `Value` type.
      * \tparam Nullable The source-nullable type to adapt the new value-type.
@@ -429,6 +398,38 @@ namespace gimo
         constexpr bool has_value(Nullable const& target)
         {
             return target != null_v<Nullable>;
+        }
+
+        /**
+         * \brief Constructs the specified `Nullable` with the provided value.
+         * \tparam Nullable The target-nullable type.
+         * \tparam Arg The value type to forward.
+         * \param arg The value forwarded to `gimo::traits<Nullable>::from_value`.
+         * \return A newly created `Nullable` instance in a non-null state.
+         */
+        template <nullable Nullable, typename Arg>
+            requires constructible_from_value<Nullable, Arg&&>
+        constexpr Nullable construct_from_value(Arg&& arg)
+        {
+            Nullable result = traits<Nullable>::from_value(std::forward<Arg>(arg));
+            GIMO_ASSERT(detail::has_value(result), "Nullable constructed from a value must contain a value.", result);
+
+            return result;
+        }
+
+        /**
+         * \brief Constructs the specified `Nullable` with `void` value-type in a non-null state.
+         * \tparam Nullable The target-nullable type.
+         * \return A newly created `Nullable` instance in a non-null state.
+         */
+        template <nullable Nullable>
+            requires constructible_from_value<Nullable, void>
+        constexpr Nullable construct_from_value()
+        {
+            Nullable result = traits<Nullable>::from_value();
+            GIMO_ASSERT(detail::has_value(result), "Nullable constructed from a value must contain a value.", result);
+
+            return result;
         }
 
         template <nullable T>
@@ -656,7 +657,10 @@ namespace gimo
         template <expected_like Expected, typename Error>
         constexpr Expected construct_from_error(Error&& error)
         {
-            return traits<Expected>::from_error(std::forward<Error>(error));
+            Expected result = traits<Expected>::from_error(std::forward<Error>(error));
+            GIMO_ASSERT(!detail::has_value(result), "Expected constructed from an error must not contain a value.", result);
+
+            return result;
         }
 
         template <expected_like Expected, expected_like Source>
