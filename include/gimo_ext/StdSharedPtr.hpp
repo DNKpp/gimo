@@ -22,6 +22,12 @@ template <typename T>
 struct gimo::traits<std::shared_ptr<T>>
 {
     static constexpr std::nullptr_t null{};
+
+    [[nodiscard]]
+    static constexpr T& value(std::shared_ptr<T> const& ptr) noexcept
+    {
+        return *ptr;
+    }
 };
 
 #endif

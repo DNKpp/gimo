@@ -5,6 +5,7 @@
 
 #include "gimo_ext/StdSharedPtr.hpp"
 #include "gimo.hpp"
+#include "gimo/Next.hpp"
 
 #include <memory>
 #include <functional>
@@ -90,4 +91,22 @@ TEMPLATE_LIST_TEST_CASE(
         STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
         CHECK("fallback" == result);
     }
+}
+
+TEST_CASE(
+    "std::shared_ptr<T> satisfies the gimo::next::nullable requirements.",
+    "[ext][std::shared_ptr][next]")
+{
+    using nullable = std::shared_ptr<int>;
+
+    STATIC_CHECK(gimo::next::nullable<nullable>);
+    STATIC_CHECK(gimo::next::nullable<nullable const>);
+    STATIC_CHECK(gimo::next::nullable<nullable&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&>);
+    STATIC_CHECK(gimo::next::nullable<nullable&&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
+    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
+
+    CHECK(gimo::next::detail::has_value(std::make_shared<int>(42)));
+    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
 }

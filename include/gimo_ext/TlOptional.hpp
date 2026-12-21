@@ -30,6 +30,14 @@ struct gimo::traits<tl::optional<T>>
 {
     static constexpr auto null{tl::nullopt};
 
+    template <typename Self>
+        requires std::same_as<std::remove_cvref_t<Self>, tl::optional<T>>
+    [[nodiscard]]
+    static constexpr decltype(auto) value(Self&& self) noexcept(noexcept(*std::forward<Self>(self)))
+    {
+        return *std::forward<Self>(self);
+    }
+
     template <typename V>
     using rebind_value = tl::optional<V>;
 

@@ -22,6 +22,12 @@ template <typename T>
 struct gimo::traits<T*>
 {
     static constexpr std::nullptr_t null{};
+
+    [[nodiscard]]
+    static constexpr T& value(T* const ptr) noexcept
+    {
+        return *ptr;
+    }
 };
 
 #endif

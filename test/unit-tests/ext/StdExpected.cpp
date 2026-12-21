@@ -5,6 +5,7 @@
 
 #include "gimo_ext/StdExpected.hpp"
 #include "gimo.hpp"
+#include "gimo/Next.hpp"
 
 #include <functional>
 #include <string>
@@ -157,4 +158,33 @@ TEMPLATE_LIST_TEST_CASE(
         REQUIRE(!result.has_value());
         CHECK(9u == result.error());
     }
+}
+
+TEST_CASE(
+    "std::expected provides the traits hooks required by gimo::next.",
+    "[ext][next]")
+{
+    using expected = std::expected<int, std::string>;
+    using void_expected = std::expected<void, std::string>;
+
+    STATIC_CHECK(gimo::next::readable_value<expected>);
+    STATIC_CHECK(gimo::next::readable_value<expected const>);
+    STATIC_CHECK(gimo::next::readable_value<expected&>);
+    STATIC_CHECK(gimo::next::readable_value<expected const&>);
+    STATIC_CHECK(gimo::next::readable_value<expected&&>);
+    STATIC_CHECK(gimo::next::readable_value<expected const&&>);
+    STATIC_CHECK(gimo::next::readable_error<expected>);
+    STATIC_CHECK(gimo::next::readable_error<expected const>);
+    STATIC_CHECK(gimo::next::readable_error<expected&>);
+    STATIC_CHECK(gimo::next::readable_error<expected const&>);
+    STATIC_CHECK(gimo::next::readable_error<expected&&>);
+    STATIC_CHECK(gimo::next::readable_error<expected const&&>);
+
+    STATIC_CHECK_FALSE(gimo::next::readable_value<void_expected>);
+    STATIC_CHECK(gimo::next::readable_error<void_expected>);
+
+    CHECK(gimo::traits<expected>::has_value(expected{42}));
+    CHECK_FALSE(gimo::traits<expected>::has_value(expected{std::unexpect, "error"}));
+    CHECK(gimo::traits<void_expected>::has_value(void_expected{}));
+    CHECK_FALSE(gimo::traits<void_expected>::has_value(void_expected{std::unexpect, "error"}));
 }

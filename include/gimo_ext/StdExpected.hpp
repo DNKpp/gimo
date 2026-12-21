@@ -35,6 +35,29 @@ struct gimo::traits<std::expected<Value, Error>>
 
     static constexpr null_t null{};
 
+    [[nodiscard]]
+    static constexpr bool has_value(expected const& expected) noexcept
+    {
+        return expected.has_value();
+    }
+
+    template <typename Self>
+        requires(!std::is_void_v<Value>)
+             && std::same_as<std::remove_cvref_t<Self>, expected>
+    [[nodiscard]]
+    static constexpr decltype(auto) value(Self&& self) noexcept(noexcept(*std::forward<Self>(self)))
+    {
+        return *std::forward<Self>(self);
+    }
+
+    template <typename Self>
+        requires std::same_as<std::remove_cvref_t<Self>, expected>
+    [[nodiscard]]
+    static constexpr decltype(auto) error(Self&& self) noexcept(noexcept(std::forward<Self>(self).error()))
+    {
+        return std::forward<Self>(self).error();
+    }
+
     template <typename V>
     using rebind_value = std::expected<V, Error>;
 

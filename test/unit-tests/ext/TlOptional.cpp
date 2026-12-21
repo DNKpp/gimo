@@ -5,6 +5,7 @@
 
 #include "gimo_ext/TlOptional.hpp"
 #include "gimo.hpp"
+#include "gimo/Next.hpp"
 
 #include <functional>
 #include <string>
@@ -66,4 +67,22 @@ TEMPLATE_LIST_TEST_CASE(
         STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
         CHECK("fallback" == result);
     }
+}
+
+TEST_CASE(
+    "tl::optional satisfies the gimo::next::nullable requirements.",
+    "[ext][tl::optional][next]")
+{
+    using nullable = tl::optional<int>;
+
+    STATIC_CHECK(gimo::next::nullable<nullable>);
+    STATIC_CHECK(gimo::next::nullable<nullable const>);
+    STATIC_CHECK(gimo::next::nullable<nullable&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&>);
+    STATIC_CHECK(gimo::next::nullable<nullable&&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
+    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
+
+    CHECK(gimo::next::detail::has_value(nullable{42}));
+    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
 }

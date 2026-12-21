@@ -10,6 +10,7 @@
 static_assert(!optional_USES_STD_OPTIONAL);
 #include "gimo_ext/StdOptional.hpp"
 #include "gimo.hpp"
+#include "gimo/Next.hpp"
 
 #include <functional>
 #include <optional>
@@ -95,4 +96,22 @@ TEMPLATE_LIST_TEST_CASE(
         STATIC_REQUIRE(std::same_as<std::optional<std::string>, decltype(result)>);
         CHECK("fallback" == result);
     }
+}
+
+TEST_CASE(
+    "nonstd::optional (optional-lite) satisfies the gimo::next::nullable requirements.",
+    "[ext][optional-lite][next]")
+{
+    using nullable = nonstd::optional<int>;
+
+    STATIC_CHECK(gimo::next::nullable<nullable>);
+    STATIC_CHECK(gimo::next::nullable<nullable const>);
+    STATIC_CHECK(gimo::next::nullable<nullable&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&>);
+    STATIC_CHECK(gimo::next::nullable<nullable&&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
+    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
+
+    CHECK(gimo::next::detail::has_value(nullable{42}));
+    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
 }

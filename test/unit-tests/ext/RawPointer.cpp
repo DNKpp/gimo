@@ -5,6 +5,7 @@
 
 #include "gimo_ext/RawPointer.hpp"
 #include "gimo.hpp"
+#include "gimo/Next.hpp"
 
 #include <functional>
 #include <string>
@@ -79,4 +80,23 @@ TEMPLATE_LIST_TEST_CASE(
         STATIC_REQUIRE(std::same_as<std::string, decltype(result)>);
         CHECK("-1" == result);
     }
+}
+
+TEST_CASE(
+    "raw-pointers satisfies the gimo::next::nullable requirements.",
+    "[ext][raw-ptr][next]")
+{
+    using nullable = int*;
+
+    STATIC_CHECK(gimo::next::nullable<nullable>);
+    STATIC_CHECK(gimo::next::nullable<nullable const>);
+    STATIC_CHECK(gimo::next::nullable<nullable&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&>);
+    STATIC_CHECK(gimo::next::nullable<nullable&&>);
+    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
+    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
+
+    int value{42};
+    CHECK(gimo::next::detail::has_value(&value));
+    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
 }
