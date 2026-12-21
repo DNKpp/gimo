@@ -52,21 +52,73 @@ namespace gimo::next
     }
 
     /**
-     * \brief Concept describing a type, whose state can be observed.
+     * \brief Concept determining whether the value can be read from the given (possibly qualified) type.
      * \tparam T The type to check.
      * \details
-     * A type is `observable`, if its unqualified type satisfies `std::movable`
-     * and its `gimo::traits` specialization defines either a `null` data member or a static `has_value` function.
-     * Both are equally applicable, but mutually exclusive.
-     * - A `null` must satisfy the `null_for` relationship. The state is then determined by comparing with it.
-     * - A `has_value` function must accept the object as const-ref and return a boolean-testable result.
+     * Requires that the `gimo::traits` specialization of the unqualified type defines a static `value` function,
+     * which accepts the forwarded `T` and yields a non-void result.
+     */
+    template <typename T>
+    concept readable_value = requires(T&& closure) {
+        { traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure)) } -> gimo::detail::referenceable;
+    };
+
+    /**
+     * \brief Concept determining whether the error can be read from the given (possibly qualified) type.
+     * \tparam T The type to check.
+     * \details
+     * Requires that the `gimo::traits` specialization of the unqualified type defines a static `error` function,
+     * which accepts the forwarded `T` and yields a non-void result.
+     */
+    template <typename T>
+    concept readable_error = requires(T&& closure) {
+        { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> gimo::detail::referenceable;
+    };
+
+    namespace detail
+    {
+        template <typename T>
+        concept testable = defines_null<T> || defines_has_value<T>;
+    }
+
+    /**
+     * \brief Concept describing a type, whose state can be observed.
+     * \details
+     * This is the common ground of every type, which can be processed by the library.
+     * Whether such a type has a value is either determined by comparing it with its `null`,
+     * or by asking the `has_value` function of its traits, but never both.
+     * Violations of the latter, or a `null`, which does not satisfy `null_for`, are reported as hard errors,
+     * when the state is actually tested.
      *
-     * Violations of these requirements are reported as hard errors, when the state is actually tested.
+     * Semantic requirements:
+     * - The type carries some content besides its state (e.g. a value or an error).
+     * \note The `nullable` and `fallible` concepts describe the observable types, which the algorithms most commonly work with.
      */
     template <typename T>
     concept observable = std::movable<std::remove_cvref_t<T>>
-                      && (detail::defines_null<std::remove_cvref_t<T>>
-                          || detail::defines_has_value<std::remove_cvref_t<T>>);
+                      && detail::testable<std::remove_cvref_t<T>>;
+
+    /**
+     * \brief Concept describing an `observable` type, which carries a value.
+     * \details This is a property of the type: the value is readable in every value-category.
+     */
+    template <typename T>
+    concept value_carrying = observable<T>
+                          && readable_value<std::remove_cvref_t<T>&>
+                          && readable_value<std::remove_cvref_t<T> const&>
+                          && readable_value<std::remove_cvref_t<T>&&>
+                          && readable_value<std::remove_cvref_t<T> const&&>;
+
+    /**
+     * \brief Concept describing an `observable` type, which carries an error.
+     * \details This is a property of the type: the error is readable in every value-category.
+     */
+    template <typename T>
+    concept error_carrying = observable<T>
+                          && readable_error<std::remove_cvref_t<T>&>
+                          && readable_error<std::remove_cvref_t<T> const&>
+                          && readable_error<std::remove_cvref_t<T>&&>
+                          && readable_error<std::remove_cvref_t<T> const&&>;
 
     namespace detail
     {
@@ -98,47 +150,25 @@ namespace gimo::next
     }
 
     /**
-     * \brief Concept determining whether the value can be read from the given (possibly qualified) type.
-     * \tparam T The type to check.
-     * \details
-     * Requires that the `gimo::traits` specialization of the unqualified type defines a static `value` function,
-     * which accepts the forwarded `T` and yields a non-void result.
-     */
-    template <typename T>
-    concept readable_value = requires(T&& closure) {
-        { traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure)) } -> gimo::detail::referenceable;
-    };
-
-    /**
      * \brief Concept describing a type, which either has a value or is *null*.
      * \tparam T The type to check.
      * \details
      * A type is `nullable`, if:
      * 1. It is `observable`.
      * 2. Its `gimo::traits` specialization defines a `null` data member, which satisfies the `null_for` relationship.
-     * 3. Its `gimo::traits` specialization defines a static `value` function, which yields a non-void result.
+     * 3. It carries a value, i.e. its value is readable.
+     *
+     * This is a property of the type and thus independent of the qualification of `T`.
      *
      * Semantic requirements:
      * - The state of the nullable is solely determined by comparing with its `null`.
      * - The value can only be accessed, if the nullable is not equal to its `null`.
+     * - The value is readable in every value-category.
      */
     template <typename T>
-    concept nullable = observable<T>
+    concept nullable = value_carrying<T>
                     && detail::defines_null<std::remove_cvref_t<T>>
-                    && null_for<std::remove_cvref_t<decltype(null_v<T>)>, std::remove_cvref_t<T>>
-                    && readable_value<T>;
-
-    /**
-     * \brief Concept determining whether the error can be read from the given (possibly qualified) type.
-     * \tparam T The type to check.
-     * \details
-     * Requires that the `gimo::traits` specialization of the unqualified type defines a static `error` function,
-     * which accepts the forwarded `T` and yields a non-void result.
-     */
-    template <typename T>
-    concept readable_error = requires(T&& closure) {
-        { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> gimo::detail::referenceable;
-    };
+                    && null_for<std::remove_cvref_t<decltype(null_v<T>)>, std::remove_cvref_t<T>>;
 
     /**
      * \brief Concept describing a type, which either has a value or an error.
@@ -146,33 +176,19 @@ namespace gimo::next
      * \details
      * A type is `fallible`, if:
      * 1. It is `observable` via a static `has_value` function in its `gimo::traits` specialization (i.e. it is never `nullable`).
-     * 2. Its `gimo::traits` specialization defines a static `error` function, which yields a non-void result.
+     * 2. It carries an error, i.e. its error is readable.
      *
-     * A value is optional. If the `gimo::traits` specialization does not define a static `value` function,
-     * which yields a non-void result, the value-type is considered to be `void`.
+     * A value is optional. A `fallible`, which is not `value_carrying`, has a `void` value.
+     * This is a property of the type and thus independent of the qualification of `T`.
      *
      * Semantic requirements:
      * - The error can only be accessed, if the fallible has no value.
      * - The value can only be accessed, if the fallible has a value.
+     * - The error and the value (if any) are readable in every value-category.
      */
     template <typename T>
-    concept fallible = observable<T>
-                    && detail::defines_has_value<std::remove_cvref_t<T>>
-                    && readable_error<T>;
-
-    /**
-     * \brief Concept describing a `fallible` type, which does not have any value (i.e. its value-type is `void`).
-     * \tparam T The type to check.
-     * \details
-     * A type is a `valueless_fallible`, if it's `fallible` and its value is not readable in any qualification.
-     * This is a property of the type and thus independent of the qualification of `T`.
-     */
-    template <typename T>
-    concept valueless_fallible = fallible<T>
-                              && !readable_value<std::remove_cvref_t<T>&>
-                              && !readable_value<std::remove_cvref_t<T> const&>
-                              && !readable_value<std::remove_cvref_t<T>&&>
-                              && !readable_value<std::remove_cvref_t<T> const&&>;
+    concept fallible = error_carrying<T>
+                    && detail::defines_has_value<std::remove_cvref_t<T>>;
 
     namespace detail
     {
@@ -211,10 +227,10 @@ namespace gimo::next
         template <observable T>
         using value_t = std::remove_cvref_t<value_result_t<T>>;
 
-        template <fallible T>
+        template <readable_error T>
         using error_result_t = decltype(detail::error(std::declval<T&&>()));
 
-        template <fallible T>
+        template <readable_error T>
         using error_t = std::remove_cvref_t<error_result_t<T>>;
     }
 
@@ -226,7 +242,7 @@ namespace gimo::next
      * `T` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
      * which accepts `Arg` and returns `T`.
      * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
-     * If `T` is a `valueless_fallible`, `Arg` must be `void` and `from_value` must be invocable without any arguments instead.
+     * If `T` does not carry a value, `Arg` must be `void` and `from_value` must be invocable without any arguments instead.
      * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
@@ -236,8 +252,8 @@ namespace gimo::next
         && ((readable_value<T>
              && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
              && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; })
-            || (valueless_fallible<T>
-                && std::is_void_v<Arg>
+            || (std::is_void_v<Arg>
+                && !value_carrying<T>
                 && requires { { traits<T>::from_value() } -> std::same_as<T>; }));
 
     /**
@@ -368,6 +384,7 @@ namespace gimo::next
         }
 
         template <fallible T>
+            requires readable_error<T>
         constexpr decltype(auto) forward_error(std::remove_reference_t<T>& source)
         {
             GIMO_ASSERT(!detail::has_value(source), "Object must hold an error.", source);
@@ -392,7 +409,8 @@ namespace gimo::next
         /**
          * \brief Invokes the action without any arguments, as the source does not have any value.
          */
-        template <valueless_fallible Source, std::invocable Action>
+        template <fallible Source, std::invocable Action>
+            requires(!value_carrying<Source>)
         [[nodiscard]]
         constexpr std::invoke_result_t<Action> invoke_with_value(Action&& action, [[maybe_unused]] std::remove_reference_t<Source>& source)
         {
@@ -412,7 +430,8 @@ namespace gimo::next
             return detail::construct_from_value<Result>(detail::forward_value<Source>(source));
         }
 
-        template <observable Result, valueless_fallible Source>
+        template <observable Result, fallible Source>
+            requires(!value_carrying<Source>)
         [[nodiscard]]
         constexpr Result rebind_value([[maybe_unused]] std::remove_reference_t<Source>& source)
         {
