@@ -263,17 +263,19 @@ namespace gimo::next
 
     namespace detail
     {
-        template <typename T>
-        consteval auto verify_promise(auto const tag)
-        {
-            static_assert(
-                gimo::detail::always_false_v<T>,
-                "Unknown category.");
+        /**
+         * \brief Yields `true` for dry verifications and `false` otherwise, while still naming the verified type.
+         */
+        template <typename T, bool loud>
+        inline constexpr bool dry_v = !loud;
 
-            return tag;
+        template <typename T, bool loud>
+        consteval auto verify_promise(auto const /*tag*/)
+        {
+            static_assert(dry_v<T, loud>, "Unknown category.");
         }
 
-        template <typename T>
+        template <typename T, bool loud>
         [[nodiscard]]
         consteval auto verify_promise(category::nullable const tag)
         {
@@ -281,105 +283,99 @@ namespace gimo::next
 
             if constexpr (!requires { Traits::null; })
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::nullable requires a null in the gimo::traits.");
+                static_assert(dry_v<T, loud>, "gimo::category::nullable requires a null in the gimo::traits.");
             }
             else if constexpr (!null_for<decltype(Traits::null), std::remove_cvref_t<T>>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::nullable requires a null, which satisfies gimo::null_for.");
+                static_assert(dry_v<T, loud>, "gimo::category::nullable requires a null, which satisfies gimo::null_for.");
             }
             else if constexpr (!readable_value<T>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::nullable requires a readable value.");
+                static_assert(dry_v<T, loud>, "gimo::category::nullable requires a readable value.");
             }
-
-            return tag;
+            else
+            {
+                return tag;
+            }
         }
 
-        template <typename T>
+        template <typename T, bool loud>
         [[nodiscard]]
         consteval auto verify_promise(category::fallible const tag)
         {
             if constexpr (!has_value_testable<std::remove_cvref_t<T>>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::fallible requires a has_value, which returns a boolean-testable result.");
+                static_assert(dry_v<T, loud>, "gimo::category::fallible requires a has_value, which returns a boolean-testable result.");
             }
             else if constexpr (!readable_error<T>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::fallible requires a readable error.");
+                static_assert(dry_v<T, loud>, "gimo::category::fallible requires a readable error.");
             }
-
-            return tag;
+            else
+            {
+                return tag;
+            }
         }
 
-        template <typename T>
+        template <typename T, bool loud>
         [[nodiscard]]
         consteval auto verify_promise(category::optional_like const tag)
         {
-            [[maybe_unused]] constexpr auto base = detail::verify_promise<T>(category::nullable{});
-
             using Optional = std::remove_cvref_t<T>;
-            if constexpr (!(readable_value<Optional&>
-                            && readable_value<Optional const&>
-                            && readable_value<Optional&&>
-                            && readable_value<Optional const&&>))
+            if constexpr (std::is_void_v<decltype(detail::verify_promise<T, loud>(category::nullable{}))>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::optional_like requires a value, which is readable in every value-category.");
+                static_assert(dry_v<T, loud>, "gimo::category::optional_like requires all requirements of gimo::category::nullable.");
+            }
+            else if constexpr (!(readable_value<Optional&>
+                                 && readable_value<Optional const&>
+                                 && readable_value<Optional&&>
+                                 && readable_value<Optional const&&>))
+            {
+                static_assert(dry_v<T, loud>, "gimo::category::optional_like requires a value, which is readable in every value-category.");
             }
             else if constexpr (!requires(value_t<Optional> value) {
                                    { traits<Optional>::from_value(std::move(value)) } -> std::same_as<Optional>;
                                })
             {
                 static_assert(
-                    gimo::detail::always_false_v<T>,
+                    dry_v<T, loud>,
                     "gimo::category::optional_like requires a from_value in the gimo::traits, which accepts the value and returns the optional-like.");
             }
-
-            return tag;
+            else
+            {
+                return tag;
+            }
         }
 
-        template <typename T>
+        template <typename T, bool loud>
         [[nodiscard]]
         consteval auto verify_promise(category::expected_like const tag)
         {
-            [[maybe_unused]] constexpr auto base = detail::verify_promise<T>(category::fallible{});
-
             using Expected = std::remove_cvref_t<T>;
-            if constexpr (!(readable_value<Expected&>
-                            && readable_value<Expected const&>
-                            && readable_value<Expected&&>
-                            && readable_value<Expected const&&>))
+            if constexpr (std::is_void_v<decltype(detail::verify_promise<T, loud>(category::fallible{}))>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::expected_like requires a value, which is readable in every value-category.");
+                static_assert(dry_v<T, loud>, "gimo::category::expected_like requires all requirements of gimo::category::fallible.");
+            }
+            else if constexpr (!(readable_value<Expected&>
+                                 && readable_value<Expected const&>
+                                 && readable_value<Expected&&>
+                                 && readable_value<Expected const&&>))
+            {
+                static_assert(dry_v<T, loud>, "gimo::category::expected_like requires a value, which is readable in every value-category.");
             }
             else if constexpr (!(readable_error<Expected&>
                                  && readable_error<Expected const&>
                                  && readable_error<Expected&&>
                                  && readable_error<Expected const&&>))
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::expected_like requires an error, which is readable in every value-category.");
+                static_assert(dry_v<T, loud>, "gimo::category::expected_like requires an error, which is readable in every value-category.");
             }
             else if constexpr (!requires(value_t<Expected> value) {
                                    { traits<Expected>::from_value(std::move(value)) } -> std::same_as<Expected>;
                                })
             {
                 static_assert(
-                    gimo::detail::always_false_v<T>,
+                    dry_v<T, loud>,
                     "gimo::category::expected_like requires a from_value in the gimo::traits, which accepts the value and returns the expected-like.");
             }
             else if constexpr (!requires(error_t<Expected> value) {
@@ -387,43 +383,43 @@ namespace gimo::next
                                })
             {
                 static_assert(
-                    gimo::detail::always_false_v<T>,
+                    dry_v<T, loud>,
                     "gimo::category::expected_like requires a from_error in the gimo::traits, which accepts the error and returns the expected-like.");
             }
-
-            return tag;
+            else
+            {
+                return tag;
+            }
         }
 
-        template <typename T>
+        template <typename T, bool loud>
         [[nodiscard]]
         consteval auto verify_promise(category::status_like const tag)
         {
-            [[maybe_unused]] constexpr auto base = detail::verify_promise<T>(category::fallible{});
-
             using Status = std::remove_cvref_t<T>;
-            if constexpr (
+            if constexpr (std::is_void_v<decltype(detail::verify_promise<T, loud>(category::fallible{}))>)
+            {
+                static_assert(dry_v<T, loud>, "gimo::category::status_like requires all requirements of gimo::category::fallible.");
+            }
+            else if constexpr (
                 readable_value<Status&>
                 || readable_value<Status const&>
                 || readable_value<Status&&>
                 || readable_value<Status const&&>)
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::status_like requires a value, which is readable in no value-category.");
+                static_assert(dry_v<T, loud>, "gimo::category::status_like requires a value, which is readable in no value-category.");
             }
             else if constexpr (!(readable_error<Status&>
                                  && readable_error<Status const&>
                                  && readable_error<Status&&>
                                  && readable_error<Status const&&>))
             {
-                static_assert(
-                    gimo::detail::always_false_v<T>,
-                    "gimo::category::status_like requires an error, which is readable in every value-category.");
+                static_assert(dry_v<T, loud>, "gimo::category::status_like requires an error, which is readable in every value-category.");
             }
             else if constexpr (!requires { { traits<Status>::from_value() } -> std::same_as<Status>; })
             {
                 static_assert(
-                    gimo::detail::always_false_v<T>,
+                    dry_v<T, loud>,
                     "gimo::category::status_like requires a nullary from_value in the gimo::traits, which returns the status-like.");
             }
             else if constexpr (!requires(error_t<Status> value) {
@@ -431,14 +427,16 @@ namespace gimo::next
                                })
             {
                 static_assert(
-                    gimo::detail::always_false_v<T>,
+                    dry_v<T, loud>,
                     "gimo::category::status_like requires a from_error in the gimo::traits, which accepts the error and returns the status-like.");
             }
-
-            return tag;
+            else
+            {
+                return tag;
+            }
         }
 
-        template <typename T>
+        template <typename T, bool loud>
         [[nodiscard]]
         consteval auto verify_category()
         {
@@ -446,13 +444,13 @@ namespace gimo::next
             if constexpr (!requires { typename Traits::category; })
             {
                 static_assert(
-                    gimo::detail::always_false_v<T>,
+                    dry_v<T, loud>,
                     "The gimo::traits specialization must declare its category (e.g. `using category = gimo::category::optional_like;`).");
             }
             else
             {
                 using Category = typename Traits::category;
-                return detail::verify_promise<T>(Category{});
+                return detail::verify_promise<T, loud>(Category{});
             }
         }
 
@@ -471,7 +469,7 @@ namespace gimo::next
             requires(!requires { typename traits<std::remove_cvref_t<T>>::is_unspecialized; })
         struct verified<T>
         {
-            using type = decltype(detail::verify_category<T>());
+            using type = decltype(detail::verify_category<T, true>());
         };
 
         /**
@@ -479,6 +477,13 @@ namespace gimo::next
          */
         template <typename T>
         using category_t = typename verified<T>::type;
+
+        /**
+         * \brief Determines, without any hard errors, whether `T` declares (a refinement of) `Category` and keeps its promise,
+         * as used in its value-category.
+         */
+        template <typename T, typename Category>
+        concept verified_as = std::derived_from<decltype(detail::verify_category<T, false>()), Category>;
     }
 
     /**
