@@ -19,8 +19,11 @@ namespace
 {
     struct Traits
     {
-        template <gimo::nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = true;
+        template <gimo::nullable Nullable, typename Action, bool loud>
+        static consteval bool verify()
+        {
+            return true;
+        }
 
         template <typename Action, gimo::nullable Nullable>
         static constexpr std::optional<int> const& on_value(Action&&, Nullable const& opt)

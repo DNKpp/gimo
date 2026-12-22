@@ -118,6 +118,50 @@ namespace gimo
         concept yields_returnable = returnable<value_path_t<Traits, Observable, Action>>
                                  && returnable<null_path_t<Traits, Observable, Action>>;
 
+        /**
+         * \brief Verifies, whether the algorithm described by `Traits` can process the `Observable` at the given position of a pipeline.
+         * \tparam final Whether the algorithm is the last step of the pipeline.
+         * \tparam loud Whether a failed requirement shall be reported as hard error.
+         * \return `true`, if all requirements are satisfied, `false` otherwise (only possible, if not `loud`).
+         */
+        template <typename Traits, typename Observable, typename Action, bool final, bool loud>
+        [[nodiscard]]
+        consteval bool verify_step()
+        {
+            if constexpr (!next::observable<Observable>)
+            {
+                static_assert(next::detail::dry_v<Traits, loud>, "A pipeline step requires an observable input.");
+                return false;
+            }
+            else if constexpr (!final && is_terminal_v<Traits>)
+            {
+                static_assert(next::detail::dry_v<Traits, loud>, "A terminal algorithm must be the last step of a pipeline.");
+                return false;
+            }
+            else if constexpr (!Traits::template verify<Observable, Action, loud>())
+            {
+                return false;
+            }
+            else if constexpr (!yields_same_type<Traits, Observable, Action>)
+            {
+                static_assert(
+                    next::detail::dry_v<Traits, loud>,
+                    "Both paths of an algorithm must yield the same type (except for its value-category).");
+                return false;
+            }
+            else if constexpr (final && !yields_returnable<Traits, Observable, Action>)
+            {
+                static_assert(
+                    next::detail::dry_v<Traits, loud>,
+                    "The last step of a pipeline must yield a forwardable result, as the pipeline returns it by value.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
         // The following helpers continue with code, which is unreachable if the action always throws.
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
@@ -144,30 +188,8 @@ namespace gimo
         {
             constexpr bool hasNext = 0u < sizeof...(Steps);
 
-            if constexpr (hasNext && is_terminal_v<Traits>)
+            if constexpr (!detail::verify_step<Traits, Observable, Action, !hasNext, true>())
             {
-                static_assert(always_false_v<Traits>, "A terminal algorithm must be the last step of a pipeline.");
-
-                return make_dummy<std::remove_cvref_t<Observable>>();
-            }
-            else if constexpr (!Traits::template is_applicable_on<Observable, Action>)
-            {
-                Traits::template print_diagnostics<Observable, Action>();
-
-                return make_dummy<std::remove_cvref_t<Observable>>();
-            }
-            else if constexpr (!yields_same_type<Traits, Observable, Action>)
-            {
-                static_assert(always_false_v<Traits>, "Both paths of an algorithm must yield the same type (except for its value-category).");
-
-                return make_dummy<std::remove_cvref_t<Observable>>();
-            }
-            else if constexpr (!hasNext && !yields_returnable<Traits, Observable, Action>)
-            {
-                static_assert(
-                    always_false_v<Traits>,
-                    "The last step of a pipeline must yield a forwardable result, as the pipeline returns it by value.");
-
                 return make_dummy<std::remove_cvref_t<Observable>>();
             }
             else if constexpr (hasNext)
@@ -221,7 +243,7 @@ namespace gimo
         }
 
         template <typename Observable, typename Traits, typename Action>
-        concept applicable_to_impl = Traits::template is_applicable_on<Observable, Action>;
+        concept applicable_to_impl = Traits::template verify<Observable, Action, false>();
     }
 
     /**
@@ -253,23 +275,27 @@ namespace gimo
          * \brief Determines whether the specific `Algorithm` can process the `Observable` and may be followed by another step.
          */
         template <typename Observable, typename Algorithm>
-        concept applicable_as_intermediate_step = applicable_to<Observable, Algorithm>
-                                               && !is_terminal_v<typename std::remove_cvref_t<Algorithm>::traits_type>
-                                               && requires { typename step_output_t<Observable, Algorithm>; };
+        concept applicable_as_intermediate_step = requires {
+            requires detail::verify_step<
+                typename std::remove_cvref_t<Algorithm>::traits_type,
+                Observable,
+                const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>,
+                false,
+                false>();
+        };
 
         /**
          * \brief Determines whether the specific `Algorithm` can process the `Observable` as the last step of a pipeline.
          */
         template <typename Observable, typename Algorithm>
-        concept applicable_as_final_step = applicable_to<Observable, Algorithm>
-                                        && yields_same_type<
-                                               typename std::remove_cvref_t<Algorithm>::traits_type,
-                                               Observable,
-                                               const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>
-                                        && yields_returnable<
-                                               typename std::remove_cvref_t<Algorithm>::traits_type,
-                                               Observable,
-                                               const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>>;
+        concept applicable_as_final_step = requires {
+            requires detail::verify_step<
+                typename std::remove_cvref_t<Algorithm>::traits_type,
+                Observable,
+                const_ref_like_t<Algorithm, typename std::remove_cvref_t<Algorithm>::action_type>,
+                true,
+                false>();
+        };
     }
 
     /**
@@ -282,9 +308,9 @@ namespace gimo
      * that dictate how the action is applied to a Nullable input.
      *
      * The `Traits` only describe a single step; invoking the next one is up to this class. They must provide:
-     * - `is_applicable_on<Observable, Action>`: whether the algorithm can process the input.
+     * - `verify<Observable, Action, loud>()`: a `consteval` function returning whether the algorithm can process the (observable) input.
+     * If `loud` is `true`, a failed requirement must be reported as hard error, explaining the reason.
      * - `on_value(action, nullable)` and `on_null(action, nullable)`: the actual behavior for each state.
-     * - `print_diagnostics<Observable, Action>()`: explains why the algorithm is not applicable.
      *
      * Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object.
      * It's up to this class to keep that object alive and to determine the common type, which is received by the next step.

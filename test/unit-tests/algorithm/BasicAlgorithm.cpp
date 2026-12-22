@@ -96,17 +96,21 @@ namespace
 template <typename T>
 struct gimo::traits<NullableMock<T>>
 {
+    using category = next::category::nullable<T>;
     static constexpr NullableNull null{};
 };
 
-static_assert(gimo::nullable<NullableMock<int>>);
+static_assert(gimo::next::nullable<NullableMock<int>>);
 
 namespace
 {
     struct TraitsMock
     {
-        template <nullable Nullable, typename Action>
-        static constexpr bool is_applicable_on = true;
+        template <nullable Nullable, typename Action, bool loud>
+        static consteval bool verify()
+        {
+            return true;
+        }
 
         template <typename Action, nullable Nullable>
         inline static mimicpp::Mock<std::optional<int>(Action, Nullable) const> on_value_{
@@ -381,8 +385,11 @@ namespace
         static constexpr state state_after_value = afterValue;
         static constexpr state state_after_null = afterNull;
 
-        template <nullable Input, typename Action>
-        static constexpr bool is_applicable_on = true;
+        template <nullable Input, typename Action, bool loud>
+        static consteval bool verify()
+        {
+            return true;
+        }
 
         template <typename Action, nullable Input>
         static constexpr Input&& on_value(Action&& /*action*/, Input&& input)
@@ -402,8 +409,11 @@ namespace
      */
     struct CreatingTraits
     {
-        template <nullable Input, typename Action>
-        static constexpr bool is_applicable_on = true;
+        template <nullable Input, typename Action, bool loud>
+        static consteval bool verify()
+        {
+            return true;
+        }
 
         template <typename Action, nullable Input>
         static constexpr std::invoke_result_t<Action> on_value(Action&& action, Input&& /*input*/)
@@ -423,8 +433,11 @@ namespace
      */
     struct MixedTraits
     {
-        template <nullable Input, typename Action>
-        static constexpr bool is_applicable_on = true;
+        template <nullable Input, typename Action, bool loud>
+        static consteval bool verify()
+        {
+            return true;
+        }
 
         template <typename Action, nullable Input>
         static constexpr Input&& on_value(Action&& /*action*/, Input&& input)
