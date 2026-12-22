@@ -206,65 +206,38 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_map algorithm invokes its action without any arguments, if the value-type is void.",
+    "and_map algorithm invokes its action without any arguments, if the input has no value-type.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
 
-    SECTION("For nullables.")
+    using Input = testing::ExpectedFake<void>;
+
+    mimicpp::Mock<int() const> const action{};
+    using Algorithm = detail::and_map_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
+    Algorithm const algorithm{std::cref(action)};
+
+    Input source{};
     {
-        using Input = testing::NullableFake<void>;
-
-        mimicpp::Mock<int() const> const action{};
-        using Algorithm = detail::and_map_t<decltype(std::cref(action))>;
-        STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
-        Algorithm const algorithm{std::cref(action)};
-
-        Input source{};
-        {
-            SCOPED_EXP action.expect_call()
-                and finally::returns(42);
-            decltype(auto) result = algorithm(with_qualification::cast(source));
-            STATIC_REQUIRE(std::same_as<testing::NullableFake<int>, decltype(result)>);
-            REQUIRE(result);
-            CHECK(42 == *result);
-        }
-
-        Input empty{null_v<Input>};
-        decltype(auto) result = algorithm(with_qualification::cast(empty));
-        CHECK(!result);
+        SCOPED_EXP action.expect_call()
+            and finally::returns(42);
+        decltype(auto) result = algorithm(with_qualification::cast(source));
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        REQUIRE(result);
+        CHECK(42 == *result);
     }
 
-    SECTION("For expected-likes.")
-    {
-        using Input = testing::ExpectedFake<void>;
-
-        mimicpp::Mock<int() const> const action{};
-        using Algorithm = detail::and_map_t<decltype(std::cref(action))>;
-        STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
-        Algorithm const algorithm{std::cref(action)};
-
-        Input source{};
-        {
-            SCOPED_EXP action.expect_call()
-                and finally::returns(42);
-            decltype(auto) result = algorithm(with_qualification::cast(source));
-            STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
-            REQUIRE(result);
-            CHECK(42 == *result);
-        }
-
-        Input empty{Input::from_error("An error.")};
-        decltype(auto) result = algorithm(with_qualification::cast(empty));
-        REQUIRE(!result);
-        CHECK("An error." == result.error());
-    }
+    Input empty{Input::from_error("An error.")};
+    decltype(auto) result = algorithm(with_qualification::cast(empty));
+    REQUIRE(!result);
+    CHECK("An error." == result.error());
 }
 
 TEST_CASE(
-    "and_map algorithm rejects actions requiring an argument, if the value-type is void.",
+    "and_map algorithm rejects actions requiring an argument, if the input has no value-type.",
     "[algorithm]")
 {
-    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::and_map_t<decltype([](int) { return 42; })>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::and_map_t<decltype([](int) { return 42; })>>);
 }
