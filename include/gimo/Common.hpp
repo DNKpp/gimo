@@ -164,12 +164,16 @@ namespace gimo
 {
     /**
      * \brief The central customization point for the library.
-     * \tparam Nullable The type to be adapted.
+     * \tparam Observable The type to be adapted.
      * \details
      * To adapt a custom type for use with the monadic algorithms, you must specialize this struct.
+     * Types without a specialization are not observable.
      */
-    template <typename Nullable>
-    struct traits;
+    template <typename Observable>
+    struct traits
+    {
+        using is_unspecialized = void;
+    };
 
     /**
      * \brief Concept describing the relationship between a Nullable type and its *null* state.
