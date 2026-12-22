@@ -261,6 +261,46 @@ namespace gimo::next
         using error_t = std::remove_cvref_t<error_result_t<T>>;
     }
 
+    /**
+     * \brief Concept determining whether `T` is constructible from the specified value.
+     * \tparam T The type to check.
+     * \tparam Arg The value type to forward.
+     * \details
+     * `T` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
+     * which accepts `Arg` and returns `T`.
+     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
+     * If `T` does not carry a value, `Arg` must be `void` and `from_value` must be invocable without any arguments instead.
+     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
+     * \note This does intentionally not require `T` to be `observable`, as it is also used to verify the promise of a category.
+     */
+    template <typename T, typename Arg>
+    concept constructible_from_value =
+        gimo::detail::unqualified<T>
+        && ((readable_value<T>
+             && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
+             && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; })
+            || (std::is_void_v<Arg>
+                && !readable_value<T>
+                && requires { { traits<T>::from_value() } -> std::same_as<T>; }));
+
+    /**
+     * \brief Concept determining whether `T` is constructible from the specified error.
+     * \tparam T The type to check.
+     * \tparam Error The error type to forward.
+     * \details
+     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
+     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
+     * \note This does intentionally not require `T` to be `fallible`, as it is also used to verify the promise of a category.
+     */
+    template <typename T, typename Error>
+    concept constructible_from_error =
+        gimo::detail::unqualified<T>
+        && readable_error<T>
+        && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
+        && requires(Error&& e) {
+               { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
+           };
+
     namespace detail
     {
         /**
@@ -335,9 +375,7 @@ namespace gimo::next
             {
                 static_assert(dry_v<T, loud>, "An optional-like requires a value, which is readable in every value-category.");
             }
-            else if constexpr (!requires(value_t<Optional> value) {
-                                   { traits<Optional>::from_value(std::move(value)) } -> std::same_as<Optional>;
-                               })
+            else if constexpr (!constructible_from_value<Optional, value_t<Optional>>)
             {
                 static_assert(
                     dry_v<T, loud>,
@@ -372,17 +410,13 @@ namespace gimo::next
             {
                 static_assert(dry_v<T, loud>, "An expected-like requires an error, which is readable in every value-category.");
             }
-            else if constexpr (!requires(value_t<Expected> value) {
-                                   { traits<Expected>::from_value(std::move(value)) } -> std::same_as<Expected>;
-                               })
+            else if constexpr (!constructible_from_value<Expected, value_t<Expected>>)
             {
                 static_assert(
                     dry_v<T, loud>,
                     "An expected-like requires a from_value in the gimo::traits, which accepts the value and returns the expected-like.");
             }
-            else if constexpr (!requires(error_t<Expected> value) {
-                                   { traits<Expected>::from_error(std::move(value)) } -> std::same_as<Expected>;
-                               })
+            else if constexpr (!constructible_from_error<Expected, error_t<Expected>>)
             {
                 static_assert(
                     dry_v<T, loud>,
@@ -418,13 +452,11 @@ namespace gimo::next
             {
                 static_assert(dry_v<T, loud>, "A status-like requires an error, which is readable in every value-category.");
             }
-            else if constexpr (!requires { { traits<Status>::from_value() } -> std::same_as<Status>; })
+            else if constexpr (!constructible_from_value<Status, void>)
             {
                 static_assert(dry_v<T, loud>, "A status-like requires a nullary from_value in the gimo::traits, which returns the status-like.");
             }
-            else if constexpr (!requires(error_t<Status> value) {
-                                   { traits<Status>::from_error(std::move(value)) } -> std::same_as<Status>;
-                               })
+            else if constexpr (!constructible_from_error<Status, error_t<Status>>)
             {
                 static_assert(
                     dry_v<T, loud>,
@@ -593,28 +625,6 @@ namespace gimo::next
     }
 
     /**
-     * \brief Concept determining whether `T` is constructible from the specified value.
-     * \tparam T The type to check.
-     * \tparam Arg The value type to forward.
-     * \details
-     * `T` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
-     * which accepts `Arg` and returns `T`.
-     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
-     * If `T` does not carry a value, `Arg` must be `void` and `from_value` must be invocable without any arguments instead.
-     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
-     */
-    template <typename T, typename Arg>
-    concept constructible_from_value =
-        observable<T>
-        && gimo::detail::unqualified<T>
-        && ((readable_value<T>
-             && std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
-             && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; })
-            || (std::is_void_v<Arg>
-                && !readable_value<T>
-                && requires { { traits<T>::from_value() } -> std::same_as<T>; }));
-
-    /**
      * \brief Helper alias to obtain the `Source` type with the rebound `Value` type.
      * \tparam Source The source type to adapt the new value-type.
      * \tparam Value The new value-type to rebind to. Any cv- and reference-qualifiers are removed.
@@ -628,31 +638,15 @@ namespace gimo::next
      * \tparam Source The source type to adapt the new value-type.
      * \tparam Value The (possibly reference) type, from which the new value is constructed.
      * \details
-     * The rebound type must be constructible from `Value` (see `gimo::next::constructible_from_value`).
+     * The rebound type must be an `observable`, which is constructible from `Value` (see `gimo::next::constructible_from_value`).
      */
     template <typename Source, typename Value>
     concept rebindable_value_to =
         observable<Source>
         && gimo::detail::forwardable<Value>
         && requires {
+               requires observable<rebind_value_t<Source, Value>>;
                requires constructible_from_value<rebind_value_t<Source, Value>, Value>;
-           };
-
-    /**
-     * \brief Concept determining whether `T` is constructible from the specified error.
-     * \tparam T The type to check.
-     * \tparam Error The error type to forward.
-     * \details
-     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
-     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
-     */
-    template <typename T, typename Error>
-    concept constructible_from_error =
-        fallible<T>
-        && gimo::detail::unqualified<T>
-        && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
-        && requires(Error&& e) {
-               { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
            };
 
     /**
@@ -669,13 +663,14 @@ namespace gimo::next
      * \tparam Fallible The source type to adapt the new error-type.
      * \tparam Error The (possibly reference) type, from which the new error is constructed.
      * \details
-     * The rebound type must be constructible from `Error` (see `gimo::next::constructible_from_error`).
+     * The rebound type must be a `fallible`, which is constructible from `Error` (see `gimo::next::constructible_from_error`).
      */
     template <typename Fallible, typename Error>
     concept rebindable_error_to =
         fallible<Fallible>
         && gimo::detail::forwardable<Error>
         && requires {
+               requires fallible<rebind_error_t<Fallible, Error>>;
                requires constructible_from_error<rebind_error_t<Fallible, Error>, Error>;
            };
 
@@ -688,7 +683,7 @@ namespace gimo::next
          * \param arg The value forwarded to `gimo::traits<T>::from_value`.
          * \return A newly created `T` instance, which has a value.
          */
-        template <typename T, typename Arg>
+        template <observable T, typename Arg>
             requires constructible_from_value<T, Arg&&>
         constexpr T construct_from_value(Arg&& arg)
         {
@@ -703,7 +698,7 @@ namespace gimo::next
          * \tparam T The target type.
          * \return A newly created `T` instance, which has a value.
          */
-        template <typename T>
+        template <observable T>
             requires constructible_from_value<T, void>
         constexpr T construct_from_value()
         {
