@@ -1,0 +1,14 @@
+<map id="gimo::category::optional_like&lt; Value &gt;" name="gimo::category::optional_like&lt; Value &gt;">
+<area shape="rect" id="Node000001" title="Declares a nullable, whose value is readable in every value&#45;category and from which it can be constru..." alt="" coords="839,90,994,130"/>
+<area shape="rect" id="Node000002" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title="Declares a type, which either has a value of type Value or is null." alt="" coords="635,55,790,96"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="806,89,839,94,838,100,805,94"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="278,5,454,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="470,31,612,54,635,58,634,64,611,59,469,36"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="294,55,438,96"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="453,73,635,73,635,78,453,78"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,86,128,126"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="143,96,293,80,294,85,144,101"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="478,105,611,161"/>
+<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="143,121,152,123,240,130,328,134,478,133,478,138,328,139,240,136,151,128,143,127"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="627,125,839,112,839,118,627,131"/>
+</map>

@@ -1,21 +1,21 @@
-<map id="gimo::traits&lt; Nullable &gt;" name="gimo::traits&lt; Nullable &gt;">
-<area shape="rect" id="Node000001" title="The central customization point for the library." alt="" coords="5,304,159,330"/>
-<area shape="rect" id="Node000002" href="$db/d87/structgimo_1_1traits_3_01_t_01_5_01_4.html" title=" " alt="" coords="378,27,500,53"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,289,91,240,107,179,120,147,136,117,156,90,181,67,203,53,228,42,280,29,332,26,378,28,378,33,332,31,281,34,230,47,206,57,184,71,160,94,141,120,125,150,112,180,96,241,88,289"/>
-<area shape="rect" id="Node000003" href="$db/dcc/structgimo_1_1traits_3_01nonstd_1_1expected_3_01_value_00_01_error_01_4_01_4.html" title=" " alt="" coords="350,94,529,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="88,289,100,254,119,213,146,174,181,141,211,130,252,122,349,114,350,119,253,127,212,135,184,146,150,177,124,216,105,256,93,290"/>
-<area shape="rect" id="Node000004" href="$da/daa/structgimo_1_1traits_3_01nonstd_1_1optional_3_01_t_01_4_01_4.html" title=" " alt="" coords="372,169,506,209"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="100,290,135,253,157,235,182,220,229,202,279,191,372,184,372,189,280,197,231,207,184,225,160,239,138,257,104,294"/>
-<area shape="rect" id="Node000005" href="$da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html" title=" " alt="" coords="353,237,526,277"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="149,298,182,290,352,264,353,270,183,296,150,303"/>
-<area shape="rect" id="Node000006" href="$da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html" title=" " alt="" coords="380,302,499,343"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="174,316,379,319,379,324,174,321"/>
-<area shape="rect" id="Node000007" href="$d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.html" title=" " alt="" coords="378,371,501,412"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="117,336,148,353,183,367,233,379,285,386,378,391,377,396,284,391,232,384,182,372,146,358,114,341"/>
-<area shape="rect" id="Node000008" href="$db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4.html" title=" " alt="" coords="354,446,524,487"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="99,343,133,393,156,418,184,438,225,455,269,465,313,470,354,471,354,476,312,476,268,471,223,460,181,443,153,422,129,397,94,345"/>
-<area shape="rect" id="Node000009" href="$d5/d26/structgimo_1_1traits_3_01tl_1_1expected_3_01_value_00_01_error_01_4_01_4.html" title=" " alt="" coords="359,521,520,561"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="90,345,101,386,118,434,146,482,163,502,184,519,225,540,270,550,316,554,359,552,359,557,316,559,269,556,223,545,181,524,160,506,141,485,113,436,95,387,85,346"/>
-<area shape="rect" id="Node000010" href="$d4/d23/structgimo_1_1traits_3_01tl_1_1optional_3_01_t_01_4_01_4.html" title=" " alt="" coords="363,586,516,627"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="87,345,93,398,109,463,121,497,138,529,159,558,184,582,225,604,271,616,318,619,362,617,362,622,318,624,270,621,223,609,181,586,155,561,133,531,117,499,104,465,88,399,82,346"/>
+<map id="gimo::traits&lt; Observable &gt;" name="gimo::traits&lt; Observable &gt;">
+<area shape="rect" id="Node000001" title="The central customization point for the library." alt="" coords="5,304,178,329"/>
+<area shape="rect" id="Node000002" href="$db/d87/structgimo_1_1traits_3_01_t_01_5_01_4.html" title=" " alt="" coords="397,26,520,52"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,288,103,239,122,178,153,117,175,89,200,66,223,52,247,42,299,29,351,26,397,28,397,33,351,31,300,35,249,47,225,57,203,71,178,93,158,120,127,180,108,240,99,289"/>
+<area shape="rect" id="Node000003" href="$db/dcc/structgimo_1_1traits_3_01nonstd_1_1expected_3_01_value_00_01_error_01_4_01_4.html" title=" " alt="" coords="369,93,548,134"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="99,288,113,253,134,213,163,173,200,141,230,130,271,122,368,113,368,119,272,127,231,135,203,145,167,177,139,215,118,255,104,290"/>
+<area shape="rect" id="Node000004" href="$da/daa/structgimo_1_1traits_3_01nonstd_1_1optional_3_01_t_01_4_01_4.html" title=" " alt="" coords="391,168,526,209"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="111,290,150,252,174,234,201,219,248,202,298,192,390,184,391,189,299,197,250,208,203,224,177,239,153,256,115,294"/>
+<area shape="rect" id="Node000005" href="$da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html" title=" " alt="" coords="372,236,545,277"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="164,297,201,290,371,264,371,270,202,295,165,302"/>
+<area shape="rect" id="Node000006" href="$da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html" title=" " alt="" coords="399,301,518,342"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="193,315,398,318,398,324,193,321"/>
+<area shape="rect" id="Node000007" href="$d6/d98/structgimo_1_1traits_3_01std_1_1shared__ptr_3_01_t_01_4_01_4.html" title=" " alt="" coords="397,371,520,411"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="129,335,164,352,202,367,252,377,304,384,396,389,396,395,303,390,252,383,201,372,162,357,126,340"/>
+<area shape="rect" id="Node000008" href="$db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4.html" title=" " alt="" coords="373,445,544,486"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="110,341,148,392,173,416,203,436,244,453,288,463,332,468,373,469,373,474,331,473,287,468,242,458,200,441,170,420,144,395,106,344"/>
+<area shape="rect" id="Node000009" href="$d5/d26/structgimo_1_1traits_3_01tl_1_1expected_3_01_value_00_01_error_01_4_01_4.html" title=" " alt="" coords="378,520,538,561"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="101,344,113,384,133,433,163,480,182,500,203,518,244,537,289,548,335,551,377,550,378,555,335,557,288,553,242,542,200,522,178,504,159,483,129,435,108,386,96,345"/>
+<area shape="rect" id="Node000010" href="$d4/d23/structgimo_1_1traits_3_01tl_1_1optional_3_01_t_01_4_01_4.html" title=" " alt="" coords="382,585,535,626"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="98,344,106,397,124,462,138,495,155,527,177,556,203,580,244,602,290,613,337,617,381,616,381,621,337,623,289,619,243,607,200,584,173,559,151,530,133,498,119,464,101,398,93,345"/>
 </map>

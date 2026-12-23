@@ -1,0 +1,15 @@
+<map id="gimo::category::fallible&lt; Value, Error &gt;" name="gimo::category::fallible&lt; Value, Error &gt;">
+<area shape="rect" id="Node000001" title="Declares a type, which either has a value of type Value or an error of type Error." alt="" coords="468,37,616,78"/>
+<area shape="rect" id="Node000005" href="$de/d3c/structgimo_1_1category_1_1expected__like.html" title="Declares a fallible, whose value and error are readable in every value&#45;category and from either of wh..." alt="" coords="752,5,914,46"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="631,45,751,32,751,37,631,51"/>
+<area shape="rect" id="Node000006" href="$d3/d44/structgimo_1_1category_1_1fallible.html" title=" " alt="" coords="759,71,906,111"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="632,72,640,73,759,84,759,89,639,78,631,77"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="243,16,419,41"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="435,40,468,45,467,50,434,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="263,65,399,106"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="414,72,468,65,468,70,414,77"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,65,128,106"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="143,83,262,83,262,88,143,88"/>
+<area shape="rect" id="Node000007" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title="Declares a fallible without a value, whose error is readable in every value&#45;category and which can be..." alt="" coords="963,71,1110,111"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="922,88,963,88,963,94,922,94"/>
+</map>

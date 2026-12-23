@@ -40,6 +40,7 @@ var NAVTREE =
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
+      [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", null ],
         [ "Functions", "functions_func.html", null ],
@@ -62,7 +63,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"de/dca/_basic_algorithm_8hpp_source.html"
+"da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html#ae03e3b9c4b92387b7b5cb835719e9497"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

@@ -1,19 +1,19 @@
 var indexSectionsWithContent =
 {
   0: "abcdefghilmnoprstuvz",
-  1: "bnpt",
+  1: "befnopst",
   2: "g",
-  3: "abcegoprstv",
+  3: "abcegoprstuv",
   4: "abfopv",
   5: "anov",
-  6: "aeprt",
+  6: "aceiprtv",
   7: "s",
   8: "nuv",
   9: "dop",
   10: "g",
   11: "a",
   12: "acdeghilmoprstz",
-  13: "acenpr"
+  13: "acefinoprs"
 };
 
 var indexSectionNames =

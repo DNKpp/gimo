@@ -109,9 +109,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d2/d0b/_value_
   <div class="headertitle"><div class="title">ValueOrElse.hpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="../../d3/d58/_common_8hpp_source.html">gimo/Common.hpp</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="../../d9/db9/_concepts_8hpp_source.html">gimo/Concepts.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="../../d1/da8/_pipeline_8hpp_source.html">gimo/Pipeline.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="../../de/dca/_basic_algorithm_8hpp_source.html">gimo/algorithm/BasicAlgorithm.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="../../df/d65/algorithm_2_common_8hpp_source.html">gimo/algorithm/Common.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="../../d4/d2c/_utility_8hpp_source.html">gimo/detail/Utility.hpp</a>&quot;</code><br />
 <code>#include &lt;concepts&gt;</code><br />
 <code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;tuple&gt;</code><br />
@@ -121,7 +123,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d2/d0b/_value_
 <div id="dynsection-0-summary" class="dynsummary">
 </div>
 <div id="dynsection-0-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d89/_value_or_else_8hpp__incl.svg" width="618" height="406"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d89/_value_or_else_8hpp__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><div class="textblock"><div id="dynsection-1" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>This graph shows which files directly or indirectly include this file:</div>
 <div id="dynsection-1-summary" class="dynsummary">
@@ -140,10 +142,10 @@ Namespaces</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ga06c2c7d6ce8659a8356a7460cfa43d02" id="r_ga06c2c7d6ce8659a8356a7460cfa43d02"><td class="memTemplParams" colspan="2">template&lt;std::invocable Action&gt; </td></tr>
 <tr class="memitem:ga06c2c7d6ce8659a8356a7460cfa43d02 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a> (Action &amp;&amp;action)</td></tr>
-<tr class="memdesc:ga06c2c7d6ce8659a8356a7460cfa43d02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or invokes a fallback action if the nullable is null.  <br /></td></tr>
+<tr class="memdesc:ga06c2c7d6ce8659a8356a7460cfa43d02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or invokes a fallback action if there is none.  <br /></td></tr>
 <tr class="memitem:ga7e0acef4717e898b796b37320bf4ac81" id="r_ga7e0acef4717e898b796b37320bf4ac81"><td class="memTemplParams" colspan="2">template&lt;typename Alternative&gt; </td></tr>
 <tr class="memitem:ga7e0acef4717e898b796b37320bf4ac81 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga7e0acef4717e898b796b37320bf4ac81">gimo::value_or</a> (Alternative &amp;&amp;alternative)</td></tr>
-<tr class="memdesc:ga7e0acef4717e898b796b37320bf4ac81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or a specified alternative if the nullable is null.  <br /></td></tr>
+<tr class="memdesc:ga7e0acef4717e898b796b37320bf4ac81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or a specified alternative if there is none.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

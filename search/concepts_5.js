@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['rebindable_5ferror_5fto_0',['rebindable_error_to',['../da/d07/conceptgimo_1_1rebindable__error__to.html',1,'gimo']]],
-  ['rebindable_5fvalue_5fto_1',['rebindable_value_to',['../df/dbc/conceptgimo_1_1rebindable__value__to.html',1,'gimo']]]
+  ['null_5ffor_0',['null_for',['../d8/db7/conceptgimo_1_1null__for.html',1,'gimo']]],
+  ['nullable_1',['nullable',['../d8/d8e/conceptgimo_1_1nullable.html',1,'gimo']]]
 ];

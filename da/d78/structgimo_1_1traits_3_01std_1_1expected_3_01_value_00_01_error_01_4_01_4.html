@@ -121,20 +121,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('da/d78/structg
 <div id="dynsection-1-summary" class="dynsummary">
 </div>
 <div id="dynsection-1-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/df0/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4__coll__graph.svg" width="372" height="199"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/df0/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4__coll__graph.svg" width="240" height="168"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="../../graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:null_5Ft" id="r_null_5Ft"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="../../d1/d8a/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_1_1null__t.html">null_t</a></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:ae1799e5c118f7be94d7a691b57c41ac8" id="r_ae1799e5c118f7be94d7a691b57c41ac8"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> = std::expected&lt;Value, Error&gt;</td></tr>
+<tr class="memitem:ab713246a27fe25612350ceca72025642" id="r_ab713246a27fe25612350ceca72025642"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ab713246a27fe25612350ceca72025642">category</a></td></tr>
 <tr class="memitem:ac732f968f913ebc0fba0a8728f13d226" id="r_ac732f968f913ebc0fba0a8728f13d226"><td class="memTemplParams" colspan="2">template&lt;typename V&gt; </td></tr>
 <tr class="memitem:ac732f968f913ebc0fba0a8728f13d226 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ac732f968f913ebc0fba0a8728f13d226">rebind_value</a> = std::expected&lt;V, Error&gt;</td></tr>
 <tr class="memitem:add69a6f3060d2cb665a874a616adeaf9" id="r_add69a6f3060d2cb665a874a616adeaf9"><td class="memTemplParams" colspan="2">template&lt;typename E&gt; </td></tr>
 <tr class="memitem:add69a6f3060d2cb665a874a616adeaf9 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#add69a6f3060d2cb665a874a616adeaf9">rebind_error</a> = std::expected&lt;Value, E&gt;</td></tr>
+<tr class="memitem:a70e6b2909b668a303ab65822ab92d323" id="r_a70e6b2909b668a303ab65822ab92d323"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="../../d9/d18/structgimo_1_1traits.html#a70e6b2909b668a303ab65822ab92d323">is_unspecialized</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -144,14 +142,31 @@ requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a69
 <tr class="memitem:a9fe74f75269617d019a8d7005d36f387" id="r_a9fe74f75269617d019a8d7005d36f387"><td class="memTemplParams" colspan="2">template&lt;typename E&gt; <br />
 requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>, std::unexpect_t, E&amp;&amp;&gt;</td></tr>
 <tr class="memitem:a9fe74f75269617d019a8d7005d36f387 template"><td class="memItemLeft">static constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9fe74f75269617d019a8d7005d36f387">from_error</a> (E &amp;&amp;error)</td></tr>
-<tr class="memitem:aafda0311369f9bc0bf36e86211505fed" id="r_aafda0311369f9bc0bf36e86211505fed"><td class="memItemLeft">static constexpr void&#160;</td><td class="memItemRight"><a class="el" href="#aafda0311369f9bc0bf36e86211505fed">value</a> (<a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> const &amp;) noexcept</td></tr>
 <tr class="memitem:a98266a9f0e3df6c537b478e0a589ae28" id="r_a98266a9f0e3df6c537b478e0a589ae28"><td class="memItemLeft">static constexpr <a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a>&#160;</td><td class="memItemRight"><a class="el" href="#a98266a9f0e3df6c537b478e0a589ae28">from_value</a> () noexcept</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
-Static Public Attributes</h2></td></tr>
-<tr class="memitem:a746c4107c92054ee5f7aed230f2299e0" id="r_a746c4107c92054ee5f7aed230f2299e0"><td class="memItemLeft">static constexpr <a class="el" href="../../d1/d8a/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_1_1null__t.html">null_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a746c4107c92054ee5f7aed230f2299e0">null</a> {}</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="ab713246a27fe25612350ceca72025642" name="ab713246a27fe25612350ceca72025642"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab713246a27fe25612350ceca72025642">&#9670;&#160;</a></span>category</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Value, typename Error&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::category</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">std::conditional_t&lt;</div>
+<div class="line">       std::is_void_v&lt;Value&gt;,</div>
+<div class="line">       <a class="code hl_struct" href="../../d4/dfa/structgimo_1_1category_1_1status__like.html">gimo::category::status_like&lt;std::remove_cv_t&lt;Error&gt;</a>&gt;,</div>
+<div class="line">       <a class="code hl_struct" href="../../de/d3c/structgimo_1_1category_1_1expected__like.html">gimo::category::expected_like&lt;std::remove_cv_t&lt;Value&gt;</a>, std::remove_cv_t&lt;Error&gt;&gt;&gt;</div>
+<div class="ttc" id="astructgimo_1_1category_1_1expected__like_html"><div class="ttname"><a href="../../de/d3c/structgimo_1_1category_1_1expected__like.html">gimo::category::expected_like</a></div><div class="ttdoc">Declares a fallible, whose value and error are readable in every value-category and from either of wh...</div><div class="ttdef"><b>Definition</b> Category.hpp:203</div></div>
+<div class="ttc" id="astructgimo_1_1category_1_1status__like_html"><div class="ttname"><a href="../../d4/dfa/structgimo_1_1category_1_1status__like.html">gimo::category::status_like</a></div><div class="ttdoc">Declares a fallible without a value, whose error is readable in every value-category and which can be...</div><div class="ttdef"><b>Definition</b> Category.hpp:276</div></div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="ae1799e5c118f7be94d7a691b57c41ac8" name="ae1799e5c118f7be94d7a691b57c41ac8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae1799e5c118f7be94d7a691b57c41ac8">&#9670;&#160;</a></span>expected</h2>
 
@@ -162,6 +177,20 @@ template&lt;typename Value, typename Error&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">using <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::expected = std::expected&lt;Value, Error&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a70e6b2909b668a303ab65822ab92d323" name="a70e6b2909b668a303ab65822ab92d323"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70e6b2909b668a303ab65822ab92d323">&#9670;&#160;</a></span>is_unspecialized</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::is_unspecialized</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -286,70 +315,6 @@ requires std::constructible_from&lt;<a class="el" href="#ae1799e5c118f7be94d7a69
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div id="dynsection-2" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-2-summary" class="dynsummary">
-</div>
-<div id="dynsection-2-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_ae2adf6a1d6942abae98e81c728c95090_cgraph.svg" width="362" height="67"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="aafda0311369f9bc0bf36e86211505fed" name="aafda0311369f9bc0bf36e86211505fed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aafda0311369f9bc0bf36e86211505fed">&#9670;&#160;</a></span>value()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Value, typename Error&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">constexpr void <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::value </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="#ae1799e5c118f7be94d7a691b57c41ac8">expected</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div id="dynsection-3" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-3-summary" class="dynsummary">
-</div>
-<div id="dynsection-3-content" class="dyncontent hidden">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_aafda0311369f9bc0bf36e86211505fed_icgraph.svg" width="362" height="67"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a746c4107c92054ee5f7aed230f2299e0" name="a746c4107c92054ee5f7aed230f2299e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a746c4107c92054ee5f7aed230f2299e0">&#9670;&#160;</a></span>null</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Value, typename Error&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="../../d1/d8a/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4_1_1null__t.html">null_t</a> <a class="el" href="../../d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt; std::expected&lt; Value, Error &gt; &gt;::null {}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['pipeline_0',['pipeline',['../de/d0a/conceptgimo_1_1pipeline.html',1,'gimo']]],
-  ['processable_5fby_1',['processable_by',['../d1/d5d/conceptgimo_1_1processable__by.html',1,'gimo']]]
+  ['is_5fa_0',['is_a',['../dd/d71/conceptgimo_1_1category_1_1is__a.html',1,'gimo::category']]]
 ];

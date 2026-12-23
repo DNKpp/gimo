@@ -147,7 +147,7 @@ Table of Contents</h2>
 <p><a class="anchor" id="introduction"></a> </p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Introduction</h2>
-<p><em>gimo</em> is a small C++20 library that provides reusable monadic operations as free functions. They work with all <em>nullable</em> types, like <span class="tt">std::optional</span>, <span class="tt">std::expected</span>, pointers or your own types, and can even mix them in a single pipeline.</p>
+<p><em>gimo</em> is a small C++20 library that provides reusable monadic operations as free functions. They work with all <em>observable</em> types, i.e. <em>nullables</em> like <span class="tt">std::optional</span> and pointers, <em>fallibles</em> like <span class="tt">std::expected</span>, or your own types, and can even mix them in a single pipeline.</p>
 <p>In the following example, <span class="tt">find_user</span> returns a raw pointer, while <span class="tt">User::age</span> is a <span class="tt">std::optional&lt;int&gt;</span>:</p>
 <div class="fragment"><div class="line">std::string describe_age(<span class="keywordtype">int</span> <span class="keyword">const</span> <span class="keywordtype">id</span>)</div>
 <div class="line">{</div>
@@ -156,21 +156,21 @@ Introduction</h2>
 <div class="line">         | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> age) { <span class="keywordflow">return</span> std::to_string(age) + <span class="stringliteral">&quot; years&quot;</span>; })</div>
 <div class="line">         | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a>([] { <span class="keywordflow">return</span> std::string{<span class="stringliteral">&quot;unknown&quot;</span>}; });</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga00f421df375b40d755beefbf0e1019c2"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a></div><div class="ttdeci">constexpr auto and_then(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that continues with the nullable returned by the specified action.</div><div class="ttdef"><b>Definition</b> AndThen.hpp:168</div></div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga01b4441d68a5f7859ae604510fc78fd6"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a></div><div class="ttdeci">constexpr auto and_map(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that transforms the underlying value.</div><div class="ttdef"><b>Definition</b> AndMap.hpp:150</div></div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga06c2c7d6ce8659a8356a7460cfa43d02"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a></div><div class="ttdeci">constexpr auto value_or_else(Action &amp;&amp;action)</div><div class="ttdoc">Creates a terminating pipeline step that returns the contained value or invokes a fallback action if ...</div><div class="ttdef"><b>Definition</b> ValueOrElse.hpp:121</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga00f421df375b40d755beefbf0e1019c2"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a></div><div class="ttdeci">constexpr auto and_then(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that continues with the observable returned by the specified action.</div><div class="ttdef"><b>Definition</b> AndThen.hpp:153</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga01b4441d68a5f7859ae604510fc78fd6"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">gimo::and_map</a></div><div class="ttdeci">constexpr auto and_map(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that transforms the value.</div><div class="ttdef"><b>Definition</b> AndMap.hpp:134</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga06c2c7d6ce8659a8356a7460cfa43d02"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a></div><div class="ttdeci">constexpr auto value_or_else(Action &amp;&amp;action)</div><div class="ttdoc">Creates a terminating pipeline step that returns the contained value or invokes a fallback action if ...</div><div class="ttdef"><b>Definition</b> ValueOrElse.hpp:118</div></div>
 </div><!-- fragment --><p>More examples can be found in the <a href="https://github.com/DNKpp/gimo/tree/main/examples">examples</a> directory and in the <a href="https://dnkpp.github.io/gimo/">documentation</a>.</p>
 <p><a class="anchor" id="algorithms"></a></p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Algorithms</h2>
-<p>The names follow a simple scheme: <span class="tt">and_*</span> algorithms run their action on a value, <span class="tt">or_*</span> algorithms on null. Algorithms ending with <span class="tt">_error</span> additionally provide the error to the action and are only available for <em>expected-like</em> types.</p>
+<p>The names follow a simple scheme: <span class="tt">and_*</span> algorithms run their action on a value, <span class="tt">or_*</span> algorithms on null. Algorithms ending with <span class="tt">_error</span> additionally provide the error to the action and are only available for <em>fallible</em> types (e.g. <span class="tt">std::expected</span>).</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Algorithm  </th><th class="markdownTableHeadNone">Description  </th><th class="markdownTableHeadNone"><span class="tt">std</span> equivalent  </th></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><b>On value</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">and_then</span>  </td><td class="markdownTableBodyNone">continues with the nullable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">and_then</span>  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">and_then</span>  </td><td class="markdownTableBodyNone">continues with the observable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">and_then</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">and_map</span>  </td><td class="markdownTableBodyNone">replaces the value with the action's result  </td><td class="markdownTableBodyNone"><span class="tt">transform</span>  </td></tr>
 <tr class="markdownTableRowEven">
@@ -180,7 +180,7 @@ Algorithms</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><b>On null (or error)</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td><td class="markdownTableBodyNone">recovers with the nullable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td><td class="markdownTableBodyNone">recovers with the observable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">or_tap</span>  </td><td class="markdownTableBodyNone">observes the null-state and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -221,8 +221,8 @@ Differences to the Standard Library</h3>
 <p><em>gimo</em> is intentionally stricter than the standard library in some regards, as silent conversions and references easily lead to dangling results:</p>
 <ul>
 <li><b>Values and errors are never converted.</b> E.g., <span class="tt">value_or("text")</span> is not applicable on a <span class="tt">std::optional&lt;std::string&gt;</span>; use <span class="tt">value_or(std::string{"text"})</span>, or <span class="tt">value_or_else</span>, if the alternative should only be created when it's needed.</li>
-<li><b><span class="tt">and_map</span> always yields an owning nullable.</b> If the action returns a reference, the value is forwarded into a new object, while <span class="tt">std::optional::transform</span> may yield a <span class="tt">std::optional&lt;T&amp;&gt;</span> since C++26.</li>
-<li><b><span class="tt">and_map</span> is not available for pointers</b>, as storing the result would require a hidden allocation. Use <span class="tt">and_then</span> and return the desired nullable (e.g. a <span class="tt">std::optional</span>).</li>
+<li><b><span class="tt">and_map</span> always yields an owning observable.</b> If the action returns a reference, the value is forwarded into a new object, while <span class="tt">std::optional::transform</span> may yield a <span class="tt">std::optional&lt;T&amp;&gt;</span> since C++26.</li>
+<li><b><span class="tt">and_map</span> is not available for pointers</b>, as storing the result would require a hidden allocation. Use <span class="tt">and_then</span> and return the desired observable (e.g. a <span class="tt">std::optional</span>).</li>
 </ul>
 <p><a class="anchor" id="motivation"></a></p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
@@ -234,7 +234,7 @@ Motivation</h2>
 Genericity</h3>
 <p>The C++ standard library is well known for its generic algorithms, which decouple concrete container implementations from the operations performed on them. For example, there is no <span class="tt">std::vector::find</span>, because <span class="tt">std::find</span> (and, since C++20, <span class="tt">std::ranges::find</span>) already solves the problem generically.</p>
 <p>There is no need to reimplement the same algorithm for each container if the actual goal is simply to perform a linear search. Doing so would only result in more code, without any real benefit.</p>
-<p>This is exactly what I’d like to have for monadic operations. Therefore, <em>gimo</em> provides its <a class="el" href="#algorithms" title="algorithms">algorithms</a> for all <em>nullable</em> types out of the box.</p>
+<p>This is exactly what I’d like to have for monadic operations. Therefore, <em>gimo</em> provides its <a class="el" href="#algorithms" title="algorithms">algorithms</a> for all <em>observable</em> types out of the box.</p>
 <p>Providing these operations as free functions also enables customization. Users can add their own algorithms where needed, without being constrained by member functions.</p>
 <p><a class="anchor" id="interchangeability"></a> </p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
@@ -244,7 +244,7 @@ Interchangeability</h3>
 <div class="fragment"><div class="line">std::optional&lt;std::string&gt; <span class="keyword">const</span> result = std::optional{1337}</div>
 <div class="line">    &gt;&gt;= <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga00f421df375b40d755beefbf0e1019c2">gimo::and_then</a>([](<span class="keywordtype">int</span> <span class="keyword">const</span> v) { <span class="keywordflow">return</span> nonstd::optional&lt;std::string&gt;{std::to_string(v)}; })</div>
 <div class="line">      | <a class="code hl_function" href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a>([] { <span class="keywordflow">return</span> std::optional&lt;std::string&gt;{<span class="stringliteral">&quot;fallback&quot;</span>}; });</div>
-<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga1562cdcb003130aab0cdb9e52a8069ae"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a></div><div class="ttdeci">constexpr auto or_else(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that handles the null/error case.</div><div class="ttdef"><b>Definition</b> OrElse.hpp:146</div></div>
+<div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_ga1562cdcb003130aab0cdb9e52a8069ae"><div class="ttname"><a href="d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae">gimo::or_else</a></div><div class="ttdeci">constexpr auto or_else(Action &amp;&amp;action)</div><div class="ttdoc">Creates a pipeline step that handles the null/error case.</div><div class="ttdef"><b>Definition</b> OrElse.hpp:149</div></div>
 </div><!-- fragment --><p>Note that <em>optional-lite</em> is just an alias for <span class="tt">std::optional</span> since C++17, unless its own implementation is selected via <span class="tt">optional_CONFIG_SELECT_OPTIONAL</span>, as done in the <a href="https://github.com/DNKpp/gimo/blob/main/examples/Interchangeability.cpp">complete example</a>.</p>
 <p><a class="anchor" id="zero-cost-abstraction"></a> </p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
@@ -270,7 +270,7 @@ Zero Cost Abstraction</h3>
 <div class="line">}</div>
 <div class="line"> </div>
 <div class="line"><span class="keywordflow">return</span> std::nullopt;</div>
-</div><!-- fragment --><p>Note that these optimizations depend on the specific algorithm, as each has different semantic properties. For instance, <span class="tt">or_else</span> preserves the emptiness state when the nullable holds a value, allowing this information to be propagated. Since the fallback action is not guaranteed to produce a non-empty nullable, the next operation must still perform its own check.</p>
+</div><!-- fragment --><p>Note that these optimizations depend on the specific algorithm, as each has different semantic properties. For instance, <span class="tt">or_else</span> preserves the state when its input holds a value, allowing this information to be propagated. Since the fallback action is not guaranteed to produce a result with a value, the next operation must still perform its own check.</p>
 <p><a class="anchor" id="integration"></a></p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 Integration</h2>
@@ -302,10 +302,14 @@ Supported Types</h3>
 <p><a class="anchor" id="custom-types"></a></p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 Custom Types</h3>
-<p>Any movable type with a distinct <em>null</em>-state can be used with <em>gimo</em>, by specializing <span class="tt"><a class="el" href="d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a></span>. For a typical optional-like type, that's already sufficient:</p>
+<p>Any movable type can be used with <em>gimo</em>, by specializing <span class="tt"><a class="el" href="d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a></span>. The specialization declares the kind of the type via a category tag, which also states its value- and error-type. For a typical optional-like type, that's already sufficient:</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><span class="keyword">struct </span><a class="code hl_struct" href="d9/d18/structgimo_1_1traits.html">gimo::traits</a>&lt;my::Maybe&lt;T&gt;&gt;</div>
 <div class="line">{</div>
+<div class="line">    <span class="comment">// Declares the kind of the type and its value-type.</span></div>
+<div class="line">    <span class="comment">// The tag must be fully qualified, as the member is named `category`, too.</span></div>
+<div class="line">    <span class="keyword">using </span>category = <a class="code hl_struct" href="de/d24/structgimo_1_1category_1_1optional__like.html">gimo::category::optional_like&lt;T&gt;</a>;</div>
+<div class="line"> </div>
 <div class="line">    <span class="keyword">static</span> <span class="keyword">constexpr</span> my::Nothing null{};</div>
 <div class="line"> </div>
 <div class="line">    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> V&gt;</div>
@@ -316,28 +320,44 @@ Custom Types</h3>
 <div class="line">        <span class="keywordflow">return</span> my::Maybe&lt;T&gt;{std::move(value)};</div>
 <div class="line">    }</div>
 <div class="line">};</div>
-<div class="ttc" id="astructgimo_1_1traits_html"><div class="ttname"><a href="d9/d18/structgimo_1_1traits.html">gimo::traits</a></div><div class="ttdoc">The central customization point for the library.</div><div class="ttdef"><b>Definition</b> Common.hpp:172</div></div>
-</div><!-- fragment --><p>The type must be equality-comparable with <span class="tt">null</span>, and its value must be accessible; everything else is optional and just enables more algorithms:</p>
+<div class="ttc" id="astructgimo_1_1category_1_1optional__like_html"><div class="ttname"><a href="de/d24/structgimo_1_1category_1_1optional__like.html">gimo::category::optional_like</a></div><div class="ttdoc">Declares a nullable, whose value is readable in every value-category and from which it can be constru...</div><div class="ttdef"><b>Definition</b> Category.hpp:152</div></div>
+<div class="ttc" id="astructgimo_1_1traits_html"><div class="ttname"><a href="d9/d18/structgimo_1_1traits.html">gimo::traits</a></div><div class="ttdoc">The central customization point for the library.</div><div class="ttdef"><b>Definition</b> Common.hpp:25</div></div>
+</div><!-- fragment --><p>Every category promises certain properties, which are verified as soon as the type is used with <em>gimo</em>; a broken promise is reported with a message, which names the missing part.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Category  </th><th class="markdownTableHeadNone">Describes  </th><th class="markdownTableHeadNone">Requires  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">nullable&lt;V&gt;</span>  </td><td class="markdownTableBodyNone">a type, which either has a value or is <em>null</em> (e.g. pointers)  </td><td class="markdownTableBodyNone"><span class="tt">null</span>, a readable value  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">optional_like&lt;V&gt;</span>  </td><td class="markdownTableBodyNone">a <em>nullable</em>, which owns its value  </td><td class="markdownTableBodyNone">additionally, the value is readable in every value-category, <span class="tt">from_value(value)</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">fallible&lt;V, E&gt;</span>  </td><td class="markdownTableBodyNone">a type, which either has a value or an error  </td><td class="markdownTableBodyNone"><span class="tt">has_value</span>, a readable error, a readable value (if <span class="tt">V</span> is <span class="tt">void</span>: a value, which is <b>not</b> readable)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">expected_like&lt;V, E&gt;</span>  </td><td class="markdownTableBodyNone">a <em>fallible</em>, which owns its (non-<span class="tt">void</span>) value and its error  </td><td class="markdownTableBodyNone">additionally, value and error are readable in every value-category, <span class="tt">from_value(value)</span>, <span class="tt">from_error(error)</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">status_like&lt;E&gt;</span>  </td><td class="markdownTableBodyNone">a <em>fallible</em> without a value, which owns its error  </td><td class="markdownTableBodyNone">additionally, the error is readable in every value-category, <span class="tt">from_value()</span>, <span class="tt">from_error(error)</span>  </td></tr>
+</table>
+<p><span class="tt">null</span> must be equality-comparable with, constructible from and assignable to the type (see <span class="tt"><a class="el" href="d8/db7/conceptgimo_1_1null__for.html" title="Concept describing the relationship between a Nullable type and its null state.">gimo::null_for</a></span>). Values and errors must be readable as exactly the declared types, as they are never implicitly converted. They, and the state of a <em>fallible</em>, are looked up in the following order:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Hook  </th><th class="markdownTableHeadNone">Lookup order  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">value  </td><td class="markdownTableBodyNone"><span class="tt">traits::value(obj)</span>, member <span class="tt">operator*</span>, ADL <span class="tt">value(obj)</span>  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">error  </td><td class="markdownTableBodyNone"><span class="tt">traits::error(obj)</span>, member <span class="tt">error()</span>, ADL <span class="tt">error(obj)</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">has_value</span>  </td><td class="markdownTableBodyNone"><span class="tt">traits::has_value(obj)</span>, member <span class="tt">has_value()</span>, ADL <span class="tt">has_value(obj)</span>  </td></tr>
+</table>
+<p><span class="tt">null</span>, <span class="tt">from_value</span> and <span class="tt">from_error</span> are only looked up in the traits. The traits may additionally declare the following members, which just enable more algorithms:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Member  </th><th class="markdownTableHeadNone">Required for  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">null</span>  </td><td class="markdownTableBodyNone">everything  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">value(nullable)</span>  </td><td class="markdownTableBodyNone">types without <span class="tt">operator*</span>, or with a <span class="tt">void</span> value-type (by returning <span class="tt">void</span>)  </td></tr>
-<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">rebind_value&lt;V&gt;</span>  </td><td class="markdownTableBodyNone"><span class="tt">and_map</span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">from_value(value)</span>  </td><td class="markdownTableBodyNone"><span class="tt">and_map</span>, and the <span class="tt">or_*</span> algorithms that have to create a different type from the value  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">error(expected)</span>  </td><td class="markdownTableBodyNone"><em>expected-like</em> types without an <span class="tt">error()</span> member-function  </td></tr>
-<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">rebind_error&lt;E&gt;</span>  </td><td class="markdownTableBodyNone"><span class="tt">or_map_error</span>  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">from_error(error)</span>  </td><td class="markdownTableBodyNone"><span class="tt">and_then</span>, <span class="tt">and_map</span> and <span class="tt">or_map_error</span> on <em>expected-like</em> types  </td></tr>
 </table>
-<p>For plain nullables, <span class="tt">and_then</span> and <span class="tt">and_map</span> also require that the resulting type is constructible from its <span class="tt">null</span> object. If the value-type is <span class="tt">void</span>, <span class="tt">from_value</span> must be callable without any arguments.</p>
-<p>The type owns its value: <span class="tt">from_value</span> and <span class="tt">from_error</span> must never create an object, which just refers to the given argument.</p>
+<p>The rebound type must be the same kind of type, just with the new value- or error-type (e.g. <span class="tt">my::Maybe&lt;V&gt;</span>).</p>
 <p>The <a href="https://github.com/DNKpp/gimo/blob/main/examples/CustomNullable.cpp">examples</a> contain the complete code, and the <a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdExpected.hpp">std::expected</a> extension shows the integration of an <em>expected-like</em> type.</p>
 <p><a class="anchor" id="portability"></a></p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md14"></a>

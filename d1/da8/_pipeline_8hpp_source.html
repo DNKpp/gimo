@@ -119,257 +119,259 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d1/da8/_pipeli
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="../../d3/d58/_common_8hpp.html">gimo/Common.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="../../d9/db9/_concepts_8hpp.html">gimo/Concepts.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &quot;<a class="code" href="../../de/dca/_basic_algorithm_8hpp.html">gimo/algorithm/BasicAlgorithm.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;tuple&gt;</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;type_traits&gt;</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">namespace </span><a class="code hl_namespace" href="../../d6/d90/namespacegimo.html">gimo</a></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>{</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Steps&gt;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">class </span><a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">namespace </span>detail</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    {</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="keyword">struct </span>is_pipeline</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>            : <span class="keyword">public</span> std::false_type</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        {</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        };</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Steps&gt;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        <span class="keyword">struct </span>is_pipeline&lt;Pipeline&lt;Steps...&gt;&gt;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>            : <span class="keyword">public</span> std::true_type</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        {</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        };</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    }</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="../../de/d0a/conceptgimo_1_1pipeline.html">   44</a></span>    <span class="keyword">concept </span><a class="code hl_concept" href="../../de/d0a/conceptgimo_1_1pipeline.html">pipeline</a> = detail::is_pipeline&lt;std::remove_cvref_t&lt;T&gt;&gt;::value;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keyword">namespace </span>detail</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    {</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span>... Steps&gt;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keyword">struct </span>is_processable_by_impl</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>            : <span class="keyword">public</span> std::bool_constant&lt;0u == sizeof...(Steps)&gt;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>        {</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        };</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span> Last&gt;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>            <span class="keyword">requires</span> applicable_as_final_step&lt;Nullable, const_ref_like_t&lt;ConstRefSource, Last&gt;&gt;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="keyword">struct </span>is_processable_by_impl&lt;Nullable, ConstRefSource, Last&gt;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>            : <span class="keyword">public</span> std::true_type</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        {</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        };</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span> First, <span class="keyword">typename</span> Next, <span class="keyword">typename</span>... Rest&gt;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>            <span class="keyword">requires</span> applicable_as_intermediate_step&lt;Nullable, const_ref_like_t&lt;ConstRefSource, First&gt;&gt;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        <span class="keyword">struct </span>is_processable_by_impl&lt;Nullable, ConstRefSource, First, Next, Rest...&gt;</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>            : <span class="keyword">public</span> is_processable_by_impl&lt;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>                  step_output_t&lt;Nullable, const_ref_like_t&lt;ConstRefSource, First&gt;&gt;,</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>                  ConstRefSource,</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>                  Next,</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>                  Rest...&gt;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        {</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        };</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> Pipeline, <span class="keyword">typename</span> StepList = std::remove_cvref_t&lt;Pipeline&gt;&gt;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="keyword">struct </span>is_processable_by;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span>... Steps&gt;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keyword">struct </span>is_processable_by&lt;Nullable, ConstRefSource, <a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>&lt;Steps...&gt;&gt;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>            : <span class="keyword">public</span> is_processable_by_impl&lt;Nullable, ConstRefSource, Steps...&gt;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        {</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        };</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    }</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> Pipeline&gt;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno"><a class="line" href="../../d1/d5d/conceptgimo_1_1processable__by.html">   88</a></span>    <span class="keyword">concept </span><a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by</a> = <a class="code hl_concept" href="../../d8/d8e/conceptgimo_1_1nullable.html">nullable&lt;Nullable&gt;</a></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>                          &amp;&amp; <a class="code hl_concept" href="../../de/d0a/conceptgimo_1_1pipeline.html">pipeline&lt;Pipeline&gt;</a></div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>                          &amp;&amp; detail::is_processable_by&lt;Nullable, Pipeline&gt;::value;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="keyword">namespace </span>detail</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    {</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        <span class="keyword">struct </span>apply_fn;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    }</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span></div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Steps&gt;</div>
-<div class="foldopen" id="foldopen00115" data-start="{" data-end="};">
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html">  115</a></span>    <span class="keyword">class </span><a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a></div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    {</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Others&gt;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">  118</a></span>        <span class="keyword">friend</span> <span class="keyword">class </span><a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span> </div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a36f88defa3623c9144ebd682dac0cc06">  120</a></span>        <span class="keyword">friend</span> <span class="keyword">struct </span>detail::apply_fn;</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00128" data-start="{" data-end="}">
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422">  128</a></span>        <span class="keyword">explicit</span> <span class="keyword">constexpr</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422">Pipeline</a>(std::tuple&lt;Steps...&gt; steps)</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>            : m_Steps{std::move(steps)}</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        {</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        }</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="../../d4/d2c/_utility_8hpp.html">gimo/detail/Utility.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;tuple&gt;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;type_traits&gt;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">namespace </span><a class="code hl_namespace" href="../../d6/d90/namespacegimo.html">gimo</a></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>{</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Steps&gt;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keyword">class </span><a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">namespace </span>detail</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keyword">struct </span>is_pipeline</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            : <span class="keyword">public</span> std::false_type</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        {</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        };</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Steps&gt;</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="keyword">struct </span>is_pipeline&lt;Pipeline&lt;Steps...&gt;&gt;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>            : <span class="keyword">public</span> std::true_type</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        {</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        };</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    }</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="../../de/d0a/conceptgimo_1_1pipeline.html">   45</a></span>    <span class="keyword">concept </span><a class="code hl_concept" href="../../de/d0a/conceptgimo_1_1pipeline.html">pipeline</a> = detail::is_pipeline&lt;std::remove_cvref_t&lt;T&gt;&gt;::value;</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keyword">namespace </span>detail</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    {</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span>... Steps&gt;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        <span class="keyword">struct </span>is_processable_by_impl</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>            : <span class="keyword">public</span> std::bool_constant&lt;0u == sizeof...(Steps)&gt;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        };</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span> Last&gt;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>            <span class="keyword">requires</span> applicable_as_final_step&lt;Observable, const_ref_like_t&lt;ConstRefSource, Last&gt;&gt;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <span class="keyword">struct </span>is_processable_by_impl&lt;Observable, ConstRefSource, Last&gt;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            : <span class="keyword">public</span> std::true_type</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        {</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        };</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span> First, <span class="keyword">typename</span> Next, <span class="keyword">typename</span>... Rest&gt;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>            <span class="keyword">requires</span> applicable_as_intermediate_step&lt;Observable, const_ref_like_t&lt;ConstRefSource, First&gt;&gt;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <span class="keyword">struct </span>is_processable_by_impl&lt;Observable, ConstRefSource, First, Next, Rest...&gt;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>            : <span class="keyword">public</span> is_processable_by_impl&lt;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>                  step_output_t&lt;Observable, const_ref_like_t&lt;ConstRefSource, First&gt;&gt;,</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>                  ConstRefSource,</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>                  Next,</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>                  Rest...&gt;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        {</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        };</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> Pipeline, <span class="keyword">typename</span> StepList = std::remove_cvref_t&lt;Pipeline&gt;&gt;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keyword">struct </span>is_processable_by;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> ConstRefSource, <span class="keyword">typename</span>... Steps&gt;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keyword">struct </span>is_processable_by&lt;Observable, ConstRefSource, <a class="code hl_class" href="../../d5/d89/classgimo_1_1_pipeline.html">Pipeline</a>&lt;Steps...&gt;&gt;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            : <span class="keyword">public</span> is_processable_by_impl&lt;Observable, ConstRefSource, Steps...&gt;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        {</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        };</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    }</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> Pipeline&gt;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno"><a class="line" href="../../d1/d5d/conceptgimo_1_1processable__by.html">   89</a></span>    <span class="keyword">concept </span><a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by</a> = <a class="code hl_concept" href="../../d6/dcd/conceptgimo_1_1observable.html">observable&lt;Observable&gt;</a></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>                          &amp;&amp; <a class="code hl_concept" href="../../de/d0a/conceptgimo_1_1pipeline.html">pipeline&lt;Pipeline&gt;</a></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>                          &amp;&amp; detail::is_processable_by&lt;Observable, Pipeline&gt;::value;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keyword">namespace </span>detail</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    {</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keyword">struct </span>apply_fn;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    }</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Steps&gt;</div>
+<div class="foldopen" id="foldopen00114" data-start="{" data-end="};">
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html">  114</a></span>    <span class="keyword">class </span><a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    {</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Others&gt;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">  117</a></span>        <span class="keyword">friend</span> <span class="keyword">class </span><a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>;</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a36f88defa3623c9144ebd682dac0cc06">  119</a></span>        <span class="keyword">friend</span> <span class="keyword">struct </span>detail::apply_fn;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00127" data-start="{" data-end="}">
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422">  127</a></span>        <span class="keyword">explicit</span> <span class="keyword">constexpr</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422">Pipeline</a>(std::tuple&lt;Steps...&gt; steps)</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>            : m_Steps{std::move(steps)}</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        {</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        }</div>
 </div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span></div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable&gt;</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Nullable, Pipeline&amp;&gt;</a></div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00142" data-start="{" data-end="}">
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#ab961756b9b5646d3e4cb7adea58865e1">  142</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#ab961756b9b5646d3e4cb7adea58865e1">operator()</a>(Nullable&amp;&amp; opt) &amp;</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        {</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>            <span class="keywordflow">return</span> execute(*<span class="keyword">this</span>, std::forward&lt;Nullable&gt;(opt));</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        }</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span></div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable&gt;</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Observable, Pipeline&amp;&gt;</a></div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00141" data-start="{" data-end="}">
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#aeed99e1ccb70f90ecfb58661d2575856">  141</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#aeed99e1ccb70f90ecfb58661d2575856">operator()</a>(Observable&amp;&amp; opt) &amp;</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        {</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>            <span class="keywordflow">return</span> execute(*<span class="keyword">this</span>, std::forward&lt;Observable&gt;(opt));</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        }</div>
 </div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span></div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable&gt;</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Nullable, Pipeline const&amp;&gt;</a></div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00153" data-start="{" data-end="}">
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#ac43d92641fb2a39f9b12823ebc30d8b9">  153</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#ac43d92641fb2a39f9b12823ebc30d8b9">operator()</a>(Nullable&amp;&amp; opt) <span class="keyword">const</span>&amp;</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        {</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>            <span class="keywordflow">return</span> execute(*<span class="keyword">this</span>, std::forward&lt;Nullable&gt;(opt));</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        }</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span></div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable&gt;</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Observable, Pipeline const&amp;&gt;</a></div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00152" data-start="{" data-end="}">
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a52c80c0e2208032ace838c0ac84d145a">  152</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a52c80c0e2208032ace838c0ac84d145a">operator()</a>(Observable&amp;&amp; opt) <span class="keyword">const</span>&amp;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        {</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>            <span class="keywordflow">return</span> execute(*<span class="keyword">this</span>, std::forward&lt;Observable&gt;(opt));</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        }</div>
 </div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span></div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable&gt;</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Nullable, Pipeline&amp;&amp;&gt;</a></div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00164" data-start="{" data-end="}">
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#ae5c5f5ba538f11b336dfbb1f103644a5">  164</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#ae5c5f5ba538f11b336dfbb1f103644a5">operator()</a>(Nullable&amp;&amp; opt) &amp;&amp;</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        {</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>            <span class="keywordflow">return</span> execute(std::move(*<span class="keyword">this</span>), std::forward&lt;Nullable&gt;(opt));</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        }</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span></div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable&gt;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Observable, Pipeline&amp;&amp;&gt;</a></div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00163" data-start="{" data-end="}">
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a1566ded3cd776f424d208406029c27a8">  163</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a1566ded3cd776f424d208406029c27a8">operator()</a>(Observable&amp;&amp; opt) &amp;&amp;</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        {</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>            <span class="keywordflow">return</span> execute(std::move(*<span class="keyword">this</span>), std::forward&lt;Observable&gt;(opt));</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        }</div>
 </div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span></div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Nullable&gt;</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Nullable, Pipeline const&amp;&amp;&gt;</a></div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00175" data-start="{" data-end="}">
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a6d0a0c730938536f654d57650e9fcfc8">  175</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a6d0a0c730938536f654d57650e9fcfc8">operator()</a>(Nullable&amp;&amp; opt) <span class="keyword">const</span>&amp;&amp;</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        {</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>            <span class="keywordflow">return</span> execute(std::move(*<span class="keyword">this</span>), std::forward&lt;Nullable&gt;(opt));</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        }</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Observable&gt;</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>            <span class="keyword">requires</span> <a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by&lt;Observable, Pipeline const&amp;&amp;&gt;</a></div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00174" data-start="{" data-end="}">
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a3dd3cbacfb5198d721712abe820289b4">  174</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a3dd3cbacfb5198d721712abe820289b4">operator()</a>(Observable&amp;&amp; opt) <span class="keyword">const</span>&amp;&amp;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        {</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>            <span class="keywordflow">return</span> execute(std::move(*<span class="keyword">this</span>), std::forward&lt;Observable&gt;(opt));</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        }</div>
 </div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span></div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
-<div class="foldopen" id="foldopen00186" data-start="{" data-end="}">
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">  186</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix) <span class="keyword">const</span>&amp;</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        {</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(*<span class="keyword">this</span>, std::move(suffix.m_Steps));</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        }</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span></div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
+<div class="foldopen" id="foldopen00185" data-start="{" data-end="}">
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">  185</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix) <span class="keyword">const</span>&amp;</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        {</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(*<span class="keyword">this</span>, std::move(suffix.m_Steps));</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        }</div>
 </div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span></div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
-<div class="foldopen" id="foldopen00195" data-start="{" data-end="}">
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#adec1008407828c36e99090c024484276">  195</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#adec1008407828c36e99090c024484276">append</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix) &amp;&amp;</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        {</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(std::move(*<span class="keyword">this</span>), std::move(suffix.m_Steps));</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        }</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span></div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
+<div class="foldopen" id="foldopen00194" data-start="{" data-end="}">
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#adec1008407828c36e99090c024484276">  194</a></span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#adec1008407828c36e99090c024484276">append</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix) &amp;&amp;</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        {</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(std::move(*<span class="keyword">this</span>), std::move(suffix.m_Steps));</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        }</div>
 </div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span></div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00207" data-start="{" data-end="}">
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7">  207</a></span>        <span class="keyword">friend</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7">operator|</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a> <span class="keyword">const</span>&amp; prefix, <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix)</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>        {</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>            <span class="keywordflow">return</span> prefix.<a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(std::move(suffix));</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        }</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span></div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00206" data-start="{" data-end="}">
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7">  206</a></span>        <span class="keyword">friend</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7">operator|</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a> <span class="keyword">const</span>&amp; prefix, <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix)</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>        {</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>            <span class="keywordflow">return</span> prefix.<a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(std::move(suffix));</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        }</div>
 </div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span></div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>        [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00217" data-start="{" data-end="}">
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad">  217</a></span>        <span class="keyword">friend</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad">operator|</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&amp;&amp; prefix, <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix)</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>        {</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>            <span class="keywordflow">return</span> std::move(prefix).append(std::move(suffix));</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>        }</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span></div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... SuffixSteps&gt;</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00216" data-start="{" data-end="}">
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad">  216</a></span>        <span class="keyword">friend</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad">operator|</a>(<a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&amp;&amp; prefix, <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline&lt;SuffixSteps...&gt;</a> suffix)</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>        {</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>            <span class="keywordflow">return</span> std::move(prefix).append(std::move(suffix));</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        }</div>
 </div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        std::tuple&lt;Steps...&gt; m_Steps{};</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span> </div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        <span class="comment">// Does intentionally not require `processable_by`, so that the diagnostics become visible.</span></div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Self, <span class="keyword">typename</span> Nullable&gt;</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        [[nodiscard]]</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> execute(Self&amp;&amp; self, Nullable&amp;&amp; opt)</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>        {</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>            <span class="keywordflow">return</span> std::apply(</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>                [&amp;]&lt;<span class="keyword">typename</span> First, <span class="keyword">typename</span>... Others&gt;(First&amp;&amp; first, Others&amp;&amp;... steps) {</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>                    <span class="keywordflow">return</span> std::invoke(</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>                        std::forward&lt;First&gt;(first),</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>                        std::forward&lt;Nullable&gt;(opt),</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>                        std::forward&lt;Others&gt;(steps)...);</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>                },</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>                std::forward&lt;Self&gt;(self).m_Steps);</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>        }</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span> </div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Self, <span class="keyword">typename</span>... SuffixSteps&gt;</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>        [[nodiscard]]</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(Self&amp;&amp; self, std::tuple&lt;SuffixSteps...&gt;&amp;&amp; suffixSteps)</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>        {</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>            <span class="keyword">using </span>Appended = <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&lt;Steps..., SuffixSteps...&gt;;</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span> </div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>            <span class="keywordflow">return</span> Appended{</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>                std::tuple_cat(std::forward&lt;Self&gt;(self).m_Steps, std::move(suffixSteps))};</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>        }</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    };</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        std::tuple&lt;Steps...&gt; m_Steps{};</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        <span class="comment">// Does intentionally not require `processable_by`, so that the diagnostics become visible.</span></div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Self, <span class="keyword">typename</span> Observable&gt;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        [[nodiscard]]</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> execute(Self&amp;&amp; self, Observable&amp;&amp; opt)</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>        {</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>            <span class="keywordflow">return</span> std::apply(</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>                [&amp;]&lt;<span class="keyword">typename</span> First, <span class="keyword">typename</span>... Others&gt;(First&amp;&amp; first, Others&amp;&amp;... steps) {</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>                    <span class="keywordflow">return</span> std::invoke(</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>                        std::forward&lt;First&gt;(first),</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>                        std::forward&lt;Observable&gt;(opt),</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>                        std::forward&lt;Others&gt;(steps)...);</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>                },</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>                std::forward&lt;Self&gt;(self).m_Steps);</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>        }</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Self, <span class="keyword">typename</span>... SuffixSteps&gt;</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>        [[nodiscard]]</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">append</a>(Self&amp;&amp; self, std::tuple&lt;SuffixSteps...&gt;&amp;&amp; suffixSteps)</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        {</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <span class="keyword">using </span>Appended = <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&lt;Steps..., SuffixSteps...&gt;;</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span> </div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>            <span class="keywordflow">return</span> Appended{</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>                std::tuple_cat(std::forward&lt;Self&gt;(self).m_Steps, std::move(suffixSteps))};</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>        }</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    };</div>
 </div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span> </div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keyword">namespace </span>detail</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    {</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>        <span class="keyword">struct </span>apply_fn</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>        {</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>            <span class="keyword">template</span> &lt;nullable Nullable, pipeline Pipeline&gt;</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>            [[nodiscard]]</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>            <span class="keyword">constexpr</span> <span class="keyword">auto</span> operator()(Nullable&amp;&amp; opt, Pipeline&amp;&amp; steps)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span><span class="keyword">            </span>{</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>                <span class="keywordflow">return</span> std::remove_cvref_t&lt;Pipeline&gt;::execute(std::forward&lt;Pipeline&gt;(steps), std::forward&lt;Nullable&gt;(opt));</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>            }</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span> </div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>            <span class="keyword">template</span> &lt;pipeline Pipeline&gt;</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>            [[nodiscard]]</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>            <span class="keyword">constexpr</span> <span class="keyword">auto</span> operator()(Pipeline&amp;&amp; steps)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="keyword">            </span>{</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>                <span class="keywordflow">return</span> BoundBack&lt;apply_fn, std::remove_cvref_t&lt;Pipeline&gt;&gt;{std::forward&lt;Pipeline&gt;(steps)};</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>            }</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>        };</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    }</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span></div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">  284</a></span>    <span class="keyword">inline</span> <span class="keyword">constexpr</span> detail::apply_fn <a class="code hl_variable" href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">apply</a>{};</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span></div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="keyword">template</span> &lt;nullable Nullable, pipeline Pipeline&gt;</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    [[nodiscard]]</div>
-<div class="foldopen" id="foldopen00305" data-start="{" data-end="}">
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a3d908710e4eee5b11184158a3a97789c">  305</a></span>    <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#a3d908710e4eee5b11184158a3a97789c">operator&gt;&gt;=</a>(Nullable&amp;&amp; opt, <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&amp;&amp; steps)</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    {</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">apply</a>(std::forward&lt;Nullable&gt;(opt), std::forward&lt;Pipeline&gt;(steps));</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    }</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span> </div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    <span class="keyword">namespace </span>detail</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    {</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>        <span class="keyword">struct </span>apply_fn</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>        {</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>            <span class="keyword">template</span> &lt;observable Observable, pipeline Pipeline&gt;</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>            [[nodiscard]]</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>            <span class="keyword">constexpr</span> <span class="keyword">auto</span> operator()(Observable&amp;&amp; opt, Pipeline&amp;&amp; steps)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="keyword">            </span>{</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>                <span class="keywordflow">return</span> std::remove_cvref_t&lt;Pipeline&gt;::execute(std::forward&lt;Pipeline&gt;(steps), std::forward&lt;Observable&gt;(opt));</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>            }</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span> </div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>            <span class="keyword">template</span> &lt;pipeline Pipeline&gt;</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>            [[nodiscard]]</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>            <span class="keyword">constexpr</span> <span class="keyword">auto</span> operator()(Pipeline&amp;&amp; steps)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span><span class="keyword">            </span>{</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>                <span class="keywordflow">return</span> BoundBack&lt;apply_fn, std::remove_cvref_t&lt;Pipeline&gt;&gt;{std::forward&lt;Pipeline&gt;(steps)};</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>            }</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>        };</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    }</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span></div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">  283</a></span>    <span class="keyword">inline</span> <span class="keyword">constexpr</span> detail::apply_fn <a class="code hl_variable" href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">apply</a>{};</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span></div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    <span class="keyword">template</span> &lt;observable Observable, pipeline Pipeline&gt;</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    [[nodiscard]]</div>
+<div class="foldopen" id="foldopen00304" data-start="{" data-end="}">
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno"><a class="line" href="../../d5/d89/classgimo_1_1_pipeline.html#aab38add2ce74d7a0317b309e34b8fcf5">  304</a></span>    <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_function" href="../../d5/d89/classgimo_1_1_pipeline.html#aab38add2ce74d7a0317b309e34b8fcf5">operator&gt;&gt;=</a>(Observable&amp;&amp; opt, <a class="code hl_friend" href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">Pipeline</a>&amp;&amp; steps)</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    {</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">apply</a>(std::forward&lt;Observable&gt;(opt), std::forward&lt;Pipeline&gt;(steps));</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    }</div>
 </div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>}</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span> </div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>}</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span> </div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="a_basic_algorithm_8hpp_html"><div class="ttname"><a href="../../de/dca/_basic_algorithm_8hpp.html">BasicAlgorithm.hpp</a></div></div>
-<div class="ttc" id="a_common_8hpp_html"><div class="ttname"><a href="../../d3/d58/_common_8hpp.html">Common.hpp</a></div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html">gimo::Pipeline</a></div><div class="ttdoc">A composite object representing a sequence of monadic operations.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:116</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a046395382c4150db59b51c23d9867c8c"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">gimo::Pipeline::apply</a></div><div class="ttdeci">constexpr detail::apply_fn apply</div><div class="ttdoc">Function object, which applies a nullable input on a pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:284</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a09f1c7ac88be82b98b608a49416bd422"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422">gimo::Pipeline::Pipeline</a></div><div class="ttdeci">constexpr Pipeline(std::tuple&lt; Steps... &gt; steps)</div><div class="ttdoc">Constructs a pipeline from a tuple of steps.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:128</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a3d908710e4eee5b11184158a3a97789c"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a3d908710e4eee5b11184158a3a97789c">gimo::Pipeline::operator&gt;&gt;=</a></div><div class="ttdeci">constexpr auto operator&gt;&gt;=(Nullable &amp;&amp;opt, Pipeline &amp;&amp;steps)</div><div class="ttdoc">Applies a nullable input on a pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:305</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a45b09485f4bcdf2dc1893788a5f5a6ad"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad">gimo::Pipeline::operator|</a></div><div class="ttdeci">friend constexpr auto operator|(Pipeline &amp;&amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)</div><div class="ttdoc">Appends the right-hand-side pipeline to the end of the left-hand-side pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:217</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a648302a642f31053ed6749bbaa977159"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">gimo::Pipeline::append</a></div><div class="ttdeci">constexpr auto append(Pipeline&lt; SuffixSteps... &gt; suffix) const &amp;</div><div class="ttdoc">Appends another pipeline to the end of this one.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:186</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a6c52a1ec0d5cd578f88c525c29f62da7"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7">gimo::Pipeline::operator|</a></div><div class="ttdeci">friend constexpr auto operator|(Pipeline const &amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)</div><div class="ttdoc">Appends the right-hand-side pipeline to the end of the left-hand-side pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:207</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_a6d0a0c730938536f654d57650e9fcfc8"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a6d0a0c730938536f654d57650e9fcfc8">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Nullable &amp;&amp;opt) const &amp;&amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:175</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_ab961756b9b5646d3e4cb7adea58865e1"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#ab961756b9b5646d3e4cb7adea58865e1">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Nullable &amp;&amp;opt) &amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:142</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_ac43d92641fb2a39f9b12823ebc30d8b9"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#ac43d92641fb2a39f9b12823ebc30d8b9">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Nullable &amp;&amp;opt) const &amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:153</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_adec1008407828c36e99090c024484276"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#adec1008407828c36e99090c024484276">gimo::Pipeline::append</a></div><div class="ttdeci">constexpr auto append(Pipeline&lt; SuffixSteps... &gt; suffix) &amp;&amp;</div><div class="ttdoc">Appends another pipeline to the end of this one.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:195</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_ae5c5f5ba538f11b336dfbb1f103644a5"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#ae5c5f5ba538f11b336dfbb1f103644a5">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Nullable &amp;&amp;opt) &amp;&amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:164</div></div>
-<div class="ttc" id="aclassgimo_1_1_pipeline_html_af65467c6cb27f4ef42522207f03ab9cf"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">gimo::Pipeline::Pipeline</a></div><div class="ttdeci">friend class Pipeline</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:118</div></div>
-<div class="ttc" id="aconceptgimo_1_1nullable_html"><div class="ttname"><a href="../../d8/d8e/conceptgimo_1_1nullable.html">gimo::nullable</a></div><div class="ttdoc">Concept describing a type that can be used as a monad in the pipeline.</div><div class="ttdef"><b>Definition</b> Common.hpp:251</div></div>
-<div class="ttc" id="aconceptgimo_1_1pipeline_html"><div class="ttname"><a href="../../de/d0a/conceptgimo_1_1pipeline.html">gimo::pipeline</a></div><div class="ttdoc">Checks whether the given type is a specialization of gimo::Pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:44</div></div>
-<div class="ttc" id="aconceptgimo_1_1processable__by_html"><div class="ttname"><a href="../../d1/d5d/conceptgimo_1_1processable__by.html">gimo::processable_by</a></div><div class="ttdoc">Evaluates whether a Nullable type can be processed by the entire pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:88</div></div>
-<div class="ttc" id="anamespacegimo_html"><div class="ttname"><a href="../../d6/d90/namespacegimo.html">gimo</a></div><div class="ttdef"><b>Definition</b> AndForward.hpp:22</div></div>
+<div class="ttc" id="a_concepts_8hpp_html"><div class="ttname"><a href="../../d9/db9/_concepts_8hpp.html">Concepts.hpp</a></div></div>
+<div class="ttc" id="a_utility_8hpp_html"><div class="ttname"><a href="../../d4/d2c/_utility_8hpp.html">Utility.hpp</a></div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html">gimo::Pipeline</a></div><div class="ttdoc">A composite object representing a sequence of monadic operations.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:115</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a046395382c4150db59b51c23d9867c8c"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a046395382c4150db59b51c23d9867c8c">gimo::Pipeline::apply</a></div><div class="ttdeci">constexpr detail::apply_fn apply</div><div class="ttdoc">Function object, which applies an observable input on a pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:283</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a09f1c7ac88be82b98b608a49416bd422"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a09f1c7ac88be82b98b608a49416bd422">gimo::Pipeline::Pipeline</a></div><div class="ttdeci">constexpr Pipeline(std::tuple&lt; Steps... &gt; steps)</div><div class="ttdoc">Constructs a pipeline from a tuple of steps.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:127</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a1566ded3cd776f424d208406029c27a8"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a1566ded3cd776f424d208406029c27a8">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Observable &amp;&amp;opt) &amp;&amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:163</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a3dd3cbacfb5198d721712abe820289b4"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a3dd3cbacfb5198d721712abe820289b4">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Observable &amp;&amp;opt) const &amp;&amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:174</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a45b09485f4bcdf2dc1893788a5f5a6ad"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a45b09485f4bcdf2dc1893788a5f5a6ad">gimo::Pipeline::operator|</a></div><div class="ttdeci">friend constexpr auto operator|(Pipeline &amp;&amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)</div><div class="ttdoc">Appends the right-hand-side pipeline to the end of the left-hand-side pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:216</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a52c80c0e2208032ace838c0ac84d145a"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a52c80c0e2208032ace838c0ac84d145a">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Observable &amp;&amp;opt) const &amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:152</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a648302a642f31053ed6749bbaa977159"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a648302a642f31053ed6749bbaa977159">gimo::Pipeline::append</a></div><div class="ttdeci">constexpr auto append(Pipeline&lt; SuffixSteps... &gt; suffix) const &amp;</div><div class="ttdoc">Appends another pipeline to the end of this one.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:185</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_a6c52a1ec0d5cd578f88c525c29f62da7"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#a6c52a1ec0d5cd578f88c525c29f62da7">gimo::Pipeline::operator|</a></div><div class="ttdeci">friend constexpr auto operator|(Pipeline const &amp;prefix, Pipeline&lt; SuffixSteps... &gt; suffix)</div><div class="ttdoc">Appends the right-hand-side pipeline to the end of the left-hand-side pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:206</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_aab38add2ce74d7a0317b309e34b8fcf5"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#aab38add2ce74d7a0317b309e34b8fcf5">gimo::Pipeline::operator&gt;&gt;=</a></div><div class="ttdeci">constexpr auto operator&gt;&gt;=(Observable &amp;&amp;opt, Pipeline &amp;&amp;steps)</div><div class="ttdoc">Applies an observable input on a pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:304</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_adec1008407828c36e99090c024484276"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#adec1008407828c36e99090c024484276">gimo::Pipeline::append</a></div><div class="ttdeci">constexpr auto append(Pipeline&lt; SuffixSteps... &gt; suffix) &amp;&amp;</div><div class="ttdoc">Appends another pipeline to the end of this one.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:194</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_aeed99e1ccb70f90ecfb58661d2575856"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#aeed99e1ccb70f90ecfb58661d2575856">gimo::Pipeline::operator()</a></div><div class="ttdeci">constexpr auto operator()(Observable &amp;&amp;opt) &amp;</div><div class="ttdoc">Executes the pipeline with the given input.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:141</div></div>
+<div class="ttc" id="aclassgimo_1_1_pipeline_html_af65467c6cb27f4ef42522207f03ab9cf"><div class="ttname"><a href="../../d5/d89/classgimo_1_1_pipeline.html#af65467c6cb27f4ef42522207f03ab9cf">gimo::Pipeline::Pipeline</a></div><div class="ttdeci">friend class Pipeline</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:117</div></div>
+<div class="ttc" id="aconceptgimo_1_1observable_html"><div class="ttname"><a href="../../d6/dcd/conceptgimo_1_1observable.html">gimo::observable</a></div><div class="ttdoc">Concept describing a type, whose state can be observed.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:87</div></div>
+<div class="ttc" id="aconceptgimo_1_1pipeline_html"><div class="ttname"><a href="../../de/d0a/conceptgimo_1_1pipeline.html">gimo::pipeline</a></div><div class="ttdoc">Checks whether the given type is a specialization of gimo::Pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:45</div></div>
+<div class="ttc" id="aconceptgimo_1_1processable__by_html"><div class="ttname"><a href="../../d1/d5d/conceptgimo_1_1processable__by.html">gimo::processable_by</a></div><div class="ttdoc">Evaluates whether a Observable type can be processed by the entire pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:89</div></div>
+<div class="ttc" id="anamespacegimo_html"><div class="ttname"><a href="../../d6/d90/namespacegimo.html">gimo</a></div><div class="ttdef"><b>Definition</b> AndForward.hpp:23</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

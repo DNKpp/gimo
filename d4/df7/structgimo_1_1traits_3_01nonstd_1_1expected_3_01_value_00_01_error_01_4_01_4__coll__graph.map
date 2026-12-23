@@ -1,7 +1,5 @@
 <map id="gimo::traits&lt; nonstd::expected&lt; Value, Error &gt; &gt;" name="gimo::traits&lt; nonstd::expected&lt; Value, Error &gt; &gt;">
-<area shape="rect" id="Node000001" title=" " alt="" coords="84,152,263,193"/>
-<area shape="rect" id="Node000002" href="$dc/d68/structgimo_1_1traits_3_01nonstd_1_1expected_3_01_value_00_01_error_01_4_01_4_1_1null__t.html" title=" " alt="" coords="5,5,163,61"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,73,163,150,158,153,108,76"/>
-<area shape="rect" id="Node000003" href="$d9/d18/structgimo_1_1traits.html" title="The central customization point for the library." alt="" coords="187,20,341,46"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="250,61,188,154,184,151,245,58"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,122,185,163"/>
+<area shape="rect" id="Node000002" href="$d9/d18/structgimo_1_1traits.html" title="The central customization point for the library." alt="" coords="9,5,181,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,47,98,122,92,122,92,47"/>
 </map>

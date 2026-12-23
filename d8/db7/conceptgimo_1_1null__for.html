@@ -113,21 +113,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d8/db7/concept
 <p>Concept describing the relationship between a Nullable type and its <em>null</em> state.  
 <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="../../d3/d58/_common_8hpp_source.html">Common.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="../../d9/db9/_concepts_8hpp_source.html">Concepts.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Null, <span class="keyword">typename</span> Nullable&gt;</div>
-<div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../d8/db7/conceptgimo_1_1null__for.html">null_for</a> = detail::weakly_equality_comparable_with&lt;Null, Nullable&gt;</div>
-<div class="ttc" id="aconceptgimo_1_1null__for_html"><div class="ttname"><a href="../../d8/db7/conceptgimo_1_1null__for.html">gimo::null_for</a></div><div class="ttdoc">Concept describing the relationship between a Nullable type and its null state.</div><div class="ttdef"><b>Definition</b> Common.hpp:185</div></div>
+<div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../d8/db7/conceptgimo_1_1null__for.html">null_for</a> = detail::null_for&lt;Null, Nullable&gt;</div>
+<div class="ttc" id="aconceptgimo_1_1null__for_html"><div class="ttname"><a href="../../d8/db7/conceptgimo_1_1null__for.html">gimo::null_for</a></div><div class="ttdoc">Concept describing the relationship between a Nullable type and its null state.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:30</div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Concept describing the relationship between a Nullable type and its <em>null</em> state. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Null</td><td>The null type. </td></tr>
-    <tr><td class="paramname">Nullable</td><td>the nullable type.</td></tr>
+    <tr><td class="paramname">Nullable</td><td>The nullable type.</td></tr>
   </table>
   </dd>
 </dl>
-<p>Requires that the Nullable type can be compared to the Null type defined in its traits. </p><dl class="section note"><dt>Note</dt><dd>This does intentionally not require the Nullable to be constructible or assignable from its Null type, as not every nullable has a meaningful <em>empty</em> state (e.g. <span class="tt">expected_like</span> types always require an error). That is covered by <span class="tt"><a class="el" href="../../d6/d57/conceptgimo_1_1constructible__from__null.html" title="Concept determining whether the Nullable can be constructed in its null-state.">gimo::constructible_from_null</a></span>. </dd></dl>
+<p>Semantic requirements:</p><ul>
+<li>Given <span class="tt">Nullable n{null}</span>, then <span class="tt">n == null</span>.</li>
+<li>Given <span class="tt">n = null</span>, then <span class="tt">n == null</span>.</li>
+<li>For every <span class="tt">Nullable n</span>, <span class="tt">n == null</span> holds if, and only if, <span class="tt">n</span> has no value. </li>
+</ul>
 </div></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['pointer_0',['Pointer',['../db/d7b/structgimo_1_1traits_3_01std_1_1unique__ptr_3_01_t_00_01_deleter_01_4_01_4.html#a58f2f6ba0b085ad32affd6b4b570bbd5',1,'gimo::traits&lt; std::unique_ptr&lt; T, Deleter &gt; &gt;']]]
+  ['error_5ftype_0',['error_type',['../d3/d44/structgimo_1_1category_1_1fallible.html#a99a2d0de9441129b2fb884be682aa554',1,'gimo::category::fallible']]],
+  ['expected_1',['expected',['../db/dcc/structgimo_1_1traits_3_01nonstd_1_1expected_3_01_value_00_01_error_01_4_01_4.html#a5ded929058a14937145f010b42773dee',1,'gimo::traits&lt; nonstd::expected&lt; Value, Error &gt; &gt;::expected'],['../da/d78/structgimo_1_1traits_3_01std_1_1expected_3_01_value_00_01_error_01_4_01_4.html#ae1799e5c118f7be94d7a691b57c41ac8',1,'gimo::traits&lt; std::expected&lt; Value, Error &gt; &gt;::expected'],['../d5/d26/structgimo_1_1traits_3_01tl_1_1expected_3_01_value_00_01_error_01_4_01_4.html#ae33882114e6d581e2ebabc7b74b2a0b8',1,'gimo::traits&lt; tl::expected&lt; Value, Error &gt; &gt;::expected']]]
 ];

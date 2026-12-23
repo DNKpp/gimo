@@ -22,7 +22,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Creates a pipeline step that observes the error of an expected&#45;like without altering the input.">
+<g id="a_Node000001"><a xlink:title="Creates a pipeline step that observes the error of a fallible without altering the input.">
 <polygon fill="#999999" stroke="#666666" points="93.25,-19.25 0,-19.25 0,0 93.25,0 93.25,-19.25"/>
 <text text-anchor="middle" x="46.62" y="-5.75" font-family="Helvetica,sans-Serif" font-size="10.00">gimo::or_tap_error</text>
 </a>

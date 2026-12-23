@@ -110,23 +110,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d1/d5d/concept
 </div><!--header-->
 <div class="contents">
 
-<p>Evaluates whether a <span class="tt">Nullable</span> type can be processed by the entire pipeline.  
+<p>Evaluates whether a <span class="tt">Observable</span> type can be processed by the entire pipeline.  
 <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="../../d1/da8/_pipeline_8hpp_source.html">Pipeline.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
-<div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Nullable, <span class="keyword">typename</span> Pipeline&gt;</div>
-<div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by</a> = <a class="code hl_concept" href="../../d8/d8e/conceptgimo_1_1nullable.html">nullable&lt;Nullable&gt;</a></div>
+<div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Observable, <span class="keyword">typename</span> Pipeline&gt;</div>
+<div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../d1/d5d/conceptgimo_1_1processable__by.html">processable_by</a> = <a class="code hl_concept" href="../../d6/dcd/conceptgimo_1_1observable.html">observable&lt;Observable&gt;</a></div>
 <div class="line">                          &amp;&amp; <a class="code hl_concept" href="../../de/d0a/conceptgimo_1_1pipeline.html">pipeline&lt;Pipeline&gt;</a></div>
-<div class="line">                          &amp;&amp; detail::is_processable_by&lt;Nullable, Pipeline&gt;::value</div>
-<div class="ttc" id="aconceptgimo_1_1nullable_html"><div class="ttname"><a href="../../d8/d8e/conceptgimo_1_1nullable.html">gimo::nullable</a></div><div class="ttdoc">Concept describing a type that can be used as a monad in the pipeline.</div><div class="ttdef"><b>Definition</b> Common.hpp:251</div></div>
-<div class="ttc" id="aconceptgimo_1_1pipeline_html"><div class="ttname"><a href="../../de/d0a/conceptgimo_1_1pipeline.html">gimo::pipeline</a></div><div class="ttdoc">Checks whether the given type is a specialization of gimo::Pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:44</div></div>
-<div class="ttc" id="aconceptgimo_1_1processable__by_html"><div class="ttname"><a href="../../d1/d5d/conceptgimo_1_1processable__by.html">gimo::processable_by</a></div><div class="ttdoc">Evaluates whether a Nullable type can be processed by the entire pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:88</div></div>
+<div class="line">                          &amp;&amp; detail::is_processable_by&lt;Observable, Pipeline&gt;::value</div>
+<div class="ttc" id="aconceptgimo_1_1observable_html"><div class="ttname"><a href="../../d6/dcd/conceptgimo_1_1observable.html">gimo::observable</a></div><div class="ttdoc">Concept describing a type, whose state can be observed.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:87</div></div>
+<div class="ttc" id="aconceptgimo_1_1pipeline_html"><div class="ttname"><a href="../../de/d0a/conceptgimo_1_1pipeline.html">gimo::pipeline</a></div><div class="ttdoc">Checks whether the given type is a specialization of gimo::Pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:45</div></div>
+<div class="ttc" id="aconceptgimo_1_1processable__by_html"><div class="ttname"><a href="../../d1/d5d/conceptgimo_1_1processable__by.html">gimo::processable_by</a></div><div class="ttdoc">Evaluates whether a Observable type can be processed by the entire pipeline.</div><div class="ttdef"><b>Definition</b> Pipeline.hpp:89</div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Evaluates whether a <span class="tt">Nullable</span> type can be processed by the entire pipeline. </p>
+<div class="textblock"><p>Evaluates whether a <span class="tt">Observable</span> type can be processed by the entire pipeline. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
-    <tr><td class="paramname">Nullable</td><td>The nullable type. </td></tr>
+    <tr><td class="paramname">Observable</td><td>The observable type. </td></tr>
     <tr><td class="paramname">Pipeline</td><td>A <span class="tt">Pipeline</span> specialization. </td></tr>
   </table>
   </dd>
