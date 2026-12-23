@@ -1,9 +1,9 @@
-#          Copyright Dominic (DNKpp) Koepke 2025.
+#          Copyright Dominic (DNKpp) Koepke 2025-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          https://www.boost.org/LICENSE_1_0.txt)
 
-name: build & test
+name: build & test (grouped)
 on:
   push:
     branches: [ main, development ]
@@ -16,448 +16,272 @@ on:
       - 'README.md'
       - 'docs/**'
 
-env:
-  JUNIT_REPORT: junit.xml
-
 jobs:
-  build-and-test:
-    runs-on: ${{ matrix.config.os }}
-    container: ${{ matrix.config.container.image }}
-    name: |
-      ${{ matrix.config.prefix }} 
-      ${{ matrix.config.compiler.name }}-${{ matrix.config.compiler.version }} 
-      ${{ matrix.config.suffix }} 
-      (C++${{ matrix.cxx_standard }}, ${{ matrix.build_mode }}, ${{ matrix.architecture }})
-
+  #############
+  #
+  # Every compiler with its supported (stable) c++ standards.
+  # C++20 is the primary target and thus built in all modes; later standards are Release only.
+  #
+  gcc:
+    name: "gcc"
     strategy:
       fail-fast: false
       matrix:
-        architecture: [ 64bit, 32bit ]
-        build_mode: [ Debug, Release ]
-        cxx_standard: [ 20, 23 ]
-        config:
-          # clang
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:22"
-            compiler:
-              name: "clang"
-              version: "22"
-            asan: true
-
-          - prefix: "Ubuntu"
-            suffix: "/libc++"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:22"
-            compiler:
-              name: "clang"
-              version: "22"
-            libcxx: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:21"
-            compiler:
-              name: "clang"
-              version: "21"
-
-          - prefix: "Ubuntu"
-            suffix: "/libc++"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:21"
-            compiler:
-              name: "clang"
-              version: "21"
-            libcxx: true
-
-          - prefix: "Ubuntu"
-            suffix: "/libc++"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:20"
-            compiler:
-              name: "clang"
-              version: "20"
-            libcxx: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:20"
-            compiler:
-              name: "clang"
-              version: "20"
-
-          - prefix: "Ubuntu"
-            suffix: "/libc++"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:19"
-            compiler:
-              name: "clang"
-              version: "19"
-            libcxx: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:19"
-            compiler:
-              name: "clang"
-              version: "19"
-
-          # mimic++ does not work with clang-18 and libc++, because the std::invocable concept is flawed.
-          #- prefix: "Ubuntu"
-          #  suffix: "/libc++"
-          #  os: "ubuntu-latest"
-          #  container:
-          #    image: "ghcr.io/dnkpp/clang:18"
-          #  compiler:
-          #    name: "clang"
-          #    version: "18"
-          #  libcxx: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:18"
-            compiler:
-              name: "clang"
-              version: "18"
-
-          - prefix: "Ubuntu"
-            suffix: "/libc++"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:17"
-            compiler:
-              name: "clang"
-              version: "17"
-            libcxx: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:17"
-            compiler:
-              name: "clang"
-              version: "17"
-
-          - prefix: "Ubuntu"
-            suffix: "/libc++"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:16"
-            compiler:
-              name: "clang"
-              version: "16"
-            libcxx: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/clang:16"
-            compiler:
-              name: "clang"
-              version: "16"
-
-          # gcc
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:16"
-            compiler:
-              name: "gcc"
-              version: "16"
-            asan: true
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:15"
-            compiler:
-              name: "gcc"
-              version: "15"
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:14"
-            compiler:
-              name: "gcc"
-              version: "14"
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:13"
-            compiler:
-              name: "gcc"
-              version: "13"
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:12"
-            compiler:
-              name: "gcc"
-              version: "12"
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:11"
-            compiler:
-              name: "gcc"
-              version: "11"
-
-          - prefix: "Ubuntu"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/gcc:10"
-            compiler:
-              name: "gcc"
-              version: "10"
-
-          # This is the latest debian-11 (aka `bullseye`) version
-          - prefix: "Debian-11"
-            os: "ubuntu-latest"
-            container:
-              image: "ghcr.io/dnkpp/debian:bullseye-slim"
-            compiler:
-              name: "gcc"
-              version: "10.2"
-
-          # msvc
-          - prefix: "Windows 2022"
-            os: "windows-2022"
-            compiler:
-              name: "msvc"
-              version: "v143"
-            cmake_generator: "Visual Studio 17 2022"
-
-          - prefix: "Windows 2022"
-            os: "windows-2022"
-            compiler:
-              name: "msvc"
-              version: "ClangCl"
-            cmake_generator: "Visual Studio 17 2022"
-
-          # AppleClang
-          # The specified AppleClang version is just an assumption, which will be verified after the configure step.
-          - prefix: "macOS"
-            os: "macos-15"
-            xcode: "16.2"
-            compiler:
-              name: "AppleClang"
-              version: "16"
-
-          - prefix: "macOS"
-            os: "macos-15"
-            xcode: "16.4"
-            compiler:
-              name: "AppleClang"
-              version: "17"
-
+        version: [ "10", "11", "12", "13", "14", "15", "16" ]
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
         exclude:
+          - cxx_standard: "23"
+            build_mode: "Debug"
           # gcc-10 doesn't know C++-23
-          - cxx_standard: 23
-            config:
-              compiler:
-                name: "gcc"
-                version: "10"
-          - cxx_standard: 23
-            config:
-              compiler:
-                name: "gcc"
-                version: "10.2"
-          # It seems macOS doesn't support 32bit builds.
-          - architecture: "32bit"
-            config:
-              prefix: "macOS"
+          - version: "10"
+            cxx_standard: "23"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Ubuntu
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/gcc:${{ matrix.version }}
+      compiler: gcc
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: ${{ matrix.build_mode }}
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+  # The default compilers of debian-11 (aka `bullseye`) and debian-12 (aka `bookworm`)
+  debian:
+    name: "debian"
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [ "11", "12" ]
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
+        exclude:
+          - cxx_standard: "23"
+            build_mode: "Debug"
+          # gcc-10 doesn't know C++-23
+          - release: "11"
+            cxx_standard: "23"
+        include:
+          - release: "11"
+            codename: "bullseye"
+            version: "10.2"
+          - release: "12"
+            codename: "bookworm"
+            version: "12.2"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Debian-${{ matrix.release }}
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/debian:${{ matrix.codename }}-slim
+      compiler: gcc
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: ${{ matrix.build_mode }}
 
-      #############
-      #
-      # Start Setup
-      #
-      - name: Setup base cmake options
-        shell: bash
-        run: |
-          CMAKE_OPTIONS="--log-level=DEBUG \
-                          -D CMAKE_VERBOSE_MAKEFILE=ON \
-                          -D GIMO_CONFIG_CXX_STANDARD=${{ matrix.cxx_standard }} \
-                          -D CMAKE_SKIP_INSTALL_RULES=ON \
-                          -D GIMO_ENABLE_INSTALL_RULES=OFF \
-                          -D GIMO_BUILD_TESTS=ON \
-                          -D GIMO_BUILD_BENCHMARKS=OFF"
-          
-          if [[ "${{ matrix.build_mode }}" == "Release" ]]; then
-            CMAKE_OPTIONS="${CMAKE_OPTIONS} -D GIMO_BUILD_BENCHMARKS=ON"
-          fi
-          
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} ${CMAKE_OPTIONS})" >> $GITHUB_ENV
+  clang:
+    name: "clang"
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [ "16", "17", "18", "19", "20", "21", "22" ]
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
+        libcxx: [ false, true ]
+        exclude:
+          - cxx_standard: "23"
+            build_mode: "Debug"
+          # mimic++ does not work with clang-18 and libc++, because the std::invocable concept is flawed.
+          - version: "18"
+            libcxx: true
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Ubuntu
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/clang:${{ matrix.version }}
+      compiler: clang
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: ${{ matrix.build_mode }}
+      libcxx: ${{ matrix.libcxx }}
 
-      - name: Setup macOS
-        if: startsWith(matrix.config.os, 'macos')
-        shell: bash
-        run: |
-          ls /Applications | grep Xcode
-          sudo xcode-select -s "/Applications/Xcode_${{ matrix.config.xcode }}.app/Contents/Developer"
-          
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ matrix.build_mode }})" >> $GITHUB_ENV
+  msvc:
+    name: "msvc"
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [ "v143", "ClangCl" ]
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
+        exclude:
+          - cxx_standard: "23"
+            build_mode: "Debug"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Windows 2022
+      os: windows-2022
+      compiler: msvc
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: ${{ matrix.build_mode }}
+      cmake_generator: "Visual Studio 17 2022"
 
-      - name: Setup linux
-        if: startsWith(matrix.config.os, 'ubuntu-')
-        shell: bash
-        run: |
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ matrix.build_mode }})" >> $GITHUB_ENV
+  apple-clang:
+    name: "AppleClang"
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
+        xcode: [ "16.2", "16.4" ]
+        exclude:
+          - cxx_standard: "23"
+            build_mode: "Debug"
+        include:
+          # The specified AppleClang version is just an assumption, which will be verified after the configure step.
+          - xcode: "16.2"
+            version: "16"
+          - xcode: "16.4"
+            version: "17"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: macOS
+      os: macos-15
+      compiler: AppleClang
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: ${{ matrix.build_mode }}
+      xcode: ${{ matrix.xcode }}
 
-      - name: Setup msvc
-        if: ${{ matrix.config.compiler.name  == 'msvc' }}
-        shell: bash
-        run: |
-          # translate architecture to appropriate platform config
-          if [[ "${{ matrix.architecture }}" == "64bit" ]]; then
-            PLATFORM="x64"
-          elif [[ "${{ matrix.architecture }}" == "32bit" ]]; then
-            PLATFORM="Win32"
-          fi
-          
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} \
-                                            -G\"${{ matrix.config.cmake_generator }}\" \
-                                            -T\"${{ matrix.config.compiler.version }}\" \
-                                            -A\"${PLATFORM}\" \
-                                      )" >> $GITHUB_ENV
-          echo "CMAKE_BUILD_EXTRA=$(echo ${CMAKE_BUILD_EXTRA} --config ${{ matrix.build_mode }})" >> $GITHUB_ENV
+  #############
+  #
+  # Samples of the dimensions, which rarely depend on a particular compiler version.
+  #
+  cxx26:
+    name: "C++26"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: "gcc", version: "14" }
+          - { compiler: "gcc", version: "15" }
+          - { compiler: "gcc", version: "16" }
+          - { compiler: "clang", version: "20" }
+          - { compiler: "clang", version: "20", libcxx: true }
+          - { compiler: "clang", version: "21" }
+          - { compiler: "clang", version: "21", libcxx: true }
+          - { compiler: "clang", version: "22" }
+          - { compiler: "clang", version: "22", libcxx: true }
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Ubuntu
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
+      compiler: ${{ matrix.compiler }}
+      version: ${{ matrix.version }}
+      cxx_standard: "26"
+      build_mode: Release
+      libcxx: ${{ matrix.libcxx == true }}
 
-      - name: Clang libc++ setup
-        if: ${{ matrix.config.compiler.name == 'clang' && matrix.config.libcxx == true }}
-        shell: bash
-        run: |
-          echo "CXXFLAGS=$(echo ${CXXFLAGS} -stdlib=libc++)" >> $GITHUB_ENV
-          echo "LDFLAGS=$(echo ${LDFLAGS} -lc++abi)" >> $GITHUB_ENV
+  linux-32bit:
+    name: "32bit"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: "gcc", version: "10", cxx_standard: "20" }
+          - { compiler: "gcc", version: "16", cxx_standard: "23" }
+          - { compiler: "clang", version: "22", cxx_standard: "23" }
+          - { compiler: "clang", version: "22", cxx_standard: "23", libcxx: true }
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Ubuntu
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
+      compiler: ${{ matrix.compiler }}
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: Release
+      architecture: 32bit
+      libcxx: ${{ matrix.libcxx == true }}
 
-      - name: Setup 32bit on Linux
-        if: ${{ matrix.architecture == '32bit' && startsWith(matrix.config.os, 'ubuntu-') }}
-        shell: bash
-        run: |
-          echo "CXXFLAGS=$(echo ${CXXFLAGS} -m32)" >> $GITHUB_ENV
-          echo "CFLAGS=$(echo ${CFLAGS} -m32)" >> $GITHUB_ENV
-          echo "LDFLAGS=$(echo ${LDFLAGS} -m32)" >> $GITHUB_ENV
+  debian-32bit:
+    name: "32bit"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { release: "11", codename: "bullseye", version: "10.2", cxx_standard: "20" }
+          - { release: "12", codename: "bookworm", version: "12.2", cxx_standard: "23" }
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Debian-${{ matrix.release }}
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/debian:${{ matrix.codename }}-slim
+      compiler: gcc
+      version: ${{ matrix.version }}
+      cxx_standard: ${{ matrix.cxx_standard }}
+      build_mode: Release
+      architecture: 32bit
 
-      - name: Enable Address and Undefined Sanitizer
-        if: ${{ matrix.config.asan && matrix.build_mode == 'Debug' }}
-        shell: bash
-        run: |
-          # ASan has some serious trouble with libc++ exception mechanism
-          # see: https://github.com/llvm/llvm-project/issues/59432
-          #if [[ "${{ matrix.config.libcxx }}" ]]; then
-          #  echo "ASAN_OPTIONS=$(echo ${ASAN_OPTIONS}:alloc_dealloc_mismatch=0)" >> $GITHUB_ENV
-          #fi
+  msvc-32bit:
+    name: "32bit"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Windows 2022
+      os: windows-2022
+      compiler: msvc
+      version: v143
+      cxx_standard: "23"
+      build_mode: Release
+      architecture: 32bit
+      cmake_generator: "Visual Studio 17 2022"
 
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DSANITIZE_ADDRESS=YES -DSANITIZE_UNDEFINED=YES)" >> $GITHUB_ENV
+  linux-arm:
+    name: "arm"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: "gcc", version: "16" }
+          - { compiler: "clang", version: "22" }
+          - { compiler: "clang", version: "22", libcxx: true }
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Ubuntu-arm64
+      os: ubuntu-24.04-arm
+      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
+      compiler: ${{ matrix.compiler }}
+      version: ${{ matrix.version }}
+      cxx_standard: "20"
+      build_mode: Release
+      libcxx: ${{ matrix.libcxx == true }}
 
-      #
-      # End Setup
-      #
-      #############
-
-      #############
-      #
-      # Start Build
-      #
-      - name: Configure Framework
-        shell: bash
-        run: |
-          cmake \
-              -S . \
-              -B build \
-              ${{ env.CMAKE_BASE_OPTIONS }}
-
-      # Verify that the job really uses, what its name claims.
-      - name: Verify compiler and architecture
-        shell: bash
-        run: |
-          # read what cmake has actually detected
-          detected() {
-            sed -n "s/^set($1 \"\(.*\)\").*/\1/p" build/CMakeFiles/*/CMakeCXXCompiler.cmake
-          }
-          ID="$(detected CMAKE_CXX_COMPILER_ID)"
-          VERSION="$(detected CMAKE_CXX_COMPILER_VERSION)"
-          POINTER_SIZE="$(detected CMAKE_CXX_SIZEOF_DATA_PTR)"
-          echo "Detected: ${ID} ${VERSION}, pointer size: ${POINTER_SIZE}"
-
-          case "${{ matrix.config.compiler.name }}-${{ matrix.config.compiler.version }}" in
-            msvc-ClangCl) EXPECTED="Clang-*" ;;
-            msvc-v143)    EXPECTED="MSVC-19.[34]*" ;;
-            gcc-*)        EXPECTED="GNU-${{ matrix.config.compiler.version }}.*" ;;
-            clang-*)      EXPECTED="Clang-${{ matrix.config.compiler.version }}.*" ;;
-            AppleClang-*) EXPECTED="AppleClang-${{ matrix.config.compiler.version }}.*" ;;
-            *)            EXPECTED="unknown compiler" ;;
-          esac
-
-          if [[ "${ID}-${VERSION}" != ${EXPECTED} ]]; then
-            echo "::error::Expected compiler '${EXPECTED}', but got '${ID}-${VERSION}'."
-            exit 1
-          fi
-
-          case "${{ matrix.architecture }}" in
-            64bit) EXPECTED_SIZE=8 ;;
-            32bit) EXPECTED_SIZE=4 ;;
-            *)     EXPECTED_SIZE="unknown architecture" ;;
-          esac
-
-          if [[ "${POINTER_SIZE}" != "${EXPECTED_SIZE}" ]]; then
-            echo "::error::Expected pointer size '${EXPECTED_SIZE}' (${{ matrix.architecture }}), but got '${POINTER_SIZE}'."
-            exit 1
-          fi
-
-      - name: Build Framework
-        shell: bash
-        id: build
-        run: |
-          cmake --build build \
-              -j5 \
-              ${{ env.CMAKE_BUILD_EXTRA }}
-
-      - name: Run Tests
-        shell: bash
-        run: |
-          ctest --test-dir build \
-              --output-junit ${{env.JUNIT_REPORT}} \
-              --output-on-failure \
-              --schedule-random \
-              --no-tests=error \
-              --parallel \
-              -C ${{ matrix.build_mode }}
-          mv build/${{env.JUNIT_REPORT}} .
-      #
-      # End Build
-      #
-      #############
-
-      - name: Upload test results to Codecov
-        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
-        uses: codecov/codecov-action@v7
-        with:
-          token: ${{secrets.CODECOV_TOKEN}}
-          flags: >-
-            ${{matrix.config.compiler.name}}-${{matrix.config.compiler.version}},
-            ${{matrix.config.prefix}},
-            ${{matrix.architecture}},
-            ${{matrix.build_mode}},
-            c++-${{matrix.cxx_standard}}
-          report_type: test_results
-          files: ${{env.JUNIT_REPORT}}
-          disable_search: true
-          fail_ci_if_error: true
-          handle_no_reports_found: false
-          verbose: true
+  sanitizers:
+    name: "sanitizers"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: "gcc", version: "16" }
+          - { compiler: "clang", version: "22" }
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: Ubuntu
+      os: ubuntu-latest
+      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
+      compiler: ${{ matrix.compiler }}
+      version: ${{ matrix.version }}
+      cxx_standard: "23"
+      build_mode: Debug
+      sanitize: true
