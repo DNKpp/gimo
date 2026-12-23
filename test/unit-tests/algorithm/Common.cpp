@@ -145,8 +145,8 @@ TEST_CASE(
 {
     using gimo::testing::ExpectedFake;
 
-    constexpr auto fallible = gimo::detail::construct_from_value<ExpectedFake<void>>();
-    STATIC_CHECK(std::same_as<ExpectedFake<void> const, decltype(fallible)>);
+    constexpr auto fallible = gimo::detail::construct_from_value<ExpectedFake<void, int>>();
+    STATIC_CHECK(std::same_as<ExpectedFake<void, int> const, decltype(fallible)>);
     STATIC_CHECK(fallible);
 }
 
@@ -213,8 +213,8 @@ TEST_CASE(
     {
         using gimo::testing::ExpectedFake;
 
-        STATIC_CHECK(gimo::detail::has_value(ExpectedFake<int>{42}));
-        CHECK_FALSE(gimo::detail::has_value(ExpectedFake<int>::from_error("An error.")));
+        STATIC_CHECK(gimo::detail::has_value(ExpectedFake<int, std::string_view>{42}));
+        STATIC_CHECK_FALSE(gimo::detail::has_value(ExpectedFake<int, std::string_view>::from_error("An error.")));
     }
 }
 
