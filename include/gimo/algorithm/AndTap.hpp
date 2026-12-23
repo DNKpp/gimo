@@ -31,10 +31,29 @@ namespace gimo::detail::and_tap
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires std::is_void_v<result_t<Observable, Action>>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!requires { typename result_t<Observable, Action>; })
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The and_tap algorithm requires an action invocable with the nullable's value, as read from a const lvalue.");
+                return false;
+            }
+            else if constexpr (!std::is_void_v<result_t<Observable, Action>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::observable Observable>
         [[nodiscard]]
@@ -49,23 +68,6 @@ namespace gimo::detail::and_tap
         static constexpr Observable&& on_null(Action&& /*action*/, Observable&& opt) noexcept
         {
             return std::forward<Observable>(opt);
-        }
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!requires { typename result_t<Observable, Action>; })
-            {
-                static_assert(
-                    always_false_v<Observable>,
-                    "The and_tap algorithm requires an action invocable with the nullable's value, as read from a const lvalue.");
-            }
-            else
-            {
-                static_assert(
-                    std::is_void_v<result_t<Observable, Action>>,
-                    "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
-            }
         }
     };
 }

@@ -42,9 +42,9 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        void(int const&)&,
+        void(int const&) &,
         void(int const&) const&,
-        void(int const&)&&,
+        void(int const&) &&,
         void(int const&) const&&>
         action{};
 
@@ -262,7 +262,7 @@ TEMPLATE_LIST_TEST_CASE(
     auto const andTap = detail::and_tap_t<decltype([](testing::Tracked const&) {})>{};
 
     Input input{1337}; // constructed in-place, no move involved
-    SCOPED_EXP (*input).expect_relocate()
+    SCOPED_EXP(*input).expect_relocate()
         and expect::times(expected_moves_v<with_qualification>);
 
     decltype(auto) result = std::invoke(andTap, with_qualification::cast(input));
@@ -300,61 +300,89 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "and_tap algorithm invokes its action without any arguments, if the value-type is void.",
+    "and_tap algorithm invokes its action without any arguments, if the input has no value-type.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
 
-    SECTION("For nullables.")
+    using Input = testing::ExpectedFake<void>;
+
+    mimicpp::Mock<void() const> const action{};
+    using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
+    Algorithm const algorithm{std::cref(action)};
+
+    Input source{};
     {
-        using Input = testing::NullableFake<void>;
-
-        mimicpp::Mock<void() const> const action{};
-        using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
-        STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
-        Algorithm const algorithm{std::cref(action)};
-
-        Input source{};
-        {
-            SCOPED_EXP action.expect_call();
-            decltype(auto) result = algorithm(with_qualification::cast(source));
-            STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
-            CHECK(result);
-        }
-
-        Input empty{null_v<Input>};
-        decltype(auto) result = algorithm(with_qualification::cast(empty));
-        CHECK(!result);
+        SCOPED_EXP action.expect_call();
+        decltype(auto) result = algorithm(with_qualification::cast(source));
+        STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+        CHECK(result);
     }
 
-    SECTION("For expected-likes.")
-    {
-        using Input = testing::ExpectedFake<void>;
-
-        mimicpp::Mock<void() const> const action{};
-        using Algorithm = detail::and_tap_t<decltype(std::cref(action))>;
-        STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Input>, Algorithm>);
-        Algorithm const algorithm{std::cref(action)};
-
-        Input source{};
-        {
-            SCOPED_EXP action.expect_call();
-            decltype(auto) result = algorithm(with_qualification::cast(source));
-            STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
-            CHECK(result);
-        }
-
-        Input empty{Input::from_error("An error.")};
-        decltype(auto) result = algorithm(with_qualification::cast(empty));
-        REQUIRE(!result);
-        CHECK("An error." == result.error());
-    }
+    Input empty{Input::from_error("An error.")};
+    decltype(auto) result = algorithm(with_qualification::cast(empty));
+    REQUIRE(!result);
+    CHECK("An error." == result.error());
 }
 
 TEST_CASE(
-    "and_tap algorithm rejects actions requiring an argument, if the value-type is void.",
+    "and_tap algorithm rejects actions requiring an argument, if the input has no value-type.",
     "[algorithm]")
 {
-    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::and_tap_t<decltype([](int) {})>>);
+    STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::and_tap_t<decltype([](int) {})>>);
+}
+
+namespace
+{
+    // A nullable, whose value is only readable from non-const lvalues.
+    struct MutableOnly
+    {
+        int value{};
+        bool engaged{};
+
+        MutableOnly() = default;
+
+        explicit(false) constexpr MutableOnly(std::nullopt_t const /*null*/) noexcept
+        {
+        }
+
+        constexpr MutableOnly& operator=(std::nullopt_t const /*null*/) noexcept
+        {
+            engaged = false;
+            return *this;
+        }
+
+        [[nodiscard, maybe_unused]]
+        friend constexpr bool operator==(MutableOnly const& obj, std::nullopt_t const /*null*/) noexcept
+        {
+            return !obj.engaged;
+        }
+    };
+}
+
+template <>
+struct gimo::traits<MutableOnly>
+{
+    using category = next::category::nullable<int>;
+    static constexpr std::nullopt_t null{std::nullopt};
+
+    [[nodiscard]]
+    static constexpr int& value(MutableOnly& obj) noexcept
+    {
+        return obj.value;
+    }
+
+    static void value(MutableOnly const&) = delete;
+    static void value(MutableOnly&&) = delete;
+    static void value(MutableOnly const&&) = delete;
+};
+
+TEST_CASE(
+    "and_tap algorithm rejects nullables, whose value is not readable from a const lvalue.",
+    "[algorithm]")
+{
+    STATIC_REQUIRE(gimo::nullable<MutableOnly&>);
+    STATIC_CHECK_FALSE(gimo::applicable_to<MutableOnly&, detail::and_tap_t<decltype([](int) {})>>);
 }
