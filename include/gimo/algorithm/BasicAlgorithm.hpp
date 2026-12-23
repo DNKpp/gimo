@@ -120,21 +120,22 @@ namespace gimo
                                  && returnable<null_path_t<Traits, Observable, Action>>;
 
         /**
+         * \brief Determines whether the step after the given algorithm receives an observable.
+         */
+        template <typename Traits, typename Observable, typename Action>
+        concept yields_observable = observable<output_t<Traits, Observable, Action>>;
+
+        /**
          * \brief Verifies, whether the algorithm described by `Traits` can process the `Observable` at the given position of a pipeline.
          * \tparam final Whether the algorithm is the last step of the pipeline.
          * \tparam loud Whether a failed requirement shall be reported as hard error.
          * \return `true`, if all requirements are satisfied, `false` otherwise (only possible, if not `loud`).
          */
-        template <typename Traits, typename Observable, typename Action, bool final, bool loud>
+        template <typename Traits, observable Observable, typename Action, bool final, bool loud>
         [[nodiscard]]
         consteval bool verify_step()
         {
-            if constexpr (!observable<Observable>)
-            {
-                static_assert(dry_v<Traits, loud>, "A pipeline step requires an observable input.");
-                return false;
-            }
-            else if constexpr (!final && is_terminal_v<Traits>)
+            if constexpr (!final && is_terminal_v<Traits>)
             {
                 static_assert(dry_v<Traits, loud>, "A terminal algorithm must be the last step of a pipeline.");
                 return false;
@@ -146,6 +147,11 @@ namespace gimo
             else if constexpr (!yields_same_type<Traits, Observable, Action>)
             {
                 static_assert(dry_v<Traits, loud>, "Both paths of an algorithm must yield the same type (except for its value-category).");
+                return false;
+            }
+            else if constexpr (!final && !yields_observable<Traits, Observable, Action>)
+            {
+                static_assert(dry_v<Traits, loud>, "An algorithm, which is followed by another step, must yield an observable.");
                 return false;
             }
             else if constexpr (final && !yields_returnable<Traits, Observable, Action>)

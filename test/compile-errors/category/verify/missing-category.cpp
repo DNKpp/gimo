@@ -5,33 +5,27 @@
 
 #include "gimo.hpp"
 
-#include <optional>
-
 /*
 <begin-expected-compile-error>
-The and_tap algorithm requires a nullable whose value is readable from a const lvalue\.
+The gimo::traits specialization must declare its category \(e\.g\. `using category = gimo::category::optional_like<T>.`\)\.
 <end-expected-compile-error>
 */
 
 namespace
 {
-    // A nullable, whose value is only readable from rvalues.
-    struct Nullable
-        : public std::optional<int>
+    struct Observable
     {
-        int operator*() &&;
     };
 }
 
 template <>
-struct gimo::traits<Nullable>
+struct gimo::traits<Observable>
 {
-    static constexpr auto null{std::nullopt};
 };
 
 void check()
 {
     std::ignore = gimo::apply(
-        Nullable{},
-        gimo::and_tap([](int const) {}));
+        Observable{},
+        gimo::or_tap([] {}));
 }

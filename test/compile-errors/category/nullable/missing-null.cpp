@@ -6,33 +6,32 @@
 #include "gimo.hpp"
 
 #include <optional>
-#include <string>
 
 /*
 <begin-expected-compile-error>
-The or_tap_error algorithm requires an expected-like whose error is readable from a const lvalue\.
+A nullable requires a null in the gimo::traits\.
 <end-expected-compile-error>
 */
 
 namespace
 {
-    // An expected-like, whose error is only readable from rvalues.
-    struct Expected
+    // A nullable, whose traits lack the null.
+    struct Observable
         : public std::optional<int>
     {
-        std::string error() &&;
+        using std::optional<int>::optional;
     };
 }
 
 template <>
-struct gimo::traits<Expected>
+struct gimo::traits<Observable>
 {
-    static constexpr auto null{std::nullopt};
+    using category = gimo::category::nullable<int>;
 };
 
 void check()
 {
     std::ignore = gimo::apply(
-        Expected{},
-        gimo::or_tap_error([](std::string const&) {}));
+        Observable{},
+        gimo::or_tap([] {}));
 }
