@@ -6,13 +6,12 @@
 // Forces optional-lite to use its own implementation, which would otherwise be just an alias for std::optional.
 #define optional_CONFIG_SELECT_OPTIONAL optional_OPTIONAL_NONSTD
 
-#include "gimo.hpp"
-#include "gimo_ext/OptionalLite.hpp"
-#include "gimo_ext/StdOptional.hpp"
+#include <gimo.hpp>
+#include <gimo_ext/OptionalLite.hpp>
+#include <gimo_ext/StdOptional.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
-#include <optional>
 #include <string>
 
 TEST_CASE(

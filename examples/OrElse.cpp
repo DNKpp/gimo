@@ -3,16 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo.hpp"
-#include "gimo_ext/StdExpected.hpp"
-#include "gimo_ext/StdOptional.hpp"
-#include "gimo_ext/StdUniquePtr.hpp"
+#include <gimo.hpp>
+#include <gimo_ext/StdExpected.hpp>
+#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/StdUniquePtr.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
-#include <expected>
-#include <memory>
-#include <optional>
 #include <string>
 
 TEST_CASE(
