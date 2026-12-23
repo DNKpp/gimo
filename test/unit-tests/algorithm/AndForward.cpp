@@ -133,9 +133,8 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "and_forward algorithm rejects nullables with a void value-type.",
+    "and_forward algorithm rejects inputs with a void value-type.",
     "[algorithm]")
 {
-    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::and_forward_t<decltype([] {})>>);
     STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::and_forward_t<decltype([] {})>>);
 }

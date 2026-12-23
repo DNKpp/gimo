@@ -25,11 +25,25 @@ namespace gimo::detail::and_forward
     {
         static constexpr bool is_terminal = true;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires next::readable_value<Observable>;
-            requires std::invocable<Action, next::detail::value_result_t<Observable>>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (std::is_void_v<next::detail::value_t<Observable>>)
+            {
+                static_assert(next::detail::dry_v<Observable, loud>, "The and_forward algorithm requires a nullable with a non-void value-type.");
+                return false;
+            }
+            else if constexpr (!requires { requires std::invocable<Action, next::detail::value_result_t<Observable>>; })
+            {
+                static_assert(next::detail::dry_v<Observable, loud>, "The and_forward algorithm requires an action invocable with the nullable's value.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::observable Observable>
         static constexpr void on_value(Action&& action, Observable&& opt)
@@ -42,19 +56,6 @@ namespace gimo::detail::and_forward
         template <typename Action, next::observable Observable>
         static constexpr void on_null(Action&& /*action*/, Observable&& /*opt*/)
         {
-        }
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!next::readable_value<Observable>)
-            {
-                static_assert(always_false_v<Observable>, "The and_forward algorithm requires a nullable with a non-void value-type.");
-            }
-            else if constexpr (!std::invocable<Action, next::detail::value_result_t<Observable>>)
-            {
-                static_assert(always_false_v<Observable>, "The and_forward algorithm requires an action invocable with the nullable's value.");
-            }
         }
     };
 }
