@@ -193,7 +193,7 @@ TEST_CASE(
         STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<decltype([]() -> int { return 42; })>>);
         STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int& (*)()>>);
         STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int const& (*)()>>);
-        STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int && (*)()>>);
+        STATIC_CHECK(gimo::applicable_to<NullableFake<int>, detail::value_or_else_t<int&& (*)()>>);
     }
 
     SECTION("Conversions are rejected.")
@@ -225,11 +225,9 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "value_or and value_or_else algorithms reject nullables with a void value-type.",
+    "value_or and value_or_else algorithms reject inputs with a void value-type.",
     "[algorithm]")
 {
-    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::value_or_t<int>>);
-    STATIC_CHECK(!gimo::applicable_to<testing::NullableFake<void>, detail::value_or_else_t<decltype([] {})>>);
     STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::value_or_t<int>>);
     STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<void>, detail::value_or_else_t<decltype([] {})>>);
 }

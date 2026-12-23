@@ -25,16 +25,46 @@ namespace gimo::detail::value_or_else
     {
         static constexpr bool is_terminal = true;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires next::readable_value<Observable>;
-            requires forwardable<next::detail::value_result_t<Observable>>;
-            requires std::invocable<Action>;
-            requires forwardable<std::invoke_result_t<Action>>;
-            requires std::same_as<
-                std::remove_cvref_t<std::invoke_result_t<Action>>,
-                next::detail::value_t<Observable>>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (std::is_void_v<next::detail::value_t<Observable>>)
+            {
+                static_assert(next::detail::dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
+                return false;
+            }
+            else if constexpr (!requires { requires forwardable<next::detail::value_result_t<Observable>>; })
+            {
+                static_assert(next::detail::dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+                return false;
+            }
+            else if constexpr (!std::invocable<Action>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The value_or_else algorithm requires an action invocable without any arguments.");
+                return false;
+            }
+            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, next::detail::value_t<Observable>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                return false;
+            }
+            else if constexpr (!forwardable<std::invoke_result_t<Action>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::observable Observable>
         [[nodiscard]]
@@ -49,38 +79,6 @@ namespace gimo::detail::value_or_else
         {
             return static_cast<next::detail::value_t<Observable>>(
                 std::invoke(std::forward<Action>(action)));
-        }
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!next::readable_value<Observable>)
-            {
-                static_assert(always_false_v<Observable>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
-            }
-            else
-            {
-                static_assert(
-                    forwardable<next::detail::value_result_t<Observable>>,
-                    "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
-
-                if constexpr (!std::invocable<Action>)
-                {
-                    static_assert(always_false_v<Observable>, "The value_or_else algorithm requires an action invocable without any arguments.");
-                }
-                else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, next::detail::value_t<Observable>>)
-                {
-                    static_assert(
-                        always_false_v<Observable>,
-                        "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
-                }
-                else
-                {
-                    static_assert(
-                        forwardable<std::invoke_result_t<Action>>,
-                        "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
-                }
-            }
         }
     };
 }
