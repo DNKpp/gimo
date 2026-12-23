@@ -249,6 +249,7 @@ Currently, the following extensions are provided:
 - [std::unique_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-unique-ptr.hpp)
 - [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-shared-ptr.hpp)
 - [std::error_code](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-error-code.hpp)
+- [std::errc](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-errc.hpp)
 - [nonstd::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/optional-lite.hpp) ([optional-lite](https://github.com/nonstd-lite/optional-lite))
 - [nonstd::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/expected-lite.hpp) ([expected-lite](https://github.com/nonstd-lite/expected-lite))
 - [tl::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp) ([TartanLlama/optional](https://github.com/TartanLlama/optional))
