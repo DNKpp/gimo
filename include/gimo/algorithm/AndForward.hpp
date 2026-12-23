@@ -31,12 +31,12 @@ namespace gimo::detail::and_forward
         {
             if constexpr (std::is_void_v<value_t<Observable>>)
             {
-                static_assert(dry_v<Observable, loud>, "The and_forward algorithm requires a nullable with a non-void value-type.");
+                static_assert(dry_v<Observable, loud>, "The and_forward algorithm requires an observable with a non-void value-type.");
                 return false;
             }
             else if constexpr (!requires { requires std::invocable<Action, value_result_t<Observable>>; })
             {
-                static_assert(dry_v<Observable, loud>, "The and_forward algorithm requires an action invocable with the nullable's value.");
+                static_assert(dry_v<Observable, loud>, "The and_forward algorithm requires an action invocable with the observable's value.");
                 return false;
             }
             else

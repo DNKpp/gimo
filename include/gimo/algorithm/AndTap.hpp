@@ -39,7 +39,7 @@ namespace gimo::detail::and_tap
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The and_tap algorithm requires an action invocable with the nullable's value, as read from a const lvalue.");
+                    "The and_tap algorithm requires an action invocable with the observable's value, as read from a const lvalue.");
                 return false;
             }
             else if constexpr (!std::is_void_v<result_t<Observable, Action>>)

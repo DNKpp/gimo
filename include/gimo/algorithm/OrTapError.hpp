@@ -36,14 +36,14 @@ namespace gimo::detail::or_tap_error
         {
             if constexpr (!fallible<Observable>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
+                static_assert(dry_v<Observable, loud>, "The or_tap_error algorithm requires a fallible input. Use or_tap for nullables.");
                 return false;
             }
             else if constexpr (!requires { requires std::invocable<Action, inspected_error_t<Observable>>; })
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The or_tap_error algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
+                    "The or_tap_error algorithm requires an action invocable with the fallible's error, as read from a const lvalue.");
                 return false;
             }
             else if constexpr (!std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>)

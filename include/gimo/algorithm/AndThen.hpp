@@ -35,19 +35,19 @@ namespace gimo::detail::and_then
         {
             if constexpr (!requires { typename result_t<Observable, Action>; })
             {
-                static_assert(dry_v<Observable, loud>, "The and_then algorithm requires an action invocable with the nullable's value.");
+                static_assert(dry_v<Observable, loud>, "The and_then algorithm requires an action invocable with the observable's value.");
                 return false;
             }
             else if constexpr (std::is_void_v<result_t<Observable, Action>>)
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
+                    "The and_then algorithm requires an action returning an observable. Use and_tap for side effects.");
                 return false;
             }
             else if constexpr (!observable<result_t<Observable, Action>>)
             {
-                static_assert(dry_v<Observable, loud>, "The and_then algorithm requires an action returning a nullable.");
+                static_assert(dry_v<Observable, loud>, "The and_then algorithm requires an action returning an observable.");
                 return false;
             }
             else if constexpr (!forwardable<value_invoke_result_t<Action, Observable>>)
@@ -59,9 +59,32 @@ namespace gimo::detail::and_then
             }
             else if constexpr (!null_propagatable_from<result_t<Observable, Action>, Observable>)
             {
-                static_assert(
-                    dry_v<Observable, loud>,
-                    "The and_then algorithm requires an action returning a type, into which the input's null-state can be propagated.");
+                using Result = result_t<Observable, Action>;
+                if constexpr (nullable<Observable> && !nullable<Result>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_then algorithm requires an action returning a nullable, when applied on a nullable.");
+                }
+                else if constexpr (fallible<Observable> && !fallible<Result>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_then algorithm requires an action returning a fallible, when applied on a fallible.");
+                }
+                else if constexpr (fallible<Observable> && !std::same_as<error_t<Result>, error_t<Observable>>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_then algorithm requires an action returning a fallible with the same error-type. Use or_map_error to change it.");
+                }
+                else
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_then algorithm requires an action returning a type, into which the input's null-state can be propagated.");
+                }
+
                 return false;
             }
             else

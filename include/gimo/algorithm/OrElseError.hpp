@@ -38,24 +38,24 @@ namespace gimo::detail::or_else_error
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
+                    "The or_else_error algorithm requires a fallible input. Use or_else for nullables.");
                 return false;
             }
             else if constexpr (!std::invocable<Action, error_result_t<Observable>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_else_error algorithm requires an action invocable with the expected's error.");
+                static_assert(dry_v<Observable, loud>, "The or_else_error algorithm requires an action invocable with the fallible's error.");
                 return false;
             }
             else if constexpr (std::is_void_v<result_t<Observable, Action>>)
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
+                    "The or_else_error algorithm requires an action returning an observable. Use or_tap_error for side effects.");
                 return false;
             }
             else if constexpr (!observable<result_t<Observable, Action>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_else_error algorithm requires an action returning a nullable.");
+                static_assert(dry_v<Observable, loud>, "The or_else_error algorithm requires an action returning an observable.");
                 return false;
             }
             else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Observable>>>)
@@ -67,9 +67,20 @@ namespace gimo::detail::or_else_error
             }
             else if constexpr (!value_propagatable_from<result_t<Observable, Action>, Observable>)
             {
-                static_assert(
-                    dry_v<Observable, loud>,
-                    "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
+                using Result = result_t<Observable, Action>;
+                if constexpr (!std::same_as<value_t<Result>, value_t<Observable>>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The or_else_error algorithm requires an action returning an observable with the same value-type.");
+                }
+                else
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The or_else_error algorithm requires the input's value to be propagatable to the returned observable.");
+                }
+
                 return false;
             }
             else

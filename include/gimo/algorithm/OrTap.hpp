@@ -35,7 +35,7 @@ namespace gimo::detail::or_tap
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The or_tap algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_tap_error.");
+                    "The or_tap algorithm requires an action invocable without any arguments. To receive the error of a fallible, use or_tap_error.");
                 return false;
             }
             else if constexpr (!std::is_void_v<std::invoke_result_t<Action>>)

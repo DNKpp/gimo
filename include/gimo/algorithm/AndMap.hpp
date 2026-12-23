@@ -36,7 +36,7 @@ namespace gimo::detail::and_map
         {
             if constexpr (!requires { typename value_invoke_result_t<Action, Observable>; })
             {
-                static_assert(dry_v<Observable, loud>, "The and_map algorithm requires an action invocable with the nullable's value.");
+                static_assert(dry_v<Observable, loud>, "The and_map algorithm requires an action invocable with the observable's value.");
                 return false;
             }
             else if constexpr (std::is_void_v<value_invoke_result_t<Action, Observable>>)
@@ -55,14 +55,14 @@ namespace gimo::detail::and_map
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The and_map algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
+                    "The and_map algorithm requires an observable whose value-type can be rebound. Use and_then to choose the resulting observable explicitly.");
                 return false;
             }
             else if constexpr (!null_propagatable_from<result_t<Observable, Action>, Observable>)
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The and_map algorithm requires a rebound type, into which the input's null-state can be propagated.");
+                    "The and_map algorithm requires a rebound observable, into which the input's null-state can be propagated.");
                 return false;
             }
             else

@@ -38,17 +38,17 @@ namespace gimo::detail::or_else
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The or_else algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_else_error.");
+                    "The or_else algorithm requires an action invocable without any arguments. To receive the error of a fallible, use or_else_error.");
                 return false;
             }
             else if constexpr (std::is_void_v<result_t<Action>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
+                static_assert(dry_v<Observable, loud>, "The or_else algorithm requires an action returning an observable. Use or_tap for side effects.");
                 return false;
             }
             else if constexpr (!observable<result_t<Action>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_else algorithm requires an action returning a nullable.");
+                static_assert(dry_v<Observable, loud>, "The or_else algorithm requires an action returning an observable.");
                 return false;
             }
             else if constexpr (!forwardable<std::invoke_result_t<Action>>)
@@ -60,9 +60,20 @@ namespace gimo::detail::or_else
             }
             else if constexpr (!value_propagatable_from<result_t<Action>, Observable>)
             {
-                static_assert(
-                    dry_v<Observable, loud>,
-                    "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
+                using Result = result_t<Action>;
+                if constexpr (!std::same_as<value_t<Result>, value_t<Observable>>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The or_else algorithm requires an action returning an observable with the same value-type.");
+                }
+                else
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The or_else algorithm requires the input's value to be propagatable to the returned observable.");
+                }
+
                 return false;
             }
             else

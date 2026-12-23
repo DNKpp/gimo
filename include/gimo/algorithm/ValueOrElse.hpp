@@ -32,12 +32,12 @@ namespace gimo::detail::value_or_else
         {
             if constexpr (std::is_void_v<value_t<Observable>>)
             {
-                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
+                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires an observable with a non-void value-type.");
                 return false;
             }
             else if constexpr (!requires { requires forwardable<value_result_t<Observable>>; })
             {
-                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires an observable, whose value is forwardable.");
                 return false;
             }
             else if constexpr (!std::invocable<Action>)
@@ -47,7 +47,7 @@ namespace gimo::detail::value_or_else
             }
             else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Observable>>)
             {
-                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires an alternative of exactly the observable's value-type.");
                 return false;
             }
             else if constexpr (!forwardable<std::invoke_result_t<Action>>)

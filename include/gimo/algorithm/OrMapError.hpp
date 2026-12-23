@@ -38,12 +38,12 @@ namespace gimo::detail::or_map_error
         {
             if constexpr (!fallible<Observable>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires an expected-like input.");
+                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires a fallible input.");
                 return false;
             }
             else if constexpr (!std::invocable<Action, error_result_t<Observable>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires an action invocable with the expected's error.");
+                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires an action invocable with the fallible's error.");
                 return false;
             }
             else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Observable>>>)
@@ -62,14 +62,14 @@ namespace gimo::detail::or_map_error
             }
             else if constexpr (!rebindable_error_to<Observable, std::invoke_result_t<Action, error_result_t<Observable>>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires an expected-like whose error-type can be rebound.");
+                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires a fallible whose error-type can be rebound.");
                 return false;
             }
             else if constexpr (!value_propagatable_from<result_t<Observable, Action>, Observable>)
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The or_map_error algorithm requires the input's value to be propagatable to the rebound expected-like.");
+                    "The or_map_error algorithm requires the input's value to be propagatable to the rebound fallible.");
                 return false;
             }
             else
