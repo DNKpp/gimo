@@ -5,4 +5,5 @@
 
 target_sources(${TARGET_NAME} PRIVATE
     "Core.cpp"
+    "Utility.cpp"
 )

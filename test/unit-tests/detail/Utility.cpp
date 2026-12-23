@@ -3,8 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/Common.hpp"
-#include "gimo/algorithm/Common.hpp"
+#include "gimo/detail/Utility.hpp"
 
 #include "TestCommons.hpp"
 
@@ -16,7 +15,7 @@
 // see: https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2445r1.pdf
 TEMPLATE_TEST_CASE_SIG(
     "const_ref_like_t merges const and adapts the value-category of T.",
-    "[trait]",
+    "[detail]",
     ((typename Expected, typename T, typename U), Expected, T, U),
     (int&&, float, int),
     (int&, float&, int),
@@ -92,7 +91,7 @@ namespace
 
 TEST_CASE(
     "detail::forwardable determines whether an object can be constructed and assigned from the given value-category.",
-    "[concept]")
+    "[detail]")
 {
     SECTION("Copyable types are forwardable from every value-category.")
     {
@@ -135,54 +134,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "detail::value_propagatable_from determines whether the value-state can be propagated as the given result-type.",
-    "[common]")
-{
-    using gimo::detail::value_propagatable_from;
-    using gimo::testing::ExpectedFake;
-    using gimo::testing::NullableFake;
-
-    SECTION("The same type is accepted, if it's constructible from the input.")
-    {
-        using T = NullableFake<std::unique_ptr<int>>;
-
-        STATIC_CHECK(value_propagatable_from<T, T>);
-        STATIC_CHECK(value_propagatable_from<T, T&&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<T, T&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<T, T const&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<T, T const&&>);
-    }
-
-    SECTION("The same type is accepted, if it's only constructible from the value.")
-    {
-        using T = ExpectedFake<int, std::unique_ptr<int>>;
-
-        STATIC_CHECK(value_propagatable_from<T, T&>);
-        STATIC_CHECK(value_propagatable_from<T, T const&>);
-        STATIC_CHECK(value_propagatable_from<T, T&&>);
-        STATIC_CHECK(value_propagatable_from<T, T const&&>);
-    }
-
-    SECTION("Different nullables are accepted, if they have the same value-type.")
-    {
-        STATIC_CHECK(value_propagatable_from<ExpectedFake<int>, NullableFake<int> const&>);
-        STATIC_CHECK(value_propagatable_from<NullableFake<int>, ExpectedFake<int> const&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<long>, NullableFake<int> const&>);
-    }
-
-    SECTION("Qualified types and non-nullables are rejected.")
-    {
-        STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<int> const, NullableFake<int>&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<NullableFake<int>&, NullableFake<int>&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<int, NullableFake<int>&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<void, NullableFake<int>&>);
-        STATIC_CHECK_FALSE(value_propagatable_from<int, int>);
-    }
-}
-
-TEST_CASE(
     "detail::forwardable rejects types, which can not be created from themselves.",
-    "[common]")
+    "[detail]")
 {
     using gimo::detail::forwardable;
 
@@ -210,23 +163,9 @@ TEST_CASE(
     STATIC_CHECK_FALSE(forwardable<Abstract&>);
 }
 
-TEST_CASE(
-    "detail::value_propagatable_from supports void value-types.",
-    "[common]")
-{
-    using gimo::detail::value_propagatable_from;
-    using gimo::testing::ExpectedFake;
-
-    STATIC_CHECK(value_propagatable_from<ExpectedFake<void, int>, ExpectedFake<void> const&>);
-    STATIC_CHECK(value_propagatable_from<ExpectedFake<void>, ExpectedFake<void, int> const&>);
-
-    STATIC_CHECK_FALSE(value_propagatable_from<ExpectedFake<int>, ExpectedFake<void> const&>);
-    STATIC_CHECK_FALSE(value_propagatable_from<ExpectedFake<void>, ExpectedFake<int> const&>);
-}
-
 TEMPLATE_LIST_TEST_CASE(
     "detail::BoundBack invokes the function with the given arguments, followed by the stored value.",
-    "[common]",
+    "[detail]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
@@ -261,7 +200,7 @@ TEMPLATE_LIST_TEST_CASE(
 
 TEST_CASE(
     "detail::referenceable determines whether a reference to the type can be formed.",
-    "[common]")
+    "[detail]")
 {
     using gimo::detail::referenceable;
 

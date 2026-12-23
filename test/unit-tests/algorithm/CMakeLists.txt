@@ -5,6 +5,7 @@
 
 target_sources(${TARGET_NAME} PRIVATE
     "BasicAlgorithm.cpp"
+    "Common.cpp"
     "AndForward.cpp"
     "AndMap.cpp"
     "AndTap.cpp"

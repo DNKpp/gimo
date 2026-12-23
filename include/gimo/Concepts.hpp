@@ -10,6 +10,7 @@
 
 #include "gimo/Common.hpp"
 #include "gimo/Next.hpp"
+#include "gimo/detail/Utility.hpp"
 
 #include <type_traits>
 

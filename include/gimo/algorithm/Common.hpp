@@ -11,6 +11,7 @@
 #include "gimo/Common.hpp"
 #include "gimo/Concepts.hpp"
 #include "gimo/Config.hpp"
+#include "gimo/detail/Utility.hpp"
 
 #include <concepts>
 #include <functional>

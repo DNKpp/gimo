@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "gimo/Common.hpp"
 #include "gimo/Concepts.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/detail/Utility.hpp"
 
 #include <functional>
 #include <tuple>

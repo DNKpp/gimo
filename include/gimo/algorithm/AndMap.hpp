@@ -8,11 +8,11 @@
 
 #pragma once
 
-#include "gimo/Common.hpp"
 #include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 #include "gimo/algorithm/Common.hpp"
+#include "gimo/detail/Utility.hpp"
 
 #include <tuple>
 #include <type_traits>
