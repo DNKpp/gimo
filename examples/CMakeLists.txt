@@ -10,6 +10,7 @@ add_executable(${TARGET_NAME}
     "and_tap.cpp"
     "and_then.cpp"
     "custom_nullable.cpp"
+    "find.cpp"
     "interchangeability.cpp"
     "introduction.cpp"
     "or_tap.cpp"

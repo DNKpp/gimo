@@ -10,6 +10,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "std-optional.cpp"
     "std-unique-ptr.cpp"
     "std-shared-ptr.cpp"
+    "std-default-sentinel.cpp"
     "std-errc.cpp"
     "std-exception-ptr.cpp"
     "std-error-code.cpp"
