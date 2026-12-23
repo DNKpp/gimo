@@ -29,13 +29,55 @@ namespace gimo::detail::or_else_error
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::unknown;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires next::fallible<Observable>;
-            requires std::invocable<Action, next::detail::error_result_t<Observable>>;
-            requires forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>;
-            requires next::detail::value_propagatable_from<result_t<Observable, Action>, Observable>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!next::fallible<Observable>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
+                return false;
+            }
+            else if constexpr (!std::invocable<Action, next::detail::error_result_t<Observable>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else_error algorithm requires an action invocable with the expected's error.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<result_t<Observable, Action>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
+                return false;
+            }
+            else if constexpr (!next::observable<result_t<Observable, Action>>)
+            {
+                static_assert(next::detail::dry_v<Observable, loud>, "The or_else_error algorithm requires an action returning a nullable.");
+                return false;
+            }
+            else if constexpr (!forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else_error algorithm requires an action whose result can be forwarded into an independent object.");
+                return false;
+            }
+            else if constexpr (!next::detail::value_propagatable_from<result_t<Observable, Action>, Observable>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::fallible Fallible>
         [[nodiscard]]
@@ -51,46 +93,6 @@ namespace gimo::detail::or_else_error
             return std::invoke(
                 std::forward<Action>(action),
                 next::detail::forward_error<Fallible>(fallible));
-        }
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!next::fallible<Observable>)
-            {
-                static_assert(always_false_v<Observable>, "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
-            }
-            else if constexpr (!std::invocable<Action, next::detail::error_result_t<Observable>>)
-            {
-                static_assert(always_false_v<Observable>, "The or_else_error algorithm requires an action invocable with the expected's error.");
-            }
-            else
-            {
-                using Result = result_t<Observable, Action>;
-
-                if constexpr (std::is_void_v<Result>)
-                {
-                    static_assert(
-                        always_false_v<Observable>,
-                        "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
-                }
-                else if constexpr (!next::observable<Result>)
-                {
-                    static_assert(always_false_v<Observable>, "The or_else_error algorithm requires an action returning a nullable.");
-                }
-                else if constexpr (!forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
-                {
-                    static_assert(
-                        always_false_v<Observable>,
-                        "The or_else_error algorithm requires an action whose result can be forwarded into an independent object.");
-                }
-                else
-                {
-                    static_assert(
-                        next::detail::value_propagatable_from<Result, Observable>,
-                        "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
-                }
-            }
         }
     };
 }
