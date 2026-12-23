@@ -288,6 +288,10 @@ Supported Types</h3>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/raw-pointer.hpp">raw-pointers</a></li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-unique-ptr.hpp">std::unique_ptr</a></li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-shared-ptr.hpp">std::shared_ptr</a></li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-error-code.hpp">std::error_code</a></li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-errc.hpp">std::errc</a></li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-exception-ptr.hpp">std::exception_ptr</a></li>
+<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-default-sentinel.hpp">Iterators comparable with <span class="tt">std::default_sentinel</span></a> (e.g. <span class="tt">std::counted_iterator</span>, <span class="tt">std::istream_iterator</span> and, depending on the standard-library version, <span class="tt">std::regex_iterator</span>)</li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/optional-lite.hpp">nonstd::optional</a> (<a href="https://github.com/nonstd-lite/optional-lite">optional-lite</a>)</li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/expected-lite.hpp">nonstd::expected</a> (<a href="https://github.com/nonstd-lite/expected-lite">expected-lite</a>)</li>
 <li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp">tl::optional</a> (<a href="https://github.com/TartanLlama/optional">TartanLlama/optional</a>)</li>
@@ -298,6 +302,7 @@ Supported Types</h3>
 <li><span class="tt">std::optional&lt;T&amp;&gt;</span> (C++26) and <span class="tt">tl::optional&lt;T&amp;&gt;</span>, as views require a dedicated treatment, which is not available yet.</li>
 <li>Raw- and smart-pointers to <span class="tt">void</span>, as their value is not accessible.</li>
 <li>Smart-pointers to arrays.</li>
+<li>Iterators yielding proxies (e.g. <span class="tt">std::counted_iterator&lt;std::vector&lt;bool&gt;::iterator&gt;</span>).</li>
 </ul>
 <p><a class="anchor" id="custom-types"></a></p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
