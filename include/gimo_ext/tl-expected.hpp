@@ -8,10 +8,14 @@
 
 #pragma once
 
-#if __has_include(<tl/expected.hpp>)
-    #include <tl/expected.hpp>
-#else
-    #error "The tl::expected library (<tl/expected.hpp>) is required for <gimo_ext/tl-expected.hpp>."
+// The library may already be included by other means (e.g. via an url on godbolt), which __has_include can not detect.
+#ifndef TL_EXPECTED_VERSION_MAJOR
+    #if __has_include(<tl/expected.hpp>)
+        #include <tl/expected.hpp>
+    #else
+        #error "The tl::expected library (<tl/expected.hpp>) is required for <gimo_ext/tl-expected.hpp>; "
+"include it first or make it available via the include-paths."
+    #endif
 #endif
 
 #include <concepts>

@@ -8,10 +8,14 @@
 
 #pragma once
 
-#if __has_include(<tl/optional.hpp>)
-    #include <tl/optional.hpp>
-#else
-    #error "The tl::optional library (<tl/optional.hpp>) is required for <gimo_ext/tl-optional.hpp>."
+// The library may already be included by other means (e.g. via an url on godbolt), which __has_include can not detect.
+#ifndef TL_OPTIONAL_VERSION_MAJOR
+    #if __has_include(<tl/optional.hpp>)
+        #include <tl/optional.hpp>
+    #else
+        #error "The tl::optional library (<tl/optional.hpp>) is required for <gimo_ext/tl-optional.hpp>; "
+"include it first or make it available via the include-paths."
+    #endif
 #endif
 
 #include <concepts>

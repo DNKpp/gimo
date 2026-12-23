@@ -8,10 +8,14 @@
 
 #pragma once
 
-#if __has_include(<nonstd/optional.hpp>)
-    #include <nonstd/optional.hpp>
-#else
-    #error "The optional-lite library (<nonstd/optional.hpp>) is required for <gimo_ext/optional-lite.hpp>."
+// The library may already be included by other means (e.g. via an url on godbolt), which __has_include can not detect.
+#ifndef optional_lite_MAJOR
+    #if __has_include(<nonstd/optional.hpp>)
+        #include <nonstd/optional.hpp>
+    #else
+        #error "The optional-lite library (<nonstd/optional.hpp>) is required for <gimo_ext/optional-lite.hpp>; "
+"include it first or make it available via the include-paths."
+    #endif
 #endif
 
 #if optional_USES_STD_OPTIONAL

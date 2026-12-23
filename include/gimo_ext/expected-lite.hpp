@@ -8,10 +8,14 @@
 
 #pragma once
 
-#if __has_include(<nonstd/expected.hpp>)
-    #include <nonstd/expected.hpp>
-#else
-    #error "The expected-lite library (<nonstd/expected.hpp>) is required for <gimo_ext/expected-lite.hpp>."
+// The library may already be included by other means (e.g. via an url on godbolt), which __has_include can not detect.
+#ifndef expected_lite_MAJOR
+    #if __has_include(<nonstd/expected.hpp>)
+        #include <nonstd/expected.hpp>
+    #else
+        #error "The expected-lite library (<nonstd/expected.hpp>) is required for <gimo_ext/expected-lite.hpp>; "
+"include it first or make it available via the include-paths."
+    #endif
 #endif
 
 #if nsel_USES_STD_EXPECTED
