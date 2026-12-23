@@ -41,7 +41,6 @@ function(check_compile_error TEST_PREFIX SOURCE_FILE)
 
     target_link_libraries(${TARGET_NAME} PRIVATE
         gimo::gimo
-        mimicpp::mimicpp
     )
 
     target_include_directories(${TARGET_NAME} PRIVATE
