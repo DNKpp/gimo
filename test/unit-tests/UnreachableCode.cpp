@@ -11,9 +11,7 @@
 #endif
 
 #include "gimo.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
-#include <optional>
 #include <string>
 
 #include "TestCommons.hpp"
@@ -22,14 +20,16 @@ TEST_CASE(
     "or_tap with an always throwing action does not trigger unreachable-code warnings.",
     "[algorithm]")
 {
+    using Nullable = gimo::testing::NullableFake<int>;
+
     constexpr auto increment = [](int const x) { return x + 1; };
 
     SECTION("When or_tap is the only step.")
     {
         auto const pipeline = gimo::or_tap([] { throw 42; });
 
-        REQUIRE_THROWS_AS(gimo::apply(std::optional<int>{}, pipeline), int);
-        CHECK(std::optional{1337} == gimo::apply(std::optional{1337}, pipeline));
+        REQUIRE_THROWS_AS(gimo::apply(Nullable{gimo::next::detail::null_v<Nullable>}, pipeline), int);
+        CHECK(Nullable{1337} == gimo::apply(Nullable{1337}, pipeline));
     }
 
     SECTION("When or_tap is in the middle of the pipeline.")
@@ -38,8 +38,8 @@ TEST_CASE(
                             | gimo::or_tap([] { throw 42; })
                             | gimo::and_map(increment);
 
-        REQUIRE_THROWS_AS(gimo::apply(std::optional<int>{}, pipeline), int);
-        CHECK(std::optional{1339} == gimo::apply(std::optional{1337}, pipeline));
+        REQUIRE_THROWS_AS(gimo::apply(Nullable{gimo::next::detail::null_v<Nullable>}, pipeline), int);
+        CHECK(Nullable{1339} == gimo::apply(Nullable{1337}, pipeline));
     }
 }
 
