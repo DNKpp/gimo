@@ -36,8 +36,8 @@
 ## Introduction
 
 *gimo* is a small C++20 library that provides reusable monadic operations as free functions.
-They work with all *nullable* types, like `std::optional`, `std::expected`, pointers or your own types, and can even mix
-them in a single pipeline.
+They work with all *observable* types, i.e. *nullables* like `std::optional` and pointers, *fallibles* like
+`std::expected`, or your own types, and can even mix them in a single pipeline.
 
 In the following example, `find_user` returns a raw pointer, while `User::age` is a `std::optional<int>`:
 
@@ -61,18 +61,18 @@ and in the [documentation](https://dnkpp.github.io/gimo/).
 ## Algorithms
 
 The names follow a simple scheme: `and_*` algorithms run their action on a value, `or_*` algorithms on null.
-Algorithms ending with `_error` additionally provide the error to the action and are only available for *expected-like*
-types.
+Algorithms ending with `_error` additionally provide the error to the action and are only available for *fallible* types
+(e.g. `std::expected`).
 
 | Algorithm              | Description                                               | `std` equivalent  |
 |------------------------|-----------------------------------------------------------|-------------------|
 | **On value**           |                                                           |                   |
-| `and_then`             | continues with the nullable returned by the action        | `and_then`        |
+| `and_then`             | continues with the observable returned by the action      | `and_then`        |
 | `and_map`              | replaces the value with the action's result               | `transform`       |
 | `and_tap`              | observes the value and passes the input on                | -                 |
 | `and_forward`          | hands the value to the action and ends the pipeline       | -                 |
 | **On null (or error)** |                                                           |                   |
-| `or_else`              | recovers with the nullable returned by the action         | `or_else`         |
+| `or_else`              | recovers with the observable returned by the action       | `or_else`         |
 | `or_tap`               | observes the null-state and passes the input on           | -                 |
 | `value_or`             | ends the pipeline with the value or the given alternative | `value_or`        |
 | `value_or_else`        | like `value_or`, but creates the alternative on demand    | -                 |
@@ -112,11 +112,10 @@ lead to dangling results:
 - **Values and errors are never converted.**
   E.g., `value_or("text")` is not applicable on a `std::optional<std::string>`; use `value_or(std::string{"text"})`,
   or `value_or_else`, if the alternative should only be created when it's needed.
-- **`and_map` always yields an owning nullable.** If the action returns a reference, the value is forwarded into a new
-  object,
-  while `std::optional::transform` may yield a `std::optional<T&>` since C++26.
+- **`and_map` always yields an owning observable.** If the action returns a reference, the value is forwarded into a new
+  object, while `std::optional::transform` may yield a `std::optional<T&>` since C++26.
 - **`and_map` is not available for pointers**, as storing the result would require a hidden allocation.
-  Use `and_then` and return the desired nullable (e.g. a `std::optional`).
+  Use `and_then` and return the desired observable (e.g. a `std::optional`).
 
 <a name="motivation"></a>
 
@@ -140,7 +139,7 @@ if the actual goal is simply to perform a linear search.
 Doing so would only result in more code, without any real benefit.
 
 This is exactly what I’d like to have for monadic operations.
-Therefore, *gimo* provides its [algorithms](#algorithms) for all *nullable* types out of the box.
+Therefore, *gimo* provides its [algorithms](#algorithms) for all *observable* types out of the box.
 
 Providing these operations as free functions also enables customization.
 Users can add their own algorithms where needed, without being constrained by member functions.
@@ -218,9 +217,9 @@ return std::nullopt;
 ```
 
 Note that these optimizations depend on the specific algorithm, as each has different semantic properties.
-For instance, `or_else` preserves the emptiness state when the nullable holds a value,
+For instance, `or_else` preserves the state when its input holds a value,
 allowing this information to be propagated.
-Since the fallback action is not guaranteed to produce a non-empty nullable,
+Since the fallback action is not guaranteed to produce a result with a value,
 the next operation must still perform its own check.
 
 <a name="integration"></a>
@@ -264,11 +263,11 @@ The following types are intentionally rejected:
 
 ### Custom Types
 
-Any movable type with a distinct *null*-state can be used with *gimo*, by specializing `gimo::traits`.
+Any movable type can be used with *gimo*, by specializing `gimo::traits`.
+The specialization declares the kind of the type via a category tag, which also states its value- and error-type.
 For a typical optional-like type, that's already sufficient:
 
 <!-- snippet: CustomNullable.cpp [custom traits] -->
-
 ```cpp
 template <typename T>
 struct gimo::traits<my::Maybe<T>>
@@ -289,25 +288,36 @@ struct gimo::traits<my::Maybe<T>>
 };
 ```
 
-The type must be equality-comparable with `null`, and its value must be accessible; everything else is optional and just
-enables more algorithms:
+Every category promises certain properties, which are verified as soon as the type is used with *gimo*;
+a broken promise is reported with a message, which names the missing part.
 
-| Member              | Required for                                                                             |
-|---------------------|------------------------------------------------------------------------------------------|
-| `null`              | everything                                                                               |
-| `value(nullable)`   | types without `operator*`, or with a `void` value-type (by returning `void`)             |
-| `rebind_value<V>`   | `and_map`                                                                                |
-| `from_value(value)` | `and_map`, and the `or_*` algorithms that have to create a different type from the value |
-| `error(expected)`   | *expected-like* types without an `error()` member-function                               |
-| `rebind_error<E>`   | `or_map_error`                                                                           |
-| `from_error(error)` | `and_then`, `and_map` and `or_map_error` on *expected-like* types                        |
+| Category              | Describes                                                     | Requires                                                                                                     |
+|-----------------------|---------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| `nullable<V>`         | a type, which either has a value or is *null* (e.g. pointers) | `null`, a readable value                                                                                     |
+| `optional_like<V>`    | a *nullable*, which owns its value                            | additionally, the value is readable in every value-category, `from_value(value)`                             |
+| `fallible<V, E>`      | a type, which either has a value or an error                  | `has_value`, a readable error, a readable value (if `V` is `void`: a value, which is **not** readable)       |
+| `expected_like<V, E>` | a *fallible*, which owns its (non-`void`) value and its error | additionally, value and error are readable in every value-category, `from_value(value)`, `from_error(error)` |
+| `status_like<E>`      | a *fallible* without a value, which owns its error            | additionally, the error is readable in every value-category, `from_value()`, `from_error(error)`             |
 
-For plain nullables, `and_then` and `and_map` also require that the resulting type is constructible from its `null`
-object.
-If the value-type is `void`, `from_value` must be callable without any arguments.
+`null` must be equality-comparable with, constructible from and assignable to the type (see `gimo::null_for`).
+Values and errors must be readable as exactly the declared types, as they are never implicitly converted.
+They, and the state of a *fallible*, are looked up in the following order:
 
-The type owns its value: `from_value` and `from_error` must never create an object, which just refers to the given
-argument.
+| Hook        | Lookup order                                                         |
+|-------------|----------------------------------------------------------------------|
+| value       | `traits::value(obj)`, member `operator*`, ADL `value(obj)`           |
+| error       | `traits::error(obj)`, member `error()`, ADL `error(obj)`             |
+| `has_value` | `traits::has_value(obj)`, member `has_value()`, ADL `has_value(obj)` |
+
+`null`, `from_value` and `from_error` are only looked up in the traits.
+The traits may additionally declare the following members, which just enable more algorithms:
+
+| Member            | Required for   |
+|-------------------|----------------|
+| `rebind_value<V>` | `and_map`      |
+| `rebind_error<E>` | `or_map_error` |
+
+The rebound type must be the same kind of type, just with the new value- or error-type (e.g. `my::Maybe<V>`).
 
 The [examples](https://github.com/DNKpp/gimo/blob/main/examples/CustomNullable.cpp) contain the complete code,
 and the [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdExpected.hpp) extension shows the
