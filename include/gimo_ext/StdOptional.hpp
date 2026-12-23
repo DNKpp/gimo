@@ -17,6 +17,12 @@ namespace gimo
 {
     template <typename T>
     struct traits;
+
+    namespace category
+    {
+        template <typename Value>
+        struct optional_like;
+    }
 }
 
 // `std::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
@@ -24,18 +30,12 @@ template <typename T>
     requires(!std::is_reference_v<T>)
 struct gimo::traits<std::optional<T>>
 {
+    using category = gimo::category::optional_like<std::remove_cv_t<T>>;
+
     static constexpr auto null{std::nullopt};
 
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, std::optional<T>>
-    [[nodiscard]]
-    static constexpr decltype(auto) value(Self&& self) noexcept(noexcept(*std::forward<Self>(self)))
-    {
-        return *std::forward<Self>(self);
-    }
-
     template <typename V>
-    using rebind_value =  std::optional<V>;
+    using rebind_value = std::optional<V>;
 
     template <typename V>
         requires std::constructible_from<std::optional<T>, std::in_place_t, V&&>

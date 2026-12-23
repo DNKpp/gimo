@@ -10,7 +10,7 @@
 static_assert(!optional_USES_STD_OPTIONAL);
 #include "gimo_ext/StdOptional.hpp"
 #include "gimo.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 
 #include <functional>
 #include <optional>
@@ -19,16 +19,20 @@ static_assert(!optional_USES_STD_OPTIONAL);
 #include "../unit-tests/TestCommons.hpp"
 
 TEMPLATE_TEST_CASE(
-    "nonstd::optional (optional-lite) satisfies the gimo::nullable requirements.",
+    "nonstd::optional (optional-lite) satisfies the gimo::optional_like requirements.",
     "[ext][optional-lite]",
     nonstd::optional<int>,
     nonstd::optional<nonstd::optional<int>>)
 {
-    STATIC_CHECK(gimo::nullable<TestType>);
-    STATIC_CHECK(gimo::constructible_from_null<TestType>);
+    STATIC_CHECK(gimo::optional_like<TestType>);
+    STATIC_CHECK(gimo::optional_like<TestType const>);
+    STATIC_CHECK(gimo::optional_like<TestType&>);
+    STATIC_CHECK(gimo::optional_like<TestType const&>);
+    STATIC_CHECK(gimo::optional_like<TestType&&>);
+    STATIC_CHECK(gimo::optional_like<TestType const&&>);
+    STATIC_CHECK_FALSE(gimo::fallible<TestType>);
     STATIC_CHECK(gimo::constructible_from_value<TestType, typename TestType::value_type>);
     STATIC_CHECK(gimo::rebindable_value_to<TestType, int>);
-    STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -99,19 +103,11 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "nonstd::optional (optional-lite) satisfies the gimo::next::nullable requirements.",
-    "[ext][optional-lite][next]")
+    "nonstd::optional (optional-lite) tests its value-state against its null.",
+    "[ext][optional-lite]")
 {
     using nullable = nonstd::optional<int>;
 
-    STATIC_CHECK(gimo::next::nullable<nullable>);
-    STATIC_CHECK(gimo::next::nullable<nullable const>);
-    STATIC_CHECK(gimo::next::nullable<nullable&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&>);
-    STATIC_CHECK(gimo::next::nullable<nullable&&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
-    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
-
-    CHECK(gimo::next::detail::has_value(nullable{42}));
-    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
+    CHECK(gimo::detail::has_value(nullable{42}));
+    CHECK_FALSE(gimo::detail::has_value(nullable{}));
 }

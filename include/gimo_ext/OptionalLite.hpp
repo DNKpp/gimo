@@ -26,20 +26,20 @@ namespace gimo
 {
     template <typename T>
     struct traits;
+
+    namespace category
+    {
+        template <typename Value>
+        struct optional_like;
+    }
 }
 
 template <typename T>
 struct gimo::traits<nonstd::optional<T>>
 {
-    static constexpr auto null{nonstd::nullopt};
+    using category = gimo::category::optional_like<std::remove_cv_t<T>>;
 
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, nonstd::optional<T>>
-    [[nodiscard]]
-    static constexpr decltype(auto) value(Self&& self) noexcept(noexcept(*std::forward<Self>(self)))
-    {
-        return *std::forward<Self>(self);
-    }
+    static constexpr auto null{nonstd::nullopt};
 
     template <typename V>
     using rebind_value = nonstd::optional<V>;

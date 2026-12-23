@@ -5,7 +5,7 @@
 
 #include "gimo_ext/StdUniquePtr.hpp"
 #include "gimo.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 
 #include <memory>
 #include <functional>
@@ -26,8 +26,7 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK(gimo::nullable<TestType const&>);
     STATIC_CHECK(gimo::nullable<TestType&&>);
     STATIC_CHECK(gimo::nullable<TestType const&&>);
-    STATIC_CHECK(gimo::constructible_from_null<TestType>);
-    STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
+    STATIC_CHECK_FALSE(gimo::fallible<TestType>);
 
     // Values are neither copied into nor moved out of a newly allocated object.
     STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, typename TestType::element_type>);
@@ -94,19 +93,40 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "std::unique_ptr<T> satisfies the gimo::next::nullable requirements.",
-    "[ext][std::unique_ptr][next]")
+    "std::unique_ptr<T> tests its value-state against its null.",
+    "[ext][std::unique_ptr]")
 {
     using nullable = std::unique_ptr<int>;
 
-    STATIC_CHECK(gimo::next::nullable<nullable>);
-    STATIC_CHECK(gimo::next::nullable<nullable const>);
-    STATIC_CHECK(gimo::next::nullable<nullable&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&>);
-    STATIC_CHECK(gimo::next::nullable<nullable&&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
-    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
+    CHECK(gimo::detail::has_value(std::make_unique<int>(42)));
+    CHECK_FALSE(gimo::detail::has_value(nullable{}));
+}
 
-    CHECK(gimo::next::detail::has_value(std::make_unique<int>(42)));
-    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
+TEST_CASE(
+    "The null-state of a std::unique_ptr lvalue is propagated as new empty pointer.",
+    "[ext][std::unique_ptr]")
+{
+    auto const algorithm = gimo::and_then([](int const value) { return std::make_unique<int>(value); });
+
+    std::unique_ptr<int> source{};
+    decltype(auto) result = gimo::apply(source, algorithm);
+    STATIC_REQUIRE(std::same_as<std::unique_ptr<int>, decltype(result)>);
+    CHECK(!result);
+}
+
+TEST_CASE(
+    "The value-state of a std::unique_ptr can only be propagated from rvalues, which are forwarded.",
+    "[ext][std::unique_ptr]")
+{
+    using Algorithm = gimo::detail::or_else_t<decltype([] { return std::make_unique<int>(1337); })>;
+
+    STATIC_CHECK_FALSE(gimo::applicable_to<std::unique_ptr<int>&, Algorithm>);
+    STATIC_CHECK_FALSE(gimo::applicable_to<std::unique_ptr<int> const&, Algorithm>);
+    STATIC_REQUIRE(gimo::applicable_to<std::unique_ptr<int>&&, Algorithm>);
+
+    auto source = std::make_unique<int>(42);
+    int const* const address = source.get();
+    decltype(auto) result = gimo::apply(std::move(source), gimo::or_else([] { return std::make_unique<int>(1337); }));
+    STATIC_REQUIRE(std::same_as<std::unique_ptr<int>, decltype(result)>);
+    CHECK(address == result.get());
 }

@@ -5,7 +5,7 @@
 
 #include "gimo_ext/TlExpected.hpp"
 #include "gimo.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 
 #include <functional>
 #include <string>
@@ -25,14 +25,8 @@ TEST_CASE(
     STATIC_CHECK(gimo::expected_like<expected&&>);
     STATIC_CHECK(gimo::expected_like<expected const&&>);
 
-    STATIC_CHECK(gimo::nullable<expected>);
-    STATIC_CHECK(gimo::nullable<expected const>);
-    STATIC_CHECK(gimo::nullable<expected&>);
-    STATIC_CHECK(gimo::nullable<expected const&>);
-    STATIC_CHECK(gimo::nullable<expected&&>);
-    STATIC_CHECK(gimo::nullable<expected const&&>);
+    STATIC_CHECK_FALSE(gimo::nullable<expected>);
 
-    STATIC_CHECK_FALSE(gimo::constructible_from_null<expected>);
     STATIC_CHECK(gimo::constructible_from_error<expected, std::string>);
     STATIC_CHECK(gimo::rebindable_value_to<expected, float>);
     STATIC_CHECK(gimo::rebindable_error_to<expected, int>);
@@ -95,13 +89,13 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "tl::expected with void value-type satisfies the gimo::expected_like requirements.",
+    "tl::expected with void value-type satisfies the gimo::status_like requirements.",
     "[ext][tl::expected]")
 {
     using expected = tl::expected<void, std::string>;
 
-    STATIC_CHECK(gimo::expected_like<expected>);
-    STATIC_CHECK(gimo::expected_like<expected const&>);
+    STATIC_CHECK(gimo::status_like<expected>);
+    STATIC_CHECK(gimo::status_like<expected const&>);
     STATIC_CHECK(gimo::constructible_from_value<expected, void>);
     STATIC_CHECK_FALSE(gimo::constructible_from_value<expected, int>);
 }
@@ -161,30 +155,30 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "tl::expected provides the traits hooks required by gimo::next.",
-    "[ext][tl::expected][next]")
+    "tl::expected provides readable values, errors and value-states.",
+    "[ext][tl::expected]")
 {
     using expected = tl::expected<int, std::string>;
     using void_expected = tl::expected<void, std::string>;
 
-    STATIC_CHECK(gimo::next::readable_value<expected>);
-    STATIC_CHECK(gimo::next::readable_value<expected const>);
-    STATIC_CHECK(gimo::next::readable_value<expected&>);
-    STATIC_CHECK(gimo::next::readable_value<expected const&>);
-    STATIC_CHECK(gimo::next::readable_value<expected&&>);
-    STATIC_CHECK(gimo::next::readable_value<expected const&&>);
-    STATIC_CHECK(gimo::next::readable_error<expected>);
-    STATIC_CHECK(gimo::next::readable_error<expected const>);
-    STATIC_CHECK(gimo::next::readable_error<expected&>);
-    STATIC_CHECK(gimo::next::readable_error<expected const&>);
-    STATIC_CHECK(gimo::next::readable_error<expected&&>);
-    STATIC_CHECK(gimo::next::readable_error<expected const&&>);
+    STATIC_CHECK(gimo::readable_value<expected>);
+    STATIC_CHECK(gimo::readable_value<expected const>);
+    STATIC_CHECK(gimo::readable_value<expected&>);
+    STATIC_CHECK(gimo::readable_value<expected const&>);
+    STATIC_CHECK(gimo::readable_value<expected&&>);
+    STATIC_CHECK(gimo::readable_value<expected const&&>);
+    STATIC_CHECK(gimo::readable_error<expected>);
+    STATIC_CHECK(gimo::readable_error<expected const>);
+    STATIC_CHECK(gimo::readable_error<expected&>);
+    STATIC_CHECK(gimo::readable_error<expected const&>);
+    STATIC_CHECK(gimo::readable_error<expected&&>);
+    STATIC_CHECK(gimo::readable_error<expected const&&>);
 
-    STATIC_CHECK_FALSE(gimo::next::readable_value<void_expected>);
-    STATIC_CHECK(gimo::next::readable_error<void_expected>);
+    STATIC_CHECK_FALSE(gimo::readable_value<void_expected>);
+    STATIC_CHECK(gimo::readable_error<void_expected>);
 
-    CHECK(gimo::traits<expected>::has_value(expected{42}));
-    CHECK_FALSE(gimo::traits<expected>::has_value(expected{tl::unexpect, "error"}));
-    CHECK(gimo::traits<void_expected>::has_value(void_expected{}));
-    CHECK_FALSE(gimo::traits<void_expected>::has_value(void_expected{tl::unexpect, "error"}));
+    CHECK(gimo::detail::has_value(expected{42}));
+    CHECK_FALSE(gimo::detail::has_value(expected{tl::unexpect, "error"}));
+    CHECK(gimo::detail::has_value(void_expected{}));
+    CHECK_FALSE(gimo::detail::has_value(void_expected{tl::unexpect, "error"}));
 }

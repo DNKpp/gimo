@@ -5,7 +5,7 @@
 
 #include "gimo_ext/StdSharedPtr.hpp"
 #include "gimo.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 
 #include <memory>
 #include <functional>
@@ -26,8 +26,7 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK(gimo::nullable<TestType const&>);
     STATIC_CHECK(gimo::nullable<TestType&&>);
     STATIC_CHECK(gimo::nullable<TestType const&&>);
-    STATIC_CHECK(gimo::constructible_from_null<TestType>);
-    STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
+    STATIC_CHECK_FALSE(gimo::fallible<TestType>);
 
     // Values are neither copied into nor moved out of a newly allocated object.
     STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, typename TestType::element_type>);
@@ -94,19 +93,11 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "std::shared_ptr<T> satisfies the gimo::next::nullable requirements.",
-    "[ext][std::shared_ptr][next]")
+    "std::shared_ptr<T> tests its value-state against its null.",
+    "[ext][std::shared_ptr]")
 {
     using nullable = std::shared_ptr<int>;
 
-    STATIC_CHECK(gimo::next::nullable<nullable>);
-    STATIC_CHECK(gimo::next::nullable<nullable const>);
-    STATIC_CHECK(gimo::next::nullable<nullable&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&>);
-    STATIC_CHECK(gimo::next::nullable<nullable&&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
-    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
-
-    CHECK(gimo::next::detail::has_value(std::make_shared<int>(42)));
-    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
+    CHECK(gimo::detail::has_value(std::make_shared<int>(42)));
+    CHECK_FALSE(gimo::detail::has_value(nullable{}));
 }

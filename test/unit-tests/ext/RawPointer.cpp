@@ -5,7 +5,7 @@
 
 #include "gimo_ext/RawPointer.hpp"
 #include "gimo.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 
 #include <functional>
 #include <string>
@@ -26,8 +26,7 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK(gimo::nullable<TestType const&>);
     STATIC_CHECK(gimo::nullable<TestType&&>);
     STATIC_CHECK(gimo::nullable<TestType const&&>);
-    STATIC_CHECK(gimo::constructible_from_null<TestType>);
-    STATIC_CHECK_FALSE(gimo::expected_like<TestType>);
+    STATIC_CHECK_FALSE(gimo::fallible<TestType>);
 
     // A raw-pointer never owns a value; thus, it can not be created from one.
     STATIC_CHECK_FALSE(gimo::constructible_from_value<TestType, std::remove_pointer_t<TestType>>);
@@ -83,20 +82,12 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "raw-pointers satisfies the gimo::next::nullable requirements.",
-    "[ext][raw-ptr][next]")
+    "raw-pointers test their value-state against their null.",
+    "[ext][raw-ptr]")
 {
     using nullable = int*;
 
-    STATIC_CHECK(gimo::next::nullable<nullable>);
-    STATIC_CHECK(gimo::next::nullable<nullable const>);
-    STATIC_CHECK(gimo::next::nullable<nullable&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&>);
-    STATIC_CHECK(gimo::next::nullable<nullable&&>);
-    STATIC_CHECK(gimo::next::nullable<nullable const&&>);
-    STATIC_CHECK_FALSE(gimo::next::fallible<nullable>);
-
     int value{42};
-    CHECK(gimo::next::detail::has_value(&value));
-    CHECK_FALSE(gimo::next::detail::has_value(nullable{}));
+    CHECK(gimo::detail::has_value(&value));
+    CHECK_FALSE(gimo::detail::has_value(nullable{}));
 }

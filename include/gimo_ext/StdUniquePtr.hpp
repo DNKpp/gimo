@@ -15,12 +15,20 @@ namespace gimo
 {
     template <typename T>
     struct traits;
+
+    namespace category
+    {
+        template <typename Value>
+        struct nullable;
+    }
 }
 
 template <typename T, typename Deleter>
     requires(!std::is_array_v<T> && !std::is_void_v<T>)
 struct gimo::traits<std::unique_ptr<T, Deleter>>
 {
+    using category = gimo::category::nullable<std::remove_cv_t<T>>;
+
     static constexpr std::nullptr_t null{};
 
     using Pointer = std::unique_ptr<T, Deleter>;
@@ -31,6 +39,7 @@ struct gimo::traits<std::unique_ptr<T, Deleter>>
         return *ptr;
     }
 
+    // Reading from an rvalue pointer yields an rvalue, so that the pointee can be moved from.
     [[nodiscard]]
     static constexpr std::add_rvalue_reference_t<T> value(Pointer&& ptr) noexcept(noexcept(*ptr))
     {

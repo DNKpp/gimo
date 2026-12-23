@@ -15,19 +15,21 @@ namespace gimo
 {
     template <typename T>
     struct traits;
+
+    namespace category
+    {
+        template <typename Value>
+        struct nullable;
+    }
 }
 
 template <typename T>
     requires(!std::is_array_v<T> && !std::is_void_v<T>)
 struct gimo::traits<std::shared_ptr<T>>
 {
-    static constexpr std::nullptr_t null{};
+    using category = gimo::category::nullable<std::remove_cv_t<T>>;
 
-    [[nodiscard]]
-    static constexpr T& value(std::shared_ptr<T> const& ptr) noexcept
-    {
-        return *ptr;
-    }
+    static constexpr std::nullptr_t null{};
 };
 
 #endif

@@ -17,46 +17,25 @@ namespace gimo
 {
     template <typename T>
     struct traits;
+
+    namespace category
+    {
+        template <typename Value, typename Error>
+        struct expected_like;
+
+        template <typename Error>
+        struct status_like;
+    }
 }
 
 template <typename Value, typename Error>
 struct gimo::traits<std::expected<Value, Error>>
 {
     using expected = std::expected<Value, Error>;
-
-    struct null_t
-    {
-        [[nodiscard]]
-        friend constexpr bool operator==(expected const& expected, null_t const) noexcept
-        {
-            return !expected.has_value();
-        }
-    };
-
-    static constexpr null_t null{};
-
-    [[nodiscard]]
-    static constexpr bool has_value(expected const& expected) noexcept
-    {
-        return expected.has_value();
-    }
-
-    template <typename Self>
-        requires(!std::is_void_v<Value>)
-             && std::same_as<std::remove_cvref_t<Self>, expected>
-    [[nodiscard]]
-    static constexpr decltype(auto) value(Self&& self) noexcept(noexcept(*std::forward<Self>(self)))
-    {
-        return *std::forward<Self>(self);
-    }
-
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, expected>
-    [[nodiscard]]
-    static constexpr decltype(auto) error(Self&& self) noexcept(noexcept(std::forward<Self>(self).error()))
-    {
-        return std::forward<Self>(self).error();
-    }
+    using category = std::conditional_t<
+        std::is_void_v<Value>,
+        gimo::category::status_like<std::remove_cv_t<Error>>,
+        gimo::category::expected_like<std::remove_cv_t<Value>, std::remove_cv_t<Error>>>;
 
     template <typename V>
     using rebind_value = std::expected<V, Error>;
@@ -82,11 +61,6 @@ struct gimo::traits<std::expected<Value, Error>>
     /* ######
      * # Support for std::expected<void, E>
      */
-    static constexpr void value(expected const& /*expected*/) noexcept
-        requires std::is_void_v<Value>
-    {
-    }
-
     [[nodiscard]]
     static constexpr expected from_value() noexcept
         requires std::is_void_v<Value>
