@@ -27,11 +27,29 @@ namespace gimo::detail::or_tap
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires std::invocable<Action>;
-            requires std::is_void_v<std::invoke_result_t<Action>>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!std::invocable<Action>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_tap algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_tap_error.");
+                return false;
+            }
+            else if constexpr (!std::is_void_v<std::invoke_result_t<Action>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::observable Observable>
         [[nodiscard]]
@@ -51,23 +69,6 @@ namespace gimo::detail::or_tap
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!std::invocable<Action>)
-            {
-                static_assert(
-                    always_false_v<Observable>,
-                    "The or_tap algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_tap_error.");
-            }
-            else
-            {
-                static_assert(
-                    std::is_void_v<std::invoke_result_t<Action>>,
-                    "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
-            }
-        }
     };
 }
 
