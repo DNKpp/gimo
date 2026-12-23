@@ -11,6 +11,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "std-unique-ptr.cpp"
     "std-shared-ptr.cpp"
     "std-errc.cpp"
+    "std-exception-ptr.cpp"
     "std-error-code.cpp"
     "optional-lite.cpp"
     "expected-lite.cpp"
