@@ -19,6 +19,7 @@ file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
 if (NOT (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     AND GIMO_HAS_STD_EXPECTED))
     list(REMOVE_ITEM HEADERS "gimo_ext/std-expected.hpp")
+    set(ENFORCE_NONSTD_EXPECTED ON)
 endif ()
 
 add_library(${TARGET_NAME} OBJECT EXCLUDE_FROM_ALL)
@@ -50,6 +51,14 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     tl::expected
     tl::optional
 )
+
+if (ENFORCE_NONSTD_EXPECTED)
+    target_compile_definitions(${TARGET_NAME} PRIVATE
+        # expected-lite only checks for the <expected> header, which may exist without providing std::expected,
+        # e.g. for clang-17 with libstdc++.
+        nsel_CONFIG_SELECT_EXPECTED=nsel_EXPECTED_NONSTD
+    )
+endif ()
 
 add_test(NAME ${TEST_NAME}
     COMMAND ${CMAKE_COMMAND} -E env "INCLUDE=${CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES};$ENV{INCLUDE}"
