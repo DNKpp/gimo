@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['rawpointer_2ehpp_0',['RawPointer.hpp',['../de/d38/_raw_pointer_8hpp.html',1,'']]],
+  ['raw_2dpointer_2ehpp_0',['raw-pointer.hpp',['../d3/d2b/raw-pointer_8hpp.html',1,'']]],
   ['readable_5ferror_1',['readable_error',['../d9/d45/conceptgimo_1_1readable__error.html',1,'gimo']]],
   ['readable_5fvalue_2',['readable_value',['../d4/d2c/conceptgimo_1_1readable__value.html',1,'gimo']]],
   ['readme_2emd_3',['README.md',['../d9/dd6/_r_e_a_d_m_e_8md.html',1,'']]],

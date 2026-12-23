@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('df/dbc/concept
 <p>Concept determining whether the <span class="tt">Source</span> type supports rebinding its value-type.  
 <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="../../d9/db9/_concepts_8hpp_source.html">Concepts.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="../../d7/dd8/concepts_8hpp_source.html">concepts.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Source, <span class="keyword">typename</span> Value&gt;</div>
 <div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../df/dbc/conceptgimo_1_1rebindable__value__to.html">rebindable_value_to</a> =</div>
@@ -123,9 +123,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('df/dbc/concept
 <div class="line">               <span class="keyword">requires</span> <a class="code hl_concept" href="../../d6/dcd/conceptgimo_1_1observable.html">observable&lt;rebind_value_t&lt;Source, Value&gt;</a>&gt;;</div>
 <div class="line">               <span class="keyword">requires</span> <a class="code hl_concept" href="../../da/d82/conceptgimo_1_1constructible__from__value.html">constructible_from_value&lt;rebind_value_t&lt;Source, Value&gt;</a>, Value&gt;;</div>
 <div class="line">           }</div>
-<div class="ttc" id="aconceptgimo_1_1constructible__from__value_html"><div class="ttname"><a href="../../da/d82/conceptgimo_1_1constructible__from__value.html">gimo::constructible_from_value</a></div><div class="ttdoc">Concept determining whether T can be created from the specified value, via the from_value of its gimo...</div><div class="ttdef"><b>Definition</b> Concepts.hpp:64</div></div>
-<div class="ttc" id="aconceptgimo_1_1observable_html"><div class="ttname"><a href="../../d6/dcd/conceptgimo_1_1observable.html">gimo::observable</a></div><div class="ttdoc">Concept describing a type, whose state can be observed.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:87</div></div>
-<div class="ttc" id="aconceptgimo_1_1rebindable__value__to_html"><div class="ttname"><a href="../../df/dbc/conceptgimo_1_1rebindable__value__to.html">gimo::rebindable_value_to</a></div><div class="ttdoc">Concept determining whether the Source type supports rebinding its value-type.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:166</div></div>
+<div class="ttc" id="aconceptgimo_1_1constructible__from__value_html"><div class="ttname"><a href="../../da/d82/conceptgimo_1_1constructible__from__value.html">gimo::constructible_from_value</a></div><div class="ttdoc">Concept determining whether T can be created from the specified value, via the from_value of its gimo...</div><div class="ttdef"><b>Definition</b> concepts.hpp:65</div></div>
+<div class="ttc" id="aconceptgimo_1_1observable_html"><div class="ttname"><a href="../../d6/dcd/conceptgimo_1_1observable.html">gimo::observable</a></div><div class="ttdoc">Concept describing a type, whose state can be observed.</div><div class="ttdef"><b>Definition</b> concepts.hpp:88</div></div>
+<div class="ttc" id="aconceptgimo_1_1rebindable__value__to_html"><div class="ttname"><a href="../../df/dbc/conceptgimo_1_1rebindable__value__to.html">gimo::rebindable_value_to</a></div><div class="ttdoc">Concept determining whether the Source type supports rebinding its value-type.</div><div class="ttdef"><b>Definition</b> concepts.hpp:167</div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Concept determining whether the <span class="tt">Source</span> type supports rebinding its value-type. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>

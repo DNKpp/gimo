@@ -1,9 +1,9 @@
 var searchData=
 [
-  ['optionallite_2ehpp_0',['OptionalLite.hpp',['../d4/da5/_optional_lite_8hpp.html',1,'']]],
-  ['orelse_2ehpp_1',['OrElse.hpp',['../d4/d96/_or_else_8hpp.html',1,'']]],
-  ['orelseerror_2ehpp_2',['OrElseError.hpp',['../d2/d14/_or_else_error_8hpp.html',1,'']]],
-  ['ormaperror_2ehpp_3',['OrMapError.hpp',['../db/d48/_or_map_error_8hpp.html',1,'']]],
-  ['ortap_2ehpp_4',['OrTap.hpp',['../d3/dac/_or_tap_8hpp.html',1,'']]],
-  ['ortaperror_2ehpp_5',['OrTapError.hpp',['../dd/db6/_or_tap_error_8hpp.html',1,'']]]
+  ['optional_2dlite_2ehpp_0',['optional-lite.hpp',['../dd/dfe/optional-lite_8hpp.html',1,'']]],
+  ['or_5felse_2ehpp_1',['or_else.hpp',['../d2/d0e/or__else_8hpp.html',1,'']]],
+  ['or_5felse_5ferror_2ehpp_2',['or_else_error.hpp',['../dd/ded/or__else__error_8hpp.html',1,'']]],
+  ['or_5fmap_5ferror_2ehpp_3',['or_map_error.hpp',['../de/d53/or__map__error_8hpp.html',1,'']]],
+  ['or_5ftap_2ehpp_4',['or_tap.hpp',['../d3/db4/or__tap_8hpp.html',1,'']]],
+  ['or_5ftap_5ferror_2ehpp_5',['or_tap_error.hpp',['../d0/dea/or__tap__error_8hpp.html',1,'']]]
 ];

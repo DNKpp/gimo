@@ -63,7 +63,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"da/dee/structgimo_1_1traits_3_01std_1_1optional_3_01_t_01_4_01_4.html#ae03e3b9c4b92387b7b5cb835719e9497"
+"da/dfe/conceptgimo_1_1optional__like.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

@@ -117,44 +117,55 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d4/d5a/gimo_8h
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#ifndef GIMO_HPP</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#define GIMO_HPP</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="../../d7/d67/_version_8hpp.html">gimo/Version.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="../../d8/dd2/_config_8hpp.html">gimo/Config.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="../../d3/d58/_common_8hpp.html">gimo/Common.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="../../d9/db9/_concepts_8hpp.html">gimo/Concepts.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="../../d1/da8/_pipeline_8hpp.html">gimo/Pipeline.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span> </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="../../de/dca/_basic_algorithm_8hpp.html">gimo/algorithm/BasicAlgorithm.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">// IWYU pragma: begin_exports</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="../../d7/dad/version_8hpp.html">gimo/version.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &quot;<a class="code" href="../../d8/dfd/config_8hpp.html">gimo/config.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="../../d1/da8/_pipeline_8hpp.html">gimo/Pipeline.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &quot;<a class="code" href="../../da/d38/category_8hpp.html">gimo/category.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="../../dd/d3a/common_8hpp.html">gimo/common.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &quot;<a class="code" href="../../d7/dd8/concepts_8hpp.html">gimo/concepts.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="../../d5/d86/_and_forward_8hpp.html">gimo/algorithm/AndForward.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="../../d9/d90/_and_map_8hpp.html">gimo/algorithm/AndMap.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &quot;<a class="code" href="../../df/d77/_and_tap_8hpp.html">gimo/algorithm/AndTap.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="../../d6/d3f/_and_then_8hpp.html">gimo/algorithm/AndThen.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="../../d4/d96/_or_else_8hpp.html">gimo/algorithm/OrElse.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &quot;<a class="code" href="../../d2/d14/_or_else_error_8hpp.html">gimo/algorithm/OrElseError.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &quot;<a class="code" href="../../db/d48/_or_map_error_8hpp.html">gimo/algorithm/OrMapError.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="../../d3/dac/_or_tap_8hpp.html">gimo/algorithm/OrTap.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;<a class="code" href="../../dd/db6/_or_tap_error_8hpp.html">gimo/algorithm/OrTapError.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &quot;<a class="code" href="../../d2/d0b/_value_or_else_8hpp.html">gimo/algorithm/ValueOrElse.hpp</a>&quot;</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="a_and_forward_8hpp_html"><div class="ttname"><a href="../../d5/d86/_and_forward_8hpp.html">AndForward.hpp</a></div></div>
-<div class="ttc" id="a_and_map_8hpp_html"><div class="ttname"><a href="../../d9/d90/_and_map_8hpp.html">AndMap.hpp</a></div></div>
-<div class="ttc" id="a_and_tap_8hpp_html"><div class="ttname"><a href="../../df/d77/_and_tap_8hpp.html">AndTap.hpp</a></div></div>
-<div class="ttc" id="a_and_then_8hpp_html"><div class="ttname"><a href="../../d6/d3f/_and_then_8hpp.html">AndThen.hpp</a></div></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &quot;<a class="code" href="../../da/d47/core_8hpp.html">gimo/detail/core.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &quot;<a class="code" href="../../d1/d4e/utility_8hpp.html">gimo/detail/utility.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="../../de/dca/_basic_algorithm_8hpp.html">gimo/algorithm/BasicAlgorithm.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &quot;<a class="code" href="../../d4/d43/algorithm_2common_8hpp.html">gimo/algorithm/common.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &quot;<a class="code" href="../../df/d3a/and__forward_8hpp.html">gimo/algorithm/and_forward.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &quot;<a class="code" href="../../d2/def/and__map_8hpp.html">gimo/algorithm/and_map.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &quot;<a class="code" href="../../db/def/and__tap_8hpp.html">gimo/algorithm/and_tap.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &quot;<a class="code" href="../../d4/dc9/and__then_8hpp.html">gimo/algorithm/and_then.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#include &quot;<a class="code" href="../../d2/d0e/or__else_8hpp.html">gimo/algorithm/or_else.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &quot;<a class="code" href="../../dd/ded/or__else__error_8hpp.html">gimo/algorithm/or_else_error.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &quot;<a class="code" href="../../de/d53/or__map__error_8hpp.html">gimo/algorithm/or_map_error.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &quot;<a class="code" href="../../d3/db4/or__tap_8hpp.html">gimo/algorithm/or_tap.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;<a class="code" href="../../d0/dea/or__tap__error_8hpp.html">gimo/algorithm/or_tap_error.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &quot;<a class="code" href="../../d9/dfb/value__or__else_8hpp.html">gimo/algorithm/value_or_else.hpp</a>&quot;</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">// IWYU pragma: end_exports</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="a_basic_algorithm_8hpp_html"><div class="ttname"><a href="../../de/dca/_basic_algorithm_8hpp.html">BasicAlgorithm.hpp</a></div></div>
-<div class="ttc" id="a_common_8hpp_html"><div class="ttname"><a href="../../d3/d58/_common_8hpp.html">Common.hpp</a></div></div>
-<div class="ttc" id="a_concepts_8hpp_html"><div class="ttname"><a href="../../d9/db9/_concepts_8hpp.html">Concepts.hpp</a></div></div>
-<div class="ttc" id="a_config_8hpp_html"><div class="ttname"><a href="../../d8/dd2/_config_8hpp.html">Config.hpp</a></div></div>
-<div class="ttc" id="a_or_else_8hpp_html"><div class="ttname"><a href="../../d4/d96/_or_else_8hpp.html">OrElse.hpp</a></div></div>
-<div class="ttc" id="a_or_else_error_8hpp_html"><div class="ttname"><a href="../../d2/d14/_or_else_error_8hpp.html">OrElseError.hpp</a></div></div>
-<div class="ttc" id="a_or_map_error_8hpp_html"><div class="ttname"><a href="../../db/d48/_or_map_error_8hpp.html">OrMapError.hpp</a></div></div>
-<div class="ttc" id="a_or_tap_8hpp_html"><div class="ttname"><a href="../../d3/dac/_or_tap_8hpp.html">OrTap.hpp</a></div></div>
-<div class="ttc" id="a_or_tap_error_8hpp_html"><div class="ttname"><a href="../../dd/db6/_or_tap_error_8hpp.html">OrTapError.hpp</a></div></div>
 <div class="ttc" id="a_pipeline_8hpp_html"><div class="ttname"><a href="../../d1/da8/_pipeline_8hpp.html">Pipeline.hpp</a></div></div>
-<div class="ttc" id="a_value_or_else_8hpp_html"><div class="ttname"><a href="../../d2/d0b/_value_or_else_8hpp.html">ValueOrElse.hpp</a></div></div>
-<div class="ttc" id="a_version_8hpp_html"><div class="ttname"><a href="../../d7/d67/_version_8hpp.html">Version.hpp</a></div></div>
+<div class="ttc" id="aalgorithm_2common_8hpp_html"><div class="ttname"><a href="../../d4/d43/algorithm_2common_8hpp.html">common.hpp</a></div></div>
+<div class="ttc" id="aand__forward_8hpp_html"><div class="ttname"><a href="../../df/d3a/and__forward_8hpp.html">and_forward.hpp</a></div></div>
+<div class="ttc" id="aand__map_8hpp_html"><div class="ttname"><a href="../../d2/def/and__map_8hpp.html">and_map.hpp</a></div></div>
+<div class="ttc" id="aand__tap_8hpp_html"><div class="ttname"><a href="../../db/def/and__tap_8hpp.html">and_tap.hpp</a></div></div>
+<div class="ttc" id="aand__then_8hpp_html"><div class="ttname"><a href="../../d4/dc9/and__then_8hpp.html">and_then.hpp</a></div></div>
+<div class="ttc" id="acategory_8hpp_html"><div class="ttname"><a href="../../da/d38/category_8hpp.html">category.hpp</a></div></div>
+<div class="ttc" id="acommon_8hpp_html"><div class="ttname"><a href="../../dd/d3a/common_8hpp.html">common.hpp</a></div></div>
+<div class="ttc" id="aconcepts_8hpp_html"><div class="ttname"><a href="../../d7/dd8/concepts_8hpp.html">concepts.hpp</a></div></div>
+<div class="ttc" id="aconfig_8hpp_html"><div class="ttname"><a href="../../d8/dfd/config_8hpp.html">config.hpp</a></div></div>
+<div class="ttc" id="acore_8hpp_html"><div class="ttname"><a href="../../da/d47/core_8hpp.html">core.hpp</a></div></div>
+<div class="ttc" id="aor__else_8hpp_html"><div class="ttname"><a href="../../d2/d0e/or__else_8hpp.html">or_else.hpp</a></div></div>
+<div class="ttc" id="aor__else__error_8hpp_html"><div class="ttname"><a href="../../dd/ded/or__else__error_8hpp.html">or_else_error.hpp</a></div></div>
+<div class="ttc" id="aor__map__error_8hpp_html"><div class="ttname"><a href="../../de/d53/or__map__error_8hpp.html">or_map_error.hpp</a></div></div>
+<div class="ttc" id="aor__tap_8hpp_html"><div class="ttname"><a href="../../d3/db4/or__tap_8hpp.html">or_tap.hpp</a></div></div>
+<div class="ttc" id="aor__tap__error_8hpp_html"><div class="ttname"><a href="../../d0/dea/or__tap__error_8hpp.html">or_tap_error.hpp</a></div></div>
+<div class="ttc" id="autility_8hpp_html"><div class="ttname"><a href="../../d1/d4e/utility_8hpp.html">utility.hpp</a></div></div>
+<div class="ttc" id="avalue__or__else_8hpp_html"><div class="ttname"><a href="../../d9/dfb/value__or__else_8hpp.html">value_or_else.hpp</a></div></div>
+<div class="ttc" id="aversion_8hpp_html"><div class="ttname"><a href="../../d7/dad/version_8hpp.html">version.hpp</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

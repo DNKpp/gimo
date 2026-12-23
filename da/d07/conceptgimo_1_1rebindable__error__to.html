@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('da/d07/concept
 <p>Concept determining whether the <span class="tt">Fallible</span> type supports rebinding its error-type.  
 <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="../../d9/db9/_concepts_8hpp_source.html">Concepts.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="../../d7/dd8/concepts_8hpp_source.html">concepts.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> Fallible, <span class="keyword">typename</span> Error&gt;</div>
 <div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../da/d07/conceptgimo_1_1rebindable__error__to.html">rebindable_error_to</a> =</div>
@@ -123,9 +123,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('da/d07/concept
 <div class="line">               <span class="keyword">requires</span> <a class="code hl_concept" href="../../de/de3/conceptgimo_1_1fallible.html">fallible&lt;rebind_error_t&lt;Fallible, Error&gt;</a>&gt;;</div>
 <div class="line">               <span class="keyword">requires</span> <a class="code hl_concept" href="../../d3/df0/conceptgimo_1_1constructible__from__error.html">constructible_from_error&lt;rebind_error_t&lt;Fallible, Error&gt;</a>, Error&gt;;</div>
 <div class="line">           }</div>
-<div class="ttc" id="aconceptgimo_1_1constructible__from__error_html"><div class="ttname"><a href="../../d3/df0/conceptgimo_1_1constructible__from__error.html">gimo::constructible_from_error</a></div><div class="ttdoc">Concept determining whether T can be created from the specified error, via the from_error of its gimo...</div><div class="ttdef"><b>Definition</b> Concepts.hpp:75</div></div>
-<div class="ttc" id="aconceptgimo_1_1fallible_html"><div class="ttname"><a href="../../de/de3/conceptgimo_1_1fallible.html">gimo::fallible</a></div><div class="ttdoc">Concept describing a type, which either has a value or an error.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:115</div></div>
-<div class="ttc" id="aconceptgimo_1_1rebindable__error__to_html"><div class="ttname"><a href="../../da/d07/conceptgimo_1_1rebindable__error__to.html">gimo::rebindable_error_to</a></div><div class="ttdoc">Concept determining whether the Fallible type supports rebinding its error-type.</div><div class="ttdef"><b>Definition</b> Concepts.hpp:192</div></div>
+<div class="ttc" id="aconceptgimo_1_1constructible__from__error_html"><div class="ttname"><a href="../../d3/df0/conceptgimo_1_1constructible__from__error.html">gimo::constructible_from_error</a></div><div class="ttdoc">Concept determining whether T can be created from the specified error, via the from_error of its gimo...</div><div class="ttdef"><b>Definition</b> concepts.hpp:76</div></div>
+<div class="ttc" id="aconceptgimo_1_1fallible_html"><div class="ttname"><a href="../../de/de3/conceptgimo_1_1fallible.html">gimo::fallible</a></div><div class="ttdoc">Concept describing a type, which either has a value or an error.</div><div class="ttdef"><b>Definition</b> concepts.hpp:116</div></div>
+<div class="ttc" id="aconceptgimo_1_1rebindable__error__to_html"><div class="ttname"><a href="../../da/d07/conceptgimo_1_1rebindable__error__to.html">gimo::rebindable_error_to</a></div><div class="ttdoc">Concept determining whether the Fallible type supports rebinding its error-type.</div><div class="ttdef"><b>Definition</b> concepts.hpp:193</div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Concept determining whether the <span class="tt">Fallible</span> type supports rebinding its error-type. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
