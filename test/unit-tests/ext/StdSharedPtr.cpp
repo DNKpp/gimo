@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo_ext/StdSharedPtr.hpp"
-#include "gimo.hpp"
-#include "gimo/Concepts.hpp"
+#include "../TestCommons.hpp"
 
-#include <memory>
+#include <gimo.hpp>
+#include <gimo/Concepts.hpp>
+#include <gimo_ext/StdSharedPtr.hpp>
+
+#include <concepts>
 #include <functional>
 #include <string>
-
-#include "../unit-tests/TestCommons.hpp"
 
 TEMPLATE_TEST_CASE(
     "std::shared_ptr<T> satisfies the gimo::nullable requirements.",

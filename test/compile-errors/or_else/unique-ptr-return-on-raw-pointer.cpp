@@ -3,11 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo.hpp"
-#include "gimo_ext/RawPointer.hpp"
-#include "gimo_ext/StdUniquePtr.hpp"
-
-#include <memory>
+#include <gimo.hpp>
+#include <gimo_ext/RawPointer.hpp>
+#include <gimo_ext/StdUniquePtr.hpp>
 
 /*
 <begin-expected-compile-error>

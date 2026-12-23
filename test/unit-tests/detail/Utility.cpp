@@ -3,10 +3,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/detail/Utility.hpp"
+#include "../TestCommons.hpp"
 
-#include "TestCommons.hpp"
+#include <gimo/detail/Utility.hpp>
 
+#include <concepts>
 #include <functional>
 #include <memory>
 #include <optional>

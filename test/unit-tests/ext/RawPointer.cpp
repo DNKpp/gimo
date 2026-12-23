@@ -3,14 +3,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo_ext/RawPointer.hpp"
-#include "gimo.hpp"
-#include "gimo/Concepts.hpp"
+#include "../TestCommons.hpp"
+#include "../TestFakes.hpp"
 
+#include <gimo.hpp>
+#include <gimo/Concepts.hpp>
+#include <gimo_ext/RawPointer.hpp>
+
+#include <concepts>
 #include <functional>
 #include <string>
-
-#include "../unit-tests/TestCommons.hpp"
+#include <type_traits>
 
 TEMPLATE_TEST_CASE(
     "raw-pointers satisfy the gimo::nullable requirements.",

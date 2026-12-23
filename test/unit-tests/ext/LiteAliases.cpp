@@ -11,10 +11,11 @@
     #define nsel_CONFIG_SELECT_EXPECTED nsel_EXPECTED_NONSTD
 #endif
 
-#include "gimo.hpp"
-#include "gimo_ext/ExpectedLite.hpp"
-#include "gimo_ext/OptionalLite.hpp"
+#include <gimo.hpp>
+#include <gimo_ext/ExpectedLite.hpp>
+#include <gimo_ext/OptionalLite.hpp>
 
+#include <concepts>
 #include <string>
 
 TEST_CASE(

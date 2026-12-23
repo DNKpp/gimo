@@ -3,14 +3,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/AndThen.hpp"
+#include "../TestCommons.hpp"
+#include "../TestFakes.hpp"
 
-#include "TestCommons.hpp"
+#include <gimo.hpp>
 
+#include <concepts>
 #include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 
 using namespace gimo;
 

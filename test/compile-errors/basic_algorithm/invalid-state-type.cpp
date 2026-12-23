@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/BasicAlgorithm.hpp"
+#include <gimo/algorithm/BasicAlgorithm.hpp>
 
 /*
 <begin-expected-compile-error>

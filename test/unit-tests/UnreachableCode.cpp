@@ -10,11 +10,11 @@
     #pragma warning(error : 4702)
 #endif
 
-#include "gimo.hpp"
+#include "TestFakes.hpp"
+
+#include <gimo.hpp>
 
 #include <string>
-
-#include "TestCommons.hpp"
 
 TEST_CASE(
     "or_tap with an always throwing action does not trigger unreachable-code warnings.",

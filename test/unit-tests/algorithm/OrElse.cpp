@@ -3,12 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/OrElse.hpp"
+#include "../TestCommons.hpp"
+#include "../TestFakes.hpp"
 
+#include <gimo.hpp>
+
+#include <concepts>
 #include <functional>
 #include <memory>
-
-#include "TestCommons.hpp"
+#include <utility>
 
 using namespace gimo;
 

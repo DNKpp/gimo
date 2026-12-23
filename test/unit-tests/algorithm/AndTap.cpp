@@ -3,16 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/algorithm/AndTap.hpp"
+#include "../TestCommons.hpp"
+#include "../TestFakes.hpp"
 
+#include <gimo.hpp>
+
+#include <concepts>
+#include <functional>
 #include <memory>
 #include <optional>
-#include <string>
 #include <utility>
-
-#include "TestCommons.hpp"
-
-#include <functional>
 
 using namespace gimo;
 

@@ -3,11 +3,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo.hpp"
-#include "gimo_ext/StdOptional.hpp"
+#include <gimo.hpp>
+#include <gimo_ext/StdOptional.hpp>
 
 #include <functional>
-#include <optional>
 
 /*
 <begin-expected-compile-error>

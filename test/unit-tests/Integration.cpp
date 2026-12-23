@@ -3,22 +3,24 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo.hpp"
-#include "gimo_ext/RawPointer.hpp"
-#include "gimo_ext/StdOptional.hpp"
-#include "gimo_ext/StdSharedPtr.hpp"
-#include "gimo_ext/StdUniquePtr.hpp"
+#include "TestCommons.hpp"
+#include "TestFakes.hpp"
+
+#include <gimo.hpp>
+#include <gimo_ext/RawPointer.hpp>
+#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/StdSharedPtr.hpp>
+#include <gimo_ext/StdUniquePtr.hpp>
 
 #include <algorithm>
 #include <array>
 #include <concepts>
+#include <cstddef>
 #include <functional>
-#include <memory>
-#include <optional>
 #include <ranges>
 #include <string>
-
-#include "TestCommons.hpp"
+#include <type_traits>
+#include <utility>
 
 TEST_CASE("Testing gimo integration.")
 {

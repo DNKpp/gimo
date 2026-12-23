@@ -3,10 +3,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo/Concepts.hpp"
+#include "TestFakes.hpp"
 
-#include "TestCommons.hpp"
+#include <gimo/Concepts.hpp>
 
+#include <concepts>
 #include <optional>
 #include <string>
 #include <string_view>

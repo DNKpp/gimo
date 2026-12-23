@@ -7,15 +7,16 @@
 #undef GIMO_ASSERT
 #define GIMO_ASSERT(condition, msg, ...) (void(0))
 
-#include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "../TestCommons.hpp"
+#include "../TestFakes.hpp"
+
+#include <gimo/algorithm/BasicAlgorithm.hpp>
 
 #include <concepts>
 #include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
-
-#include "../unit-tests/TestCommons.hpp"
 
 using namespace gimo;
 

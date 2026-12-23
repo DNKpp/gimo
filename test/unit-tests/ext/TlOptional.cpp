@@ -3,14 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "gimo_ext/TlOptional.hpp"
-#include "gimo.hpp"
-#include "gimo/Concepts.hpp"
+#include "../TestCommons.hpp"
 
+#include <gimo.hpp>
+#include <gimo/Concepts.hpp>
+#include <gimo_ext/TlOptional.hpp>
+
+#include <concepts>
 #include <functional>
 #include <string>
-
-#include "../unit-tests/TestCommons.hpp"
 
 TEMPLATE_TEST_CASE(
     "tl::optional satisfies the gimo::optional_like requirements.",

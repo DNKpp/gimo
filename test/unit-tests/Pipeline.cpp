@@ -7,7 +7,12 @@
 #undef GIMO_ASSERT
 #define GIMO_ASSERT(condition, msg, ...) (void(0))
 
-#include "gimo/algorithm/AndThen.hpp"
+#include <gimo/Pipeline.hpp>
+#include <gimo/algorithm/AndThen.hpp>
+
+#include <concepts>
+#include <functional>
+#include <utility>
 
 namespace
 {

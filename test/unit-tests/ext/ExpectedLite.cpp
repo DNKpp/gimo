@@ -5,16 +5,19 @@
 
 // Forces expected-lite to use its own implementation, which would otherwise be just an alias for std::expected.
 #define nsel_CONFIG_SELECT_EXPECTED nsel_EXPECTED_NONSTD
-#include "gimo_ext/ExpectedLite.hpp"
+#include <gimo_ext/ExpectedLite.hpp>
 
 static_assert(!nsel_USES_STD_EXPECTED);
-#include "gimo.hpp"
-#include "gimo/Concepts.hpp"
 
+#include "../TestCommons.hpp"
+
+#include <gimo.hpp>
+#include <gimo/Concepts.hpp>
+
+#include <concepts>
+#include <cstddef>
 #include <functional>
 #include <string>
-
-#include "TestCommons.hpp"
 
 TEST_CASE(
     "nonstd::expected (expected-lite) satisfies the gimo::expected_like requirements.",
