@@ -20,64 +20,6 @@
 namespace gimo
 {
     /**
-     * \brief Concept determining whether the value can be read from the given (possibly qualified) type.
-     * \tparam T The type to check.
-     * \details
-     * The value is read via the `gimo::traits` specialization of the unqualified type, via the member `operator*`,
-     * or via an ADL-found `value` function (in that priority). The result must be non-void.
-     */
-    template <typename T>
-    concept readable_value = detail::readable_value<T>;
-
-    /**
-     * \brief Concept determining whether the error can be read from the given (possibly qualified) type.
-     * \tparam T The type to check.
-     * \details
-     * The error is read via the `gimo::traits` specialization of the unqualified type, via the member `error` function,
-     * or via an ADL-found `error` function (in that priority). The result must be non-void.
-     */
-    template <typename T>
-    concept readable_error = detail::readable_error<T>;
-
-    /**
-     * \brief Concept determining whether `T` is constructible from the specified value.
-     * \tparam T The type to check.
-     * \tparam Arg The value type to forward.
-     * \details
-     * `T` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
-     * which accepts `Arg` and returns `T`.
-     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
-     * If the declared value-type of `T` is `void`, `Arg` must be `void` and `from_value` must be invocable without any arguments instead.
-     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
-     * \note This does intentionally not require `T` to be `observable`, as it is also used to verify the promise of a category.
-     */
-    template <typename T, typename Arg>
-    concept constructible_from_value =
-        detail::unqualified<T>
-        && ((std::is_void_v<Arg>
-             && std::is_void_v<detail::value_t<T>>
-             && requires { { traits<T>::from_value() } -> std::same_as<T>; })
-            || (std::same_as<std::remove_cvref_t<Arg>, detail::value_t<T>>
-                && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; }));
-
-    /**
-     * \brief Concept determining whether `T` is constructible from the specified error.
-     * \tparam T The type to check.
-     * \tparam Error The error type to forward.
-     * \details
-     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
-     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
-     * \note This does intentionally not require `T` to be `fallible`, as it is also used to verify the promise of a category.
-     */
-    template <typename T, typename Error>
-    concept constructible_from_error =
-        detail::unqualified<T>
-        && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
-        && requires(Error&& e) {
-               { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
-           };
-
-    /**
      * \brief Contains the category tags, by which a `gimo::traits` specialization declares the kind of its type.
      * \details
      * A `gimo::traits` specialization declares exactly one category via `using category = gimo::category::<tag>;`,
@@ -171,7 +113,7 @@ namespace gimo
                     static_assert(detail::dry_v<T, loud>, "A fallible requires an error, which is readable as its declared error-type.");
                     return false;
                 }
-                else if constexpr (std::is_void_v<Value> && readable_value<T>)
+                else if constexpr (std::is_void_v<Value> && detail::readable_value<T>)
                 {
                     static_assert(detail::dry_v<T, loud>, "A fallible with a void value-type requires a value, which is not readable.");
                     return false;
@@ -224,7 +166,7 @@ namespace gimo
                         "An optional-like requires a value, which is readable as its declared value-type in every value-category.");
                     return false;
                 }
-                else if constexpr (!constructible_from_value<Optional, Value>)
+                else if constexpr (!detail::constructible_from_value<Optional, Value>)
                 {
                     static_assert(
                         detail::dry_v<T, loud>,
@@ -290,14 +232,14 @@ namespace gimo
                         "An expected-like requires an error, which is readable as its declared error-type in every value-category.");
                     return false;
                 }
-                else if constexpr (!constructible_from_value<Expected, Value>)
+                else if constexpr (!detail::constructible_from_value<Expected, Value>)
                 {
                     static_assert(
                         detail::dry_v<T, loud>,
                         "An expected-like requires a from_value in the gimo::traits, which accepts the value and returns the expected-like.");
                     return false;
                 }
-                else if constexpr (!constructible_from_error<Expected, Error>)
+                else if constexpr (!detail::constructible_from_error<Expected, Error>)
                 {
                     static_assert(
                         detail::dry_v<T, loud>,
@@ -338,7 +280,10 @@ namespace gimo
                     static_assert(detail::dry_v<T, loud>, "A status-like requires all requirements of a fallible.");
                     return false;
                 }
-                else if constexpr (readable_value<Status&> || readable_value<Status const&> || readable_value<Status&&> || readable_value<Status const&&>)
+                else if constexpr (detail::readable_value<Status&>
+                                   || detail::readable_value<Status const&>
+                                   || detail::readable_value<Status&&>
+                                   || detail::readable_value<Status const&&>)
                 {
                     static_assert(detail::dry_v<T, loud>, "A status-like requires a value, which is readable in no value-category.");
                     return false;
@@ -353,14 +298,14 @@ namespace gimo
                         "A status-like requires an error, which is readable as its declared error-type in every value-category.");
                     return false;
                 }
-                else if constexpr (!constructible_from_value<Status, void>)
+                else if constexpr (!detail::constructible_from_value<Status, void>)
                 {
                     static_assert(
                         detail::dry_v<T, loud>,
                         "A status-like requires a nullary from_value in the gimo::traits, which returns the status-like.");
                     return false;
                 }
-                else if constexpr (!constructible_from_error<Status, Error>)
+                else if constexpr (!detail::constructible_from_error<Status, Error>)
                 {
                     static_assert(
                         detail::dry_v<T, loud>,

@@ -266,16 +266,8 @@ namespace dummy
 {
     namespace
     {
-        struct VoidHooks
+        struct IntegralHasValue
         {
-            constexpr void operator*() const noexcept
-            {
-            }
-
-            constexpr void error() const noexcept
-            {
-            }
-
             [[nodiscard]]
             constexpr int has_value() const noexcept
             {
@@ -299,20 +291,11 @@ namespace dummy
 }
 
 TEST_CASE(
-    "The customization points require meaningful results.",
+    "The value-state is testable, if the has_value hook returns a boolean-testable result.",
     "[customization-point]")
 {
-    SECTION("The value and error are not readable, if their hooks return void.")
-    {
-        STATIC_CHECK_FALSE(gimo::detail::readable_value<dummy::VoidHooks const&>);
-        STATIC_CHECK_FALSE(gimo::detail::readable_error<dummy::VoidHooks const&>);
-    }
-
-    SECTION("The value-state is testable, if the has_value hook returns a boolean-testable result.")
-    {
-        STATIC_CHECK(gimo::detail::has_value_testable<dummy::VoidHooks>);
-        STATIC_CHECK_FALSE(gimo::detail::has_value_testable<dummy::NonBooleanHasValue>);
-    }
+    STATIC_CHECK(gimo::detail::has_value_testable<dummy::IntegralHasValue>);
+    STATIC_CHECK_FALSE(gimo::detail::has_value_testable<dummy::NonBooleanHasValue>);
 }
 
 TEST_CASE(
@@ -351,4 +334,21 @@ TEST_CASE(
     STATIC_CHECK_FALSE(error_readable_as<ExpectedFake<int, long>&&, int>);
 
     STATIC_CHECK_FALSE(value_readable_as<ExpectedFake<void> const&, void>);
+}
+
+TEST_CASE(
+    "value_t and error_t yield the types declared by the category.",
+    "[concept]")
+{
+    using gimo::detail::error_t;
+    using gimo::detail::value_t;
+    using gimo::testing::ExpectedFake;
+    using gimo::testing::NullableFake;
+
+    STATIC_CHECK(std::same_as<int, value_t<NullableFake<int>>>);
+    STATIC_CHECK(std::same_as<int, value_t<NullableFake<int> const&>>);
+    STATIC_CHECK(std::same_as<int, value_t<ExpectedFake<int, long>&&>>);
+    STATIC_CHECK(std::same_as<long, error_t<ExpectedFake<int, long>>>);
+    STATIC_CHECK(std::is_void_v<value_t<ExpectedFake<void>>>);
+    STATIC_CHECK(std::same_as<std::string, error_t<ExpectedFake<void>>>);
 }

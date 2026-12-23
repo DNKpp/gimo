@@ -4,7 +4,6 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/Concepts.hpp"
-#include "gimo/algorithm/Common.hpp"
 
 #include "TestCommons.hpp"
 
@@ -138,74 +137,6 @@ TEST_CASE(
     STATIC_CHECK_FALSE(gimo::constructible_from_value<DirectlyConstructibleNullable, int>);
 }
 
-namespace
-{
-    struct IndirectlyConstructibleNullable
-    {
-        struct null_t
-        {
-            [[nodiscard, maybe_unused]]
-            explicit(false) constexpr operator IndirectlyConstructibleNullable() const noexcept
-            {
-                return IndirectlyConstructibleNullable{};
-            }
-        };
-
-        [[nodiscard, maybe_unused]]
-        friend constexpr bool operator==(IndirectlyConstructibleNullable const& nullable, null_t const /*tag*/) noexcept
-        {
-            return !nullable.m_HasValue;
-        }
-
-        static constexpr IndirectlyConstructibleNullable Make(int const value)
-        {
-            IndirectlyConstructibleNullable obj{};
-            obj.m_HasValue = true;
-            obj.m_Value = value;
-
-            return obj;
-        }
-
-        [[nodiscard]]
-        constexpr int const& operator*() const noexcept
-        {
-            return m_Value;
-        }
-
-    private:
-        bool m_HasValue{false};
-        int m_Value{};
-
-        IndirectlyConstructibleNullable() = default;
-    };
-
-}
-
-template <>
-struct gimo::traits<IndirectlyConstructibleNullable>
-{
-    using category = gimo::category::nullable<int>;
-    static constexpr IndirectlyConstructibleNullable::null_t null{};
-
-    [[nodiscard]]
-    static constexpr IndirectlyConstructibleNullable from_value(int const value)
-    {
-        return IndirectlyConstructibleNullable::Make(value);
-    }
-};
-
-static_assert(gimo::nullable<IndirectlyConstructibleNullable>);
-
-TEST_CASE(
-    "detail::construct_from_value uses the trait definition.",
-    "[customization-point]")
-{
-    STATIC_CHECK(gimo::constructible_from_value<IndirectlyConstructibleNullable, int>);
-    constexpr auto obj = gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
-
-    STATIC_CHECK(42 == *obj);
-}
-
 TEMPLATE_TEST_CASE(
     "Rebinding always yields a type for the unqualified value or error.",
     "[customization-point]",
@@ -253,7 +184,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "Fallibles with a void value-type are constructible from value, if their traits provide a nullary from_value.",
+    "Fallibles with a void value-type are constructible from void, if their traits provide a nullary from_value.",
     "[customization-point]")
 {
     using gimo::constructible_from_value;
@@ -264,10 +195,6 @@ TEST_CASE(
 
     STATIC_CHECK_FALSE(constructible_from_value<ExpectedFake<void>, int>);
     STATIC_CHECK_FALSE(constructible_from_value<NullableFake<int>, void>);
-
-    constexpr auto fallible = gimo::detail::construct_from_value<ExpectedFake<void>>();
-    STATIC_CHECK(std::same_as<ExpectedFake<void> const, decltype(fallible)>);
-    STATIC_CHECK(fallible);
 }
 
 TEMPLATE_TEST_CASE_SIG(
@@ -684,24 +611,6 @@ TEST_CASE(
     STATIC_CHECK(std::same_as<int_optional, gimo::detail::category_t<Optional>>);
 }
 
-TEST_CASE(
-    "value_t and error_t yield the types declared by the category.",
-    "[concept]")
-{
-    using gimo::detail::error_t;
-    using gimo::detail::value_t;
-    using gimo::testing::ExpectedFake;
-    using gimo::testing::NullableFake;
-
-    STATIC_CHECK(std::same_as<int, value_t<NullableFake<int>>>);
-    STATIC_CHECK(std::same_as<int, value_t<NullableFake<int> const&>>);
-    STATIC_CHECK(std::same_as<int, value_t<ExpectedFake<int, long>&&>>);
-    STATIC_CHECK(std::same_as<long, error_t<ExpectedFake<int, long>>>);
-    STATIC_CHECK(std::is_void_v<value_t<ExpectedFake<void>>>);
-    STATIC_CHECK(std::same_as<std::string, error_t<ExpectedFake<void>>>);
-    STATIC_CHECK(std::same_as<int, value_t<dummy::Observable<20>>>);
-}
-
 namespace dummy
 {
     namespace
@@ -889,4 +798,63 @@ TEST_CASE(
     STATIC_CHECK_FALSE(gimo::null_for<NullDummy, NullNotConstructible>);
     STATIC_CHECK_FALSE(gimo::null_for<NullDummy, NullNotComparable>);
     STATIC_CHECK_FALSE(gimo::null_for<int, NullConstructible>);
+}
+
+TEMPLATE_TEST_CASE_SIG(
+    "readable_value determines whether the value can be read from the given type.",
+    "[concept]",
+    ((bool expected, typename T), expected, T),
+    (false, int),
+    (true, gimo::testing::NullableFake<int>),
+    (true, gimo::testing::ExpectedFake<int>),
+    (false, gimo::testing::ExpectedFake<void>))
+{
+    STATIC_CHECK(expected == gimo::readable_value<T>);
+    STATIC_CHECK(expected == gimo::readable_value<T const>);
+    STATIC_CHECK(expected == gimo::readable_value<T&>);
+    STATIC_CHECK(expected == gimo::readable_value<T const&>);
+    STATIC_CHECK(expected == gimo::readable_value<T&&>);
+    STATIC_CHECK(expected == gimo::readable_value<T const&&>);
+}
+
+TEMPLATE_TEST_CASE_SIG(
+    "readable_error determines whether the error can be read from the given type.",
+    "[concept]",
+    ((bool expected, typename T), expected, T),
+    (false, int),
+    (false, gimo::testing::NullableFake<int>),
+    (true, gimo::testing::ExpectedFake<int>),
+    (true, gimo::testing::ExpectedFake<void>))
+{
+    STATIC_CHECK(expected == gimo::readable_error<T>);
+    STATIC_CHECK(expected == gimo::readable_error<T const>);
+    STATIC_CHECK(expected == gimo::readable_error<T&>);
+    STATIC_CHECK(expected == gimo::readable_error<T const&>);
+    STATIC_CHECK(expected == gimo::readable_error<T&&>);
+    STATIC_CHECK(expected == gimo::readable_error<T const&&>);
+}
+
+namespace dummy
+{
+    namespace
+    {
+        struct VoidReaders
+        {
+            constexpr void operator*() const noexcept
+            {
+            }
+
+            constexpr void error() const noexcept
+            {
+            }
+        };
+    }
+}
+
+TEST_CASE(
+    "readable_value and readable_error reject hooks returning void.",
+    "[concept]")
+{
+    STATIC_CHECK_FALSE(gimo::readable_value<dummy::VoidReaders const&>);
+    STATIC_CHECK_FALSE(gimo::readable_error<dummy::VoidReaders const&>);
 }

@@ -212,6 +212,29 @@ namespace gimo::detail
                              && std::same_as<std::remove_cvref_t<error_result_t<T>>, Error>;
 
     /**
+     * \brief The actual check of `gimo::constructible_from_value`, which is needed before the public concept can be declared.
+     */
+    template <typename T, typename Arg>
+    concept constructible_from_value =
+        unqualified<T>
+        && ((std::is_void_v<Arg>
+             && std::is_void_v<value_t<T>>
+             && requires { { traits<T>::from_value() } -> std::same_as<T>; })
+            || (std::same_as<std::remove_cvref_t<Arg>, value_t<T>>
+                && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; }));
+
+    /**
+     * \brief The actual check of `gimo::constructible_from_error`, which is needed before the public concept can be declared.
+     */
+    template <typename T, typename Error>
+    concept constructible_from_error =
+        unqualified<T>
+        && std::same_as<std::remove_cvref_t<Error>, error_t<T>>
+        && requires(Error&& e) {
+               { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
+           };
+
+    /**
      * \brief Yields `true` for dry verifications and `false` otherwise, while still naming the verified type.
      */
     template <typename T, bool loud>

@@ -68,3 +68,82 @@ TEST_CASE(
     STATIC_CHECK_FALSE(value_propagatable_from<ExpectedFake<int>, ExpectedFake<void> const&>);
     STATIC_CHECK_FALSE(value_propagatable_from<ExpectedFake<void>, ExpectedFake<int> const&>);
 }
+
+namespace
+{
+    struct IndirectlyConstructibleNullable
+    {
+        struct null_t
+        {
+            [[nodiscard, maybe_unused]]
+            explicit(false) constexpr operator IndirectlyConstructibleNullable() const noexcept
+            {
+                return IndirectlyConstructibleNullable{};
+            }
+        };
+
+        [[nodiscard, maybe_unused]]
+        friend constexpr bool operator==(IndirectlyConstructibleNullable const& nullable, null_t const /*tag*/) noexcept
+        {
+            return !nullable.m_HasValue;
+        }
+
+        static constexpr IndirectlyConstructibleNullable Make(int const value)
+        {
+            IndirectlyConstructibleNullable obj{};
+            obj.m_HasValue = true;
+            obj.m_Value = value;
+
+            return obj;
+        }
+
+        [[nodiscard]]
+        constexpr int const& operator*() const noexcept
+        {
+            return m_Value;
+        }
+
+    private:
+        bool m_HasValue{false};
+        int m_Value{};
+
+        IndirectlyConstructibleNullable() = default;
+    };
+
+}
+
+template <>
+struct gimo::traits<IndirectlyConstructibleNullable>
+{
+    using category = gimo::category::nullable<int>;
+    static constexpr IndirectlyConstructibleNullable::null_t null{};
+
+    [[nodiscard]]
+    static constexpr IndirectlyConstructibleNullable from_value(int const value)
+    {
+        return IndirectlyConstructibleNullable::Make(value);
+    }
+};
+
+static_assert(gimo::nullable<IndirectlyConstructibleNullable>);
+
+TEST_CASE(
+    "detail::construct_from_value uses the trait definition.",
+    "[detail]")
+{
+    STATIC_REQUIRE(gimo::constructible_from_value<IndirectlyConstructibleNullable, int>);
+    constexpr auto obj = gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
+
+    STATIC_CHECK(42 == *obj);
+}
+
+TEST_CASE(
+    "detail::construct_from_value supports void value-types.",
+    "[detail]")
+{
+    using gimo::testing::ExpectedFake;
+
+    constexpr auto fallible = gimo::detail::construct_from_value<ExpectedFake<void>>();
+    STATIC_CHECK(std::same_as<ExpectedFake<void> const, decltype(fallible)>);
+    STATIC_CHECK(fallible);
+}
