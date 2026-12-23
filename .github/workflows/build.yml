@@ -3,7 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          https://www.boost.org/LICENSE_1_0.txt)
 
-name: build & test (grouped)
+name: build
 on:
   push:
     branches: [ main, development ]
@@ -24,97 +24,83 @@ jobs:
   #
   gcc:
     name: "gcc"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "Ubuntu" ]
+        os: [ "ubuntu-latest" ]
+        compiler: [ "gcc" ]
         version: [ "10", "11", "12", "13", "14", "15", "16" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
           # gcc-10 doesn't know C++-23
           - version: "10"
             cxx_standard: "23"
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Ubuntu
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/gcc:${{ matrix.version }}
-      compiler: gcc
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: ${{ matrix.build_mode }}
 
   # The default compilers of debian-11 (aka `bullseye`) and debian-12 (aka `bookworm`)
   debian:
     name: "debian"
-    strategy:
-      fail-fast: false
-      matrix:
-        release: [ "11", "12" ]
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "Debian-11", "Debian-12" ]
+        os: [ "ubuntu-latest" ]
+        compiler: [ "gcc" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
           # gcc-10 doesn't know C++-23
-          - release: "11"
+          - platform: "Debian-11"
             cxx_standard: "23"
         include:
-          - release: "11"
-            codename: "bullseye"
+          - platform: "Debian-11"
             version: "10.2"
-          - release: "12"
-            codename: "bookworm"
+            image: "ghcr.io/dnkpp/debian:bullseye-slim"
+          - platform: "Debian-12"
             version: "12.2"
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Debian-${{ matrix.release }}
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/debian:${{ matrix.codename }}-slim
-      compiler: gcc
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: ${{ matrix.build_mode }}
+            image: "ghcr.io/dnkpp/debian:bookworm-slim"
 
   clang:
     name: "clang"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "Ubuntu" ]
+        os: [ "ubuntu-latest" ]
+        compiler: [ "clang" ]
         version: [ "16", "17", "18", "19", "20", "21", "22" ]
+        libcxx: [ false, true ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
-        libcxx: [ false, true ]
+        architecture: [ "64bit" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
           # mimic++ does not work with clang-18 and libc++, because the std::invocable concept is flawed.
           - version: "18"
             libcxx: true
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Ubuntu
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/clang:${{ matrix.version }}
-      compiler: clang
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: ${{ matrix.build_mode }}
-      libcxx: ${{ matrix.libcxx }}
 
   msvc:
     name: "msvc"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        compiler: [ "msvc" ]
         version: [ "v143", "v145", "ClangCl" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
@@ -131,49 +117,33 @@ jobs:
             platform: "Windows 2022"
             os: "windows-2022"
             cmake_generator: "Visual Studio 17 2022"
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: ${{ matrix.platform }}
-      os: ${{ matrix.os }}
-      compiler: msvc
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: ${{ matrix.build_mode }}
-      cmake_generator: ${{ matrix.cmake_generator }}
 
   apple-clang:
     name: "AppleClang"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "macOS" ]
+        compiler: [ "AppleClang" ]
+        version: [ "16", "17", "21" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
-        xcode: [ "16.2", "16.4", "26.6" ]
+        architecture: [ "64bit" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
         include:
           # The specified AppleClang version is just an assumption, which will be verified after the configure step.
-          - xcode: "16.2"
-            version: "16"
+          - version: "16"
+            xcode: "16.2"
             os: "macos-15"
-          - xcode: "16.4"
-            version: "17"
+          - version: "17"
+            xcode: "16.4"
             os: "macos-15"
-          - xcode: "26.6"
-            version: "21"
+          - version: "21"
+            xcode: "26.6"
             os: "macos-26"
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: macOS
-      os: ${{ matrix.os }}
-      compiler: AppleClang
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: ${{ matrix.build_mode }}
-      xcode: ${{ matrix.xcode }}
 
   #############
   #
@@ -181,9 +151,16 @@ jobs:
   #
   cxx26:
     name: "C++26"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      defaults: |
+        platform: "Ubuntu"
+        os: "ubuntu-latest"
+        cxx_standard: "26"
+        build_mode: "Release"
+        architecture: "64bit"
+      matrix: |
         include:
           - { compiler: "gcc", version: "14" }
           - { compiler: "gcc", version: "15" }
@@ -194,125 +171,59 @@ jobs:
           - { compiler: "clang", version: "21", libcxx: true }
           - { compiler: "clang", version: "22" }
           - { compiler: "clang", version: "22", libcxx: true }
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Ubuntu
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
-      compiler: ${{ matrix.compiler }}
-      version: ${{ matrix.version }}
-      cxx_standard: "26"
-      build_mode: Release
-      libcxx: ${{ matrix.libcxx == true }}
+          - { platform: "macOS", os: "macos-26", compiler: "AppleClang", version: "21", xcode: "26.6" }
 
-  apple-clang-cxx26:
-    name: "C++26"
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: macOS
-      os: macos-26
-      compiler: AppleClang
-      version: "21"
-      cxx_standard: "26"
-      build_mode: Release
-      xcode: "26.6"
-
-  linux-32bit:
+  x86-32bit:
     name: "32bit"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      defaults: |
+        platform: "Ubuntu"
+        os: "ubuntu-latest"
+        cxx_standard: "23"
+        build_mode: "Release"
+        architecture: "32bit"
+      matrix: |
         include:
           - { compiler: "gcc", version: "10", cxx_standard: "20" }
-          - { compiler: "gcc", version: "16", cxx_standard: "23" }
-          - { compiler: "clang", version: "22", cxx_standard: "23" }
-          - { compiler: "clang", version: "22", cxx_standard: "23", libcxx: true }
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Ubuntu
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
-      compiler: ${{ matrix.compiler }}
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: Release
-      architecture: 32bit
-      libcxx: ${{ matrix.libcxx == true }}
+          - { compiler: "gcc", version: "16" }
+          - { compiler: "clang", version: "22" }
+          - { compiler: "clang", version: "22", libcxx: true }
+          - { platform: "Debian-11", compiler: "gcc", version: "10.2", image: "ghcr.io/dnkpp/debian:bullseye-slim", cxx_standard: "20" }
+          - { platform: "Debian-12", compiler: "gcc", version: "12.2", image: "ghcr.io/dnkpp/debian:bookworm-slim" }
+          - { platform: "Windows 2022", os: "windows-2022", compiler: "msvc", version: "v143", cmake_generator: "Visual Studio 17 2022" }
 
-  debian-32bit:
-    name: "32bit"
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { release: "11", codename: "bullseye", version: "10.2", cxx_standard: "20" }
-          - { release: "12", codename: "bookworm", version: "12.2", cxx_standard: "23" }
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Debian-${{ matrix.release }}
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/debian:${{ matrix.codename }}-slim
-      compiler: gcc
-      version: ${{ matrix.version }}
-      cxx_standard: ${{ matrix.cxx_standard }}
-      build_mode: Release
-      architecture: 32bit
-
-  msvc-32bit:
-    name: "32bit"
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Windows 2022
-      os: windows-2022
-      compiler: msvc
-      version: v143
-      cxx_standard: "23"
-      build_mode: Release
-      architecture: 32bit
-      cmake_generator: "Visual Studio 17 2022"
-
-  linux-arm:
+  arm:
     name: "arm"
-    strategy:
-      fail-fast: false
-      matrix:
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      defaults: |
+        platform: "Ubuntu-arm64"
+        os: "ubuntu-24.04-arm"
+        cxx_standard: "20"
+        build_mode: "Release"
+        architecture: "64bit"
+      matrix: |
         include:
           - { compiler: "gcc", version: "16" }
           - { compiler: "clang", version: "22" }
           - { compiler: "clang", version: "22", libcxx: true }
-    uses: ./.github/workflows/build_and_test_run.yml
-    secrets: inherit
-    with:
-      platform: Ubuntu-arm64
-      os: ubuntu-24.04-arm
-      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
-      compiler: ${{ matrix.compiler }}
-      version: ${{ matrix.version }}
-      cxx_standard: "20"
-      build_mode: Release
-      libcxx: ${{ matrix.libcxx == true }}
 
   sanitizers:
     name: "sanitizers"
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { compiler: "gcc", version: "16" }
-          - { compiler: "clang", version: "22" }
     uses: ./.github/workflows/build_and_test_run.yml
     secrets: inherit
     with:
-      platform: Ubuntu
-      os: ubuntu-latest
-      image: ghcr.io/dnkpp/${{ matrix.compiler }}:${{ matrix.version }}
-      compiler: ${{ matrix.compiler }}
-      version: ${{ matrix.version }}
-      cxx_standard: "23"
-      build_mode: Debug
-      sanitize: true
+      defaults: |
+        platform: "Ubuntu"
+        os: "ubuntu-latest"
+        cxx_standard: "23"
+        build_mode: "Debug"
+        architecture: "64bit"
+        sanitize: true
+      matrix: |
+        include:
+          - { compiler: "gcc", version: "16" }
+          - { compiler: "clang", version: "22" }

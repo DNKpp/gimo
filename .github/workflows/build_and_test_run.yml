@@ -3,70 +3,67 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          https://www.boost.org/LICENSE_1_0.txt)
 
-# Builds and tests a single configuration. Which configurations are built is up to the caller.
-name: build & test a configuration
+# Builds and tests all configurations of the given matrix.
+name: build & test a matrix
 on:
   workflow_call:
     inputs:
-      platform:
-        description: "Display name of the platform."
+      matrix:
+        # Workflow inputs can't be structured, thus the matrix is passed as a yaml string.
+        description: |
+          The build matrix as yaml. Each resulting configuration consists of:
+            platform:         Display name of the platform.
+            os:               The runner label.
+            compiler:         gcc, clang, msvc or AppleClang
+            version:          The compiler version (or the toolset for msvc).
+            cxx_standard:     20, 23 or 26
+            build_mode:       Debug or Release
+            architecture:     64bit or 32bit
+            image:            The container image (optional; linux defaults to ghcr.io/dnkpp/<compiler>:<version>).
+            libcxx:           Use libc++ (optional; clang only).
+            sanitize:         Enable the address and undefined sanitizers (optional).
+            cmake_generator:  The cmake generator (msvc only).
+            xcode:            The Xcode version (macOS only).
         type: string
         required: true
-      os:
-        description: "The runner label."
+      defaults:
+        description: |
+          Values as yaml, which are added to each `include` entry, unless the entry defines them itself.
+          Only useful for matrices, which solely consist of `include` entries.
         type: string
-        required: true
-      image:
-        description: "The container image. Runs directly on the runner, if empty."
-        type: string
-        default: ""
-      compiler:
-        description: "gcc, clang, msvc or AppleClang"
-        type: string
-        required: true
-      version:
-        description: "The compiler version (or the toolset for msvc)."
-        type: string
-        required: true
-      cxx_standard:
-        type: string
-        required: true
-      build_mode:
-        description: "Debug or Release"
-        type: string
-        required: true
-      architecture:
-        description: "64bit or 32bit"
-        type: string
-        default: "64bit"
-      libcxx:
-        description: "Use libc++ (clang only)."
-        type: boolean
-        default: false
-      sanitize:
-        description: "Enable the address and undefined sanitizers."
-        type: boolean
-        default: false
-      cmake_generator:
-        description: "The cmake generator (msvc only)."
-        type: string
-        default: ""
-      xcode:
-        description: "The Xcode version (macOS only)."
-        type: string
-        default: ""
+        default: "{}"
 
 env:
   JUNIT_REPORT: junit.xml
 
 jobs:
+  prepare:
+    name: "prepare matrix"
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.convert.outputs.matrix }}
+    steps:
+      - name: Convert matrix to json
+        id: convert
+        shell: bash
+        env:
+          MATRIX: ${{ inputs.matrix }}
+          DEFAULTS: ${{ inputs.defaults }}
+        run: |
+          MATRIX_JSON="$(yq -o=json -I=0 'with(select(has("include")); .include[] |= env(DEFAULTS) * .)' <<< "${MATRIX}")"
+          echo "matrix=${MATRIX_JSON}" >> "$GITHUB_OUTPUT"
+
   build-and-test:
-    runs-on: ${{ inputs.os }}
-    container: ${{ inputs.image }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image || (startsWith(matrix.os, 'ubuntu-') && format('ghcr.io/dnkpp/{0}:{1}', matrix.compiler, matrix.version)) || '' }}
     name: >-
-      ${{ inputs.platform }}
-      ${{ inputs.compiler }}-${{ inputs.version }}${{ inputs.libcxx && '/libc++' || '' }}
-      (C++${{ inputs.cxx_standard }}, ${{ inputs.build_mode }}, ${{ inputs.architecture }}${{ inputs.sanitize && ', sanitized' || '' }})
+      ${{ matrix.platform }}
+      ${{ matrix.compiler }}-${{ matrix.version }}${{ matrix.libcxx && '/libc++' || '' }}
+      (C++${{ matrix.cxx_standard }}, ${{ matrix.build_mode }}, ${{ matrix.architecture }}${{ matrix.sanitize && ', sanitized' || '' }})
 
     steps:
       - name: Checkout code
@@ -81,60 +78,60 @@ jobs:
         run: |
           CMAKE_OPTIONS="--log-level=DEBUG \
                           -D CMAKE_VERBOSE_MAKEFILE=ON \
-                          -D GIMO_CONFIG_CXX_STANDARD=${{ inputs.cxx_standard }} \
+                          -D GIMO_CONFIG_CXX_STANDARD=${{ matrix.cxx_standard }} \
                           -D CMAKE_SKIP_INSTALL_RULES=ON \
                           -D GIMO_ENABLE_INSTALL_RULES=OFF \
                           -D GIMO_BUILD_TESTS=ON \
                           -D GIMO_BUILD_BENCHMARKS=OFF"
           
-          if [[ "${{ inputs.build_mode }}" == "Release" ]]; then
+          if [[ "${{ matrix.build_mode }}" == "Release" ]]; then
             CMAKE_OPTIONS="${CMAKE_OPTIONS} -D GIMO_BUILD_BENCHMARKS=ON"
           fi
           
           echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} ${CMAKE_OPTIONS})" >> $GITHUB_ENV
 
       - name: Setup macOS
-        if: startsWith(inputs.os, 'macos')
+        if: startsWith(matrix.os, 'macos')
         shell: bash
         run: |
           ls /Applications | grep Xcode
-          sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app/Contents/Developer"
+          sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer"
           
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ inputs.build_mode }})" >> $GITHUB_ENV
+          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ matrix.build_mode }})" >> $GITHUB_ENV
 
       - name: Setup linux
-        if: startsWith(inputs.os, 'ubuntu-')
+        if: startsWith(matrix.os, 'ubuntu-')
         shell: bash
         run: |
-          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ inputs.build_mode }})" >> $GITHUB_ENV
+          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ matrix.build_mode }})" >> $GITHUB_ENV
 
       - name: Setup msvc
-        if: ${{ inputs.compiler == 'msvc' }}
+        if: ${{ matrix.compiler == 'msvc' }}
         shell: bash
         run: |
           # translate architecture to appropriate platform config
-          if [[ "${{ inputs.architecture }}" == "64bit" ]]; then
+          if [[ "${{ matrix.architecture }}" == "64bit" ]]; then
             PLATFORM="x64"
-          elif [[ "${{ inputs.architecture }}" == "32bit" ]]; then
+          elif [[ "${{ matrix.architecture }}" == "32bit" ]]; then
             PLATFORM="Win32"
           fi
           
           echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} \
-                                            -G\"${{ inputs.cmake_generator }}\" \
-                                            -T\"${{ inputs.version }}\" \
+                                            -G\"${{ matrix.cmake_generator }}\" \
+                                            -T\"${{ matrix.version }}\" \
                                             -A\"${PLATFORM}\" \
                                       )" >> $GITHUB_ENV
-          echo "CMAKE_BUILD_EXTRA=$(echo ${CMAKE_BUILD_EXTRA} --config ${{ inputs.build_mode }})" >> $GITHUB_ENV
+          echo "CMAKE_BUILD_EXTRA=$(echo ${CMAKE_BUILD_EXTRA} --config ${{ matrix.build_mode }})" >> $GITHUB_ENV
 
       - name: Clang libc++ setup
-        if: ${{ inputs.compiler == 'clang' && inputs.libcxx }}
+        if: ${{ matrix.compiler == 'clang' && matrix.libcxx }}
         shell: bash
         run: |
           echo "CXXFLAGS=$(echo ${CXXFLAGS} -stdlib=libc++)" >> $GITHUB_ENV
           echo "LDFLAGS=$(echo ${LDFLAGS} -lc++abi)" >> $GITHUB_ENV
 
       - name: Setup 32bit on Linux
-        if: ${{ inputs.architecture == '32bit' && startsWith(inputs.os, 'ubuntu-') }}
+        if: ${{ matrix.architecture == '32bit' && startsWith(matrix.os, 'ubuntu-') }}
         shell: bash
         run: |
           echo "CXXFLAGS=$(echo ${CXXFLAGS} -m32)" >> $GITHUB_ENV
@@ -142,12 +139,12 @@ jobs:
           echo "LDFLAGS=$(echo ${LDFLAGS} -m32)" >> $GITHUB_ENV
 
       - name: Enable Address and Undefined Sanitizer
-        if: ${{ inputs.sanitize }}
+        if: ${{ matrix.sanitize }}
         shell: bash
         run: |
           # ASan has some serious trouble with libc++ exception mechanism
           # see: https://github.com/llvm/llvm-project/issues/59432
-          #if [[ "${{ inputs.libcxx }}" ]]; then
+          #if [[ "${{ matrix.libcxx }}" ]]; then
           #  echo "ASAN_OPTIONS=$(echo ${ASAN_OPTIONS}:alloc_dealloc_mismatch=0)" >> $GITHUB_ENV
           #fi
 
@@ -183,13 +180,13 @@ jobs:
           POINTER_SIZE="$(detected CMAKE_CXX_SIZEOF_DATA_PTR)"
           echo "Detected: ${ID} ${VERSION}, pointer size: ${POINTER_SIZE}"
 
-          case "${{ inputs.compiler }}-${{ inputs.version }}" in
+          case "${{ matrix.compiler }}-${{ matrix.version }}" in
             msvc-ClangCl) EXPECTED="Clang-*" ;;
             msvc-v143)    EXPECTED="MSVC-19.[34]*" ;;
             msvc-v145)    EXPECTED="MSVC-19.5*" ;;
-            gcc-*)        EXPECTED="GNU-${{ inputs.version }}.*" ;;
-            clang-*)      EXPECTED="Clang-${{ inputs.version }}.*" ;;
-            AppleClang-*) EXPECTED="AppleClang-${{ inputs.version }}.*" ;;
+            gcc-*)        EXPECTED="GNU-${{ matrix.version }}.*" ;;
+            clang-*)      EXPECTED="Clang-${{ matrix.version }}.*" ;;
+            AppleClang-*) EXPECTED="AppleClang-${{ matrix.version }}.*" ;;
             *)            EXPECTED="unknown compiler" ;;
           esac
 
@@ -198,19 +195,19 @@ jobs:
             exit 1
           fi
 
-          case "${{ inputs.architecture }}" in
+          case "${{ matrix.architecture }}" in
             64bit) EXPECTED_SIZE=8 ;;
             32bit) EXPECTED_SIZE=4 ;;
             *)     EXPECTED_SIZE="unknown architecture" ;;
           esac
 
           if [[ "${POINTER_SIZE}" != "${EXPECTED_SIZE}" ]]; then
-            echo "::error::Expected pointer size '${EXPECTED_SIZE}' (${{ inputs.architecture }}), but got '${POINTER_SIZE}'."
+            echo "::error::Expected pointer size '${EXPECTED_SIZE}' (${{ matrix.architecture }}), but got '${POINTER_SIZE}'."
             exit 1
           fi
 
           # msvc and AppleClang offer just a single standard library
-          if [[ "${{ inputs.compiler }}" == "gcc" || "${{ inputs.compiler }}" == "clang" ]]; then
+          if [[ "${{ matrix.compiler }}" == "gcc" || "${{ matrix.compiler }}" == "clang" ]]; then
             cached() {
               sed -n "s/^$1:[A-Z]*=//p" build/CMakeCache.txt
             }
@@ -223,7 +220,7 @@ jobs:
             esac
             echo "Detected standard library: ${STDLIB}"
 
-            EXPECTED_STDLIB="${{ inputs.libcxx && 'libc++' || 'libstdc++' }}"
+            EXPECTED_STDLIB="${{ matrix.libcxx && 'libc++' || 'libstdc++' }}"
             if [[ "${STDLIB}" != "${EXPECTED_STDLIB}" ]]; then
               echo "::error::Expected standard library '${EXPECTED_STDLIB}', but got '${STDLIB}'."
               exit 1
@@ -247,7 +244,7 @@ jobs:
               --schedule-random \
               --no-tests=error \
               --parallel \
-              -C ${{ inputs.build_mode }}
+              -C ${{ matrix.build_mode }}
           mv build/${{env.JUNIT_REPORT}} .
       #
       # End Build
@@ -260,11 +257,11 @@ jobs:
         with:
           token: ${{secrets.CODECOV_TOKEN}}
           flags: >-
-            ${{inputs.compiler}}-${{inputs.version}},
-            ${{inputs.platform}},
-            ${{inputs.architecture}},
-            ${{inputs.build_mode}},
-            c++-${{inputs.cxx_standard}}
+            ${{matrix.compiler}}-${{matrix.version}},
+            ${{matrix.platform}},
+            ${{matrix.architecture}},
+            ${{matrix.build_mode}},
+            c++-${{matrix.cxx_standard}}
           report_type: test_results
           files: ${{env.JUNIT_REPORT}}
           disable_search: true
