@@ -16,7 +16,7 @@
 
 #if optional_USES_STD_OPTIONAL
     // nonstd::optional is just an alias for std::optional.
-    #include <gimo_ext/StdOptional.hpp>
+    #include <gimo_ext/StdOptional.hpp> // IWYU pragma: export
 #else
     #include <concepts>
     #include <type_traits>

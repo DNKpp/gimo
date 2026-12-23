@@ -13,6 +13,7 @@
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 #include "gimo/algorithm/Common.hpp"
+#include "gimo/detail/Core.hpp"
 
 #include <concepts>
 #include <functional>

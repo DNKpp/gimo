@@ -13,7 +13,6 @@
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 #include "gimo/algorithm/Common.hpp"
 
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>

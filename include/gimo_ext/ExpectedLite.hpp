@@ -16,7 +16,7 @@
 
 #if nsel_USES_STD_EXPECTED
     // nonstd::expected is just an alias for std::expected.
-    #include <gimo_ext/StdExpected.hpp>
+    #include <gimo_ext/StdExpected.hpp> // IWYU pragma: export
 #else
     #include <concepts>
     #include <type_traits>
