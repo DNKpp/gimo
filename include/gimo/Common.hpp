@@ -15,6 +15,9 @@ namespace gimo
      * \tparam Observable The type to be adapted.
      * \details
      * To adapt a custom type for use with the monadic algorithms, you must specialize this struct.
+     * The specialization declares the kind of the type via one of the `gimo::category` tags
+     * (always fully qualified, e.g. `using category = gimo::category::optional_like<T>;`)
+     * and provides the hooks, which that category requires.
      * Types without a specialization are not observable.
      */
     template <typename Observable>

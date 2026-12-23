@@ -19,10 +19,8 @@ namespace gimo
     /**
      * \brief Concept describing the relationship between a Nullable type and its *null* state.
      * \tparam Null The null type.
-     * \tparam Nullable the nullable type.
+     * \tparam Nullable The nullable type.
      * \details
-     * Requires that the Nullable type is equality-comparable with, constructible from and assignable from the Null type.
-     *
      * Semantic requirements:
      * - Given `Nullable n{null}`, then `n == null`.
      * - Given `n = null`, then `n == null`.
@@ -52,26 +50,26 @@ namespace gimo
     concept readable_error = detail::readable_error<T>;
 
     /**
-     * \brief Concept determining whether `T` is constructible from the specified value.
+     * \brief Concept determining whether `T` can be created from the specified value, via the `from_value` of its `gimo::traits`.
      * \tparam T The type to check.
-     * \tparam Arg The value type to forward.
+     * \tparam Arg The value type to forward (`void`, if `T` is created without any value).
      * \details
-     * `T` must explicitly opt in, by providing a static `from_value` function in its `gimo::traits` specialization,
-     * which accepts `Arg` and returns `T`.
-     * Additionally, the unqualified `Arg` must be exactly the value-type of `T`, as a value is never implicitly converted.
-     * If the declared value-type of `T` is `void`, `Arg` must be `void` and `from_value` must be invocable without any arguments instead.
-     * \note Constructors are intentionally never considered, as they do not tell whether the result actually contains the given value.
+     * Semantic requirements:
+     * - A `T` created from a value has a value equal to it.
+     * - A `T` created without any value (i.e. its value-type is `void`) has a value.
+     * \note A value is never implicitly converted, and constructors are intentionally never considered,
+     * as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
     concept constructible_from_value = detail::constructible_from_value<T, Arg>;
 
     /**
-     * \brief Concept determining whether `T` is constructible from the specified error.
+     * \brief Concept determining whether `T` can be created from the specified error, via the `from_error` of its `gimo::traits`.
      * \tparam T The type to check.
      * \tparam Error The error type to forward.
      * \details
-     * The `gimo::traits` specialization must provide a static `from_error` function, which accepts `Error` and returns `T`.
-     * Additionally, the unqualified `Error` must be exactly the error-type of `T`, as an error is never implicitly converted.
+     * Semantic requirement: A `T` created from an error has no value, but an error equal to it.
+     * \note An error is never implicitly converted.
      */
     template <typename T, typename Error>
     concept constructible_from_error = detail::constructible_from_error<T, Error>;
@@ -121,9 +119,7 @@ namespace gimo
      * \brief Concept describing a `nullable`, which owns its value and can be created from it.
      * \tparam T The type to check.
      * \details
-     * Semantic requirements:
-     * - The value is readable in every value-category.
-     * - A newly created optional-like from a value has a value equal to it.
+     * Semantic requirement: The optional-like owns its value, i.e. it never just refers to a value owned by someone else.
      */
     template <typename T>
     concept optional_like = nullable<T>
@@ -133,9 +129,7 @@ namespace gimo
      * \brief Concept describing a `fallible`, which owns its value and error and can be created from either.
      * \tparam T The type to check.
      * \details
-     * Semantic requirements:
-     * - The value and the error are readable in every value-category.
-     * - A newly created expected-like from a value (or an error) has a value (or an error) equal to it.
+     * Semantic requirement: The expected-like owns its value and error, i.e. it never just refers to ones owned by someone else.
      */
     template <typename T>
     concept expected_like = fallible<T>
@@ -145,10 +139,7 @@ namespace gimo
      * \brief Concept describing a `fallible` without a value, which owns its error and can be created from it.
      * \tparam T The type to check.
      * \details
-     * Semantic requirements:
-     * - The error is readable in every value-category.
-     * - A newly created status-like from its error has an error equal to it.
-     * - A newly created status-like from nothing has a value.
+     * Semantic requirement: The status-like owns its error, i.e. it never just refers to one owned by someone else.
      */
     template <typename T>
     concept status_like = fallible<T>
@@ -168,7 +159,8 @@ namespace gimo
      * \tparam Source The source type to adapt the new value-type.
      * \tparam Value The (possibly reference) type, from which the new value is constructed.
      * \details
-     * The rebound type must be an `observable`, which is constructible from `Value` (see `gimo::constructible_from_value`).
+     * Semantic requirement: The rebound type is the same kind of type as `Source`, just with the new value-type
+     * (e.g. `std::optional<int>` is rebound to `std::optional<float>`). In particular, a fallible keeps its error-type.
      */
     template <typename Source, typename Value>
     concept rebindable_value_to =
@@ -193,7 +185,8 @@ namespace gimo
      * \tparam Fallible The source type to adapt the new error-type.
      * \tparam Error The (possibly reference) type, from which the new error is constructed.
      * \details
-     * The rebound type must be a `fallible`, which is constructible from `Error` (see `gimo::constructible_from_error`).
+     * Semantic requirement: The rebound type is the same kind of type as `Fallible`, just with the new error-type
+     * (e.g. `std::expected<int, E>` is rebound to `std::expected<int, F>`). In particular, it keeps its value-type.
      */
     template <typename Fallible, typename Error>
     concept rebindable_error_to =
