@@ -6,8 +6,9 @@
 #ifndef GIMO_HPP
 #define GIMO_HPP
 
+// IWYU pragma: begin_exports
 
-/*** Start of inlined file: Version.hpp ***/
+/*** Start of inlined file: version.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -27,10 +28,11 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: Version.hpp ***/
+/*** End of inlined file: version.hpp ***/
 
 
-/*** Start of inlined file: Config.hpp ***/
+
+/*** Start of inlined file: config.hpp ***/
 //           Copyright Dominic (DNKpp) Koepke 2025-2026
 //  Distributed under the Boost Software License, Version 1.0.
 //     (See accompanying file LICENSE_1_0.txt or copy at
@@ -58,10 +60,58 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: Config.hpp ***/
+/*** End of inlined file: config.hpp ***/
 
 
-/*** Start of inlined file: Common.hpp ***/
+/*** Start of inlined file: Pipeline.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_PIPELINE_HPP
+#define GIMO_PIPELINE_HPP
+
+#pragma once
+
+
+/*** Start of inlined file: BasicAlgorithm.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_BASIC_ALGORITHM_HPP
+#define GIMO_ALGORITHM_BASIC_ALGORITHM_HPP
+
+#pragma once
+
+
+/*** Start of inlined file: concepts.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_CONCEPTS_HPP
+#define GIMO_CONCEPTS_HPP
+
+#pragma once
+
+
+/*** Start of inlined file: category.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_CATEGORY_HPP
+#define GIMO_CATEGORY_HPP
+
+#pragma once
+
+
+/*** Start of inlined file: common.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -93,34 +143,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: Common.hpp ***/
+/*** End of inlined file: common.hpp ***/
 
 
-/*** Start of inlined file: Concepts.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2026.
-// Distributed under the Boost Software License, Version 1.0.
-//    (See accompanying file LICENSE_1_0.txt or copy at
-//          https://www.boost.org/LICENSE_1_0.txt)
-
-#ifndef GIMO_CONCEPTS_HPP
-#define GIMO_CONCEPTS_HPP
-
-#pragma once
-
-
-/*** Start of inlined file: Category.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2026.
-// Distributed under the Boost Software License, Version 1.0.
-//    (See accompanying file LICENSE_1_0.txt or copy at
-//          https://www.boost.org/LICENSE_1_0.txt)
-
-#ifndef GIMO_CATEGORY_HPP
-#define GIMO_CATEGORY_HPP
-
-#pragma once
-
-
-/*** Start of inlined file: Core.hpp ***/
+/*** Start of inlined file: core.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -132,7 +158,7 @@ namespace gimo
 #pragma once
 
 
-/*** Start of inlined file: Utility.hpp ***/
+/*** Start of inlined file: utility.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -145,7 +171,6 @@ namespace gimo
 
 #include <concepts>
 #include <cstddef>
-#include <functional>
 #include <type_traits>
 #include <utility>
 
@@ -295,7 +320,7 @@ namespace gimo::detail
 
 #endif
 
-/*** End of inlined file: Utility.hpp ***/
+/*** End of inlined file: utility.hpp ***/
 
 #include <concepts>
 #include <type_traits>
@@ -545,7 +570,7 @@ namespace gimo::detail
 
 #endif
 
-/*** End of inlined file: Core.hpp ***/
+/*** End of inlined file: core.hpp ***/
 
 #include <concepts>
 #include <type_traits>
@@ -952,7 +977,7 @@ namespace gimo::detail
 
 #endif
 
-/*** End of inlined file: Category.hpp ***/
+/*** End of inlined file: category.hpp ***/
 
 #include <type_traits>
 
@@ -1142,34 +1167,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: Concepts.hpp ***/
+/*** End of inlined file: concepts.hpp ***/
 
 
-/*** Start of inlined file: Pipeline.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2025-2026.
-// Distributed under the Boost Software License, Version 1.0.
-//    (See accompanying file LICENSE_1_0.txt or copy at
-//          https://www.boost.org/LICENSE_1_0.txt)
-
-#ifndef GIMO_PIPELINE_HPP
-#define GIMO_PIPELINE_HPP
-
-#pragma once
-
-
-/*** Start of inlined file: BasicAlgorithm.hpp ***/
-//          Copyright Dominic (DNKpp) Koepke 2025-2026.
-// Distributed under the Boost Software License, Version 1.0.
-//    (See accompanying file LICENSE_1_0.txt or copy at
-//          https://www.boost.org/LICENSE_1_0.txt)
-
-#ifndef GIMO_ALGORITHM_BASIC_ALGORITHM_HPP
-#define GIMO_ALGORITHM_BASIC_ALGORITHM_HPP
-
-#pragma once
-
-
-/*** Start of inlined file: Common.hpp ***/
+/*** Start of inlined file: common.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -1431,7 +1432,7 @@ namespace gimo::detail
 
 #endif
 
-/*** End of inlined file: Common.hpp ***/
+/*** End of inlined file: common.hpp ***/
 
 #include <concepts>
 #include <functional>
@@ -2212,7 +2213,7 @@ namespace gimo
 /*** End of inlined file: Pipeline.hpp ***/
 
 
-/*** Start of inlined file: AndForward.hpp ***/
+/*** Start of inlined file: and_forward.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -2306,10 +2307,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: AndForward.hpp ***/
+/*** End of inlined file: and_forward.hpp ***/
 
 
-/*** Start of inlined file: AndMap.hpp ***/
+/*** Start of inlined file: and_map.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -2418,10 +2419,10 @@ namespace gimo
      * or without any arguments, if the value-type is `void`,
      * while the return-type without any cv- and reference-qualifiers will become the value-type of the result.
      * The result always owns its value: a returned reference is just forwarded into the new value.
-     * \snippet AndMap.cpp map value
+     * \snippet and_map.cpp map value
      *
      * Multiple steps can be chained; the null-check is then performed only once.
-     * \snippet AndMap.cpp chain maps
+     * \snippet and_map.cpp chain maps
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).
@@ -2447,10 +2448,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: AndMap.hpp ***/
+/*** End of inlined file: and_map.hpp ***/
 
 
-/*** Start of inlined file: AndTap.hpp ***/
+/*** Start of inlined file: and_tap.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -2461,7 +2462,6 @@ namespace gimo
 
 #pragma once
 
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -2551,7 +2551,7 @@ namespace gimo
      * \note For transformation, use `and_map` or `and_then` instead. To consume the value, use `and_forward`.
      * To observe the null/error case, use `or_tap`.
      * \details
-     * \snippet AndTap.cpp observe value
+     * \snippet and_tap.cpp observe value
      */
     template <typename Action>
     [[nodiscard]]
@@ -2565,10 +2565,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: AndTap.hpp ***/
+/*** End of inlined file: and_tap.hpp ***/
 
 
-/*** Start of inlined file: AndThen.hpp ***/
+/*** Start of inlined file: and_then.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -2699,10 +2699,10 @@ namespace gimo
      * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers, which must be an `observable`.
      * A returned reference is just forwarded into the new observable.
      * It's neither required to have the same value-type as the input, nor to be the same type of observable.
-     * \snippet AndThen.cpp chain fallible operations
+     * \snippet and_then.cpp chain fallible operations
      *
      * This is especially useful for pointer-like inputs, as they are not supported by `and_map`.
-     * \snippet AndThen.cpp choose the nullable
+     * \snippet and_then.cpp choose the nullable
      *
      * To propagate the null-state, the returned type must be of the same kind as the input:
      * - a `nullable`, if the input is a `nullable`. It's then created from its null.
@@ -2725,10 +2725,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: AndThen.hpp ***/
+/*** End of inlined file: and_then.hpp ***/
 
 
-/*** Start of inlined file: OrElse.hpp ***/
+/*** Start of inlined file: or_else.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -2846,7 +2846,7 @@ namespace gimo
      * - a **different** `observable` type, whose value-type is the same as the input's
      * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
      *
-     * \snippet OrElse.cpp recover with fallback
+     * \snippet or_else.cpp recover with fallback
      *
      * The `action` is always nullary, even for `fallible` inputs, whose error is then simply not queried.
      * \note Use `or_else_error` to receive the error of a fallible.
@@ -2862,11 +2862,11 @@ namespace gimo
      *
      * E.g., an lvalue `std::unique_ptr<int>` can not be recovered by another `std::unique_ptr<int>`,
      * as it can neither be copied nor be created from a value, but by a `std::optional<int>`, which receives a copy of the contained `int`.
-     * \snippet OrElse.cpp recover with different nullable
+     * \snippet or_else.cpp recover with different nullable
      *
      * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
      * or explain the absence with an error.
-     * \snippet OrElse.cpp promote to expected
+     * \snippet or_else.cpp promote to expected
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>
@@ -2881,10 +2881,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: OrElse.hpp ***/
+/*** End of inlined file: or_else.hpp ***/
 
 
-/*** Start of inlined file: OrElseError.hpp ***/
+/*** Start of inlined file: or_else_error.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -3024,7 +3024,7 @@ namespace gimo
      * On the value path, the same requirements apply as for `or_else`, i.e. the resulting observable must be constructible
      * from the input or its value; see `gimo::or_else` for details.
      *
-     * \snippet OrElseError.cpp recover from error
+     * \snippet or_else_error.cpp recover from error
      */
     template <typename Action>
     [[nodiscard]]
@@ -3038,10 +3038,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: OrElseError.hpp ***/
+/*** End of inlined file: or_else_error.hpp ***/
 
 
-/*** Start of inlined file: OrMapError.hpp ***/
+/*** Start of inlined file: or_map_error.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -3158,7 +3158,7 @@ namespace gimo
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * while the return-type without any cv- and reference-qualifiers will become the error-type of the result.
      * The result always owns its error: a returned reference is just forwarded into the new error.
-     * \snippet OrMapError.cpp map error
+     * \snippet or_map_error.cpp map error
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
      * \note This algorithm is known as `transform_error` in the C++ standard library (e.g., `std::expected::transform_error`).
@@ -3178,10 +3178,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: OrMapError.hpp ***/
+/*** End of inlined file: or_map_error.hpp ***/
 
 
-/*** Start of inlined file: OrTap.hpp ***/
+/*** Start of inlined file: or_tap.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -3274,7 +3274,7 @@ namespace gimo
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      * \note For recovery, use `or_else` instead.
      * \details
-     * \snippet OrTap.cpp observe null
+     * \snippet or_tap.cpp observe null
      */
     template <typename Action>
     [[nodiscard]]
@@ -3288,10 +3288,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: OrTap.hpp ***/
+/*** End of inlined file: or_tap.hpp ***/
 
 
-/*** Start of inlined file: OrTapError.hpp ***/
+/*** Start of inlined file: or_tap_error.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -3402,7 +3402,7 @@ namespace gimo
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
      * \note For recovery, use `or_else_error` instead.
      * \details
-     * \snippet OrTapError.cpp observe error
+     * \snippet or_tap_error.cpp observe error
      */
     template <typename Action>
     [[nodiscard]]
@@ -3416,10 +3416,10 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: OrTapError.hpp ***/
+/*** End of inlined file: or_tap_error.hpp ***/
 
 
-/*** Start of inlined file: ValueOrElse.hpp ***/
+/*** Start of inlined file: value_or_else.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
@@ -3522,7 +3522,7 @@ namespace gimo
      *
      * The action is invoked only if the input does not contain a value; thus, the alternative is only created when it's actually needed.
      * The `action` must return exactly the input's value-type (or a reference to it), as the alternative is never implicitly converted.
-     * \snippet ValueOrElse.cpp create alternative on demand
+     * \snippet value_or_else.cpp create alternative on demand
      *
      * \note If the alternative already exists or is cheap to create, `value_or` is more convenient.
      * \details
@@ -3568,7 +3568,9 @@ namespace gimo
 
 #endif
 
-/*** End of inlined file: ValueOrElse.hpp ***/
+/*** End of inlined file: value_or_else.hpp ***/
+
+// IWYU pragma: end_exports
 
 #endif
 
