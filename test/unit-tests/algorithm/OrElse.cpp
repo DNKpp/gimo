@@ -458,13 +458,13 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_else algorithm supports void value-types.",
+    "or_else algorithm supports inputs without a value-type.",
     "[algorithm]",
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using Input = testing::NullableFake<void>;
-    using Output = testing::ExpectedFake<void>;
+    using Input = testing::ExpectedFake<void>;
+    using Output = testing::ExpectedFake<void, int>;
 
     mimicpp::Mock<Output() const> const action{};
     using Algorithm = detail::or_else_t<decltype(std::cref(action))>;
@@ -482,15 +482,15 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input doesn't hold the value-state, the action is invoked.")
     {
-        Input input{null_v<Input>};
+        Input input{Input::from_error("An error.")};
 
         SCOPED_EXP action.expect_call()
-            and finally::returns(Output::from_error("An error."));
+            and finally::returns(Output::from_error(1337));
 
         decltype(auto) result = algorithm(with_qualification::cast(input));
         STATIC_REQUIRE(std::same_as<Output, decltype(result)>);
         REQUIRE(!result);
-        CHECK("An error." == result.error());
+        CHECK(1337 == result.error());
     }
 }
 

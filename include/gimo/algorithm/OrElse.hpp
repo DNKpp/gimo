@@ -29,12 +29,48 @@ namespace gimo::detail::or_else
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::unknown;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires std::invocable<Action>;
-            requires forwardable<std::invoke_result_t<Action>>;
-            requires next::detail::value_propagatable_from<result_t<Action>, Observable>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!std::invocable<Action>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_else_error.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<result_t<Action>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
+                return false;
+            }
+            else if constexpr (!next::observable<result_t<Action>>)
+            {
+                static_assert(next::detail::dry_v<Observable, loud>, "The or_else algorithm requires an action returning a nullable.");
+                return false;
+            }
+            else if constexpr (!forwardable<std::invoke_result_t<Action>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else algorithm requires an action whose result can be forwarded into an independent object.");
+                return false;
+            }
+            else if constexpr (!next::detail::value_propagatable_from<result_t<Action>, Observable>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::observable Observable>
         [[nodiscard]]
@@ -48,42 +84,6 @@ namespace gimo::detail::or_else
         static constexpr result_t<Action> on_null(Action&& action, Observable&& /*opt*/)
         {
             return std::invoke(std::forward<Action>(action));
-        }
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!std::invocable<Action>)
-            {
-                static_assert(
-                    always_false_v<Observable>,
-                    "The or_else algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_else_error.");
-            }
-            else
-            {
-                using Result = result_t<Action>;
-
-                if constexpr (std::is_void_v<Result>)
-                {
-                    static_assert(always_false_v<Observable>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
-                }
-                else if constexpr (!next::observable<Result>)
-                {
-                    static_assert(always_false_v<Observable>, "The or_else algorithm requires an action returning a nullable.");
-                }
-                else if constexpr (!forwardable<std::invoke_result_t<Action>>)
-                {
-                    static_assert(
-                        always_false_v<Observable>,
-                        "The or_else algorithm requires an action whose result can be forwarded into an independent object.");
-                }
-                else
-                {
-                    static_assert(
-                        next::detail::value_propagatable_from<Result, Observable>,
-                        "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
-                }
-            }
         }
     };
 }
