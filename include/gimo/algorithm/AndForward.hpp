@@ -9,9 +9,10 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <functional>
@@ -25,7 +26,7 @@ namespace gimo::detail::and_forward
     {
         static constexpr bool is_terminal = true;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
@@ -45,7 +46,7 @@ namespace gimo::detail::and_forward
             }
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         static constexpr void on_value(Action&& action, Observable&& opt)
         {
             std::invoke(
@@ -53,7 +54,7 @@ namespace gimo::detail::and_forward
                 next::detail::forward_value<Observable>(opt));
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         static constexpr void on_null(Action&& /*action*/, Observable&& /*opt*/)
         {
         }

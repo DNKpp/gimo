@@ -32,7 +32,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked.")
     {
-        constexpr Nullable opt{null_v<Nullable>};
+        constexpr Nullable opt{next::detail::null_v<Nullable>};
 
         SCOPED_EXP with_qualification::cast(action).expect_call()
             and finally::returns(Nullable{42});
@@ -73,7 +73,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked.")
     {
-        Nullable opt{null_v<Nullable>};
+        Nullable opt{next::detail::null_v<Nullable>};
 
         SCOPED_EXP action.expect_call()
             and finally::returns(Nullable{42});
@@ -155,7 +155,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call()
         and finally::returns(1337);
-    CHECK(1337 == *pipeline(Nullable{null_v<Nullable>}));
+    CHECK(1337 == *pipeline(Nullable{next::detail::null_v<Nullable>}));
 }
 
 namespace
@@ -268,7 +268,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked and its result is returned.")
     {
-        testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
+        testing::NullableFake<int> opt{next::detail::null_v<testing::NullableFake<int>>};
 
         SCOPED_EXP action.expect_call()
             and finally::returns(testing::ExpectedFake{42});
@@ -404,7 +404,7 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
     using Input = testing::NullableFake<testing::Tracked>;
 
-    auto const orElse = detail::or_else_t<decltype([] { return Input{null_v<Input>}; })>{};
+    auto const orElse = detail::or_else_t<decltype([] { return Input{next::detail::null_v<Input>}; })>{};
 
     Input input{1337}; // constructed in-place, no move involved
     SCOPED_EXP(*input).expect_relocate()
@@ -449,7 +449,7 @@ TEMPLATE_LIST_TEST_CASE(
     // thus any move of it will be reported as a violation.
     auto const orElse = detail::or_else_t<decltype([] { return Input{42}; })>{};
 
-    Input input{null_v<Input>};
+    Input input{next::detail::null_v<Input>};
 
     decltype(auto) result = std::invoke(orElse, with_qualification::cast(input));
     STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
@@ -508,7 +508,7 @@ TEMPLATE_LIST_TEST_CASE(
     using Algorithm = detail::or_else_t<decltype(action)>;
     STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, Algorithm>);
 
-    decltype(auto) result = Algorithm{action}(testing::NullableFake<int>{null_v<testing::NullableFake<int>>});
+    decltype(auto) result = Algorithm{action}(testing::NullableFake<int>{next::detail::null_v<testing::NullableFake<int>>});
     STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
     REQUIRE(result);
     CHECK(42 == *result);

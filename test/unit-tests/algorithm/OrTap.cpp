@@ -40,9 +40,9 @@ TEMPLATE_LIST_TEST_CASE(
     using with_qualification = TestType;
 
     mimicpp::Mock<
-        void()&,
+        void() &,
         void() const&,
-        void()&&,
+        void() &&,
         void() const&&>
         action{};
 
@@ -51,7 +51,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked and null is propagated.")
     {
-        constexpr Nullable opt{null_v<Nullable>};
+        constexpr Nullable opt{next::detail::null_v<Nullable>};
 
         SCOPED_EXP with_qualification::cast(action).expect_call();
 
@@ -89,7 +89,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked.")
     {
-        Nullable opt{null_v<Nullable>};
+        Nullable opt{next::detail::null_v<Nullable>};
 
         SCOPED_EXP action.expect_call();
 
@@ -192,7 +192,7 @@ TEST_CASE(
 {
     auto const orTap = detail::or_tap_t<decltype([] { throw 42; })>{};
 
-    REQUIRE_THROWS_AS(orTap(Nullable{null_v<Nullable>}), int);
+    REQUIRE_THROWS_AS(orTap(Nullable{next::detail::null_v<Nullable>}), int);
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -217,7 +217,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty.")
     {
-        Nullable input{null_v<Nullable>};
+        Nullable input{next::detail::null_v<Nullable>};
 
         decltype(auto) result = Traits::on_null(action, with_qualification::cast(input));
         STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
@@ -236,7 +236,7 @@ TEMPLATE_LIST_TEST_CASE(
     auto const orTap = detail::or_tap_t<decltype([] {})>{};
 
     Input input{1337}; // constructed in-place, no move involved
-    SCOPED_EXP (*input).expect_relocate()
+    SCOPED_EXP(*input).expect_relocate()
         and expect::times(expected_moves_v<with_qualification>);
 
     decltype(auto) result = std::invoke(orTap, with_qualification::cast(input));
@@ -264,7 +264,7 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input has no value, the action is invoked.")
     {
         SCOPED_EXP inner.expect_call();
-        CHECK(!pipeline(Nullable{null_v<Nullable>}));
+        CHECK(!pipeline(Nullable{next::detail::null_v<Nullable>}));
     }
 
     SECTION("When input has a value, the action is not invoked.")

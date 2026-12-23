@@ -9,9 +9,10 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <tuple>
 #include <type_traits>
@@ -20,7 +21,7 @@
 namespace gimo::detail::and_map
 {
     template <typename Observable, typename Action>
-    using result_t = next::rebind_value_t<
+    using result_t = rebind_value_t<
         Observable,
         next::detail::value_invoke_result_t<Action, Observable>>;
 
@@ -29,7 +30,7 @@ namespace gimo::detail::and_map
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
@@ -52,7 +53,7 @@ namespace gimo::detail::and_map
                     "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
                 return false;
             }
-            else if constexpr (!next::rebindable_value_to<Observable, next::detail::value_invoke_result_t<Action, Observable>>)
+            else if constexpr (!rebindable_value_to<Observable, next::detail::value_invoke_result_t<Action, Observable>>)
             {
                 static_assert(
                     next::detail::dry_v<Observable, loud>,
@@ -72,7 +73,7 @@ namespace gimo::detail::and_map
             }
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
@@ -80,7 +81,7 @@ namespace gimo::detail::and_map
                 next::detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr next::detail::propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
         {

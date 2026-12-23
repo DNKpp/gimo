@@ -3,14 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef GIMO_ALGORITHM_COMMON_HPP
-#define GIMO_ALGORITHM_COMMON_HPP
+#ifndef GIMO_ALGORITHM_BASIC_ALGORITHM_HPP
+#define GIMO_ALGORITHM_BASIC_ALGORITHM_HPP
 
 #pragma once
 
 #include "gimo/Common.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Config.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <functional>
@@ -128,7 +129,7 @@ namespace gimo
         [[nodiscard]]
         consteval bool verify_step()
         {
-            if constexpr (!next::observable<Observable>)
+            if constexpr (!observable<Observable>)
             {
                 static_assert(next::detail::dry_v<Traits, loud>, "A pipeline step requires an observable input.");
                 return false;
@@ -225,7 +226,7 @@ namespace gimo
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 
-        template <typename Traits, typename Action, next::observable Observable, typename... Steps>
+        template <typename Traits, typename Action, observable Observable, typename... Steps>
         constexpr auto test_and_execute(Action&& action, Observable&& opt, Steps&&... steps)
         {
             if (next::detail::has_value(opt))
@@ -341,7 +342,7 @@ namespace gimo
         {
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto operator()(Observable&& opt, Steps&&... steps) &
         {
@@ -351,7 +352,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto operator()(Observable&& opt, Steps&&... steps) const&
         {
@@ -361,7 +362,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto operator()(Observable&& opt, Steps&&... steps) &&
         {
@@ -371,7 +372,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto operator()(Observable&& opt, Steps&&... steps) const&&
         {
@@ -381,7 +382,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) &
         {
@@ -393,7 +394,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) const&
         {
@@ -405,7 +406,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) &&
         {
@@ -417,7 +418,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) const&&
         {
@@ -429,7 +430,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) &
         {
@@ -441,7 +442,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) const&
         {
@@ -453,7 +454,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) &&
         {
@@ -465,7 +466,7 @@ namespace gimo
                 std::forward<Steps>(steps)...);
         }
 
-        template <next::observable Observable, typename... Steps>
+        template <observable Observable, typename... Steps>
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) const&&
         {

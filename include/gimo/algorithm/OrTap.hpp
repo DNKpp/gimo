@@ -9,10 +9,11 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Config.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <functional>
@@ -27,7 +28,7 @@ namespace gimo::detail::or_tap
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
@@ -51,7 +52,7 @@ namespace gimo::detail::or_tap
             }
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr Observable&& on_value(Action&& /*action*/, Observable&& opt) noexcept
         {
@@ -60,7 +61,7 @@ namespace gimo::detail::or_tap
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr Observable&& on_null(Action&& action, Observable&& opt)
         {

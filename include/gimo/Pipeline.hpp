@@ -9,7 +9,7 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
 
 #include <functional>
@@ -86,7 +86,7 @@ namespace gimo
      * \tparam Pipeline A `Pipeline` specialization.
      */
     template <typename Observable, typename Pipeline>
-    concept processable_by = next::observable<Observable>
+    concept processable_by = observable<Observable>
                           && pipeline<Pipeline>
                           && detail::is_processable_by<Observable, Pipeline>::value;
 
@@ -253,7 +253,7 @@ namespace gimo
     {
         struct apply_fn
         {
-            template <next::observable Observable, pipeline Pipeline>
+            template <observable Observable, pipeline Pipeline>
             [[nodiscard]]
             constexpr auto operator()(Observable&& opt, Pipeline&& steps) const
             {
@@ -301,7 +301,7 @@ namespace gimo
      * \note It also has a lower precedence than most other operators; thus, parentheses are required when the result is directly used
      * as an operand (e.g. `(input >>= pipeline) == 42`).
      */
-    template <next::observable Observable, pipeline Pipeline>
+    template <observable Observable, pipeline Pipeline>
     [[nodiscard]]
     constexpr auto operator>>=(Observable&& opt, Pipeline&& steps)
     {

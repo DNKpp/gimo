@@ -40,7 +40,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input contains no value, the pipeline silently terminates.")
     {
-        constexpr testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
+        constexpr testing::NullableFake<int> opt{next::detail::null_v<testing::NullableFake<int>>};
         Algorithm algorithm{std::move(action)};
         STATIC_REQUIRE(std::same_as<void, decltype(with_qualification::cast(algorithm)(opt))>);
 

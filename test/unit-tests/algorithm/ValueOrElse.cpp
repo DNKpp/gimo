@@ -32,7 +32,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is invoked.")
     {
-        constexpr testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
+        constexpr testing::NullableFake<int> opt{next::detail::null_v<testing::NullableFake<int>>};
 
         SCOPED_EXP with_qualification::cast(action).expect_call()
             and finally::returns(42);
@@ -67,7 +67,7 @@ TEMPLATE_LIST_TEST_CASE(
     STATIC_REQUIRE(gimo::applicable_to<testing::NullableFake<int>, typename with_qualification::template type<Algorithm>>);
 
     Algorithm const algorithm{std::cref(action)};
-    testing::NullableFake<int> opt{null_v<testing::NullableFake<int>>};
+    testing::NullableFake<int> opt{next::detail::null_v<testing::NullableFake<int>>};
 
     SCOPED_EXP action.expect_call()
         and finally::returns(42);
@@ -131,7 +131,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SCOPED_EXP inner.expect_call()
         and finally::returns(1337);
-    CHECK(1337 == pipeline(testing::NullableFake<int>{null_v<testing::NullableFake<int>>}));
+    CHECK(1337 == pipeline(testing::NullableFake<int>{next::detail::null_v<testing::NullableFake<int>>}));
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -156,7 +156,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty, the alternative is forwarded.")
     {
-        constexpr testing::NullableFake<float> opt{null_v<testing::NullableFake<float>>};
+        constexpr testing::NullableFake<float> opt{next::detail::null_v<testing::NullableFake<float>>};
         Algorithm algorithm{42.f};
 
         decltype(auto) result = with_qualification::cast(algorithm)(opt);
@@ -219,7 +219,7 @@ TEST_CASE(
     STATIC_CHECK(!gimo::applicable_to<Input, Algorithm const&&>);
     STATIC_REQUIRE(gimo::applicable_to<Input, Algorithm&&>);
 
-    std::unique_ptr<int> const result = gimo::apply(Input{null_v<Input>}, value_or(std::make_unique<int>(42)));
+    std::unique_ptr<int> const result = gimo::apply(Input{next::detail::null_v<Input>}, value_or(std::make_unique<int>(42)));
     REQUIRE(result);
     CHECK(42 == *result);
 }

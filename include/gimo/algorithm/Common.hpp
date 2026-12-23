@@ -1,0 +1,234 @@
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_COMMON_HPP
+#define GIMO_ALGORITHM_COMMON_HPP
+
+#pragma once
+
+#include "gimo/Common.hpp"
+#include "gimo/Concepts.hpp"
+#include "gimo/Config.hpp"
+
+#include <concepts>
+#include <functional>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::next
+{
+    namespace detail
+    {
+        template <nullable Nullable>
+        inline constexpr auto null_v{traits<std::remove_cvref_t<Nullable>>::null};
+
+        /**
+         * \brief Constructs the specified `T` with the provided value.
+         * \tparam T The target type.
+         * \tparam Arg The value type to forward.
+         * \param arg The value forwarded to `gimo::traits<T>::from_value`.
+         * \return A newly created `T` instance, which has a value.
+         */
+        template <observable T, typename Arg>
+            requires gimo::detail::unqualified<T>
+                  && constructible_from_value<T, Arg&&>
+        constexpr T construct_from_value(Arg&& arg)
+        {
+            T result = traits<T>::from_value(std::forward<Arg>(arg));
+            GIMO_ASSERT(detail::has_value(result), "Object constructed from a value must contain a value.", result);
+            return result;
+        }
+
+        /**
+         * \brief Constructs the specified `T` with `void` value-type, which has a value.
+         * \tparam T The target type.
+         * \return A newly created `T` instance, which has a value.
+         */
+        template <observable T>
+            requires gimo::detail::unqualified<T>
+                  && constructible_from_value<T, void>
+        constexpr T construct_from_value()
+        {
+            T result = traits<T>::from_value();
+            GIMO_ASSERT(detail::has_value(result), "Object constructed from a value must contain a value.", result);
+            return result;
+        }
+
+        template <observable T, typename Error>
+            requires gimo::detail::unqualified<T>
+                  && constructible_from_error<T, Error&&>
+        constexpr T construct_from_error(Error&& error)
+        {
+            T result = traits<T>::from_error(std::forward<Error>(error));
+            GIMO_ASSERT(!detail::has_value(result), "Object constructed from an error must not contain a value.", result);
+            return result;
+        }
+
+        template <nullable T>
+            requires gimo::detail::unqualified<T>
+        [[nodiscard]]
+        constexpr T construct_empty()
+        {
+            T result{null_v<T>};
+            GIMO_ASSERT(!detail::has_value(result), "Object constructed from null must not contain a value.", result);
+            return result;
+        }
+
+        template <readable_value T>
+        constexpr decltype(auto) forward_value(std::remove_reference_t<T>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
+            return detail::value(std::forward<T>(source));
+        }
+
+        template <readable_error T>
+        constexpr decltype(auto) forward_error(std::remove_reference_t<T>& source)
+        {
+            GIMO_ASSERT(!detail::has_value(source), "Object must hold an error.", source);
+            return detail::error(std::forward<T>(source));
+        }
+
+        /**
+         * \brief Invokes the action with the value of the source.
+         */
+        template <readable_value Source, std::invocable<value_result_t<Source>> Action>
+        [[nodiscard]]
+        constexpr std::invoke_result_t<Action, value_result_t<Source>> invoke_with_value(Action&& action, std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
+            return std::invoke(
+                std::forward<Action>(action),
+                detail::forward_value<Source>(source));
+        }
+
+        /**
+         * \brief Invokes the action without any arguments, as the declared value-type of the source is `void`.
+         * \details The declaration is intentionally used as-is, as the source may be read in a value-category, which was chosen by the library.
+         */
+        template <typename Source, std::invocable Action>
+            requires std::is_void_v<value_t<Source>>
+        [[nodiscard]]
+        constexpr std::invoke_result_t<Action> invoke_with_value(Action&& action, [[maybe_unused]] std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
+            return std::invoke(std::forward<Action>(action));
+        }
+
+        template <typename Action, typename Source>
+        using value_invoke_result_t = decltype(invoke_with_value<Source>(std::declval<Action>(), std::declval<Source&>()));
+
+        template <typename Result, typename Source>
+        concept constructible_from_input = std::same_as<Result, std::remove_cvref_t<Source>>
+                                        && std::constructible_from<Result, Source>;
+
+        /**
+         * \brief Propagates the value-state of the source by forwarding it, as `Result` is the same type.
+         */
+        template <observable Result, observable Source>
+            requires constructible_from_input<Result, Source>
+        [[nodiscard]]
+        constexpr Source&& propagate_value(std::remove_reference_t<Source>& source) noexcept
+        {
+            return std::forward<Source>(source);
+        }
+
+        /**
+         * \brief Propagates the value-state of the source, by constructing a new `Result` from its value.
+         * \details Conversions between different types are intentionally never considered, as these may alter the value-state
+         * (e.g., `std::expected<bool, E>` is constructible from `std::optional<bool>`, but doesn't receive the contained value).
+         */
+        template <observable Result, readable_value Source>
+            requires(!constructible_from_input<Result, Source>)
+                 && constructible_from_value<Result, value_result_t<Source>>
+        [[nodiscard]]
+        constexpr Result propagate_value(std::remove_reference_t<Source>& source)
+        {
+            return detail::construct_from_value<Result>(detail::forward_value<Source>(source));
+        }
+
+        /**
+         * \brief Propagates the value-state of a source with `void` value-type, by constructing a new `Result` without a value.
+         */
+        template <observable Result, observable Source>
+            requires(!constructible_from_input<Result, Source>)
+                 && std::is_void_v<value_t<Source>>
+                 && constructible_from_value<Result, void>
+        [[nodiscard]]
+        constexpr Result propagate_value([[maybe_unused]] std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
+
+            return detail::construct_from_value<Result>();
+        }
+
+        /**
+         * \brief Determines whether the value-state of the `Source` can be propagated as `Result`.
+         */
+        template <typename Result, typename Source>
+        concept value_propagatable_from = requires(std::remove_reference_t<Source>& source) {
+            detail::propagate_value<Result, Source>(source);
+        };
+
+        /**
+         * \brief The type yielded by `propagate_value`, i.e. either a reference to the source or a newly constructed `Result`.
+         */
+        template <observable Result, observable Source>
+        using propagated_value_t = decltype(detail::propagate_value<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));
+
+        /**
+         * \brief Propagates the null-state of the source by forwarding it, as `Result` is the same type.
+         */
+        template <observable Result, observable Source>
+            requires constructible_from_input<Result, Source>
+        [[nodiscard]]
+        constexpr Source&& propagate_null(std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(!detail::has_value(source), "Object must not contain a value.", source);
+            return std::forward<Source>(source);
+        }
+
+        /**
+         * \brief Propagates the null-state of a source with an error, by constructing a `Result` from that error.
+         */
+        template <observable Result, observable Source>
+            requires(!constructible_from_input<Result, Source>)
+                 && readable_error<Source>
+                 && constructible_from_error<Result, error_result_t<Source>>
+        [[nodiscard]]
+        constexpr Result propagate_null(std::remove_reference_t<Source>& source)
+        {
+            return detail::construct_from_error<Result>(detail::forward_error<Source>(source));
+        }
+
+        /**
+         * \brief Propagates the null-state of a `nullable` source, by constructing an empty `Result`.
+         */
+        template <nullable Result, nullable Source>
+            requires(!constructible_from_input<Result, Source>)
+                 && gimo::detail::unqualified<Result>
+        [[nodiscard]]
+        constexpr Result propagate_null([[maybe_unused]] std::remove_reference_t<Source>& source)
+        {
+            GIMO_ASSERT(!detail::has_value(source), "Object must not contain a value.", source);
+            return detail::construct_empty<Result>();
+        }
+
+        /**
+         * \brief Determines whether the null-state of the `Source` can be propagated as `Result`.
+         */
+        template <typename Result, typename Source>
+        concept null_propagatable_from = requires(std::remove_reference_t<Source>& source) {
+            detail::propagate_null<Result, Source>(source);
+        };
+
+        /**
+         * \brief The type yielded by `propagate_null`, i.e. either a reference to the source or a newly constructed `Result`.
+         */
+        template <observable Result, observable Source>
+        using propagated_null_t = decltype(detail::propagate_null<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));
+    }
+}
+
+#endif

@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025.
+//          Copyright Dominic (DNKpp) Koepke 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -15,7 +15,7 @@
 #include <mimic++/mimic++.hpp>
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 
 namespace gimo::testing
 {
@@ -123,7 +123,7 @@ namespace gimo::testing
         ADD_OVERLOAD(Result, (nullable_type, Steps&&), const&&)
 
 #define GIMO_TESTING_MAKE_STEP_MOCK(target_name, fn_name) \
-    MAKE_OVERLOADED_FACADE_EXT(                   \
+    MAKE_OVERLOADED_FACADE_EXT(                           \
         ::mimicpp::facade::mock_as_member,                \
         target_name,                                      \
         fn_name,                                          \

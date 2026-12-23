@@ -9,9 +9,10 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <functional>
@@ -29,11 +30,11 @@ namespace gimo::detail::or_else_error
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::unknown;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
-            if constexpr (!next::fallible<Observable>)
+            if constexpr (!fallible<Observable>)
             {
                 static_assert(
                     next::detail::dry_v<Observable, loud>,
@@ -54,7 +55,7 @@ namespace gimo::detail::or_else_error
                     "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
                 return false;
             }
-            else if constexpr (!next::observable<result_t<Observable, Action>>)
+            else if constexpr (!observable<result_t<Observable, Action>>)
             {
                 static_assert(next::detail::dry_v<Observable, loud>, "The or_else_error algorithm requires an action returning a nullable.");
                 return false;
@@ -79,14 +80,14 @@ namespace gimo::detail::or_else_error
             }
         }
 
-        template <typename Action, next::fallible Fallible>
+        template <typename Action, fallible Fallible>
         [[nodiscard]]
         static constexpr next::detail::propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& fallible)
         {
             return next::detail::propagate_value<result_t<Fallible, Action>, Fallible>(fallible);
         }
 
-        template <typename Action, next::fallible Fallible>
+        template <typename Action, fallible Fallible>
         [[nodiscard]]
         static constexpr result_t<Fallible, Action> on_null(Action&& action, Fallible&& fallible)
         {

@@ -9,9 +9,10 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <tuple>
@@ -28,7 +29,7 @@ namespace gimo::detail::and_then
         static constexpr state state_after_value = state::unknown;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
@@ -44,7 +45,7 @@ namespace gimo::detail::and_then
                     "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
                 return false;
             }
-            else if constexpr (!next::observable<result_t<Observable, Action>>)
+            else if constexpr (!observable<result_t<Observable, Action>>)
             {
                 static_assert(next::detail::dry_v<Observable, loud>, "The and_then algorithm requires an action returning a nullable.");
                 return false;
@@ -69,14 +70,14 @@ namespace gimo::detail::and_then
             }
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
             return next::detail::invoke_with_value<Observable>(std::forward<Action>(action), opt);
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr next::detail::propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
         {

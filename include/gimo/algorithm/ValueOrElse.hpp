@@ -9,9 +9,10 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <functional>
@@ -25,7 +26,7 @@ namespace gimo::detail::value_or_else
     {
         static constexpr bool is_terminal = true;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
@@ -66,14 +67,14 @@ namespace gimo::detail::value_or_else
             }
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr auto on_value(Action&& /*action*/, Observable&& opt)
         {
             return next::detail::forward_value<Observable>(opt);
         }
 
-        template <typename Action, next::observable Observable>
+        template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr auto on_null(Action&& action, Observable&& /*opt*/)
         {

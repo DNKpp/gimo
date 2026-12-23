@@ -47,7 +47,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty, action is not invoked.")
     {
-        constexpr testing::NullableFake<float> opt{null_v<testing::NullableFake<float>>};
+        constexpr testing::NullableFake<float> opt{next::detail::null_v<testing::NullableFake<float>>};
         Algorithm andThen{std::move(action)};
 
         decltype(auto) result = with_qualification::cast(andThen)(opt);

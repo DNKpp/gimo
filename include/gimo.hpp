@@ -11,6 +11,7 @@
 #include "gimo/Config.hpp"
 
 #include "gimo/Common.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 
 #include "gimo/algorithm/BasicAlgorithm.hpp"

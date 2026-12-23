@@ -9,9 +9,10 @@
 #pragma once
 
 #include "gimo/Common.hpp"
-#include "gimo/Next.hpp"
+#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "gimo/algorithm/Common.hpp"
 
 #include <concepts>
 #include <functional>
@@ -22,7 +23,7 @@
 namespace gimo::detail::or_map_error
 {
     template <typename Fallible, typename Action>
-    using result_t = next::rebind_error_t<
+    using result_t = rebind_error_t<
         Fallible,
         std::invoke_result_t<Action, next::detail::error_result_t<Fallible>>>;
 
@@ -31,11 +32,11 @@ namespace gimo::detail::or_map_error
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action, bool loud>
+        template <observable Observable, typename Action, bool loud>
         [[nodiscard]]
         static consteval bool verify()
         {
-            if constexpr (!next::fallible<Observable>)
+            if constexpr (!fallible<Observable>)
             {
                 static_assert(next::detail::dry_v<Observable, loud>, "The or_map_error algorithm requires an expected-like input.");
                 return false;
@@ -61,7 +62,7 @@ namespace gimo::detail::or_map_error
                     "The or_map_error algorithm requires an action whose result can be forwarded into an independent object.");
                 return false;
             }
-            else if constexpr (!next::rebindable_error_to<Observable, std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
+            else if constexpr (!rebindable_error_to<Observable, std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
             {
                 static_assert(
                     next::detail::dry_v<Observable, loud>,
@@ -81,14 +82,14 @@ namespace gimo::detail::or_map_error
             }
         }
 
-        template <typename Action, next::fallible Fallible>
+        template <typename Action, fallible Fallible>
         [[nodiscard]]
         static constexpr next::detail::propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& closure)
         {
             return next::detail::propagate_value<result_t<Fallible, Action>, Fallible>(closure);
         }
 
-        template <typename Action, next::fallible Fallible>
+        template <typename Action, fallible Fallible>
         [[nodiscard]]
         static constexpr result_t<Fallible, Action> on_null(Action&& action, Fallible&& closure)
         {

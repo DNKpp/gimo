@@ -28,9 +28,9 @@ namespace
         }
 
         inline static mimicpp::Mock<
-            T&()&,
+            T&() &,
             T const&() const&,
-            T && ()&&,
+            T && () &&,
             T const && () const&&>
             value{
                 {.name = "NullableMock::value", .stacktraceSkip = 1u}
@@ -89,7 +89,7 @@ struct gimo::traits<NullableMock<T>>
     static constexpr NullableNull null{};
 };
 
-static_assert(gimo::next::nullable<NullableMock<int>>);
+static_assert(gimo::nullable<NullableMock<int>>);
 
 TEST_CASE(
     "Pipelines can be appended.",
