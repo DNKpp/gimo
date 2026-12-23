@@ -149,7 +149,7 @@ jobs:
       matrix:
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
-        xcode: [ "16.2", "16.4" ]
+        xcode: [ "16.2", "16.4", "26.6" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
@@ -157,13 +157,18 @@ jobs:
           # The specified AppleClang version is just an assumption, which will be verified after the configure step.
           - xcode: "16.2"
             version: "16"
+            os: "macos-15"
           - xcode: "16.4"
             version: "17"
+            os: "macos-15"
+          - xcode: "26.6"
+            version: "21"
+            os: "macos-26"
     uses: ./.github/workflows/build_and_test_run.yml
     secrets: inherit
     with:
       platform: macOS
-      os: macos-15
+      os: ${{ matrix.os }}
       compiler: AppleClang
       version: ${{ matrix.version }}
       cxx_standard: ${{ matrix.cxx_standard }}
@@ -200,6 +205,19 @@ jobs:
       cxx_standard: "26"
       build_mode: Release
       libcxx: ${{ matrix.libcxx == true }}
+
+  apple-clang-cxx26:
+    name: "C++26"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      platform: macOS
+      os: macos-26
+      compiler: AppleClang
+      version: "21"
+      cxx_standard: "26"
+      build_mode: Release
+      xcode: "26.6"
 
   linux-32bit:
     name: "32bit"
