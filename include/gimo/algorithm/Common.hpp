@@ -20,6 +20,28 @@
 
 namespace gimo::detail
 {
+    /**
+     * \brief Tests the value-state, depending on the declared category.
+     * \details
+     * Testing the state only depends on how it is determined, which the declared category decides.
+     * The model guarantees that every observable can be tested as `const&`,
+     * thus the category is intentionally not verified for that value-category.
+     */
+    template <typename T>
+        requires requires { typename traits<T>::category; }
+    [[nodiscard]]
+    constexpr bool has_value(T const& closure)
+    {
+        if constexpr (category::is_a<typename traits<T>::category, category::nullable>)
+        {
+            return closure != traits<T>::null;
+        }
+        else
+        {
+            return detail::has_value_impl(max_has_value_tag, closure);
+        }
+    }
+
     template <nullable Nullable>
     inline constexpr auto null_v{traits<std::remove_cvref_t<Nullable>>::null};
 

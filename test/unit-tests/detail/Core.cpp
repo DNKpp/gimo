@@ -202,7 +202,7 @@ TEMPLATE_TEST_CASE(
     constexpr TestType test{};
 
     STATIC_CHECK(gimo::detail::has_value_testable<TestType>);
-    STATIC_CHECK(gimo::detail::has_value(test));
+    STATIC_CHECK(gimo::detail::has_value_impl(gimo::detail::max_has_value_tag, test));
 }
 
 namespace dummy

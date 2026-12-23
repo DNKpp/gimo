@@ -8,6 +8,8 @@
 #include "TestCommons.hpp"
 
 #include <memory>
+#include <optional>
+#include <utility>
 
 TEST_CASE(
     "detail::value_propagatable_from determines whether the value-state can be propagated as the given result-type.",
@@ -146,4 +148,72 @@ TEST_CASE(
     constexpr auto fallible = gimo::detail::construct_from_value<ExpectedFake<void>>();
     STATIC_CHECK(std::same_as<ExpectedFake<void> const, decltype(fallible)>);
     STATIC_CHECK(fallible);
+}
+
+namespace
+{
+    // A nullable, which also provides a has_value member.
+    struct StrayHasValue
+    {
+        int value{};
+        bool engaged{};
+
+        StrayHasValue() = default;
+
+        explicit(false) constexpr StrayHasValue(std::nullopt_t const /*null*/) noexcept
+        {
+        }
+
+        constexpr StrayHasValue& operator=(std::nullopt_t const /*null*/) noexcept
+        {
+            engaged = false;
+            return *this;
+        }
+
+        [[nodiscard, maybe_unused]]
+        friend constexpr bool operator==(StrayHasValue const& obj, std::nullopt_t const /*null*/) noexcept
+        {
+            return !obj.engaged;
+        }
+
+        [[nodiscard]]
+        constexpr bool has_value() const noexcept
+        {
+            return true;
+        }
+    };
+}
+
+template <>
+struct gimo::traits<StrayHasValue>
+{
+    using category = gimo::category::nullable<int>;
+    static constexpr std::nullopt_t null{std::nullopt};
+
+    template <typename Self>
+    [[nodiscard]]
+    static constexpr decltype(auto) value(Self&& self) noexcept
+    {
+        return (std::forward<Self>(self).value);
+    }
+};
+
+TEST_CASE(
+    "detail::has_value tests the value-state in accordance to the declared category.",
+    "[detail]")
+{
+    SECTION("A nullable is compared with its null, even if it provides a has_value.")
+    {
+        constexpr StrayHasValue nullable{std::nullopt};
+
+        STATIC_CHECK_FALSE(gimo::detail::has_value(nullable));
+    }
+
+    SECTION("A fallible is tested via its has_value.")
+    {
+        using gimo::testing::ExpectedFake;
+
+        STATIC_CHECK(gimo::detail::has_value(ExpectedFake<int>{42}));
+        CHECK_FALSE(gimo::detail::has_value(ExpectedFake<int>::from_error("An error.")));
+    }
 }
