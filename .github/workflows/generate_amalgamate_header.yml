@@ -19,7 +19,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Configure
         run: |
@@ -62,7 +62,7 @@ jobs:
           git push origin $BRANCH
 
       - name: Checkout ${{env.target-branch}} branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{env.target-branch}}
           path: temp

@@ -33,7 +33,7 @@ jobs:
       image: "ghcr.io/dnkpp/gcc:15"
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install gcovr
         run: |
@@ -160,13 +160,13 @@ jobs:
     steps:
       # it seems that codecov requires access to the source-code when the report is uploaded.
       # see: https://docs.codecov.com/docs/error-reference#unusable-reports
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: ${{env.COVERAGE_ARTIFACT_NAME}}
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           name: $GITHUB_REPOSITORY
           token: ${{secrets.CODECOV_TOKEN}}
