@@ -5,7 +5,7 @@
 
 #include "gimo/Pipeline.hpp"
 #include "gimo/algorithm/AndThen.hpp"
-#include "gimo_ext/StdOptional.hpp"
+#include "gimo_ext/std-optional.hpp"
 
 #define ANKERL_NANOBENCH_IMPLEMENT
 #include <nanobench.h>

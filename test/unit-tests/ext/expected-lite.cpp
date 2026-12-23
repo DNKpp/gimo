@@ -3,11 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+// Forces expected-lite to use its own implementation, which would otherwise be just an alias for std::expected.
+#define nsel_CONFIG_SELECT_EXPECTED nsel_EXPECTED_NONSTD
+#include <gimo_ext/expected-lite.hpp>
+
+static_assert(!nsel_USES_STD_EXPECTED);
+
 #include "../TestCommons.hpp"
 
 #include <gimo.hpp>
 #include <gimo/Concepts.hpp>
-#include <gimo_ext/TlExpected.hpp>
 
 #include <concepts>
 #include <cstddef>
@@ -15,10 +20,10 @@
 #include <string>
 
 TEST_CASE(
-    "tl::expected satisfies the gimo::expected_like requirements.",
-    "[ext][tl::expected]")
+    "nonstd::expected (expected-lite) satisfies the gimo::expected_like requirements.",
+    "[ext][expected-lite]")
 {
-    using expected = tl::expected<int, std::string>;
+    using expected = nonstd::expected<int, std::string>;
 
     STATIC_CHECK(gimo::expected_like<expected>);
     STATIC_CHECK(gimo::expected_like<expected const>);
@@ -38,12 +43,12 @@ TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "tl::expected can be processed by a pipeline.",
-    "[ext][tl::expected][algorithm]",
+    "nonstd::expected (expected-lite) can be processed by a pipeline.",
+    "[ext][expected-lite][algorithm]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using expected = tl::expected<int, std::string>;
+    using expected = nonstd::expected<int, std::string>;
 
     mimicpp::Mock<void(int)> onValue{};
     mimicpp::Mock<void(std::string const&)> onError{};
@@ -52,7 +57,7 @@ TEMPLATE_LIST_TEST_CASE(
                         | gimo::and_map([](int const value) { return 2 * value; })
                         | gimo::and_then([](int const value) {
                               return value < 0
-                                       ? expected{tl::unexpect, "Negative."}
+                                       ? expected{nonstd::unexpect, "Negative."}
                                        : expected{value};
                           })
                         | gimo::or_map_error(&std::string::size);
@@ -64,7 +69,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SCOPED_EXP onValue.expect_call(21);
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
-        STATIC_REQUIRE(std::same_as<tl::expected<int, std::size_t>, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<nonstd::expected<int, std::size_t>, decltype(result)>);
         REQUIRE(result.has_value());
         CHECK(42 == *result);
     }
@@ -81,7 +86,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When the input already holds an error, it is propagated.")
     {
-        expected source{tl::unexpect, "An error."};
+        expected source{nonstd::unexpect, "An error."};
 
         SCOPED_EXP onError.expect_call("An error.");
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
@@ -91,10 +96,10 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "tl::expected with void value-type satisfies the gimo::status_like requirements.",
-    "[ext][tl::expected]")
+    "nonstd::expected (expected-lite) with void value-type satisfies the gimo::status_like requirements.",
+    "[ext][expected-lite]")
 {
-    using expected = tl::expected<void, std::string>;
+    using expected = nonstd::expected<void, std::string>;
 
     STATIC_CHECK(gimo::status_like<expected>);
     STATIC_CHECK(gimo::status_like<expected const&>);
@@ -103,12 +108,12 @@ TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "tl::expected with void value-type can be processed by a pipeline.",
-    "[ext][tl::expected][algorithm]",
+    "nonstd::expected (expected-lite) with void value-type can be processed by a pipeline.",
+    "[ext][expected-lite][algorithm]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using expected = tl::expected<void, std::string>;
+    using expected = nonstd::expected<void, std::string>;
 
     mimicpp::Mock<void()> observer{};
     mimicpp::Mock<expected()> validate{};
@@ -128,7 +133,7 @@ TEMPLATE_LIST_TEST_CASE(
                 and finally::returns(expected{});
 
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
-        STATIC_REQUIRE(std::same_as<tl::expected<int, std::size_t>, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<nonstd::expected<int, std::size_t>, decltype(result)>);
         REQUIRE(result.has_value());
         CHECK(1337 == *result);
     }
@@ -139,7 +144,7 @@ TEMPLATE_LIST_TEST_CASE(
 
         SCOPED_EXP observer.expect_call();
         SCOPED_EXP validate.expect_call()
-            and finally::returns(expected{tl::unexpect, "Invalid."});
+            and finally::returns(expected{nonstd::unexpect, "Invalid."});
 
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
         REQUIRE(!result.has_value());
@@ -148,7 +153,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When the input already holds an error, no action is invoked.")
     {
-        expected source{tl::unexpect, "An error."};
+        expected source{nonstd::unexpect, "An error."};
 
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
         REQUIRE(!result.has_value());
@@ -157,11 +162,11 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "tl::expected provides readable values, errors and value-states.",
-    "[ext][tl::expected]")
+    "nonstd::expected (expected-lite) provides readable values, errors and value-states.",
+    "[ext][expected-lite]")
 {
-    using expected = tl::expected<int, std::string>;
-    using void_expected = tl::expected<void, std::string>;
+    using expected = nonstd::expected<int, std::string>;
+    using void_expected = nonstd::expected<void, std::string>;
 
     STATIC_CHECK(gimo::readable_value<expected>);
     STATIC_CHECK(gimo::readable_value<expected const>);
@@ -180,7 +185,7 @@ TEST_CASE(
     STATIC_CHECK(gimo::readable_error<void_expected>);
 
     CHECK(gimo::detail::has_value(expected{42}));
-    CHECK_FALSE(gimo::detail::has_value(expected{tl::unexpect, "error"}));
+    CHECK_FALSE(gimo::detail::has_value(expected{nonstd::unexpect, "error"}));
     CHECK(gimo::detail::has_value(void_expected{}));
-    CHECK_FALSE(gimo::detail::has_value(void_expected{tl::unexpect, "error"}));
+    CHECK_FALSE(gimo::detail::has_value(void_expected{nonstd::unexpect, "error"}));
 }

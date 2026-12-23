@@ -11,12 +11,12 @@
 #if __has_include(<nonstd/optional.hpp>)
     #include <nonstd/optional.hpp>
 #else
-    #error "The optional-lite library (<nonstd/optional.hpp>) is required for <gimo_ext/OptionalLite.hpp>."
+    #error "The optional-lite library (<nonstd/optional.hpp>) is required for <gimo_ext/optional-lite.hpp>."
 #endif
 
 #if optional_USES_STD_OPTIONAL
     // nonstd::optional is just an alias for std::optional.
-    #include <gimo_ext/StdOptional.hpp> // IWYU pragma: export
+    #include <gimo_ext/std-optional.hpp> // IWYU pragma: export
 #else
     #include <concepts>
     #include <type_traits>

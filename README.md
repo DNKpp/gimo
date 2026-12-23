@@ -238,20 +238,20 @@ These headers provide the necessary trait specializations to adapt existing type
 For instance, to enable support for `std::optional`, simply include the corresponding adapter:
 
 ```cpp
-#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/std-optional.hpp>
 ```
 
 Currently, the following extensions are provided:
 
-- [std::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdOptional.hpp)
-- [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdExpected.hpp)
-- [raw-pointers](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/RawPointer.hpp)
-- [std::unique_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdUniquePtr.hpp)
-- [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdSharedPtr.hpp)
-- [nonstd::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/OptionalLite.hpp) ([optional-lite](https://github.com/nonstd-lite/optional-lite))
-- [nonstd::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/ExpectedLite.hpp) ([expected-lite](https://github.com/nonstd-lite/expected-lite))
-- [tl::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/TlOptional.hpp) ([TartanLlama/optional](https://github.com/TartanLlama/optional))
-- [tl::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/TlExpected.hpp) ([TartanLlama/expected](https://github.com/TartanLlama/expected))
+- [std::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-optional.hpp)
+- [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-expected.hpp)
+- [raw-pointers](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/raw-pointer.hpp)
+- [std::unique_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-unique-ptr.hpp)
+- [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-shared-ptr.hpp)
+- [nonstd::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/optional-lite.hpp) ([optional-lite](https://github.com/nonstd-lite/optional-lite))
+- [nonstd::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/expected-lite.hpp) ([expected-lite](https://github.com/nonstd-lite/expected-lite))
+- [tl::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp) ([TartanLlama/optional](https://github.com/TartanLlama/optional))
+- [tl::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-expected.hpp) ([TartanLlama/expected](https://github.com/TartanLlama/expected))
 
 The following types are intentionally rejected:
 
@@ -320,7 +320,7 @@ The traits may additionally declare the following members, which just enable mor
 The rebound type must be the same kind of type, just with the new value- or error-type (e.g. `my::Maybe<V>`).
 
 The [examples](https://github.com/DNKpp/gimo/blob/main/examples/CustomNullable.cpp) contain the complete code,
-and the [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/StdExpected.hpp) extension shows the
+and the [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-expected.hpp) extension shows the
 integration of an *expected-like* type.
 
 <a name="portability"></a>

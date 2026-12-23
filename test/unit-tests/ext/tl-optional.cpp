@@ -1,4 +1,4 @@
-//          Copyright Dominic (DNKpp) Koepke 2025-2026.
+//          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
@@ -7,17 +7,17 @@
 
 #include <gimo.hpp>
 #include <gimo/Concepts.hpp>
-#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/tl-optional.hpp>
 
 #include <concepts>
 #include <functional>
 #include <string>
 
 TEMPLATE_TEST_CASE(
-    "std::optional satisfies the gimo::optional_like requirements.",
-    "[ext][std::optional]",
-    std::optional<int>,
-    std::optional<std::optional<int>>)
+    "tl::optional satisfies the gimo::optional_like requirements.",
+    "[ext][tl::optional]",
+    tl::optional<int>,
+    tl::optional<tl::optional<int>>)
 {
     STATIC_CHECK(gimo::optional_like<TestType>);
     STATIC_CHECK(gimo::optional_like<TestType const>);
@@ -30,26 +30,16 @@ TEMPLATE_TEST_CASE(
     STATIC_CHECK(gimo::rebindable_value_to<TestType, int>);
 }
 
-namespace
+TEST_CASE(
+    "tl::optional with reference value-type is rejected.",
+    "[ext][tl::optional]")
 {
-    // Must not instantiate the nullable itself, as `std::optional<T&>` is ill-formed before C++26.
-    template <typename Nullable>
-    concept has_traits = requires { gimo::traits<Nullable>::null; };
-}
-
-TEMPLATE_TEST_CASE(
-    "std::optional of references is not supported.",
-    "[ext][std::optional]",
-    int&,
-    int const&)
-{
-    STATIC_CHECK(has_traits<std::optional<int>>);
-    STATIC_CHECK_FALSE(has_traits<std::optional<TestType>>);
+    STATIC_CHECK_FALSE(gimo::nullable<tl::optional<int&>>);
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "std::optional can be processed by a pipeline.",
-    "[ext][std::optional]",
+    "tl::optional can be processed by a pipeline.",
+    "[ext][tl::optional]",
     gimo::testing::with_qualification_list)
 {
     using with_qualification = TestType;
@@ -59,13 +49,13 @@ TEMPLATE_LIST_TEST_CASE(
     auto const pipeline = gimo::and_tap(std::ref(onValue))
                         | gimo::or_tap(std::ref(onNull))
                         | gimo::and_map([](int const value) { return std::to_string(value); })
-                        | gimo::or_else([] { return std::optional<std::string>{"fallback"}; })
+                        | gimo::or_else([] { return tl::optional<std::string>{"fallback"}; })
                         | gimo::value_or(std::string{});
-    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<std::optional<int>>, decltype(pipeline)>);
+    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<tl::optional<int>>, decltype(pipeline)>);
 
     SECTION("When a value is contained.")
     {
-        std::optional source{42};
+        tl::optional<int> source{42};
 
         SCOPED_EXP onValue.expect_call(42);
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
@@ -75,7 +65,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When no value is contained.")
     {
-        std::optional<int> source{};
+        tl::optional<int> source{};
 
         SCOPED_EXP onNull.expect_call();
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
@@ -85,10 +75,10 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEST_CASE(
-    "std::optional tests its value-state against its null.",
-    "[ext][std::optional]")
+    "tl::optional tests its value-state against its null.",
+    "[ext][tl::optional]")
 {
-    using nullable = std::optional<int>;
+    using nullable = tl::optional<int>;
 
     CHECK(gimo::detail::has_value(nullable{42}));
     CHECK_FALSE(gimo::detail::has_value(nullable{}));

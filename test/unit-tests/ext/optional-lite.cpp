@@ -5,7 +5,7 @@
 
 // Forces optional-lite to use its own implementation, which would otherwise be just an alias for std::optional.
 #define optional_CONFIG_SELECT_OPTIONAL optional_OPTIONAL_NONSTD
-#include <gimo_ext/OptionalLite.hpp>
+#include <gimo_ext/optional-lite.hpp>
 
 static_assert(!optional_USES_STD_OPTIONAL);
 
@@ -13,7 +13,7 @@ static_assert(!optional_USES_STD_OPTIONAL);
 
 #include <gimo.hpp>
 #include <gimo/Concepts.hpp>
-#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/std-optional.hpp>
 
 #include <concepts>
 #include <functional>

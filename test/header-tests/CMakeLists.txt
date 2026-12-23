@@ -18,7 +18,7 @@ file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
 
 if (NOT (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     AND GIMO_HAS_STD_EXPECTED))
-    list(REMOVE_ITEM HEADERS "gimo_ext/StdExpected.hpp")
+    list(REMOVE_ITEM HEADERS "gimo_ext/std-expected.hpp")
 endif ()
 
 add_library(${TARGET_NAME} OBJECT EXCLUDE_FROM_ALL)

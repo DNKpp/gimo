@@ -7,8 +7,8 @@
 #define optional_CONFIG_SELECT_OPTIONAL optional_OPTIONAL_NONSTD
 
 #include <gimo.hpp>
-#include <gimo_ext/OptionalLite.hpp>
-#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/optional-lite.hpp>
+#include <gimo_ext/std-optional.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 

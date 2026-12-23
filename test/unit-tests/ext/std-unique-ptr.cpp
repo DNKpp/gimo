@@ -7,7 +7,7 @@
 
 #include <gimo.hpp>
 #include <gimo/Concepts.hpp>
-#include <gimo_ext/StdUniquePtr.hpp>
+#include <gimo_ext/std-unique-ptr.hpp>
 
 #include <concepts>
 #include <functional>

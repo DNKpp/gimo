@@ -4,7 +4,7 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include <gimo.hpp>
-#include <gimo_ext/StdOptional.hpp>
+#include <gimo_ext/std-optional.hpp>
 
 /*
 <begin-expected-compile-error>

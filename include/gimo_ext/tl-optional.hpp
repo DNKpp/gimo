@@ -11,7 +11,7 @@
 #if __has_include(<tl/optional.hpp>)
     #include <tl/optional.hpp>
 #else
-    #error "The tl::optional library (<tl/optional.hpp>) is required for <gimo_ext/TlOptional.hpp>."
+    #error "The tl::optional library (<tl/optional.hpp>) is required for <gimo_ext/tl-optional.hpp>."
 #endif
 
 #include <concepts>

@@ -12,8 +12,8 @@
 #endif
 
 #include <gimo.hpp>
-#include <gimo_ext/ExpectedLite.hpp>
-#include <gimo_ext/OptionalLite.hpp>
+#include <gimo_ext/expected-lite.hpp>
+#include <gimo_ext/optional-lite.hpp>
 
 #include <concepts>
 #include <string>

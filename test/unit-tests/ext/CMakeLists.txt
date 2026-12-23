@@ -6,15 +6,15 @@
 include(Gimo-HasStdExpected)
 
 target_sources(${TARGET_NAME} PRIVATE
-    "RawPointer.cpp"
-    "StdOptional.cpp"
-    "StdUniquePtr.cpp"
-    "StdSharedPtr.cpp"
-    "OptionalLite.cpp"
-    "ExpectedLite.cpp"
-    "LiteAliases.cpp"
-    "TlExpected.cpp"
-    "TlOptional.cpp"
+    "raw-pointer.cpp"
+    "std-optional.cpp"
+    "std-unique-ptr.cpp"
+    "std-shared-ptr.cpp"
+    "optional-lite.cpp"
+    "expected-lite.cpp"
+    "lite-aliases.cpp"
+    "tl-expected.cpp"
+    "tl-optional.cpp"
 )
 
 target_link_libraries(${TARGET_NAME} PRIVATE
@@ -27,6 +27,6 @@ target_link_libraries(${TARGET_NAME} PRIVATE
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     AND GIMO_HAS_STD_EXPECTED)
     target_sources(${TARGET_NAME} PRIVATE
-        "StdExpected.cpp"
+        "std-expected.cpp"
     )
 endif ()

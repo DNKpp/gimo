@@ -7,7 +7,7 @@
 
 #include <gimo.hpp>
 #include <gimo/Concepts.hpp>
-#include <gimo_ext/StdSharedPtr.hpp>
+#include <gimo_ext/std-shared-ptr.hpp>
 
 #include <concepts>
 #include <functional>

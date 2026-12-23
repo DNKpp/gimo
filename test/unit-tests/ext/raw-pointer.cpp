@@ -8,7 +8,7 @@
 
 #include <gimo.hpp>
 #include <gimo/Concepts.hpp>
-#include <gimo_ext/RawPointer.hpp>
+#include <gimo_ext/raw-pointer.hpp>
 
 #include <concepts>
 #include <functional>

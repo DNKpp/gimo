@@ -7,10 +7,10 @@
 #include "TestFakes.hpp"
 
 #include <gimo.hpp>
-#include <gimo_ext/RawPointer.hpp>
-#include <gimo_ext/StdOptional.hpp>
-#include <gimo_ext/StdSharedPtr.hpp>
-#include <gimo_ext/StdUniquePtr.hpp>
+#include <gimo_ext/raw-pointer.hpp>
+#include <gimo_ext/std-optional.hpp>
+#include <gimo_ext/std-shared-ptr.hpp>
+#include <gimo_ext/std-unique-ptr.hpp>
 
 #include <algorithm>
 #include <array>
