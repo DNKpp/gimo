@@ -273,6 +273,10 @@ For a typical optional-like type, that's already sufficient:
 template <typename T>
 struct gimo::traits<my::Maybe<T>>
 {
+    // Declares the kind of the type and its value-type.
+    // The tag must be fully qualified, as the member is named `category`, too.
+    using category = gimo::category::optional_like<T>;
+
     static constexpr my::Nothing null{};
 
     template <typename V>
