@@ -30,12 +30,36 @@ namespace gimo::detail::or_tap_error
         static constexpr state state_after_value = state::value;
         static constexpr state state_after_null = state::null;
 
-        template <next::observable Observable, typename Action>
-        static constexpr bool is_applicable_on = requires {
-            requires next::fallible<Observable>;
-            requires std::invocable<Action, inspected_error_t<Observable>>;
-            requires std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>;
-        };
+        template <next::observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!next::fallible<Observable>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
+                return false;
+            }
+            else if constexpr (!requires { requires std::invocable<Action, inspected_error_t<Observable>>; })
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_tap_error algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
+                return false;
+            }
+            else if constexpr (!std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>)
+            {
+                static_assert(
+                    next::detail::dry_v<Observable, loud>,
+                    "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
 
         template <typename Action, next::fallible Fallible>
         [[nodiscard]]
@@ -57,27 +81,6 @@ namespace gimo::detail::or_tap_error
         }
 
         GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
-
-        template <typename Observable, typename Action>
-        static consteval void print_diagnostics()
-        {
-            if constexpr (!next::fallible<Observable>)
-            {
-                static_assert(always_false_v<Observable>, "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
-            }
-            else if constexpr (!std::invocable<Action, inspected_error_t<Observable>>)
-            {
-                static_assert(
-                    always_false_v<Observable>,
-                    "The or_tap_error algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
-            }
-            else
-            {
-                static_assert(
-                    std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>,
-                    "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
-            }
-        }
     };
 }
 
