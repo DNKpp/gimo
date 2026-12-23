@@ -186,6 +186,7 @@ jobs:
           case "${{ inputs.compiler }}-${{ inputs.version }}" in
             msvc-ClangCl) EXPECTED="Clang-*" ;;
             msvc-v143)    EXPECTED="MSVC-19.[34]*" ;;
+            msvc-v145)    EXPECTED="MSVC-19.5*" ;;
             gcc-*)        EXPECTED="GNU-${{ inputs.version }}.*" ;;
             clang-*)      EXPECTED="Clang-${{ inputs.version }}.*" ;;
             AppleClang-*) EXPECTED="AppleClang-${{ inputs.version }}.*" ;;

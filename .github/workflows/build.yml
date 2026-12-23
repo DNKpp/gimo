@@ -112,22 +112,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [ "v143", "ClangCl" ]
+        version: [ "v143", "v145", "ClangCl" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
+        include:
+          - version: "v143"
+            platform: "Windows 2022"
+            os: "windows-2022"
+            cmake_generator: "Visual Studio 17 2022"
+          - version: "v145"
+            platform: "Windows 2025"
+            os: "windows-2025-vs2026"
+            cmake_generator: "Visual Studio 18 2026"
+          - version: "ClangCl"
+            platform: "Windows 2022"
+            os: "windows-2022"
+            cmake_generator: "Visual Studio 17 2022"
     uses: ./.github/workflows/build_and_test_run.yml
     secrets: inherit
     with:
-      platform: Windows 2022
-      os: windows-2022
+      platform: ${{ matrix.platform }}
+      os: ${{ matrix.os }}
       compiler: msvc
       version: ${{ matrix.version }}
       cxx_standard: ${{ matrix.cxx_standard }}
       build_mode: ${{ matrix.build_mode }}
-      cmake_generator: "Visual Studio 17 2022"
+      cmake_generator: ${{ matrix.cmake_generator }}
 
   apple-clang:
     name: "AppleClang"
