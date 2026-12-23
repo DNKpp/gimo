@@ -310,6 +310,32 @@ struct gimo::traits<dummy::Observable<15>>
     using category = gimo::category::status_like<std::string>;
 };
 
+template <>
+struct gimo::traits<dummy::Observable<16>>
+    : public dummy::null_hook,
+      public dummy::value_hook
+{
+    using category = gimo::category::nullable<int const>;
+};
+
+template <>
+struct gimo::traits<dummy::Observable<17>>
+    : public dummy::has_value_hook,
+      public dummy::value_hook,
+      public dummy::error_hook
+{
+    using category = gimo::category::fallible<int&, std::string>;
+};
+
+template <>
+struct gimo::traits<dummy::Observable<18>>
+    : public dummy::has_value_hook,
+      public dummy::value_hook,
+      public dummy::error_hook
+{
+    using category = gimo::category::fallible<int, std::string const>;
+};
+
 TEMPLATE_TEST_CASE(
     "Integrations, which break the promise of their category, are rejected.",
     "[concept]",
@@ -327,7 +353,10 @@ TEMPLATE_TEST_CASE(
     dummy::Observable<12>, // expected_like with void value-type
     dummy::Observable<13>, // expected_like without from_error
     dummy::Observable<14>, // status_like without nullary from_value
-    dummy::Observable<15>) // status_like with a readable value
+    dummy::Observable<15>, // status_like with a readable value
+    dummy::Observable<16>, // nullable with a qualified value-type
+    dummy::Observable<17>, // fallible with a qualified value-type
+    dummy::Observable<18>) // fallible with a qualified error-type
 {
     using gimo::category::fallible;
     using gimo::category::nullable;

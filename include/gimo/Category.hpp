@@ -53,6 +53,11 @@ namespace gimo::category
                 static_assert(detail::dry_v<T, loud>, "A nullable requires a non-void value-type.");
                 return false;
             }
+            else if constexpr (!detail::unqualified<Value>)
+            {
+                static_assert(detail::dry_v<T, loud>, "A nullable requires an unqualified value-type.");
+                return false;
+            }
             else if constexpr (!requires { Traits::null; })
             {
                 static_assert(detail::dry_v<T, loud>, "A nullable requires a null in the gimo::traits.");
@@ -98,7 +103,17 @@ namespace gimo::category
         [[nodiscard]]
         static consteval bool verify()
         {
-            if constexpr (!detail::has_value_testable<std::remove_cvref_t<T>>)
+            if constexpr (!detail::unqualified<Value>)
+            {
+                static_assert(detail::dry_v<T, loud>, "A fallible requires an unqualified value-type.");
+                return false;
+            }
+            else if constexpr (!detail::unqualified<Error>)
+            {
+                static_assert(detail::dry_v<T, loud>, "A fallible requires an unqualified error-type.");
+                return false;
+            }
+            else if constexpr (!detail::has_value_testable<std::remove_cvref_t<T>>)
             {
                 static_assert(detail::dry_v<T, loud>, "A fallible requires a has_value, which returns a boolean-testable result.");
                 return false;
