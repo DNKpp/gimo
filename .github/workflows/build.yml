@@ -202,6 +202,7 @@ jobs:
       defaults: |
         platform: "Ubuntu-arm64"
         os: "ubuntu-24.04-arm"
+        cpu: "aarch64"
         cxx_standard: "20"
         build_mode: "Release"
         architecture: "64bit"

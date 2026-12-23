@@ -19,6 +19,7 @@ on:
             cxx_standard:     20, 23 or 26
             build_mode:       Debug or Release
             architecture:     64bit or 32bit
+            cpu:              The expected cpu, as reported by cmake (optional; linux only, defaults to x86_64).
             image:            The container image (optional; linux defaults to ghcr.io/dnkpp/<compiler>:<version>).
             libcxx:           Use libc++ (optional; clang only).
             sanitize:         Enable the address and undefined sanitizers (optional).
@@ -204,6 +205,17 @@ jobs:
           if [[ "${POINTER_SIZE}" != "${EXPECTED_SIZE}" ]]; then
             echo "::error::Expected pointer size '${EXPECTED_SIZE}' (${{ matrix.architecture }}), but got '${POINTER_SIZE}'."
             exit 1
+          fi
+
+          if [[ "${{ startsWith(matrix.os, 'ubuntu-') }}" == "true" ]]; then
+            CPU="$(sed -n 's/^set(CMAKE_SYSTEM_PROCESSOR "\(.*\)").*/\1/p' build/CMakeFiles/*/CMakeSystem.cmake)"
+            echo "Detected cpu: ${CPU}"
+
+            EXPECTED_CPU="${{ matrix.cpu || 'x86_64' }}"
+            if [[ "${CPU}" != "${EXPECTED_CPU}" ]]; then
+              echo "::error::Expected cpu '${EXPECTED_CPU}', but got '${CPU}'."
+              exit 1
+            fi
           fi
 
           # msvc and AppleClang offer just a single standard library
