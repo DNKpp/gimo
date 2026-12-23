@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "test_commons.hpp"
 #include "test_fakes.hpp"
 
 #include <gimo/category.hpp>
@@ -481,4 +482,21 @@ TEST_CASE(
     STATIC_CHECK_FALSE(verified_as<T, nullable>);
     STATIC_CHECK_FALSE(verified_as<T&&, nullable>);
     STATIC_CHECK_FALSE(verified_as<T const&&, nullable>);
+}
+
+TEMPLATE_TEST_CASE(
+    "Observables may be their own error or value.",
+    "[concept]",
+    gimo::testing::as_lvalue_ref,
+    gimo::testing::as_const_lvalue_ref,
+    gimo::testing::as_rvalue_ref,
+    gimo::testing::as_const_rvalue_ref)
+{
+    using SelfError = typename TestType::template type<gimo::testing::SelfErrorFake>;
+    STATIC_CHECK(gimo::status_like<SelfError>);
+    STATIC_CHECK(std::same_as<SelfError, gimo::detail::error_result_t<SelfError>>);
+
+    using SelfValue = typename TestType::template type<gimo::testing::SelfValueFake>;
+    STATIC_CHECK(gimo::optional_like<SelfValue>);
+    STATIC_CHECK(std::same_as<SelfValue, gimo::detail::value_result_t<SelfValue>>);
 }

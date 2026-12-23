@@ -376,3 +376,90 @@ TEST_CASE(
         STATIC_CHECK(gimo::processable_by<Nullable&, decltype(gimo::and_forward([](std::unique_ptr<int> const&) {}))>);
     }
 }
+
+TEMPLATE_LIST_TEST_CASE(
+    "Pipelines support observables, which are their own error.",
+    "[pipeline]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using StatusLike = gimo::testing::SelfErrorFake;
+    using ExpectedLike = gimo::testing::ExpectedFake<int, StatusLike>;
+
+    auto const forward = []<typename Error>(Error&& error) -> Error&& { return std::forward<Error>(error); };
+
+    mimicpp::Mock<void(StatusLike const&) const> const onError{};
+    mimicpp::Mock<ExpectedLike() const> const onSuccess{};
+    auto const pipeline = gimo::or_else_error(forward)
+                        | gimo::or_tap_error(std::cref(onError))
+                        | gimo::or_else_error(forward)
+                        | gimo::and_then(std::cref(onSuccess));
+
+    SECTION("When the input is an error, it is propagated.")
+    {
+        StatusLike const error{"An error."};
+        StatusLike source{error};
+
+        SCOPED_EXP onError.expect_call(error);
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
+        REQUIRE(!result.has_value());
+        CHECK(error == result.error());
+
+        if constexpr (!std::same_as<gimo::testing::as_rvalue_ref, with_qualification>)
+        {
+            CHECK(error == source);
+        }
+    }
+
+    SECTION("When the input denotes success, no error is handled.")
+    {
+        StatusLike source{};
+
+        SCOPED_EXP onSuccess.expect_call()
+            and finally::returns(ExpectedLike{42});
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        REQUIRE(result.has_value());
+        CHECK(42 == *result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "Pipelines support observables, which are their own value.",
+    "[pipeline]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using NullableLike = gimo::testing::SelfValueFake;
+
+    NullableLike const alternative{"alternative"};
+
+    mimicpp::Mock<void(NullableLike const&) const> const onValue{};
+    auto const pipeline = gimo::and_then([]<typename Value>(Value&& value) -> Value&& { return std::forward<Value>(value); })
+                        | gimo::and_tap(std::cref(onValue))
+                        | gimo::value_or(alternative);
+
+    SECTION("When the input has a value, it is yielded.")
+    {
+        NullableLike const value{"value"};
+        NullableLike source{value};
+
+        SCOPED_EXP onValue.expect_call(value);
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<NullableLike, decltype(result)>);
+        CHECK(value == result);
+
+        if constexpr (!std::same_as<gimo::testing::as_rvalue_ref, with_qualification>)
+        {
+            CHECK(value == source);
+        }
+    }
+
+    SECTION("When the input is null, the alternative is yielded.")
+    {
+        NullableLike source{gimo::detail::null_v<NullableLike>};
+
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        CHECK(alternative == result);
+    }
+}

@@ -352,7 +352,188 @@ namespace gimo::testing
     private:
         std::optional<error_type> m_Error{};
     };
+
+    /**
+     * \brief A status, which is its own error (like `std::error_code`), but hands itself out by reference.
+     * \details A moved-from object denotes success, so reading the state after the error has been consumed is noticed.
+     */
+    class SelfErrorFake
+    {
+    public:
+        [[nodiscard]]
+        SelfErrorFake() = default;
+
+        [[nodiscard]]
+        explicit SelfErrorFake(std::string message) noexcept
+            : m_Content{std::move(message)}
+        {
+        }
+
+        SelfErrorFake(SelfErrorFake const&) = default;
+        SelfErrorFake& operator=(SelfErrorFake const&) = default;
+
+        SelfErrorFake(SelfErrorFake&& other) noexcept
+            : m_Content{std::exchange(other.m_Content, std::nullopt)}
+        {
+        }
+
+        SelfErrorFake& operator=(SelfErrorFake&& other) noexcept
+        {
+            m_Content = std::exchange(other.m_Content, std::nullopt);
+
+            return *this;
+        }
+
+        [[nodiscard]]
+        SelfErrorFake& error() & noexcept
+        {
+            return *this;
+        }
+
+        [[nodiscard]]
+        SelfErrorFake const& error() const& noexcept
+        {
+            return *this;
+        }
+
+        [[nodiscard]]
+        SelfErrorFake&& error() && noexcept
+        {
+            return std::move(*this);
+        }
+
+        [[nodiscard]]
+        SelfErrorFake const&& error() const&& noexcept
+        {
+            return std::move(*this);
+        }
+
+        [[nodiscard]]
+        bool has_value() const noexcept
+        {
+            return !m_Content.has_value();
+        }
+
+        [[nodiscard]]
+        friend bool operator==(SelfErrorFake const&, SelfErrorFake const&) = default;
+
+    private:
+        std::optional<std::string> m_Content{};
+    };
+
+    /**
+     * \brief A nullable, which is its own value and hands itself out by reference.
+     * \details A moved-from object is null, so reading the state after the value has been consumed is noticed.
+     */
+    class SelfValueFake
+    {
+    public:
+        struct null_t
+        {
+        };
+
+        [[nodiscard]]
+        explicit SelfValueFake(null_t const /*tag*/) noexcept
+        {
+        }
+
+        SelfValueFake& operator=(null_t const /*tag*/) noexcept
+        {
+            m_Content.reset();
+
+            return *this;
+        }
+
+        [[nodiscard]]
+        explicit SelfValueFake(std::string content) noexcept
+            : m_Content{std::move(content)}
+        {
+        }
+
+        SelfValueFake(SelfValueFake const&) = default;
+        SelfValueFake& operator=(SelfValueFake const&) = default;
+
+        SelfValueFake(SelfValueFake&& other) noexcept
+            : m_Content{std::exchange(other.m_Content, std::nullopt)}
+        {
+        }
+
+        SelfValueFake& operator=(SelfValueFake&& other) noexcept
+        {
+            m_Content = std::exchange(other.m_Content, std::nullopt);
+
+            return *this;
+        }
+
+        [[nodiscard]]
+        SelfValueFake& operator*() & noexcept
+        {
+            return *this;
+        }
+
+        [[nodiscard]]
+        SelfValueFake const& operator*() const& noexcept
+        {
+            return *this;
+        }
+
+        [[nodiscard]]
+        SelfValueFake&& operator*() && noexcept
+        {
+            return std::move(*this);
+        }
+
+        [[nodiscard]]
+        SelfValueFake const&& operator*() const&& noexcept
+        {
+            return std::move(*this);
+        }
+
+        [[nodiscard]]
+        friend bool operator==(SelfValueFake const&, SelfValueFake const&) = default;
+
+        [[nodiscard]]
+        friend bool operator==(SelfValueFake const& nullable, null_t const /*tag*/) noexcept
+        {
+            return !nullable.m_Content.has_value();
+        }
+
+    private:
+        std::optional<std::string> m_Content{};
+    };
 }
+
+template <>
+struct gimo::traits<gimo::testing::SelfErrorFake>
+{
+    using category = gimo::category::status_like<testing::SelfErrorFake>;
+
+    [[nodiscard]]
+    static testing::SelfErrorFake from_value() noexcept
+    {
+        return testing::SelfErrorFake{};
+    }
+
+    [[nodiscard]]
+    static testing::SelfErrorFake from_error(testing::SelfErrorFake error) noexcept
+    {
+        return error;
+    }
+};
+
+template <>
+struct gimo::traits<gimo::testing::SelfValueFake>
+{
+    using category = gimo::category::optional_like<testing::SelfValueFake>;
+
+    static constexpr testing::SelfValueFake::null_t null{};
+
+    [[nodiscard]]
+    static testing::SelfValueFake from_value(testing::SelfValueFake value) noexcept
+    {
+        return value;
+    }
+};
 
 template <typename Value>
 struct gimo::traits<gimo::testing::NullableFake<Value>>
