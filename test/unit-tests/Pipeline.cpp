@@ -85,10 +85,11 @@ namespace
 template <typename T>
 struct gimo::traits<NullableMock<T>>
 {
+    using category = next::category::nullable<T>;
     static constexpr NullableNull null{};
 };
 
-static_assert(gimo::nullable<NullableMock<int>>);
+static_assert(gimo::next::nullable<NullableMock<int>>);
 
 TEST_CASE(
     "Pipelines can be appended.",
