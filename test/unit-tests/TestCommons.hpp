@@ -162,18 +162,18 @@ namespace gimo::testing
         struct null_t
         {
             [[nodiscard]]
-            friend constexpr bool operator==(NullableFake const& nullable, [[maybe_unused]] null_t const tag) noexcept
+            friend constexpr bool operator==(NullableFake const& nullable, null_t const /*tag*/) noexcept
             {
                 return !nullable;
             }
         };
 
         [[nodiscard]]
-        explicit constexpr NullableFake([[maybe_unused]] null_t const tag) noexcept
+        explicit constexpr NullableFake(null_t const /*tag*/) noexcept
         {
         }
 
-        constexpr NullableFake& operator=([[maybe_unused]] null_t const tag) noexcept
+        constexpr NullableFake& operator=(null_t const /*tag*/) noexcept
         {
             m_Value.reset();
 
@@ -236,56 +236,12 @@ namespace gimo::testing
     template <typename Value>
     NullableFake(Value) -> NullableFake<Value>;
 
-    template <>
-    class NullableFake<void>
-    {
-    public:
-        struct null_t
-        {
-            [[nodiscard]]
-            friend constexpr bool operator==(NullableFake const& nullable, [[maybe_unused]] null_t const tag) noexcept
-            {
-                return !nullable;
-            }
-        };
-
-        [[nodiscard]]
-        constexpr NullableFake() noexcept = default;
-
-        [[nodiscard]]
-        explicit constexpr NullableFake([[maybe_unused]] null_t const tag) noexcept
-            : m_HasValue{false}
-        {
-        }
-
-        [[nodiscard]]
-        explicit constexpr operator bool() const noexcept
-        {
-            return m_HasValue;
-        }
-
-        [[nodiscard]]
-        friend bool operator==(NullableFake const&, NullableFake const&) = default;
-
-    private:
-        bool m_HasValue{true};
-    };
-
     template <typename Value, typename Error = std::string>
     class ExpectedFake
     {
     public:
         using value_type = Value;
         using error_type = Error;
-
-        struct null_t
-        {
-            [[nodiscard]]
-            friend constexpr bool operator==(ExpectedFake const& expected, [[maybe_unused]] null_t const tag) noexcept
-            {
-                return !expected;
-            }
-        };
 
         /**
          * \brief Constructs the value in-place from the given argument (like `std::expected`).
@@ -357,6 +313,12 @@ namespace gimo::testing
         }
 
         [[nodiscard]]
+        constexpr bool has_value() const noexcept
+        {
+            return m_Value.has_value();
+        }
+
+        [[nodiscard]]
         explicit constexpr operator bool() const noexcept
         {
             return m_Value.has_value();
@@ -374,7 +336,7 @@ namespace gimo::testing
         };
 
         [[nodiscard]]
-        explicit constexpr ExpectedFake([[maybe_unused]] error_tag const tag, error_type&& error) noexcept(std::is_nothrow_move_constructible_v<error_type>)
+        explicit constexpr ExpectedFake(error_tag const /*tag*/, error_type&& error) noexcept(std::is_nothrow_move_constructible_v<error_type>)
             : m_Error{std::in_place, std::move(error)}
         {
         }
@@ -388,15 +350,6 @@ namespace gimo::testing
     {
     public:
         using error_type = Error;
-
-        struct null_t
-        {
-            [[nodiscard]]
-            friend constexpr bool operator==(ExpectedFake const& expected, [[maybe_unused]] null_t const tag) noexcept
-            {
-                return !expected;
-            }
-        };
 
         [[nodiscard]]
         constexpr ExpectedFake() noexcept = default;
@@ -435,6 +388,12 @@ namespace gimo::testing
         }
 
         [[nodiscard]]
+        constexpr bool has_value() const noexcept
+        {
+            return !m_Error.has_value();
+        }
+
+        [[nodiscard]]
         explicit constexpr operator bool() const noexcept
         {
             return !m_Error.has_value();
@@ -451,17 +410,9 @@ namespace gimo::testing
 template <typename Value>
 struct gimo::traits<gimo::testing::NullableFake<Value>>
 {
-    using category = category::optional_like<Value>;
+    using category = gimo::category::optional_like<Value>;
 
     static constexpr typename testing::NullableFake<Value>::null_t null{};
-
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, testing::NullableFake<Value>>
-    [[nodiscard]]
-    static constexpr decltype(auto) value(Self&& self)
-    {
-        return *std::forward<Self>(self);
-    }
 
     template <typename V>
     using rebind_value = testing::NullableFake<V>;
@@ -478,32 +429,8 @@ struct gimo::traits<gimo::testing::NullableFake<Value>>
 template <typename Value, typename Error>
 struct gimo::traits<gimo::testing::ExpectedFake<Value, Error>>
 {
-    using category = category::expected_like<Value, Error>;
+    using category = gimo::category::expected_like<Value, Error>;
     using expected = testing::ExpectedFake<Value, Error>;
-
-    static constexpr expected::null_t null{};
-
-    [[nodiscard]]
-    static constexpr bool has_value(expected const& expected) noexcept
-    {
-        return static_cast<bool>(expected);
-    }
-
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, expected>
-    [[nodiscard]]
-    static constexpr decltype(auto) value(Self&& self)
-    {
-        return *std::forward<Self>(self);
-    }
-
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, expected>
-    [[nodiscard]]
-    static constexpr decltype(auto) error(Self&& self)
-    {
-        return std::forward<Self>(self).error();
-    }
 
     template <typename V>
     using rebind_value = testing::ExpectedFake<V, Error>;
@@ -525,56 +452,17 @@ struct gimo::traits<gimo::testing::ExpectedFake<Value, Error>>
     }
 };
 
-template <>
-struct gimo::traits<gimo::testing::NullableFake<void>>
-{
-    static constexpr testing::NullableFake<void>::null_t null{};
-
-    template <typename V>
-    using rebind_value = testing::NullableFake<V>;
-
-    static constexpr void value(testing::NullableFake<void> const& /*nullable*/) noexcept
-    {
-    }
-
-    [[nodiscard]]
-    static constexpr testing::NullableFake<void> from_value() noexcept
-    {
-        return testing::NullableFake<void>{};
-    }
-};
-
 template <typename Error>
 struct gimo::traits<gimo::testing::ExpectedFake<void, Error>>
 {
-    using category = category::status_like<Error>;
+    using category = gimo::category::status_like<Error>;
     using expected = testing::ExpectedFake<void, Error>;
-
-    static constexpr typename expected::null_t null{};
-
-    [[nodiscard]]
-    static constexpr bool has_value(expected const& expected) noexcept
-    {
-        return static_cast<bool>(expected);
-    }
-
-    template <typename Self>
-        requires std::same_as<std::remove_cvref_t<Self>, expected>
-    [[nodiscard]]
-    static constexpr decltype(auto) error(Self&& self)
-    {
-        return std::forward<Self>(self).error();
-    }
 
     template <typename V>
     using rebind_value = testing::ExpectedFake<V, Error>;
 
     template <typename E>
     using rebind_error = testing::ExpectedFake<void, E>;
-
-    static constexpr void value(expected const& /*expected*/) noexcept
-    {
-    }
 
     [[nodiscard]]
     static constexpr expected from_value() noexcept
