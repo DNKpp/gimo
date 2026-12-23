@@ -25,7 +25,7 @@ namespace gimo::detail::and_tap
     using const_ref_t = std::remove_cvref_t<Observable> const&;
 
     template <typename Observable, typename Action>
-    using result_t = next::detail::value_invoke_result_t<Action, const_ref_t<Observable>>;
+    using result_t = value_invoke_result_t<Action, const_ref_t<Observable>>;
 
     struct traits
     {
@@ -39,14 +39,14 @@ namespace gimo::detail::and_tap
             if constexpr (!requires { typename result_t<Observable, Action>; })
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_tap algorithm requires an action invocable with the nullable's value, as read from a const lvalue.");
                 return false;
             }
             else if constexpr (!std::is_void_v<result_t<Observable, Action>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_tap algorithm requires an action returning void. Use and_map or and_then for transformation.");
                 return false;
             }
@@ -60,7 +60,7 @@ namespace gimo::detail::and_tap
         [[nodiscard]]
         static constexpr Observable&& on_value(Action&& action, Observable&& opt)
         {
-            next::detail::invoke_with_value<const_ref_t<Observable>>(std::forward<Action>(action), opt);
+            detail::invoke_with_value<const_ref_t<Observable>>(std::forward<Action>(action), opt);
             return std::forward<Observable>(opt);
         }
 

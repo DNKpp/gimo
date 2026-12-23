@@ -28,7 +28,7 @@ TEST_CASE(
     {
         auto const pipeline = gimo::or_tap([] { throw 42; });
 
-        REQUIRE_THROWS_AS(gimo::apply(Nullable{gimo::next::detail::null_v<Nullable>}, pipeline), int);
+        REQUIRE_THROWS_AS(gimo::apply(Nullable{gimo::detail::null_v<Nullable>}, pipeline), int);
         CHECK(Nullable{1337} == gimo::apply(Nullable{1337}, pipeline));
     }
 
@@ -38,7 +38,7 @@ TEST_CASE(
                             | gimo::or_tap([] { throw 42; })
                             | gimo::and_map(increment);
 
-        REQUIRE_THROWS_AS(gimo::apply(Nullable{gimo::next::detail::null_v<Nullable>}, pipeline), int);
+        REQUIRE_THROWS_AS(gimo::apply(Nullable{gimo::detail::null_v<Nullable>}, pipeline), int);
         CHECK(Nullable{1339} == gimo::apply(Nullable{1337}, pipeline));
     }
 }

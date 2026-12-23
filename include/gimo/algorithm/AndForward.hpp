@@ -30,14 +30,14 @@ namespace gimo::detail::and_forward
         [[nodiscard]]
         static consteval bool verify()
         {
-            if constexpr (std::is_void_v<next::detail::value_t<Observable>>)
+            if constexpr (std::is_void_v<value_t<Observable>>)
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The and_forward algorithm requires a nullable with a non-void value-type.");
+                static_assert(dry_v<Observable, loud>, "The and_forward algorithm requires a nullable with a non-void value-type.");
                 return false;
             }
-            else if constexpr (!requires { requires std::invocable<Action, next::detail::value_result_t<Observable>>; })
+            else if constexpr (!requires { requires std::invocable<Action, value_result_t<Observable>>; })
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The and_forward algorithm requires an action invocable with the nullable's value.");
+                static_assert(dry_v<Observable, loud>, "The and_forward algorithm requires an action invocable with the nullable's value.");
                 return false;
             }
             else
@@ -51,7 +51,7 @@ namespace gimo::detail::and_forward
         {
             std::invoke(
                 std::forward<Action>(action),
-                next::detail::forward_value<Observable>(opt));
+                detail::forward_value<Observable>(opt));
         }
 
         template <typename Action, observable Observable>

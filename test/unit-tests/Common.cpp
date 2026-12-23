@@ -138,7 +138,7 @@ TEST_CASE(
     "detail::value_propagatable_from determines whether the value-state can be propagated as the given result-type.",
     "[common]")
 {
-    using gimo::next::detail::value_propagatable_from;
+    using gimo::detail::value_propagatable_from;
     using gimo::testing::ExpectedFake;
     using gimo::testing::NullableFake;
 
@@ -214,7 +214,7 @@ TEST_CASE(
     "detail::value_propagatable_from supports void value-types.",
     "[common]")
 {
-    using gimo::next::detail::value_propagatable_from;
+    using gimo::detail::value_propagatable_from;
     using gimo::testing::ExpectedFake;
 
     STATIC_CHECK(value_propagatable_from<ExpectedFake<void, int>, ExpectedFake<void> const&>);

@@ -35,15 +35,13 @@ namespace gimo::detail::or_tap
             if constexpr (!std::invocable<Action>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_tap algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_tap_error.");
                 return false;
             }
             else if constexpr (!std::is_void_v<std::invoke_result_t<Action>>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
+                static_assert(dry_v<Observable, loud>, "The or_tap algorithm requires an action returning void. Use or_else for recovery.");
                 return false;
             }
             else

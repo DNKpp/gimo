@@ -23,7 +23,7 @@
 namespace gimo::detail::or_else_error
 {
     template <typename Fallible, typename Action>
-    using result_t = std::remove_cvref_t<std::invoke_result_t<Action, next::detail::error_result_t<Fallible>>>;
+    using result_t = std::remove_cvref_t<std::invoke_result_t<Action, error_result_t<Fallible>>>;
 
     struct traits
     {
@@ -37,40 +37,38 @@ namespace gimo::detail::or_else_error
             if constexpr (!fallible<Observable>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else_error algorithm requires an expected-like input. Use or_else for plain nullables.");
                 return false;
             }
-            else if constexpr (!std::invocable<Action, next::detail::error_result_t<Observable>>)
+            else if constexpr (!std::invocable<Action, error_result_t<Observable>>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The or_else_error algorithm requires an action invocable with the expected's error.");
+                static_assert(dry_v<Observable, loud>, "The or_else_error algorithm requires an action invocable with the expected's error.");
                 return false;
             }
             else if constexpr (std::is_void_v<result_t<Observable, Action>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else_error algorithm requires an action returning a nullable. Use or_tap_error for side effects.");
                 return false;
             }
             else if constexpr (!observable<result_t<Observable, Action>>)
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The or_else_error algorithm requires an action returning a nullable.");
+                static_assert(dry_v<Observable, loud>, "The or_else_error algorithm requires an action returning a nullable.");
                 return false;
             }
-            else if constexpr (!forwardable<std::invoke_result_t<Action, next::detail::error_result_t<Observable>>>)
+            else if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Observable>>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else_error algorithm requires an action whose result can be forwarded into an independent object.");
                 return false;
             }
-            else if constexpr (!next::detail::value_propagatable_from<result_t<Observable, Action>, Observable>)
+            else if constexpr (!value_propagatable_from<result_t<Observable, Action>, Observable>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else_error algorithm requires the input's value to be propagatable to the returned nullable.");
                 return false;
             }
@@ -82,9 +80,9 @@ namespace gimo::detail::or_else_error
 
         template <typename Action, fallible Fallible>
         [[nodiscard]]
-        static constexpr next::detail::propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& fallible)
+        static constexpr propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& fallible)
         {
-            return next::detail::propagate_value<result_t<Fallible, Action>, Fallible>(fallible);
+            return detail::propagate_value<result_t<Fallible, Action>, Fallible>(fallible);
         }
 
         template <typename Action, fallible Fallible>
@@ -93,7 +91,7 @@ namespace gimo::detail::or_else_error
         {
             return std::invoke(
                 std::forward<Action>(action),
-                next::detail::forward_error<Fallible>(fallible));
+                detail::forward_error<Fallible>(fallible));
         }
     };
 }

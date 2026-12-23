@@ -67,7 +67,7 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input has no value, the action is not invoked and null is propagated.")
     {
         Algorithm andTap{std::move(action)};
-        constexpr Nullable opt{next::detail::null_v<Nullable>};
+        constexpr Nullable opt{detail::null_v<Nullable>};
 
         decltype(auto) result = with_qualification::cast(andTap)(opt);
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
@@ -103,7 +103,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is not invoked.")
     {
-        Nullable opt{next::detail::null_v<Nullable>};
+        Nullable opt{detail::null_v<Nullable>};
 
         decltype(auto) result = andTap(with_qualification::cast(opt));
         STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
@@ -243,7 +243,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty.")
     {
-        Nullable input{next::detail::null_v<Nullable>};
+        Nullable input{detail::null_v<Nullable>};
 
         decltype(auto) result = Traits::on_null(action, with_qualification::cast(input));
         STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
@@ -295,7 +295,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input has no value, the action is not invoked.")
     {
-        CHECK(!pipeline(Nullable{next::detail::null_v<Nullable>}));
+        CHECK(!pipeline(Nullable{detail::null_v<Nullable>}));
     }
 }
 
@@ -365,7 +365,7 @@ namespace
 template <>
 struct gimo::traits<MutableOnly>
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
     static constexpr std::nullopt_t null{std::nullopt};
 
     [[nodiscard]]

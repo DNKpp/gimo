@@ -131,12 +131,12 @@ namespace gimo
         {
             if constexpr (!observable<Observable>)
             {
-                static_assert(next::detail::dry_v<Traits, loud>, "A pipeline step requires an observable input.");
+                static_assert(dry_v<Traits, loud>, "A pipeline step requires an observable input.");
                 return false;
             }
             else if constexpr (!final && is_terminal_v<Traits>)
             {
-                static_assert(next::detail::dry_v<Traits, loud>, "A terminal algorithm must be the last step of a pipeline.");
+                static_assert(dry_v<Traits, loud>, "A terminal algorithm must be the last step of a pipeline.");
                 return false;
             }
             else if constexpr (!Traits::template verify<Observable, Action, loud>())
@@ -145,15 +145,13 @@ namespace gimo
             }
             else if constexpr (!yields_same_type<Traits, Observable, Action>)
             {
-                static_assert(
-                    next::detail::dry_v<Traits, loud>,
-                    "Both paths of an algorithm must yield the same type (except for its value-category).");
+                static_assert(dry_v<Traits, loud>, "Both paths of an algorithm must yield the same type (except for its value-category).");
                 return false;
             }
             else if constexpr (final && !yields_returnable<Traits, Observable, Action>)
             {
                 static_assert(
-                    next::detail::dry_v<Traits, loud>,
+                    dry_v<Traits, loud>,
                     "The last step of a pipeline must yield a forwardable result, as the pipeline returns it by value.");
                 return false;
             }
@@ -229,7 +227,7 @@ namespace gimo
         template <typename Traits, typename Action, observable Observable, typename... Steps>
         constexpr auto test_and_execute(Action&& action, Observable&& opt, Steps&&... steps)
         {
-            if (next::detail::has_value(opt))
+            if (detail::has_value(opt))
             {
                 return detail::execute_path<state::value, Traits>(
                     std::forward<Action>(action),
@@ -386,7 +384,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) &
         {
-            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 m_Action,
@@ -398,7 +396,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) const&
         {
-            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 m_Action,
@@ -410,7 +408,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) &&
         {
-            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
@@ -422,7 +420,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) const&&
         {
-            GIMO_ASSERT(next::detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
@@ -434,7 +432,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) &
         {
-            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 m_Action,
@@ -446,7 +444,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) const&
         {
-            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 m_Action,
@@ -458,7 +456,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) &&
         {
-            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),
@@ -470,7 +468,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) const&&
         {
-            GIMO_ASSERT(!next::detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),

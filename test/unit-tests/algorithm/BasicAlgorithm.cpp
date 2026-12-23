@@ -95,7 +95,7 @@ namespace
 template <typename T>
 struct gimo::traits<NullableMock<T>>
 {
-    using category = next::category::nullable<T>;
+    using category = gimo::category::nullable<T>;
     static constexpr NullableNull null{};
 };
 
@@ -505,7 +505,7 @@ TEMPLATE_LIST_TEST_CASE(
     {
         constexpr state other = declared == state::unknown ? state::value : state::unknown;
         BasicAlgorithm<ForwardingTraits<other, declared>, std::identity> const algorithm{};
-        Nullable input{next::detail::null_v<Nullable>};
+        Nullable input{detail::null_v<Nullable>};
 
         SCOPED_EXP entry_point<declared>(next).expect_call(matches::type<Nullable&>, matches::instance(rest))
             and expect::arg<0>(matches::instance(input))
@@ -543,7 +543,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty.")
     {
-        Nullable input{next::detail::null_v<Nullable>};
+        Nullable input{detail::null_v<Nullable>};
 
         SCOPED_EXP with_qualification::cast(next.on_null_).expect_call(matches::type<InputRef>, matches::instance(rest))
             and expect::arg<0>(matches::instance(input))
@@ -576,7 +576,7 @@ TEST_CASE(
 
     SECTION("When input is empty.")
     {
-        CHECK(1337 == algorithm(Nullable{next::detail::null_v<Nullable>}, next, rest));
+        CHECK(1337 == algorithm(Nullable{detail::null_v<Nullable>}, next, rest));
     }
 }
 
@@ -631,7 +631,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When a new object is passed on.")
     {
-        Input input{next::detail::null_v<Input>};
+        Input input{detail::null_v<Input>};
 
         SCOPED_EXP next.on_unknown_.expect_call(matches::type<Output>, matches::instance(rest))
             and finally::returns(1337);

@@ -11,7 +11,6 @@
 #include "gimo/Common.hpp"
 #include "gimo/Next.hpp"
 
-#include <concepts>
 #include <type_traits>
 
 namespace gimo
@@ -29,7 +28,7 @@ namespace gimo
      * - For every `Nullable n`, `n == null` holds if, and only if, `n` has no value.
      */
     template <typename Null, typename Nullable>
-    concept null_for = next::detail::null_for<Null, Nullable>;
+    concept null_for = detail::null_for<Null, Nullable>;
 
     /**
      * \brief Concept describing a type, whose state can be observed.
@@ -41,7 +40,7 @@ namespace gimo
      * \note The `nullable` and `fallible` concepts describe the fundamental kinds of observable types.
      */
     template <typename T>
-    concept observable = requires { typename next::detail::category_t<T>; };
+    concept observable = requires { typename detail::category_t<T>; };
 
     /**
      * \brief Concept describing a type, which either has a value or is *null*.
@@ -54,7 +53,7 @@ namespace gimo
      */
     template <typename T>
     concept nullable = observable<T>
-                    && next::category::is_a<next::detail::category_t<T>, next::category::nullable>;
+                    && category::is_a<detail::category_t<T>, category::nullable>;
 
     /**
      * \brief Concept describing a type, which either has a value or an error.
@@ -70,7 +69,7 @@ namespace gimo
      */
     template <typename T>
     concept fallible = observable<T>
-                    && next::category::is_a<next::detail::category_t<T>, next::category::fallible>;
+                    && category::is_a<detail::category_t<T>, category::fallible>;
 
     /**
      * \brief Concept describing a `nullable`, which owns its value and can be created from it.
@@ -82,7 +81,7 @@ namespace gimo
      */
     template <typename T>
     concept optional_like = nullable<T>
-                         && next::category::is_a<next::detail::category_t<T>, next::category::optional_like>;
+                         && category::is_a<detail::category_t<T>, category::optional_like>;
 
     /**
      * \brief Concept describing a `fallible`, which owns its value and error and can be created from either.
@@ -94,7 +93,7 @@ namespace gimo
      */
     template <typename T>
     concept expected_like = fallible<T>
-                         && next::category::is_a<next::detail::category_t<T>, next::category::expected_like>;
+                         && category::is_a<detail::category_t<T>, category::expected_like>;
 
     /**
      * \brief Concept describing a `fallible` without a value, which owns its error and can be created from it.
@@ -107,7 +106,7 @@ namespace gimo
      */
     template <typename T>
     concept status_like = fallible<T>
-                       && next::category::is_a<next::detail::category_t<T>, next::category::status_like>;
+                       && category::is_a<detail::category_t<T>, category::status_like>;
 
     /**
      * \brief Helper alias to obtain the `Source` type with the rebound `Value` type.
@@ -123,7 +122,7 @@ namespace gimo
      * \tparam Source The source type to adapt the new value-type.
      * \tparam Value The (possibly reference) type, from which the new value is constructed.
      * \details
-     * The rebound type must be an `observable`, which is constructible from `Value` (see `gimo::next::constructible_from_value`).
+     * The rebound type must be an `observable`, which is constructible from `Value` (see `gimo::constructible_from_value`).
      */
     template <typename Source, typename Value>
     concept rebindable_value_to =
@@ -131,7 +130,7 @@ namespace gimo
         && detail::forwardable<Value>
         && requires {
                requires observable<rebind_value_t<Source, Value>>;
-               requires next::constructible_from_value<rebind_value_t<Source, Value>, Value>;
+               requires constructible_from_value<rebind_value_t<Source, Value>, Value>;
            };
 
     /**
@@ -148,7 +147,7 @@ namespace gimo
      * \tparam Fallible The source type to adapt the new error-type.
      * \tparam Error The (possibly reference) type, from which the new error is constructed.
      * \details
-     * The rebound type must be a `fallible`, which is constructible from `Error` (see `gimo::next::constructible_from_error`).
+     * The rebound type must be a `fallible`, which is constructible from `Error` (see `gimo::constructible_from_error`).
      */
     template <typename Fallible, typename Error>
     concept rebindable_error_to =
@@ -156,7 +155,7 @@ namespace gimo
         && detail::forwardable<Error>
         && requires {
                requires fallible<rebind_error_t<Fallible, Error>>;
-               requires next::constructible_from_error<rebind_error_t<Fallible, Error>, Error>;
+               requires constructible_from_error<rebind_error_t<Fallible, Error>, Error>;
            };
 }
 

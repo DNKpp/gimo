@@ -15,7 +15,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace gimo::next
+namespace gimo
 {
     namespace detail
     {
@@ -23,119 +23,116 @@ namespace gimo::next
          * \brief The actual check of `gimo::null_for`, which is needed before the public concept can be declared.
          */
         template <typename Null, typename Nullable>
-        concept null_for = gimo::detail::weakly_equality_comparable_with<Null, Nullable>
+        concept null_for = weakly_equality_comparable_with<Null, Nullable>
                         && std::constructible_from<Nullable, Null const&>
                         && requires(Nullable& nullable, Null const& null) {
                                { nullable = null } -> std::same_as<Nullable&>;
                            };
-    }
 
-    namespace detail
-    {
         template <typename T>
         concept trait_readable_value = requires(T&& closure) {
-            { traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure)) } -> gimo::detail::referenceable;
+            { traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <trait_readable_value T>
-        constexpr decltype(auto) value_impl(gimo::detail::priority_tag<2u> const /*tag*/, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<2u> const /*tag*/, T&& closure)
         {
             return traits<std::remove_cvref_t<T>>::value(std::forward<T>(closure));
         }
 
         template <typename T>
         concept member_readable_value = requires(T&& closure) {
-            { *std::forward<T>(closure) } -> gimo::detail::referenceable;
+            { *std::forward<T>(closure) } -> referenceable;
         };
 
         template <member_readable_value T>
-        constexpr decltype(auto) value_impl(gimo::detail::priority_tag<1u> const /*tag*/, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<1u> const /*tag*/, T&& closure)
         {
             return *std::forward<T>(closure);
         }
 
         template <typename T>
         concept adl_readable_value = requires(T&& closure) {
-            { value(std::forward<T>(closure)) } -> gimo::detail::referenceable;
+            { value(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <adl_readable_value T>
-        constexpr decltype(auto) value_impl(gimo::detail::priority_tag<0u> const /*tag*/, T&& closure)
+        constexpr decltype(auto) value_impl(priority_tag<0u> const /*tag*/, T&& closure)
         {
             return value(std::forward<T>(closure));
         }
 
-        inline constexpr gimo::detail::priority_tag<2u> max_value_tag{};
+        inline constexpr priority_tag<2u> max_value_tag{};
 
         template <typename T>
         concept trait_readable_error = requires(T&& closure) {
-            { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> gimo::detail::referenceable;
+            { traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <trait_readable_error T>
-        constexpr decltype(auto) error_impl(gimo::detail::priority_tag<2u> const /*tag*/, T&& closure)
+        constexpr decltype(auto) error_impl(priority_tag<2u> const /*tag*/, T&& closure)
         {
             return traits<std::remove_cvref_t<T>>::error(std::forward<T>(closure));
         }
 
         template <typename T>
         concept member_readable_error = requires(T&& closure) {
-            { std::forward<T>(closure).error() } -> gimo::detail::referenceable;
+            { std::forward<T>(closure).error() } -> referenceable;
         };
 
         template <member_readable_error T>
-        constexpr decltype(auto) error_impl(gimo::detail::priority_tag<1u> const /*tag*/, T&& closure)
+        constexpr decltype(auto) error_impl(priority_tag<1u> const /*tag*/, T&& closure)
         {
             return std::forward<T>(closure).error();
         }
 
         template <typename T>
         concept adl_readable_error = requires(T&& closure) {
-            { error(std::forward<T>(closure)) } -> gimo::detail::referenceable;
+            { error(std::forward<T>(closure)) } -> referenceable;
         };
 
         template <adl_readable_error T>
-        constexpr decltype(auto) error_impl(gimo::detail::priority_tag<0u> const /*tag*/, T&& closure)
+        constexpr decltype(auto) error_impl(priority_tag<0u> const /*tag*/, T&& closure)
         {
             return error(std::forward<T>(closure));
         }
 
-        inline constexpr gimo::detail::priority_tag<2u> max_error_tag{};
+        inline constexpr priority_tag<2u> max_error_tag{};
 
         template <typename T>
         concept trait_has_value_testable = requires(T const& closure) {
-            { traits<T>::has_value(closure) } -> gimo::detail::boolean_testable;
+            { traits<T>::has_value(closure) } -> boolean_testable;
         };
 
         template <trait_has_value_testable T>
-        constexpr bool has_value_impl(gimo::detail::priority_tag<2u> const /*tag*/, T const& closure)
+        constexpr bool has_value_impl(priority_tag<2u> const /*tag*/, T const& closure)
         {
             return traits<T>::has_value(closure);
         }
 
         template <typename T>
         concept member_has_value_testable = requires(T const& closure) {
-            { closure.has_value() } -> gimo::detail::boolean_testable;
+            { closure.has_value() } -> boolean_testable;
         };
 
         template <member_has_value_testable T>
-        constexpr bool has_value_impl(gimo::detail::priority_tag<1u> const /*tag*/, T const& closure)
+        constexpr bool has_value_impl(priority_tag<1u> const /*tag*/, T const& closure)
         {
             return closure.has_value();
         }
 
         template <typename T>
         concept adl_has_value_testable = requires(T const& closure) {
-            { has_value(closure) } -> gimo::detail::boolean_testable;
+            { has_value(closure) } -> boolean_testable;
         };
 
         template <adl_has_value_testable T>
-        constexpr bool has_value_impl(gimo::detail::priority_tag<0u> const /*tag*/, T const& closure)
+        constexpr bool has_value_impl(priority_tag<0u> const /*tag*/, T const& closure)
         {
             return has_value(closure);
         }
 
-        inline constexpr gimo::detail::priority_tag<2u> max_has_value_tag{};
+        inline constexpr priority_tag<2u> max_has_value_tag{};
 
         /**
          * \brief Determines whether the value-state of the given (unqualified) type can be tested via a `has_value` hook.
@@ -242,7 +239,7 @@ namespace gimo::next
      */
     template <typename T, typename Arg>
     concept constructible_from_value =
-        gimo::detail::unqualified<T>
+        detail::unqualified<T>
         && ((std::is_void_v<Arg>
              && std::is_void_v<detail::value_t<T>>
              && requires { { traits<T>::from_value() } -> std::same_as<T>; })
@@ -260,7 +257,7 @@ namespace gimo::next
      */
     template <typename T, typename Error>
     concept constructible_from_error =
-        gimo::detail::unqualified<T>
+        detail::unqualified<T>
         && std::same_as<std::remove_cvref_t<Error>, detail::error_t<T>>
         && requires(Error&& e) {
                { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;

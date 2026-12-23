@@ -85,7 +85,7 @@ namespace
 template <typename T>
 struct gimo::traits<NullableMock<T>>
 {
-    using category = next::category::nullable<T>;
+    using category = gimo::category::nullable<T>;
     static constexpr NullableNull null{};
 };
 

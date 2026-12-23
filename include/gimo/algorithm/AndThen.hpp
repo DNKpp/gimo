@@ -22,7 +22,7 @@
 namespace gimo::detail::and_then
 {
     template <typename Observable, typename Action>
-    using result_t = std::remove_cvref_t<next::detail::value_invoke_result_t<Action, Observable>>;
+    using result_t = std::remove_cvref_t<value_invoke_result_t<Action, Observable>>;
 
     struct traits
     {
@@ -35,32 +35,32 @@ namespace gimo::detail::and_then
         {
             if constexpr (!requires { typename result_t<Observable, Action>; })
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The and_then algorithm requires an action invocable with the nullable's value.");
+                static_assert(dry_v<Observable, loud>, "The and_then algorithm requires an action invocable with the nullable's value.");
                 return false;
             }
             else if constexpr (std::is_void_v<result_t<Observable, Action>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_then algorithm requires an action returning a nullable. Use and_tap for side effects.");
                 return false;
             }
             else if constexpr (!observable<result_t<Observable, Action>>)
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The and_then algorithm requires an action returning a nullable.");
+                static_assert(dry_v<Observable, loud>, "The and_then algorithm requires an action returning a nullable.");
                 return false;
             }
-            else if constexpr (!forwardable<next::detail::value_invoke_result_t<Action, Observable>>)
+            else if constexpr (!forwardable<value_invoke_result_t<Action, Observable>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_then algorithm requires an action whose result can be forwarded into an independent object.");
                 return false;
             }
-            else if constexpr (!next::detail::null_propagatable_from<result_t<Observable, Action>, Observable>)
+            else if constexpr (!null_propagatable_from<result_t<Observable, Action>, Observable>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_then algorithm requires an action returning a type, into which the input's null-state can be propagated.");
                 return false;
             }
@@ -74,14 +74,14 @@ namespace gimo::detail::and_then
         [[nodiscard]]
         static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
-            return next::detail::invoke_with_value<Observable>(std::forward<Action>(action), opt);
+            return detail::invoke_with_value<Observable>(std::forward<Action>(action), opt);
         }
 
         template <typename Action, observable Observable>
         [[nodiscard]]
-        static constexpr next::detail::propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
+        static constexpr propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
         {
-            return next::detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
+            return detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
         }
     };
 }

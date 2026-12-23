@@ -30,34 +30,30 @@ namespace gimo::detail::value_or_else
         [[nodiscard]]
         static consteval bool verify()
         {
-            if constexpr (std::is_void_v<next::detail::value_t<Observable>>)
+            if constexpr (std::is_void_v<value_t<Observable>>)
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
+                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable with a non-void value-type.");
                 return false;
             }
-            else if constexpr (!requires { requires forwardable<next::detail::value_result_t<Observable>>; })
+            else if constexpr (!requires { requires forwardable<value_result_t<Observable>>; })
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
+                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires a nullable, whose value is forwardable.");
                 return false;
             }
             else if constexpr (!std::invocable<Action>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The value_or_else algorithm requires an action invocable without any arguments.");
+                static_assert(dry_v<Observable, loud>, "The value_or_else algorithm requires an action invocable without any arguments.");
                 return false;
             }
-            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, next::detail::value_t<Observable>>)
+            else if constexpr (!std::same_as<std::remove_cvref_t<std::invoke_result_t<Action>>, value_t<Observable>>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
+                static_assert(dry_v<Observable, loud>, "The value_or(_else) algorithm requires an alternative of exactly the nullable's value-type.");
                 return false;
             }
             else if constexpr (!forwardable<std::invoke_result_t<Action>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The value_or(_else) algorithm requires an alternative that can be forwarded into an independent object.");
                 return false;
             }
@@ -71,14 +67,14 @@ namespace gimo::detail::value_or_else
         [[nodiscard]]
         static constexpr auto on_value(Action&& /*action*/, Observable&& opt)
         {
-            return next::detail::forward_value<Observable>(opt);
+            return detail::forward_value<Observable>(opt);
         }
 
         template <typename Action, observable Observable>
         [[nodiscard]]
         static constexpr auto on_null(Action&& action, Observable&& /*opt*/)
         {
-            return static_cast<next::detail::value_t<Observable>>(
+            return static_cast<value_t<Observable>>(
                 std::invoke(std::forward<Action>(action)));
         }
     };

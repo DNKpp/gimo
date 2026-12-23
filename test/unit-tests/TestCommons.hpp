@@ -451,7 +451,7 @@ namespace gimo::testing
 template <typename Value>
 struct gimo::traits<gimo::testing::NullableFake<Value>>
 {
-    using category = next::category::optional_like<Value>;
+    using category = category::optional_like<Value>;
 
     static constexpr typename testing::NullableFake<Value>::null_t null{};
 
@@ -478,7 +478,7 @@ struct gimo::traits<gimo::testing::NullableFake<Value>>
 template <typename Value, typename Error>
 struct gimo::traits<gimo::testing::ExpectedFake<Value, Error>>
 {
-    using category = next::category::expected_like<Value, Error>;
+    using category = category::expected_like<Value, Error>;
     using expected = testing::ExpectedFake<Value, Error>;
 
     static constexpr expected::null_t null{};
@@ -547,7 +547,7 @@ struct gimo::traits<gimo::testing::NullableFake<void>>
 template <typename Error>
 struct gimo::traits<gimo::testing::ExpectedFake<void, Error>>
 {
-    using category = next::category::status_like<Error>;
+    using category = category::status_like<Error>;
     using expected = testing::ExpectedFake<void, Error>;
 
     static constexpr typename expected::null_t null{};

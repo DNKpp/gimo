@@ -23,7 +23,7 @@ namespace gimo::detail::and_map
     template <typename Observable, typename Action>
     using result_t = rebind_value_t<
         Observable,
-        next::detail::value_invoke_result_t<Action, Observable>>;
+        value_invoke_result_t<Action, Observable>>;
 
     struct traits
     {
@@ -34,36 +34,34 @@ namespace gimo::detail::and_map
         [[nodiscard]]
         static consteval bool verify()
         {
-            if constexpr (!requires { typename next::detail::value_invoke_result_t<Action, Observable>; })
+            if constexpr (!requires { typename value_invoke_result_t<Action, Observable>; })
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The and_map algorithm requires an action invocable with the nullable's value.");
+                static_assert(dry_v<Observable, loud>, "The and_map algorithm requires an action invocable with the nullable's value.");
                 return false;
             }
-            else if constexpr (std::is_void_v<next::detail::value_invoke_result_t<Action, Observable>>)
+            else if constexpr (std::is_void_v<value_invoke_result_t<Action, Observable>>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
+                static_assert(dry_v<Observable, loud>, "The and_map algorithm requires an action returning a value. Use and_tap for side effects.");
                 return false;
             }
-            else if constexpr (!forwardable<next::detail::value_invoke_result_t<Action, Observable>>)
+            else if constexpr (!forwardable<value_invoke_result_t<Action, Observable>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_map algorithm requires an action whose result can be forwarded into an independent object.");
                 return false;
             }
-            else if constexpr (!rebindable_value_to<Observable, next::detail::value_invoke_result_t<Action, Observable>>)
+            else if constexpr (!rebindable_value_to<Observable, value_invoke_result_t<Action, Observable>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_map algorithm requires a nullable whose value-type can be rebound. Use and_then to choose the resulting nullable explicitly.");
                 return false;
             }
-            else if constexpr (!next::detail::null_propagatable_from<result_t<Observable, Action>, Observable>)
+            else if constexpr (!null_propagatable_from<result_t<Observable, Action>, Observable>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The and_map algorithm requires a rebound type, into which the input's null-state can be propagated.");
                 return false;
             }
@@ -77,15 +75,15 @@ namespace gimo::detail::and_map
         [[nodiscard]]
         static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
-            return next::detail::construct_from_value<result_t<Observable, Action>>(
-                next::detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
+            return detail::construct_from_value<result_t<Observable, Action>>(
+                detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
         }
 
         template <typename Action, observable Observable>
         [[nodiscard]]
-        static constexpr next::detail::propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
+        static constexpr propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
         {
-            return next::detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
+            return detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
         }
     };
 }

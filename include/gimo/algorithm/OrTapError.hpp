@@ -24,7 +24,7 @@
 namespace gimo::detail::or_tap_error
 {
     template <typename Fallible>
-    using inspected_error_t = next::detail::error_result_t<std::remove_cvref_t<Fallible> const&>;
+    using inspected_error_t = error_result_t<std::remove_cvref_t<Fallible> const&>;
 
     struct traits
     {
@@ -37,22 +37,20 @@ namespace gimo::detail::or_tap_error
         {
             if constexpr (!fallible<Observable>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
+                static_assert(dry_v<Observable, loud>, "The or_tap_error algorithm requires an expected-like input. Use or_tap for plain nullables.");
                 return false;
             }
             else if constexpr (!requires { requires std::invocable<Action, inspected_error_t<Observable>>; })
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_tap_error algorithm requires an action invocable with the expected's error, as read from a const lvalue.");
                 return false;
             }
             else if constexpr (!std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
                 return false;
             }
@@ -77,7 +75,7 @@ namespace gimo::detail::or_tap_error
         {
             std::invoke(
                 std::forward<Action>(action),
-                next::detail::forward_error<std::remove_cvref_t<Fallible> const&>(fallible));
+                detail::forward_error<std::remove_cvref_t<Fallible> const&>(fallible));
             return std::forward<Fallible>(fallible);
         }
 

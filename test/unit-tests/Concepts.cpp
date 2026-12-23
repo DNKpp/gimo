@@ -75,8 +75,8 @@ TEMPLATE_TEST_CASE_SIG(
     (false, gimo::testing::NullableFake<NonMoveConstructible>),
     (true, gimo::testing::NullableFake<CopyableWithoutMove>))
 {
-    using gimo::next::category::nullable;
-    using gimo::next::detail::verified_as;
+    using gimo::category::nullable;
+    using gimo::detail::verified_as;
 
     STATIC_CHECK(expected == verified_as<T, nullable>);
     STATIC_CHECK(expected == verified_as<T const, nullable>);
@@ -114,7 +114,7 @@ TEST_CASE(
 {
     constexpr dummy::ADLTester test{};
 
-    STATIC_CHECK(1337 == gimo::next::detail::value(test));
+    STATIC_CHECK(1337 == gimo::detail::value(test));
 }
 
 TEST_CASE(
@@ -123,7 +123,7 @@ TEST_CASE(
 {
     constexpr dummy::ADLTester test{};
 
-    STATIC_CHECK("Error" == gimo::next::detail::error(test));
+    STATIC_CHECK("Error" == gimo::detail::error(test));
 }
 
 namespace dummy
@@ -167,7 +167,7 @@ TEST_CASE(
 {
     constexpr dummy::TraitCPTester test{};
 
-    STATIC_CHECK(1337 == gimo::next::detail::value(test));
+    STATIC_CHECK(1337 == gimo::detail::value(test));
 }
 
 TEST_CASE(
@@ -176,7 +176,7 @@ TEST_CASE(
 {
     constexpr dummy::TraitCPTester test{};
 
-    STATIC_CHECK("Error" == gimo::next::detail::error(test));
+    STATIC_CHECK("Error" == gimo::detail::error(test));
 }
 
 namespace
@@ -217,7 +217,7 @@ namespace
 template <>
 struct gimo::traits<DirectlyConstructibleNullable>
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
     static constexpr DirectlyConstructibleNullable::null_t null{};
 };
 
@@ -228,7 +228,7 @@ TEST_CASE(
     "[customization-point]")
 {
     STATIC_REQUIRE(std::constructible_from<DirectlyConstructibleNullable, int>);
-    STATIC_CHECK_FALSE(gimo::next::constructible_from_value<DirectlyConstructibleNullable, int>);
+    STATIC_CHECK_FALSE(gimo::constructible_from_value<DirectlyConstructibleNullable, int>);
 }
 
 namespace
@@ -277,7 +277,7 @@ namespace
 template <>
 struct gimo::traits<IndirectlyConstructibleNullable>
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
     static constexpr IndirectlyConstructibleNullable::null_t null{};
 
     [[nodiscard]]
@@ -293,8 +293,8 @@ TEST_CASE(
     "detail::construct_from_value uses the trait definition.",
     "[customization-point]")
 {
-    STATIC_CHECK(gimo::next::constructible_from_value<IndirectlyConstructibleNullable, int>);
-    constexpr auto obj = gimo::next::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
+    STATIC_CHECK(gimo::constructible_from_value<IndirectlyConstructibleNullable, int>);
+    constexpr auto obj = gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
 
     STATIC_CHECK(42 == *obj);
 }
@@ -323,8 +323,8 @@ TEST_CASE(
     "Observables are only constructible from exactly their value- or error-type.",
     "[customization-point]")
 {
-    using gimo::next::constructible_from_error;
-    using gimo::next::constructible_from_value;
+    using gimo::constructible_from_error;
+    using gimo::constructible_from_value;
     using gimo::testing::ExpectedFake;
     using gimo::testing::NullableFake;
 
@@ -349,7 +349,7 @@ TEST_CASE(
     "Fallibles with a void value-type are constructible from value, if their traits provide a nullary from_value.",
     "[customization-point]")
 {
-    using gimo::next::constructible_from_value;
+    using gimo::constructible_from_value;
     using gimo::testing::ExpectedFake;
     using gimo::testing::NullableFake;
 
@@ -358,7 +358,7 @@ TEST_CASE(
     STATIC_CHECK_FALSE(constructible_from_value<ExpectedFake<void>, int>);
     STATIC_CHECK_FALSE(constructible_from_value<NullableFake<int>, void>);
 
-    constexpr auto fallible = gimo::next::detail::construct_from_value<ExpectedFake<void>>();
+    constexpr auto fallible = gimo::detail::construct_from_value<ExpectedFake<void>>();
     STATIC_CHECK(std::same_as<ExpectedFake<void> const, decltype(fallible)>);
     STATIC_CHECK(fallible);
 }
@@ -435,7 +435,7 @@ TEMPLATE_TEST_CASE_SIG(
 namespace
 {
     struct int_optional
-        : public gimo::next::category::optional_like<int>
+        : public gimo::category::optional_like<int>
     {
     };
 
@@ -448,12 +448,12 @@ TEST_CASE(
     "category::is_a determines whether a tag is an instance of the given tag template or of one of its refinements.",
     "[concept]")
 {
-    using gimo::next::category::expected_like;
-    using gimo::next::category::fallible;
-    using gimo::next::category::is_a;
-    using gimo::next::category::nullable;
-    using gimo::next::category::optional_like;
-    using gimo::next::category::status_like;
+    using gimo::category::expected_like;
+    using gimo::category::fallible;
+    using gimo::category::is_a;
+    using gimo::category::nullable;
+    using gimo::category::optional_like;
+    using gimo::category::status_like;
 
     SECTION("For nullable tags.")
     {
@@ -623,21 +623,21 @@ template <>
 struct gimo::traits<dummy::Observable<3>>
     : public dummy::null_hook
 {
-    using category = next::category::nullable<void>;
+    using category = gimo::category::nullable<void>;
 };
 
 template <>
 struct gimo::traits<dummy::Observable<4>>
     : public dummy::value_hook
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
 };
 
 template <>
 struct gimo::traits<dummy::Observable<5>>
     : public dummy::value_hook
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
     static constexpr int null{0};
 };
 
@@ -646,7 +646,7 @@ struct gimo::traits<dummy::Observable<6>>
     : public dummy::null_hook,
       public dummy::value_hook
 {
-    using category = next::category::nullable<long>;
+    using category = gimo::category::nullable<long>;
 };
 
 template <>
@@ -654,7 +654,7 @@ struct gimo::traits<dummy::Observable<7>>
     : public dummy::null_hook,
       public dummy::value_hook
 {
-    using category = next::category::optional_like<int>;
+    using category = gimo::category::optional_like<int>;
 };
 
 template <>
@@ -662,7 +662,7 @@ struct gimo::traits<dummy::Observable<8>>
     : public dummy::value_hook,
       public dummy::error_hook
 {
-    using category = next::category::fallible<int, std::string>;
+    using category = gimo::category::fallible<int, std::string>;
 };
 
 template <>
@@ -671,7 +671,7 @@ struct gimo::traits<dummy::Observable<9>>
       public dummy::value_hook,
       public dummy::error_hook
 {
-    using category = next::category::fallible<int, long>;
+    using category = gimo::category::fallible<int, long>;
 };
 
 template <>
@@ -680,7 +680,7 @@ struct gimo::traits<dummy::Observable<10>>
       public dummy::value_hook,
       public dummy::error_hook
 {
-    using category = next::category::fallible<void, std::string>;
+    using category = gimo::category::fallible<void, std::string>;
 };
 
 template <>
@@ -689,7 +689,7 @@ struct gimo::traits<dummy::Observable<11>>
       public dummy::value_hook,
       public dummy::error_hook
 {
-    using category = next::category::fallible<long, std::string>;
+    using category = gimo::category::fallible<long, std::string>;
 };
 
 template <>
@@ -697,7 +697,7 @@ struct gimo::traits<dummy::Observable<12>>
     : public dummy::has_value_hook,
       public dummy::error_hook
 {
-    using category = next::category::expected_like<void, std::string>;
+    using category = gimo::category::expected_like<void, std::string>;
 };
 
 template <>
@@ -707,7 +707,7 @@ struct gimo::traits<dummy::Observable<13>>
       public dummy::error_hook,
       public dummy::from_value_hook<13>
 {
-    using category = next::category::expected_like<int, std::string>;
+    using category = gimo::category::expected_like<int, std::string>;
 };
 
 template <>
@@ -716,7 +716,7 @@ struct gimo::traits<dummy::Observable<14>>
       public dummy::error_hook,
       public dummy::from_error_hook<14>
 {
-    using category = next::category::status_like<std::string>;
+    using category = gimo::category::status_like<std::string>;
 };
 
 template <>
@@ -727,7 +727,7 @@ struct gimo::traits<dummy::Observable<15>>
       public dummy::nullary_from_value_hook,
       public dummy::from_error_hook<15>
 {
-    using category = next::category::status_like<std::string>;
+    using category = gimo::category::status_like<std::string>;
 };
 
 TEMPLATE_TEST_CASE(
@@ -749,9 +749,9 @@ TEMPLATE_TEST_CASE(
     dummy::Observable<14>, // status_like without nullary from_value
     dummy::Observable<15>) // status_like with a readable value
 {
-    using gimo::next::category::fallible;
-    using gimo::next::category::nullable;
-    using gimo::next::detail::verified_as;
+    using gimo::category::fallible;
+    using gimo::category::nullable;
+    using gimo::detail::verified_as;
 
     STATIC_CHECK_FALSE(verified_as<TestType, nullable>);
     STATIC_CHECK_FALSE(verified_as<TestType, fallible>);
@@ -774,7 +774,7 @@ TEST_CASE(
 
     STATIC_CHECK(gimo::optional_like<Optional>);
     STATIC_CHECK(gimo::nullable<Optional>);
-    STATIC_CHECK(std::same_as<int_optional, gimo::next::detail::category_t<Optional>>);
+    STATIC_CHECK(std::same_as<int_optional, gimo::detail::category_t<Optional>>);
 }
 
 namespace dummy
@@ -804,8 +804,8 @@ TEST_CASE(
 {
     constexpr dummy::MemberTester test{};
 
-    STATIC_CHECK(42 == gimo::next::detail::value(test));
-    STATIC_CHECK("Member error." == gimo::next::detail::error(test));
+    STATIC_CHECK(42 == gimo::detail::value(test));
+    STATIC_CHECK("Member error." == gimo::detail::error(test));
 }
 
 namespace dummy
@@ -845,7 +845,7 @@ namespace dummy
 template <>
 struct gimo::traits<dummy::TraitHasValue>
 {
-    using category = next::category::fallible<void, int>;
+    using category = gimo::category::fallible<void, int>;
 
     [[nodiscard]]
     static constexpr bool has_value(dummy::TraitHasValue const& /*obj*/) noexcept
@@ -857,13 +857,13 @@ struct gimo::traits<dummy::TraitHasValue>
 template <>
 struct gimo::traits<dummy::MemberHasValue>
 {
-    using category = next::category::fallible<void, int>;
+    using category = gimo::category::fallible<void, int>;
 };
 
 template <>
 struct gimo::traits<dummy::ADLHasValue>
 {
-    using category = next::category::fallible<void, int>;
+    using category = gimo::category::fallible<void, int>;
 };
 
 TEMPLATE_TEST_CASE(
@@ -875,16 +875,16 @@ TEMPLATE_TEST_CASE(
 {
     constexpr TestType test{};
 
-    STATIC_CHECK(gimo::next::detail::has_value_testable<TestType>);
-    STATIC_CHECK(gimo::next::detail::has_value(test));
+    STATIC_CHECK(gimo::detail::has_value_testable<TestType>);
+    STATIC_CHECK(gimo::detail::has_value(test));
 }
 
 TEST_CASE(
     "value_t and error_t yield the types declared by the category.",
     "[concept]")
 {
-    using gimo::next::detail::error_t;
-    using gimo::next::detail::value_t;
+    using gimo::detail::error_t;
+    using gimo::detail::value_t;
     using gimo::testing::ExpectedFake;
     using gimo::testing::NullableFake;
 
@@ -926,7 +926,7 @@ struct gimo::traits<dummy::StrayHasValue>
     : public dummy::null_hook,
       public dummy::value_hook
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
 };
 
 TEST_CASE(
@@ -937,15 +937,15 @@ TEST_CASE(
     {
         dummy::StrayHasValue const nullable{std::nullopt};
 
-        CHECK_FALSE(gimo::next::detail::has_value(nullable));
+        CHECK_FALSE(gimo::detail::has_value(nullable));
     }
 
     SECTION("A fallible is tested via its has_value.")
     {
         using gimo::testing::ExpectedFake;
 
-        STATIC_CHECK(gimo::next::detail::has_value(ExpectedFake<int>{42}));
-        CHECK_FALSE(gimo::next::detail::has_value(ExpectedFake<int>::from_error("An error.")));
+        STATIC_CHECK(gimo::detail::has_value(ExpectedFake<int>{42}));
+        CHECK_FALSE(gimo::detail::has_value(ExpectedFake<int>::from_error("An error.")));
     }
 }
 
@@ -971,7 +971,7 @@ template <>
 struct gimo::traits<dummy::LvalueReadable>
     : public dummy::null_hook
 {
-    using category = next::category::nullable<int>;
+    using category = gimo::category::nullable<int>;
 
     [[nodiscard]]
     static constexpr int& value(dummy::LvalueReadable& obj) noexcept
@@ -993,8 +993,8 @@ TEST_CASE(
     "The fundamental concepts depend on the value-category, as the type is used.",
     "[concept]")
 {
-    using gimo::next::category::nullable;
-    using gimo::next::detail::verified_as;
+    using gimo::category::nullable;
+    using gimo::detail::verified_as;
     using T = dummy::LvalueReadable;
 
     STATIC_CHECK(gimo::nullable<T&>);

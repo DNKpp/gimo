@@ -37,33 +37,31 @@ namespace gimo::detail::or_else
             if constexpr (!std::invocable<Action>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else algorithm requires an action invocable without any arguments. To receive the error of an expected-like, use or_else_error.");
                 return false;
             }
             else if constexpr (std::is_void_v<result_t<Action>>)
             {
-                static_assert(
-                    next::detail::dry_v<Observable, loud>,
-                    "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
+                static_assert(dry_v<Observable, loud>, "The or_else algorithm requires an action returning a nullable. Use or_tap for side effects.");
                 return false;
             }
             else if constexpr (!observable<result_t<Action>>)
             {
-                static_assert(next::detail::dry_v<Observable, loud>, "The or_else algorithm requires an action returning a nullable.");
+                static_assert(dry_v<Observable, loud>, "The or_else algorithm requires an action returning a nullable.");
                 return false;
             }
             else if constexpr (!forwardable<std::invoke_result_t<Action>>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else algorithm requires an action whose result can be forwarded into an independent object.");
                 return false;
             }
-            else if constexpr (!next::detail::value_propagatable_from<result_t<Action>, Observable>)
+            else if constexpr (!value_propagatable_from<result_t<Action>, Observable>)
             {
                 static_assert(
-                    next::detail::dry_v<Observable, loud>,
+                    dry_v<Observable, loud>,
                     "The or_else algorithm requires the input's value to be propagatable to the returned nullable.");
                 return false;
             }
@@ -75,9 +73,9 @@ namespace gimo::detail::or_else
 
         template <typename Action, observable Observable>
         [[nodiscard]]
-        static constexpr next::detail::propagated_value_t<result_t<Action>, Observable> on_value(Action&& /*action*/, Observable&& opt)
+        static constexpr propagated_value_t<result_t<Action>, Observable> on_value(Action&& /*action*/, Observable&& opt)
         {
-            return next::detail::propagate_value<result_t<Action>, Observable>(opt);
+            return detail::propagate_value<result_t<Action>, Observable>(opt);
         }
 
         template <typename Action, observable Observable>

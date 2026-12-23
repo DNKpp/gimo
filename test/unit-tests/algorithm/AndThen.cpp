@@ -47,7 +47,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input is empty, action is not invoked.")
     {
-        constexpr testing::NullableFake<float> opt{next::detail::null_v<testing::NullableFake<float>>};
+        constexpr testing::NullableFake<float> opt{detail::null_v<testing::NullableFake<float>>};
         Algorithm andThen{std::move(action)};
 
         decltype(auto) result = with_qualification::cast(andThen)(opt);
@@ -148,7 +148,7 @@ namespace
 template <>
 struct gimo::traits<OtherExpected>
 {
-    using category = next::category::fallible<int, std::string>;
+    using category = gimo::category::fallible<int, std::string>;
 
     [[nodiscard]]
     static constexpr bool has_value(OtherExpected const& expected) noexcept
