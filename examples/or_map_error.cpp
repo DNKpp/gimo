@@ -15,12 +15,12 @@ TEST_CASE(
     "[example][example::or_map_error]")
 {
     //! [map error]
-    auto const pipeline = gimo::or_map_error([](int const code) { return "Error code: " + std::to_string(code); });
+    auto const pipeline = gimo::or_map_error([](int const code) { return std::to_string(code); });
 
     std::expected<float, std::string> const failed = gimo::apply(
         std::expected<float, int>{std::unexpect, 404},
         pipeline);
-    CHECK("Error code: 404" == failed.error());
+    CHECK("404" == failed.error());
 
     std::expected<float, std::string> const succeeded = gimo::apply(
         std::expected<float, int>{4.2f},
