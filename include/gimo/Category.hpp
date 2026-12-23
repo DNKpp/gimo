@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "gimo/Common.hpp"
-#include "gimo/detail/Core.hpp"
-#include "gimo/detail/Utility.hpp"
+#include "Common.hpp"
+#include "detail/Core.hpp"
+#include "detail/Utility.hpp"
 
 #include <concepts>
 #include <type_traits>

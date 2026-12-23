@@ -8,10 +8,10 @@
 
 #pragma once
 
-#include "gimo/Concepts.hpp"
-#include "gimo/Config.hpp"
-#include "gimo/Pipeline.hpp"
-#include "gimo/algorithm/BasicAlgorithm.hpp"
+#include "../Concepts.hpp"
+#include "../Config.hpp"
+#include "../Pipeline.hpp"
+#include "BasicAlgorithm.hpp"
 
 #include <concepts>
 #include <functional>

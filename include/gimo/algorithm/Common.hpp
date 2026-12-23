@@ -8,12 +8,12 @@
 
 #pragma once
 
-#include "gimo/Category.hpp"
-#include "gimo/Common.hpp"
-#include "gimo/Concepts.hpp"
-#include "gimo/Config.hpp"
-#include "gimo/detail/Core.hpp"
-#include "gimo/detail/Utility.hpp"
+#include "../Category.hpp"
+#include "../Common.hpp"
+#include "../Concepts.hpp"
+#include "../Config.hpp"
+#include "../detail/Core.hpp"
+#include "../detail/Utility.hpp"
 
 #include <concepts>
 #include <functional>
