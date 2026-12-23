@@ -62,14 +62,14 @@ TEST_CASE("Testing gimo integration with expected-like types.")
     CHECK(-1 == gimo::apply(Expected::from_error("Unrecoverable"), pipeline));
 }
 
-TEST_CASE("Pipelines never alter or copy an lvalue input, if a step may replace it.")
+TEST_CASE("Pipelines never alter an lvalue input, if a step may replace it.")
 {
     using Nullable = gimo::testing::NullableFake<std::string>;
 
     std::string const* address{};
     auto const pipeline = gimo::or_else([] { return Nullable{"fallback"}; })
                         | gimo::and_map([&](auto&& value) {
-                              STATIC_CHECK(std::same_as<std::string const&, decltype(value)>);
+                              STATIC_CHECK(std::same_as<std::string&&, decltype(value)>);
                               address = &value;
                               return value.size();
                           })
@@ -80,13 +80,13 @@ TEST_CASE("Pipelines never alter or copy an lvalue input, if a step may replace 
         Nullable input{"value"};
 
         CHECK(5u == gimo::apply(input, pipeline));
-        CHECK(address == &*input);
+        CHECK(address != &*input);
         CHECK("value" == *input);
     }
 
     SECTION("When input is empty.")
     {
-        Nullable input{gimo::null_v<Nullable>};
+        Nullable input{gimo::detail::null_v<Nullable>};
 
         CHECK(8u == gimo::apply(input, pipeline));
         CHECK(!input);
@@ -116,7 +116,7 @@ TEST_CASE("processable_by considers what each step actually receives.")
         auto const recover = gimo::or_else([] { return Nullable{"fallback"}; });
 
         STATIC_CHECK(gimo::processable_by<Nullable&, decltype(recover | read)>);
-        STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(recover | consume)>);
+        STATIC_CHECK(gimo::processable_by<Nullable&, decltype(recover | consume)>);
         STATIC_CHECK(!gimo::processable_by<Nullable&, decltype(recover | modify)>);
 
         STATIC_CHECK(gimo::processable_by<Nullable&&, decltype(recover | read)>);
@@ -148,7 +148,7 @@ TEST_CASE("processable_by considers what each step actually receives.")
         auto const map = gimo::or_map_error([](std::string const& error) { return error + "!"; });
 
         STATIC_CHECK(gimo::processable_by<Expected&, decltype(map | gimo::or_map_error(Returning<std::string const&, int>{}))>);
-        STATIC_CHECK(!gimo::processable_by<Expected&, decltype(map | gimo::or_map_error(Returning<std::string&&, int>{}))>);
+        STATIC_CHECK(gimo::processable_by<Expected&, decltype(map | gimo::or_map_error(Returning<std::string&&, int>{}))>);
         STATIC_CHECK(gimo::processable_by<Expected&&, decltype(map | gimo::or_map_error(Returning<std::string&&, int>{}))>);
     }
 
@@ -219,8 +219,8 @@ TEST_CASE(
     auto const pipeline = gimo::and_then(gimo::and_map([](int const value) { return value + 1; }));
 
     CHECK(43 == *gimo::apply(Outer{Inner{42}}, pipeline));
-    CHECK(!gimo::apply(Outer{Inner{gimo::null_v<Inner>}}, pipeline));
-    CHECK(!gimo::apply(Outer{gimo::null_v<Outer>}, pipeline));
+    CHECK(!gimo::apply(Outer{Inner{gimo::detail::null_v<Inner>}}, pipeline));
+    CHECK(!gimo::apply(Outer{gimo::detail::null_v<Outer>}, pipeline));
 }
 
 TEST_CASE(
@@ -254,7 +254,7 @@ TEMPLATE_LIST_TEST_CASE(
     decltype(auto) result = with_qualification::cast(bound)(Nullable{42});
     STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
     CHECK(1337 == *result);
-    CHECK(!with_qualification::cast(bound)(Nullable{gimo::null_v<Nullable>}));
+    CHECK(!with_qualification::cast(bound)(Nullable{gimo::detail::null_v<Nullable>}));
 }
 
 TEST_CASE(
@@ -321,8 +321,8 @@ TEST_CASE(
     int const* input{&value};
 
     int const result = input >>= gimo::and_then([](int const v) { return std::optional{v + 1}; })
-                             | gimo::and_map([](int const v) { return 2 * v; })
-                             | gimo::value_or(-1);
+                               | gimo::and_map([](int const v) { return 2 * v; })
+                               | gimo::value_or(-1);
     CHECK(86 == result);
 
     input = nullptr;

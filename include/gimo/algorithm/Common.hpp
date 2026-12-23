@@ -140,18 +140,30 @@ namespace gimo::detail
     template <typename Action, typename Source>
     using value_invoke_result_t = decltype(invoke_with_value<Source>(std::declval<Action>(), std::declval<Source&>()));
 
+    /**
+     * \brief The type, in which the input is passed on, if it's already of the `Result` type.
+     * \details Only a mutable rvalue input is forwarded, so that the next steps may move from it.
+     * Every other input is copied, as the next steps would otherwise have to deal with a reference, from which they can not move.
+     */
+    template <typename Result, typename Source>
+    using passed_on_t = std::conditional_t<
+        std::same_as<Result&&, Source&&>,
+        Result&&,
+        Result>;
+
     template <typename Result, typename Source>
     concept constructible_from_input = std::same_as<Result, std::remove_cvref_t<Source>>
                                     && std::constructible_from<Result, Source>;
 
     /**
-     * \brief Propagates the value-state of the source by forwarding it, as `Result` is the same type.
+     * \brief Propagates the value-state of the source by passing it on, as `Result` is the same type.
      */
     template <observable Result, observable Source>
         requires constructible_from_input<Result, Source>
     [[nodiscard]]
-    constexpr Source&& propagate_value(std::remove_reference_t<Source>& source) noexcept
+    constexpr passed_on_t<Result, Source> propagate_value(std::remove_reference_t<Source>& source)
     {
+        GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
         return std::forward<Source>(source);
     }
 
@@ -180,7 +192,6 @@ namespace gimo::detail
     constexpr Result propagate_value([[maybe_unused]] std::remove_reference_t<Source>& source)
     {
         GIMO_ASSERT(detail::has_value(source), "Object must contain a value.", source);
-
         return detail::construct_from_value<Result>();
     }
 
@@ -193,18 +204,18 @@ namespace gimo::detail
     };
 
     /**
-     * \brief The type yielded by `propagate_value`, i.e. either a reference to the source or a newly constructed `Result`.
+     * \brief The type yielded by `propagate_value`, i.e. either a forwarded rvalue of the source or a new `Result`.
      */
     template <observable Result, observable Source>
     using propagated_value_t = decltype(detail::propagate_value<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));
 
     /**
-     * \brief Propagates the null-state of the source by forwarding it, as `Result` is the same type.
+     * \brief Propagates the null-state of the source by passing it on, as `Result` is the same type.
      */
     template <observable Result, observable Source>
         requires constructible_from_input<Result, Source>
     [[nodiscard]]
-    constexpr Source&& propagate_null(std::remove_reference_t<Source>& source)
+    constexpr passed_on_t<Result, Source> propagate_null(std::remove_reference_t<Source>& source)
     {
         GIMO_ASSERT(!detail::has_value(source), "Object must not contain a value.", source);
         return std::forward<Source>(source);
@@ -245,7 +256,7 @@ namespace gimo::detail
     };
 
     /**
-     * \brief The type yielded by `propagate_null`, i.e. either a reference to the source or a newly constructed `Result`.
+     * \brief The type yielded by `propagate_null`, i.e. either a forwarded rvalue of the source or a new `Result`.
      */
     template <observable Result, observable Source>
     using propagated_null_t = decltype(detail::propagate_null<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));

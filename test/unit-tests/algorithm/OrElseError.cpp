@@ -263,7 +263,7 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_else_error algorithm yields the input itself on the value path, if it's the action's return-type.",
+    "or_else_error algorithm forwards a mutable rvalue input on the value path and copies other ones, if it's the action's return-type.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -277,8 +277,16 @@ TEMPLATE_LIST_TEST_CASE(
     Expected input{42};
 
     decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
-    STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
-    CHECK(&input == std::addressof(result));
+    if constexpr (std::same_as<Expected&&, InputRef&&>)
+    {
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
+    }
+    else
+    {
+        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        CHECK(42 == *result);
+    }
 }
 
 TEMPLATE_LIST_TEST_CASE(

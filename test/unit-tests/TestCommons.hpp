@@ -236,6 +236,90 @@ namespace gimo::testing
     template <typename Value>
     NullableFake(Value) -> NullableFake<Value>;
 
+    /**
+     * \brief A plain nullable (like a pointer), which can not be created from a value.
+     * \details It is copyable, if its value-type is (e.g. `PlainNullableFake<std::unique_ptr<int>>` is move-only, like `std::unique_ptr`).
+     */
+    template <typename Value>
+    class PlainNullableFake
+    {
+    public:
+        using value_type = Value;
+
+        struct null_t
+        {
+            [[nodiscard]]
+            friend constexpr bool operator==(PlainNullableFake const& nullable, null_t const /*tag*/) noexcept
+            {
+                return !nullable;
+            }
+        };
+
+        [[nodiscard]]
+        explicit constexpr PlainNullableFake(null_t const /*tag*/) noexcept
+        {
+        }
+
+        constexpr PlainNullableFake& operator=(null_t const /*tag*/) noexcept
+        {
+            m_Value.reset();
+
+            return *this;
+        }
+
+        /**
+         * \brief Constructs the value in-place from the given argument (like `std::optional`).
+         * \details The value is directly constructed from the argument, so no additional copies or moves are introduced.
+         * The exception-specification matches the value construction, so that failures (e.g. reported by watchers)
+         * do not terminate the program.
+         */
+        template <typename Arg = Value>
+            requires(!std::same_as<std::remove_cvref_t<Arg>, PlainNullableFake>)
+                 && (!std::same_as<std::remove_cvref_t<Arg>, null_t>)
+                 && std::constructible_from<Value, Arg&&>
+        [[nodiscard]]
+        explicit constexpr PlainNullableFake(Arg&& arg) noexcept(std::is_nothrow_constructible_v<Value, Arg&&>)
+            : m_Value{std::in_place, std::forward<Arg>(arg)}
+        {
+        }
+
+        [[nodiscard]]
+        constexpr value_type& operator*() &
+        {
+            return m_Value.value();
+        }
+
+        [[nodiscard]]
+        constexpr value_type const& operator*() const&
+        {
+            return m_Value.value();
+        }
+
+        [[nodiscard]]
+        constexpr value_type&& operator*() &&
+        {
+            return std::move(m_Value).value();
+        }
+
+        [[nodiscard]]
+        constexpr value_type const&& operator*() const&&
+        {
+            return std::move(m_Value).value();
+        }
+
+        [[nodiscard]]
+        explicit constexpr operator bool() const noexcept
+        {
+            return m_Value.has_value();
+        }
+
+        [[nodiscard]]
+        friend bool operator==(PlainNullableFake const&, PlainNullableFake const&) = default;
+
+    private:
+        std::optional<value_type> m_Value{};
+    };
+
     template <typename Value, typename Error = std::string>
     class ExpectedFake
     {
@@ -424,6 +508,14 @@ struct gimo::traits<gimo::testing::NullableFake<Value>>
     {
         return testing::NullableFake<Value>{std::forward<V>(value)};
     }
+};
+
+template <typename Value>
+struct gimo::traits<gimo::testing::PlainNullableFake<Value>>
+{
+    using category = gimo::category::nullable<Value>;
+
+    static constexpr typename testing::PlainNullableFake<Value>::null_t null{};
 };
 
 template <typename Value, typename Error>

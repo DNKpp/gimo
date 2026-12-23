@@ -217,3 +217,98 @@ TEST_CASE(
         CHECK_FALSE(gimo::detail::has_value(ExpectedFake<int>::from_error("An error.")));
     }
 }
+
+TEST_CASE(
+    "detail::propagate_value forwards mutable rvalue sources only.",
+    "[detail]")
+{
+    using gimo::detail::propagated_value_t;
+    using gimo::detail::value_propagatable_from;
+
+    SECTION("Sources of the same type are forwarded from mutable rvalues and copied otherwise.")
+    {
+        using Optional = gimo::testing::NullableFake<int>;
+
+        STATIC_CHECK(std::same_as<Optional, propagated_value_t<Optional, Optional&>>);
+        STATIC_CHECK(std::same_as<Optional, propagated_value_t<Optional, Optional const&>>);
+        STATIC_CHECK(std::same_as<Optional, propagated_value_t<Optional, Optional const&&>>);
+        STATIC_CHECK(std::same_as<Optional&&, propagated_value_t<Optional, Optional&&>>);
+        STATIC_CHECK(std::same_as<Optional&&, propagated_value_t<Optional, Optional>>);
+        STATIC_CHECK(std::same_as<Optional, propagated_value_t<Optional, Optional const>>);
+    }
+
+    SECTION("Sources, which can not be built from their value, are copied, unless they are mutable rvalues.")
+    {
+        using Plain = gimo::testing::PlainNullableFake<int>;
+
+        STATIC_CHECK(std::same_as<Plain, propagated_value_t<Plain, Plain&>>);
+        STATIC_CHECK(std::same_as<Plain, propagated_value_t<Plain, Plain const&>>);
+        STATIC_CHECK(std::same_as<Plain, propagated_value_t<Plain, Plain const&&>>);
+        STATIC_CHECK(std::same_as<Plain&&, propagated_value_t<Plain, Plain&&>>);
+        STATIC_CHECK(std::same_as<Plain&&, propagated_value_t<Plain, Plain>>);
+        STATIC_CHECK(std::same_as<Plain, propagated_value_t<Plain, Plain const>>);
+    }
+
+    SECTION("Move-only sources, which can not be built from their value, are only propagatable from mutable rvalues.")
+    {
+        using MoveOnly = gimo::testing::PlainNullableFake<std::unique_ptr<int>>;
+
+        STATIC_CHECK_FALSE(value_propagatable_from<MoveOnly, MoveOnly&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<MoveOnly, MoveOnly const&>);
+        STATIC_CHECK_FALSE(value_propagatable_from<MoveOnly, MoveOnly const&&>);
+        STATIC_CHECK(std::same_as<MoveOnly&&, propagated_value_t<MoveOnly, MoveOnly&&>>);
+        STATIC_CHECK(std::same_as<MoveOnly&&, propagated_value_t<MoveOnly, MoveOnly>>);
+        STATIC_CHECK_FALSE(value_propagatable_from<MoveOnly, MoveOnly const>);
+    }
+}
+
+TEST_CASE(
+    "detail::propagate_null forwards mutable rvalue sources only.",
+    "[detail]")
+{
+    using gimo::detail::null_propagatable_from;
+    using gimo::detail::propagated_null_t;
+
+    SECTION("Nullables are copied, unless they are mutable rvalues, or built as new empty object, if they are move-only.")
+    {
+        using Optional = gimo::testing::NullableFake<int>;
+        using MoveOnly = gimo::testing::PlainNullableFake<std::unique_ptr<int>>;
+
+        STATIC_CHECK(std::same_as<Optional, propagated_null_t<Optional, Optional&>>);
+        STATIC_CHECK(std::same_as<Optional, propagated_null_t<Optional, Optional const&>>);
+        STATIC_CHECK(std::same_as<Optional, propagated_null_t<Optional, Optional const&&>>);
+        STATIC_CHECK(std::same_as<Optional&&, propagated_null_t<Optional, Optional&&>>);
+        STATIC_CHECK(std::same_as<Optional&&, propagated_null_t<Optional, Optional>>);
+        STATIC_CHECK(std::same_as<Optional, propagated_null_t<Optional, Optional const>>);
+        STATIC_CHECK(std::same_as<MoveOnly, propagated_null_t<MoveOnly, MoveOnly&>>);
+        STATIC_CHECK(std::same_as<MoveOnly, propagated_null_t<MoveOnly, MoveOnly const&>>);
+        STATIC_CHECK(std::same_as<MoveOnly, propagated_null_t<MoveOnly, MoveOnly const&&>>);
+        STATIC_CHECK(std::same_as<MoveOnly&&, propagated_null_t<MoveOnly, MoveOnly&&>>);
+        STATIC_CHECK(std::same_as<MoveOnly&&, propagated_null_t<MoveOnly, MoveOnly>>);
+        STATIC_CHECK(std::same_as<MoveOnly, propagated_null_t<MoveOnly, MoveOnly const>>);
+    }
+
+    SECTION("Fallibles are copied, unless they are mutable rvalues.")
+    {
+        using Expected = gimo::testing::ExpectedFake<int>;
+
+        STATIC_CHECK(std::same_as<Expected, propagated_null_t<Expected, Expected&>>);
+        STATIC_CHECK(std::same_as<Expected, propagated_null_t<Expected, Expected const&>>);
+        STATIC_CHECK(std::same_as<Expected, propagated_null_t<Expected, Expected const&&>>);
+        STATIC_CHECK(std::same_as<Expected&&, propagated_null_t<Expected, Expected&&>>);
+        STATIC_CHECK(std::same_as<Expected&&, propagated_null_t<Expected, Expected>>);
+        STATIC_CHECK(std::same_as<Expected, propagated_null_t<Expected, Expected const>>);
+    }
+
+    SECTION("Fallibles with move-only error are only propagatable from mutable rvalues.")
+    {
+        using Expected = gimo::testing::ExpectedFake<int, std::unique_ptr<int>>;
+
+        STATIC_CHECK_FALSE(null_propagatable_from<Expected, Expected&>);
+        STATIC_CHECK_FALSE(null_propagatable_from<Expected, Expected const&>);
+        STATIC_CHECK_FALSE(null_propagatable_from<Expected, Expected const&&>);
+        STATIC_CHECK(std::same_as<Expected&&, propagated_null_t<Expected, Expected&&>>);
+        STATIC_CHECK(std::same_as<Expected&&, propagated_null_t<Expected, Expected>>);
+        STATIC_CHECK_FALSE(null_propagatable_from<Expected, Expected const>);
+    }
+}

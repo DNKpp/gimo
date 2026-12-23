@@ -84,7 +84,7 @@ TEMPLATE_LIST_TEST_CASE(
 }
 
 TEMPLATE_LIST_TEST_CASE(
-    "or_map_error algorithm yields the input itself on the value path, if the error-type remains unchanged.",
+    "or_map_error algorithm forwards a mutable rvalue input on the value path and copies other ones, if the error-type remains unchanged.",
     "[algorithm]",
     testing::with_qualification_list)
 {
@@ -97,8 +97,16 @@ TEMPLATE_LIST_TEST_CASE(
     testing::ExpectedFake<int> input{42};
 
     decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
-    STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
-    CHECK(&input == std::addressof(result));
+    if constexpr (std::same_as<testing::ExpectedFake<int>&&, InputRef&&>)
+    {
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
+    }
+    else
+    {
+        STATIC_REQUIRE(std::same_as<testing::ExpectedFake<int>, decltype(result)>);
+        CHECK(42 == *result);
+    }
 }
 
 TEMPLATE_LIST_TEST_CASE(
