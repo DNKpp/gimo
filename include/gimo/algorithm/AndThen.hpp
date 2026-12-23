@@ -118,38 +118,34 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a pipeline step that continues with the nullable returned by the specified action.
+     * \brief Creates a pipeline step that continues with the observable returned by the specified action.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
-     * \param action A unary operation returning a nullable.
+     * \param action A unary operation returning an observable (nullary, if the input's value-type is `void`).
      * \return A Pipeline step containing the `and_then` algorithm.
      * \details
-     * - **On Value**: Invokes the `action` with the underlying value of the input and yields its result.
-     * - **On Null**: Propagates the null (or error) state immediately (i.e., `action` is not executed).
+     * - **On Value**: Invokes the `action` with the value of the input and yields its result.
+     * - **On Null**: Propagates the null-state (or error) immediately (i.e., `action` is not executed).
      *
-     * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
+     * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * or without any arguments, if the value-type is `void`.
      *
-     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers, which must be a `nullable`.
-     * A returned reference is just forwarded into the new nullable.
-     * It's neither required to have the same value-type as the input, nor to be the same kind of nullable.
+     * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers, which must be an `observable`.
+     * A returned reference is just forwarded into the new observable.
+     * It's neither required to have the same value-type as the input, nor to be the same type of observable.
      * \snippet AndThen.cpp chain fallible operations
      *
      * This is especially useful for pointer-like inputs, as they are not supported by `and_map`.
      * \snippet AndThen.cpp choose the nullable
      *
-     * To propagate the null-state, the returned type must be
-     * - constructible from null (see `gimo::constructible_from_null`), if the input is a plain nullable.
-     * - an `expected_like` type with the **exact same** error-type, which is constructible from the input's error
-     * (see `gimo::constructible_from_error`), if the input is `expected_like`.
+     * To propagate the null-state, the returned type must be of the same kind as the input:
+     * - a `nullable`, if the input is a `nullable`. It's then created from its null.
+     * - a `fallible` with the **exact same** error-type, which is constructible from the input's error
+     * (see `gimo::constructible_from_error`), if the input is a `fallible`.
      *
      * \note `and_then` is meant for altering the value; use `or_map_error` beforehand to change the error-type.
      * \note If the `action` can not fail, use `and_map` instead. For side effects only (e.g., logging), use `and_tap`.
-     *
-     * \attention The `action` may return a nullable, which just refers to the received value (e.g., a `std::string_view` inside a `std::optional`).
-     * It's up to the user to ensure that the value outlives the result. Be aware that the value may be owned by a temporary,
-     * even if the pipeline is executed with an lvalue (e.g., when a previous step yielded a new object).
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>

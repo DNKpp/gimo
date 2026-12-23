@@ -26,14 +26,14 @@ namespace gimo
      */
 
     /**
-     * \brief Describes what is known about the state of a nullable, after it has been processed by an algorithm.
+     * \brief Describes what is known about the state of an observable, after it has been processed by an algorithm.
      * \ingroup ALGORITHM
      */
     enum class state
     {
         unknown = 0, //!< The next step has to check the state.
-        value,       //!< The nullable is guaranteed to hold a value.
-        null         //!< The nullable is guaranteed to be null (or to hold an error).
+        value,       //!< The observable is guaranteed to hold a value.
+        null         //!< The observable is guaranteed to be null (or to hold an error).
     };
 
     namespace detail
@@ -252,9 +252,9 @@ namespace gimo
     }
 
     /**
-     * \brief Evaluates whether a `Observable` type is compatible with the specific `Algorithm`.
+     * \brief Evaluates whether an `Observable` type is compatible with the specific `Algorithm`.
      * \ingroup ALGORITHM
-     * \tparam Observable The nullable type.
+     * \tparam Observable The observable type.
      * \tparam Algorithm The monadic operation to be performed.
      */
     template <typename Observable, typename Algorithm>
@@ -310,12 +310,12 @@ namespace gimo
      * \tparam Action The user-provided callable (e.g., lambda, function pointer).
      * \details
      * This class wraps a user-provided callable (`Action`) and associates it with specific behavior traits
-     * that dictate how the action is applied to a Nullable input.
+     * that dictate how the action is applied to an observable input.
      *
      * The `Traits` only describe a single step; invoking the next one is up to this class. They must provide:
      * - `verify<Observable, Action, loud>()`: a `consteval` function returning whether the algorithm can process the (observable) input.
      * If `loud` is `true`, a failed requirement must be reported as hard error, explaining the reason.
-     * - `on_value(action, nullable)` and `on_null(action, nullable)`: the actual behavior for each state.
+     * - `on_value(action, observable)` and `on_null(action, observable)`: the actual behavior for each state.
      *
      * Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object.
      * It's up to this class to keep that object alive and to determine the common type, which is received by the next step.
@@ -330,6 +330,7 @@ namespace gimo
      *
      * As the result of a pipeline is returned by value, the last step must yield a forwardable type (or `void`).
      * This is checked here, so that algorithms, which just pass on their input, don't have to require that.
+     * Likewise, every step, which is followed by another one, must yield an `observable`, as the next step requires one.
      */
     template <detail::unqualified Traits, detail::unqualified Action>
     class BasicAlgorithm
@@ -390,7 +391,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) &
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 m_Action,
@@ -402,7 +403,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) const&
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 m_Action,
@@ -414,7 +415,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) &&
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
@@ -426,7 +427,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_value(Observable&& opt, Steps&&... steps) const&&
         {
-            GIMO_ASSERT(detail::has_value(opt), "Nullable must contain a value.", opt);
+            GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
                 std::move(m_Action),
@@ -438,7 +439,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) &
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 m_Action,
@@ -450,7 +451,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) const&
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 m_Action,
@@ -462,7 +463,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) &&
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),
@@ -474,7 +475,7 @@ namespace gimo
         [[nodiscard]]
         constexpr auto on_null(Observable&& opt, Steps&&... steps) const&&
         {
-            GIMO_ASSERT(!detail::has_value(opt), "Nullable must not contain a value.", opt);
+            GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
                 std::move(m_Action),

@@ -92,7 +92,7 @@ namespace gimo
      *
      * The value is always read from a const lvalue of the input (independent of the input's actual value-category),
      * so the input is never accessed via a mutable or rvalue path; hence, the value must be readable from a const lvalue.
-     * The result of that access is passed to the `action` as-is, as the nullable knows best, how its value shall be provided
+     * The result of that access is passed to the `action` as-is, as the observable knows best, how its value shall be provided
      * without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref).
      * E.g., for `std::optional<T>` the `action` receives a `T const&`, thus it may accept `T const&` or `T` by value,
      * but neither `T&` nor `T&&`.

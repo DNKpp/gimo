@@ -95,7 +95,7 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a terminating pipeline step that returns the contained value or invokes a fallback action if the nullable is null.
+     * \brief Creates a terminating pipeline step that returns the contained value or invokes a fallback action if there is none.
      * \ingroup ALGORITHM
      * \tparam Action The fallback action type.
      * \param action A nullary operation that produces an alternative value.
@@ -104,14 +104,14 @@ namespace gimo
      * - **On Value**: Forwards the underlying value of the input.
      * - **On Null**: Invokes `action` and returns its result.
      *
-     * The action is invoked only if the input nullable does not contain a value; thus, the alternative is only created when it's actually needed.
-     * The `action` must return exactly the nullable's value-type (or a reference to it), as the alternative is never implicitly converted.
+     * The action is invoked only if the input does not contain a value; thus, the alternative is only created when it's actually needed.
+     * The `action` must return exactly the input's value-type (or a reference to it), as the alternative is never implicitly converted.
      * \snippet ValueOrElse.cpp create alternative on demand
      *
      * \note If the alternative already exists or is cheap to create, `value_or` is more convenient.
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
-     * Nullables with a `void` value-type are not supported, as there is no value to return.
+     * Observables with a `void` value-type (e.g., status-likes) are not supported, as there is no value to return.
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -124,21 +124,21 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a terminating pipeline step that returns the contained value or a specified alternative if the nullable is null.
+     * \brief Creates a terminating pipeline step that returns the contained value or a specified alternative if there is none.
      * \ingroup ALGORITHM
      * \tparam Alternative The alternative value type.
-     * \param alternative The alternative value to use if the nullable is null.
+     * \param alternative The alternative value to use if the input does not contain a value.
      * \return A Pipeline step containing the `value_or` algorithm.
      * \details
      * - **On Value**: Forwards the underlying value of the input.
      * - **On Null**: Returns the specified alternative.
      *
-     * The unqualified `Alternative` must be exactly the nullable's value-type, as the alternative is never implicitly converted.
+     * The unqualified `Alternative` must be exactly the input's value-type, as the alternative is never implicitly converted.
      * \note The alternative is stored in the pipeline and thus always created, even if it's never needed.
      * Use `value_or_else` to defer an expensive construction.
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
-     * Nullables with a `void` value-type are not supported, as there is no value to return.
+     * Observables with a `void` value-type (e.g., status-likes) are not supported, as there is no value to return.
      */
     template <typename Alternative>
     [[nodiscard]]

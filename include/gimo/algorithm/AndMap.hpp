@@ -97,20 +97,20 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a pipeline step that transforms the underlying value.
+     * \brief Creates a pipeline step that transforms the value.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
-     * \param action A unary operation.
+     * \param action A unary operation (nullary, if the input's value-type is `void`).
      * \return A Pipeline step containing the `and_map` algorithm.
      * \details
-     * - **On Value**: Invokes the `action` with the underlying value of the input.
-     * The result of this invocation is wrapped into a new instance of the nullable container.
-     * - **On Null**: Propagates the null (or error) state immediately (i.e., `action` is not executed).
+     * - **On Value**: Invokes the `action` with the value of the input.
+     * The result of this invocation becomes the value of a new observable of the rebound type (see `gimo::rebind_value_t`).
+     * - **On Null**: Propagates the null-state (or error) immediately (i.e., `action` is not executed).
      *
-     * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input nullable.
+     * Let `T` be the (possibly cv-qualified) reference to the value extracted from the input.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
      * or without any arguments, if the value-type is `void`,
-     * while the return-type without any cv- and reference-qualifiers will become the value-type of the resulting nullable.
+     * while the return-type without any cv- and reference-qualifiers will become the value-type of the result.
      * The result always owns its value: a returned reference is just forwarded into the new value.
      * \snippet AndMap.cpp map value
      *
@@ -119,15 +119,15 @@ namespace gimo
      * \see https://en.wikipedia.org/wiki/Map_(higher-order_function)
      *
      * \note This algorithm is known as `transform` in the C++ standard library (e.g., `std::optional::transform`).
-     * In contrast to `std::optional::transform` since C++26, a returned reference never leads to a nullable, which just refers to a value.
-     * If that is desired, use `and_then` and let the `action` choose the resulting nullable explicitly.
-     * \note The `nullable` type must support value-type rebinding (see `gimo::traits::rebind_value`).
-     * Additionally, to propagate the null-state, the rebound type must be constructible from null (see `gimo::constructible_from_null`).
-     * For `expected_like` inputs, the rebound type must instead be constructible from the input's error (see `gimo::constructible_from_error`).
+     * In contrast to `std::optional::transform` since C++26, a returned reference never leads to an observable, which just refers to a value.
+     * If that is desired, use `and_then` and let the `action` choose the resulting observable explicitly.
+     * \note The input's type must support value-type rebinding (see `gimo::traits::rebind_value` and `gimo::rebindable_value_to`).
+     * Additionally, the input's null-state must be propagatable to the rebound type:
+     * a rebound `nullable` is created from its null, a rebound `fallible` from the input's error (see `gimo::constructible_from_error`).
      *
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
-     * Use `and_then` for such inputs and let the `action` choose the resulting nullable explicitly (e.g., `std::optional`).
+     * Use `and_then` for such inputs and let the `action` choose the resulting observable explicitly (e.g., `std::optional`).
      */
     template <typename Action>
     [[nodiscard]]

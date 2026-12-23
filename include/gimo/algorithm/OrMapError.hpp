@@ -106,25 +106,25 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a pipeline step that transforms the error of an expected-like type.
+     * \brief Creates a pipeline step that transforms the error of a fallible.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
      * \param action A unary operation.
      * \return A Pipeline step containing the `or_map_error` algorithm.
      * \details
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
-     * - **On Null**: Invokes the `action` with the underlying error of the input.
-     * The result of this invocation is wrapped as an error into a new instance of the `expected_like` container.
+     * - **On Error**: Invokes the `action` with the error of the input.
+     * The result of this invocation becomes the error of a new observable of the rebound type (see `gimo::rebind_error_t`).
      *
-     * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input `expected_like`.
+     * Let `T` be the (possibly cv-qualified) reference to the error extracted from the input.
      * `Action` must be invocable with an argument of type `T` (or a type to which `T` is implicitly convertible),
-     * while the return-type without any cv- and reference-qualifiers will become the error-type of the resulting `expected_like`.
+     * while the return-type without any cv- and reference-qualifiers will become the error-type of the result.
      * The result always owns its error: a returned reference is just forwarded into the new error.
      * \snippet OrMapError.cpp map error
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      *
      * \note This algorithm is known as `transform_error` in the C++ standard library (e.g., `std::expected::transform_error`).
-     * \note The `expected_like` type must support error-type rebinding (see `gimo::traits::rebind_error`),
+     * \note The input's type must support error-type rebinding (see `gimo::traits::rebind_error` and `gimo::rebindable_error_to`),
      * and the input's value must be propagatable to the rebound type. The same requirements apply as for `or_else`,
      * i.e. the rebound type must be constructible from the input (only if the error-type remains unchanged) or its value.
      */

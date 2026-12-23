@@ -88,9 +88,9 @@ namespace gimo
      * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
      * - **On Null**: Invokes the `action` and then propagates the input as-is (i.e., it keeps its null-state or error).
      *
-     * The `action` is always invoked without any arguments, independent of the actual nullable type.
-     * Hence, `or_tap` is applicable on any nullable, including `expected_like` types, whose error is simply not queried.
-     * \note Use `or_tap_error` to receive the error of an expected-like.
+     * The `action` is always invoked without any arguments, independent of the actual observable type.
+     * Hence, `or_tap` is applicable on any observable, including fallibles, whose error is simply not queried.
+     * \note Use `or_tap_error` to receive the error of a fallible.
      * \details
      * `or_tap` is meant for side effects only (e.g., logging or throwing).
      * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.

@@ -117,34 +117,31 @@ namespace gimo
      * - **On Null**: Invokes the `action` and yields its result.
      *
      * `or_else` is meant for recovery, not for transformation; hence the `action` must return one of the following:
-     * - the **exact same** `nullable` type as the input
-     * - a **different** `nullable` type, whose value-type is the same as the input's
+     * - the **exact same** type as the input
+     * - a **different** `observable` type, whose value-type is the same as the input's
      * (e.g., `std::shared_ptr<int>` may be recovered by `std::optional<int>`, but not by `std::optional<long>`).
      *
      * \snippet OrElse.cpp recover with fallback
      *
-     * The `action` is always nullary, even for `expected_like` inputs, whose error is then simply not queried.
-     * \note Use `or_else_error` to receive the error of an expected-like.
+     * The `action` is always nullary, even for `fallible` inputs, whose error is then simply not queried.
+     * \note Use `or_else_error` to receive the error of a fallible.
      * \details
      * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers;
-     * a returned reference is just forwarded into the new nullable.
+     * a returned reference is just forwarded into the new observable.
      * \note For side effects only (e.g., logging or throwing), use `or_tap` instead.
      * \details
-     * On the value path, the resulting nullable must be constructible from the input or its value:
-     * - If both types are the same and the input can be used to construct the result, the input itself is propagated.
-     * - Otherwise, the result is constructed from the input's value.
+     * On the value path, the input's value-state is propagated to the resulting type:
+     * - If both types are the same and the result can be constructed from the input, the input is passed on.
+     * - Otherwise, the result is created from the input's value (see `gimo::constructible_from_value`).
+     * For a `void` value-type, the result is created without any value.
      *
-     * In both cases, the value-category of the input is respected, i.e. an lvalue is copied and an rvalue is moved.
-     * If the input itself is propagated to another step, it's neither copied nor moved;
-     * an lvalue is then received as const-ref by that step, regardless of which path has been taken.
      * E.g., an lvalue `std::unique_ptr<int>` can not be recovered by another `std::unique_ptr<int>`,
-     * but by a `std::optional<int>`, which receives a copy of the contained `int`.
+     * as it can neither be copied nor be created from a value, but by a `std::optional<int>`, which receives a copy of the contained `int`.
      * \snippet OrElse.cpp recover with different nullable
      *
      * This also enables promoting a nullable to an expected-like: on null, the `action` may either recover with a fallback value
      * or explain the absence with an error.
      * \snippet OrElse.cpp promote to expected
-     * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>

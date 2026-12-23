@@ -82,7 +82,7 @@ namespace gimo
 
     /**
      * \brief Evaluates whether a `Observable` type can be processed by the entire pipeline.
-     * \tparam Observable The nullable type.
+     * \tparam Observable The observable type.
      * \tparam Pipeline A `Pipeline` specialization.
      */
     template <typename Observable, typename Pipeline>
@@ -101,16 +101,14 @@ namespace gimo
      * \details
      * Pipelines are created by chaining algorithms (like `and_map` or `and_then`) and are executed by `gimo::apply`.
      *
-     * A pipeline is also an invocable object, which accepts exactly those nullables it can process (see `gimo::processable_by`).
+     * A pipeline is also an invocable object, which accepts exactly those observables it can process (see `gimo::processable_by`).
      * Thus, it can be used like any other function object (e.g. as an action of another pipeline).
      * \note Prefer `gimo::apply` for the direct execution, as it explains why an input can not be processed.
      * \details
      *
-     * The result of a pipeline is always returned by value, but all steps in between just pass on references.
-     * Thus, an input is never copied or moved, unless an algorithm or one of the actions actually requires that.
-     * A step may either pass on its input or a new object, depending on the state. In that case, the next step receives
-     * - an rvalue-ref, if the input is an rvalue,
-     * - a const lvalue-ref, if the input is an lvalue.
+     * The result of a pipeline is always returned by value.
+     * In between, each step passes its output on to the next one. As both paths of a step must yield the same type
+     * (apart from its value-category), the next step always receives that type.
      */
     template <typename... Steps>
     class Pipeline
@@ -270,7 +268,7 @@ namespace gimo
     }
 
     /**
-     * \brief Function object, which applies a nullable input on a pipeline.
+     * \brief Function object, which applies an observable input on a pipeline.
      * \relates Pipeline
      * \details
      * It supports the following forms:
@@ -285,7 +283,7 @@ namespace gimo
     inline constexpr detail::apply_fn apply{};
 
     /**
-     * \brief Applies a nullable input on a pipeline.
+     * \brief Applies an observable input on a pipeline.
      * \relates Pipeline
      * \tparam Observable The input type.
      * \tparam Pipeline The pipeline type.

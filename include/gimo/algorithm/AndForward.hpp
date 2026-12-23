@@ -81,7 +81,7 @@ namespace gimo
      *      Any returned value by `action` will be discarded, thus `action` may return `void`.
      * - **On Null**: Silently terminates the pipeline.
      *
-     * As there is nothing to forward, nullables with a `void` value-type are not supported.
+     * As there is nothing to forward, observables with a `void` value-type (e.g., status-likes) are not supported.
      * \note To just react to the value-state, use `and_tap`.
      */
     template <typename Action>

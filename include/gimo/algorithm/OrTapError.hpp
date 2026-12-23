@@ -91,7 +91,7 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a pipeline step that observes the error of an expected-like without altering the input.
+     * \brief Creates a pipeline step that observes the error of a fallible without altering the input.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
      * \param action A unary operation returning `void`.
@@ -100,12 +100,12 @@ namespace gimo
      * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
      * - **On Error**: Invokes the `action` with the error and then propagates the input as-is (i.e., it keeps its error).
      *
-     * \note This algorithm is only applicable on `expected_like` inputs; use `or_tap` for plain nullables
+     * \note This algorithm is only applicable on `fallible` inputs; use `or_tap` for nullables
      * or when the error is not of interest.
      * \details
      * The error is always read from a const lvalue of the input (independent of the input's actual value-category),
      * so the input is never accessed via a mutable or rvalue path; hence, the error must be readable from a const lvalue.
-     * The result of that access is passed to the `action` as-is, as the expected-like knows best, how its error shall be provided
+     * The result of that access is passed to the `action` as-is, as the fallible knows best, how its error shall be provided
      * without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref).
      * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
      * but neither `E&` nor `E&&`.

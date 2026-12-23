@@ -116,7 +116,7 @@ namespace gimo
     }
 
     /**
-     * \brief Creates a pipeline step that handles the error case of an expected-like, based on its error.
+     * \brief Creates a pipeline step that handles the error case of a fallible, based on its error.
      * \ingroup ALGORITHM
      * \tparam Action The action type.
      * \param action A unary operation receiving the error.
@@ -125,26 +125,25 @@ namespace gimo
      * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
      * - **On Error**: Invokes the `action` with the error and yields its result.
      *
-     * \note This algorithm is only applicable on `expected_like` inputs; use `or_else` for plain nullables
+     * \note This algorithm is only applicable on `fallible` inputs; use `or_else` for nullables
      * or when the error is not of interest.
      * \details
      * The error is forwarded with the input's value-category, i.e. the `action` may move the error from an rvalue input.
      *
      * `or_else_error` is meant for recovery, not for transformation; hence the `action` must return one of the following:
      * - the **exact same** type as the input
-     * - a **different** `nullable` type, whose value-type is the same as the input's.
-     * This may also be an expected-like with a different error-type.
+     * - a **different** `observable` type, whose value-type is the same as the input's.
+     * This may also be a fallible with a different error-type.
      *
      * The resulting type is the `action`'s return-type without any cv- and reference-qualifiers;
-     * a returned reference is just forwarded into the new nullable.
+     * a returned reference is just forwarded into the new observable.
      * \note For side effects only (e.g., logging or throwing), use `or_tap_error` instead.
      * To just transform the error, use `or_map_error`.
      * \details
-     * On the value path, the same requirements apply as for `or_else`, i.e. the resulting nullable must be constructible
+     * On the value path, the same requirements apply as for `or_else`, i.e. the resulting observable must be constructible
      * from the input or its value; see `gimo::or_else` for details.
      *
      * \snippet OrElseError.cpp recover from error
-     * \note Two value-types are considered the same, if they are equal after removing references and cv-qualifiers.
      */
     template <typename Action>
     [[nodiscard]]
