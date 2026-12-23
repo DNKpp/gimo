@@ -12,6 +12,9 @@ include(Gimo-get_cpm)
 set(CATCH_CONFIG_CONSOLE_WIDTH 800 CACHE STRING "")
 CPMAddPackage("gh:catchorg/Catch2@3.16.1")
 if (Catch2_ADDED)
+	# Catch2 only provides the features (e.g. printing std::string_view) of the standard it's compiled with.
+	# Its default standard is c++14, so we need to override it here.
+	target_compile_features(Catch2 PRIVATE cxx_std_${GIMO_CONFIG_CXX_STANDARD})
     include("${Catch2_SOURCE_DIR}/extras/Catch.cmake")
 endif ()
 
