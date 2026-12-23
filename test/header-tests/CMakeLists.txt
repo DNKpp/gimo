@@ -58,4 +58,41 @@ add_test(NAME ${TEST_NAME}
 
 set_tests_properties(${TEST_NAME} PROPERTIES
     RESOURCE_LOCK ${GIMO_TEST_BUILD_LOCK}
+    LABELS "header-checks"
 )
+
+option(GIMO_ENABLE_INCLUDE_CLEANER "Enables the include-cleaner tests." OFF)
+if (GIMO_ENABLE_INCLUDE_CLEANER)
+    find_program(GIMO_INCLUDE_CLEANER_EXECUTABLE
+        NAMES clang-include-cleaner
+        DOC "The clang-include-cleaner executable, which is used by the include-cleaner tests."
+        REQUIRED
+    )
+
+    # The headers are analyzed with the same flags, which are used for the header-tests.
+    set(INCLUDE_DIRS "$<FILTER:$<TARGET_PROPERTY:${TARGET_NAME},INCLUDE_DIRECTORIES>,EXCLUDE,^$>")
+    set(DEFINITIONS "$<FILTER:$<TARGET_PROPERTY:${TARGET_NAME},COMPILE_DEFINITIONS>,EXCLUDE,^$>")
+    set(ARGS_FILE "${CMAKE_CURRENT_BINARY_DIR}/include-cleaner-args.rsp")
+    file(GENERATE
+        OUTPUT "${ARGS_FILE}"
+        CONTENT
+"\"--extra-arg-before=-xc++-header\"
+\"--extra-arg=-std=c++${GIMO_CONFIG_CXX_STANDARD}\"
+\"--extra-arg=-I$<JOIN:${INCLUDE_DIRS},\"\n\"--extra-arg=-I>\"
+$<$<BOOL:${DEFINITIONS}>:\"--extra-arg=-D$<JOIN:${DEFINITIONS},\"\n\"--extra-arg=-D>\">
+"
+    )
+
+    foreach (HEADER IN LISTS HEADERS)
+        set(CLEANER_TEST_NAME include-cleaner-${HEADER})
+        add_test(NAME ${CLEANER_TEST_NAME}
+            COMMAND "${GIMO_INCLUDE_CLEANER_EXECUTABLE}" --print=changes "@${ARGS_FILE}" "${INCLUDE_DIR}/${HEADER}" --
+        )
+
+        # Any reported change is a failure.
+        set_tests_properties(${CLEANER_TEST_NAME} PROPERTIES
+            FAIL_REGULAR_EXPRESSION "."
+            LABELS "header-checks;include-cleaner"
+        )
+    endforeach ()
+endif ()
