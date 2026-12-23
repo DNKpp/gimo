@@ -351,33 +351,12 @@ jobs:
           echo "LDFLAGS=$(echo ${LDFLAGS} -lc++abi)" >> $GITHUB_ENV
 
       - name: Setup 32bit on Linux
-        if: ${{ matrix.architecture == '32bit' && matrix.config.prefix == 'Linux' }}
+        if: ${{ matrix.architecture == '32bit' && startsWith(matrix.config.os, 'ubuntu-') }}
         shell: bash
         run: |
           echo "CXXFLAGS=$(echo ${CXXFLAGS} -m32)" >> $GITHUB_ENV
           echo "CFLAGS=$(echo ${CFLAGS} -m32)" >> $GITHUB_ENV
           echo "LDFLAGS=$(echo ${LDFLAGS} -m32)" >> $GITHUB_ENV
-
-      - name: Setup 32bit libc++ on Linux
-        if: ${{
-          matrix.architecture == '32bit'
-          && matrix.config.prefix == 'Linux'
-          && matrix.config.libcxx == true
-          }}
-        shell: bash
-        # remove 64bit binaries and install 32bit versions.
-        # I don't know, how to install them side by side.
-        run: |
-          apt-get remove -y \
-            libc++-${{ matrix.config.compiler.version }}-dev \
-            libc++abi-${{ matrix.config.compiler.version }}-dev
-          apt-get autoremove -y
-          
-          dpkg --add-architecture i386
-          apt-get update -y
-          apt-get install -y \
-            libc++-${{ matrix.config.compiler.version }}-dev:i386 \
-            libc++abi-${{ matrix.config.compiler.version }}-dev:i386
 
       - name: Enable Address and Undefined Sanitizer
         if: ${{ matrix.config.asan && matrix.build_mode == 'Debug' }}
