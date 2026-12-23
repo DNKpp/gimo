@@ -1,0 +1,59 @@
+#          Copyright Dominic (DNKpp) Koepke 2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          https://www.boost.org/LICENSE_1_0.txt)
+
+name: include-cleaner
+on:
+  push:
+    branches: [ main, development ]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  pull_request:
+    branches: [ main, development ]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+
+jobs:
+  include-cleaner:
+    runs-on: ubuntu-latest
+    container:
+      image: "ghcr.io/dnkpp/clang:22"
+    name: include-cleaner (C++${{ matrix.cxx_standard }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx_standard: [ 20, 23 ]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Configure
+        shell: bash
+        run: |
+          cmake \
+              -S . \
+              -B build \
+              --log-level=VERBOSE \
+              -D GIMO_CONFIG_CXX_STANDARD=${{ matrix.cxx_standard }} \
+              -D CMAKE_SKIP_INSTALL_RULES=ON \
+              -D GIMO_ENABLE_INSTALL_RULES=OFF \
+              -D GIMO_BUILD_TESTS=ON \
+              -D GIMO_BUILD_EXAMPLES=OFF \
+              -D GIMO_BUILD_BENCHMARKS=OFF \
+              -D GIMO_ENABLE_INCLUDE_CLEANER=ON \
+              -D GIMO_INCLUDE_CLEANER_EXECUTABLE=/usr/bin/clang-include-cleaner-22
+
+      # The include-cleaner tests analyze the headers directly, thus nothing needs to be built.
+      - name: Run include-cleaner
+        shell: bash
+        run: |
+          ctest --test-dir build \
+              --label-regex include-cleaner \
+              --output-on-failure \
+              --no-tests=error \
+              --parallel
