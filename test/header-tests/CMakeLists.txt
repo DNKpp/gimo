@@ -1,0 +1,61 @@
+#          Copyright Dominic (DNKpp) Koepke 2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          https://www.boost.org/LICENSE_1_0.txt)
+
+include(Gimo-HasStdExpected)
+include(Gimo-EnableWarnings)
+include(Gimo-EnableTestFlags)
+
+set(TARGET_NAME gimo-header-tests)
+set(TEST_NAME header-tests)
+set(INCLUDE_DIR "${gimo_SOURCE_DIR}/include")
+
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
+    RELATIVE "${INCLUDE_DIR}"
+    "${INCLUDE_DIR}/*.hpp"
+)
+
+if (NOT (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
+    AND GIMO_HAS_STD_EXPECTED))
+    list(REMOVE_ITEM HEADERS "gimo_ext/StdExpected.hpp")
+endif ()
+
+add_library(${TARGET_NAME} OBJECT EXCLUDE_FROM_ALL)
+
+foreach (HEADER IN LISTS HEADERS)
+    set(SOURCE_FILE "${CMAKE_CURRENT_BINARY_DIR}/sources/${HEADER}.cpp")
+    file(CONFIGURE
+        OUTPUT "${SOURCE_FILE}"
+        CONTENT "#include <@HEADER@>\n"
+        @ONLY
+    )
+    target_sources(${TARGET_NAME} PRIVATE
+        "${SOURCE_FILE}"
+    )
+endforeach ()
+
+# Each header must be compiled in isolation; anything that merges translation-units would hide missing includes.
+set_target_properties(${TARGET_NAME} PROPERTIES
+    UNITY_BUILD OFF
+)
+
+target_link_libraries(${TARGET_NAME} PRIVATE
+    gimo::gimo
+    gimo::internal::enable-warnings
+    gimo::internal::enable-test-flags
+
+    nonstd::optional-lite
+    nonstd::expected-lite
+    tl::expected
+    tl::optional
+)
+
+add_test(NAME ${TEST_NAME}
+    COMMAND ${CMAKE_COMMAND} -E env "INCLUDE=${CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES};$ENV{INCLUDE}"
+            ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${TARGET_NAME} --config $<CONFIG>
+)
+
+set_tests_properties(${TEST_NAME} PROPERTIES
+    RESOURCE_LOCK ${GIMO_TEST_BUILD_LOCK}
+)

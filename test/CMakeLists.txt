@@ -5,5 +5,9 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/Dependencies.cmake")
 
+# Tests, which invoke a build on the build-tree, must not run concurrently.
+set(GIMO_TEST_BUILD_LOCK gimo-test-build-lock)
+
 add_subdirectory(compile-errors)
+add_subdirectory(header-tests)
 add_subdirectory(unit-tests)

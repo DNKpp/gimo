@@ -49,13 +49,12 @@ function(check_compile_error TEST_PREFIX SOURCE_FILE)
 
     add_test(NAME ${TEST_NAME}
         COMMAND ${CMAKE_COMMAND} -E env "INCLUDE=${CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES};$ENV{INCLUDE}"
-                ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${TARGET_NAME}
+                ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${TARGET_NAME} --config $<CONFIG>
     )
 
     set_tests_properties(${TEST_NAME} PROPERTIES
         PASS_REGULAR_EXPRESSION "${EXPECTED_COMPILE_ERRORS}"
-        # Ensure that the build-processes do not interfere with each other.
-        RESOURCE_LOCK compile-error-test-lock
+        RESOURCE_LOCK ${GIMO_TEST_BUILD_LOCK}
     )
 endfunction()
 
