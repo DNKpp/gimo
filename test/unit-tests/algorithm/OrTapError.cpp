@@ -16,7 +16,7 @@ using namespace gimo;
 
 namespace
 {
-    using Expected = testing::ExpectedFake<int>;
+    using ExpectedLike = testing::ExpectedFake<int>;
 
     template <typename Result, typename Arg>
     struct ReturnAsWith
@@ -47,17 +47,17 @@ TEMPLATE_LIST_TEST_CASE(
         action{};
 
     using Algorithm = detail::or_tap_error_t<decltype(action)>;
-    STATIC_REQUIRE(gimo::applicable_to<Expected, typename with_qualification::template type<Algorithm>>);
+    STATIC_REQUIRE(gimo::applicable_to<ExpectedLike, typename with_qualification::template type<Algorithm>>);
 
     SECTION("When input holds an error, the action is invoked and the error is propagated.")
     {
-        auto const expected = Expected::from_error("An error.");
+        auto const expected = ExpectedLike::from_error("An error.");
 
         SCOPED_EXP with_qualification::cast(action).expect_call("An error.");
 
         Algorithm orTapError{std::move(action)};
         decltype(auto) result = with_qualification::cast(orTapError)(expected);
-        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
         REQUIRE(!result);
         CHECK("An error." == result.error());
     }
@@ -65,10 +65,10 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("When input holds a value, the action is not invoked and the value is propagated.")
     {
         Algorithm orTapError{std::move(action)};
-        Expected const expected{1337};
+        ExpectedLike const expected{1337};
 
         decltype(auto) result = with_qualification::cast(orTapError)(expected);
-        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
     }
@@ -84,28 +84,28 @@ TEMPLATE_LIST_TEST_CASE(
     mimicpp::Mock<void(std::string const&) const> const action{};
 
     using Algorithm = detail::or_tap_error_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<ExpectedLike>, Algorithm const&>);
 
     Algorithm const orTapError{std::cref(action)};
 
     SECTION("When input holds an error, the action is invoked with it and the error is propagated.")
     {
-        auto expected = Expected::from_error("An error.");
+        auto expected = ExpectedLike::from_error("An error.");
 
         SCOPED_EXP action.expect_call(matches::instance(std::as_const(expected).error()));
 
         decltype(auto) result = orTapError(with_qualification::cast(expected));
-        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
         REQUIRE(!result);
         CHECK("An error." == result.error());
     }
 
     SECTION("When input holds a value, the action is not invoked and the value is propagated.")
     {
-        Expected expected{1337};
+        ExpectedLike expected{1337};
 
         decltype(auto) result = orTapError(with_qualification::cast(expected));
-        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
     }
@@ -125,16 +125,16 @@ TEMPLATE_LIST_TEST_CASE(
         void(std::string const&&) const> const action{};
 
     using Algorithm = detail::or_tap_error_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<ExpectedLike>, Algorithm const&>);
 
     Algorithm const orTapError{std::cref(action)};
 
-    auto expected = Expected::from_error("An error.");
+    auto expected = ExpectedLike::from_error("An error.");
     SCOPED_EXP action.expect_call(matches::type<std::string const&>)
         and expect::arg<0>(matches::instance(expected.error()));
 
     decltype(auto) result = orTapError(with_qualification::cast(expected));
-    STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+    STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
     REQUIRE(!result);
     CHECK("An error." == result.error());
 }
@@ -145,27 +145,27 @@ TEST_CASE(
 {
     SECTION("Actions accepting the error as const lvalue or by value are accepted.")
     {
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_error_t<ReturnAsWith<void, std::string const&>>>);
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_error_t<ReturnAsWith<void, std::string>>>);
-        STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_error_t<decltype([](auto const&) {})>>);
+        STATIC_CHECK(gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<ReturnAsWith<void, std::string const&>>>);
+        STATIC_CHECK(gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<ReturnAsWith<void, std::string>>>);
+        STATIC_CHECK(gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<decltype([](auto const&) {})>>);
     }
 
     SECTION("Actions, which may alter the error, are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_error_t<ReturnAsWith<void, std::string&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_error_t<ReturnAsWith<void, std::string&&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected&&, detail::or_tap_error_t<ReturnAsWith<void, std::string&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<ReturnAsWith<void, std::string&>>>);
+        STATIC_CHECK(!gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<ReturnAsWith<void, std::string&&>>>);
+        STATIC_CHECK(!gimo::applicable_to<ExpectedLike&&, detail::or_tap_error_t<ReturnAsWith<void, std::string&&>>>);
     }
 
     SECTION("Nullary actions are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_error_t<decltype([] {})>>);
+        STATIC_CHECK(!gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<decltype([] {})>>);
     }
 
     SECTION("Actions returning anything but void are rejected.")
     {
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_error_t<ReturnAsWith<int, std::string const&>>>);
-        STATIC_CHECK(!gimo::applicable_to<Expected, detail::or_tap_error_t<ReturnAsWith<Expected, std::string const&>>>);
+        STATIC_CHECK(!gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<ReturnAsWith<int, std::string const&>>>);
+        STATIC_CHECK(!gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<ReturnAsWith<ExpectedLike, std::string const&>>>);
     }
 }
 
@@ -199,7 +199,7 @@ TEST_CASE(
 {
     auto const orTapError = detail::or_tap_error_t<decltype([](std::string const&) { throw 42; })>{};
 
-    REQUIRE_THROWS_AS(orTapError(Expected::from_error("An error.")), int);
+    REQUIRE_THROWS_AS(orTapError(ExpectedLike::from_error("An error.")), int);
 }
 
 TEMPLATE_LIST_TEST_CASE(
@@ -208,14 +208,14 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using InputRef = with_qualification::template type<Expected>;
+    using InputRef = with_qualification::template type<ExpectedLike>;
     using Traits = detail::or_tap_error::traits;
 
     auto const action = [](std::string const&) {};
 
     SECTION("When input holds a value.")
     {
-        Expected input{42};
+        ExpectedLike input{42};
 
         decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
         STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
@@ -224,7 +224,7 @@ TEMPLATE_LIST_TEST_CASE(
 
     SECTION("When input holds an error.")
     {
-        Expected input{Expected::from_error("An error.")};
+        ExpectedLike input{ExpectedLike::from_error("An error.")};
 
         decltype(auto) result = Traits::on_null(action, with_qualification::cast(input));
         STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
@@ -265,17 +265,17 @@ TEMPLATE_LIST_TEST_CASE(
 
     decltype(auto) pipeline = or_tap_error(with_qualification::cast(action));
     STATIC_CHECK(std::same_as<Pipeline<detail::or_tap_error_t<DummyAction>>, decltype(pipeline)>);
-    STATIC_CHECK(gimo::applicable_to<Expected, detail::or_tap_error_t<DummyAction>>);
-    STATIC_CHECK(gimo::processable_by<Expected, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<ExpectedLike, detail::or_tap_error_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<ExpectedLike, decltype(pipeline)>);
 
     SECTION("When input holds an error, the action is invoked.")
     {
         SCOPED_EXP inner.expect_call("An error.");
-        CHECK(!pipeline(Expected::from_error("An error.")));
+        CHECK(!pipeline(ExpectedLike::from_error("An error.")));
     }
 
     SECTION("When input holds a value, the action is not invoked.")
     {
-        CHECK(1337 == *pipeline(Expected{1337}));
+        CHECK(1337 == *pipeline(ExpectedLike{1337}));
     }
 }

@@ -115,33 +115,33 @@ TEMPLATE_LIST_TEST_CASE(
     testing::with_qualification_list)
 {
     using with_qualification = TestType;
-    using Expected = testing::ExpectedFake<int>;
+    using ExpectedLike = testing::ExpectedFake<int>;
 
     mimicpp::Mock<void() const> const action{};
 
     using Algorithm = detail::or_tap_t<decltype(std::cref(action))>;
-    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Expected>, Algorithm const&>);
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<ExpectedLike>, Algorithm const&>);
 
     Algorithm const orTap{std::cref(action)};
 
     SECTION("When input holds an error, the action is invoked and the error is propagated.")
     {
-        auto expected = Expected::from_error("An error.");
+        auto expected = ExpectedLike::from_error("An error.");
 
         SCOPED_EXP action.expect_call();
 
         decltype(auto) result = orTap(with_qualification::cast(expected));
-        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
         REQUIRE(!result);
         CHECK("An error." == result.error());
     }
 
     SECTION("When input holds a value, the action is not invoked and the value is propagated.")
     {
-        Expected expected{1337};
+        ExpectedLike expected{1337};
 
         decltype(auto) result = orTap(with_qualification::cast(expected));
-        STATIC_REQUIRE(std::same_as<Expected, decltype(result)>);
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
         REQUIRE(result);
         CHECK(1337 == *result);
     }
