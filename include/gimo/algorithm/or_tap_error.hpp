@@ -1,0 +1,130 @@
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_OR_TAP_ERROR_HPP
+#define GIMO_ALGORITHM_OR_TAP_ERROR_HPP
+
+#pragma once
+
+#include "../Pipeline.hpp"
+#include "../concepts.hpp"
+#include "../config.hpp"
+#include "../detail/core.hpp"
+#include "BasicAlgorithm.hpp"
+#include "common.hpp"
+
+#include <concepts>
+#include <functional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail::or_tap_error
+{
+    template <typename Fallible>
+    using inspected_error_t = error_result_t<std::remove_cvref_t<Fallible> const&>;
+
+    struct traits
+    {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
+        template <observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!fallible<Observable>)
+            {
+                static_assert(dry_v<Observable, loud>, "The or_tap_error algorithm requires a fallible input. Use or_tap for nullables.");
+                return false;
+            }
+            else if constexpr (!requires { requires std::invocable<Action, inspected_error_t<Observable>>; })
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_tap_error algorithm requires an action invocable with the fallible's error, as read from a const lvalue.");
+                return false;
+            }
+            else if constexpr (!std::is_void_v<std::invoke_result_t<Action, inspected_error_t<Observable>>>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_tap_error algorithm requires an action returning void. Use or_else_error for recovery.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr Fallible&& on_value(Action&& /*action*/, Fallible&& fallible) noexcept
+        {
+            return std::forward<Fallible>(fallible);
+        }
+
+        GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_BEGIN
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr Fallible&& on_null(Action&& action, Fallible&& fallible)
+        {
+            std::invoke(
+                std::forward<Action>(action),
+                detail::forward_error<std::remove_cvref_t<Fallible> const&>(fallible));
+            return std::forward<Fallible>(fallible);
+        }
+
+        GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Action>
+        using or_tap_error_t = BasicAlgorithm<or_tap_error::traits, std::remove_cvref_t<Action>>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that observes the error of a fallible without altering the input.
+     * \ingroup ALGORITHM
+     * \tparam Action The action type.
+     * \param action A unary operation returning `void`.
+     * \return A Pipeline step containing the `or_tap_error` algorithm.
+     * \details
+     * - **On Value**: Propagates the input as-is (i.e., `action` is not executed).
+     * - **On Error**: Invokes the `action` with the error and then propagates the input as-is (i.e., it keeps its error).
+     *
+     * \note This algorithm is only applicable on `fallible` inputs; use `or_tap` for nullables
+     * or when the error is not of interest.
+     * \details
+     * The error is always read from a const lvalue of the input (independent of the input's actual value-category),
+     * so the input is never accessed via a mutable or rvalue path; hence, the error must be readable from a const lvalue.
+     * The result of that access is passed to the `action` as-is, as the fallible knows best, how its error shall be provided
+     * without altering it (e.g., a view-type may be returned by value, as it may not be usable via const-ref).
+     * E.g., for `std::expected<T, E>` the `action` receives an `E const&`, thus it may accept `E const&` or `E` by value,
+     * but neither `E&` nor `E&&`.
+     *
+     * `or_tap_error` is meant for side effects only (e.g., logging or throwing).
+     * Hence, the `action` must return `void`, as any returned value would be silently discarded, which is almost certainly a mistake.
+     * \note For recovery, use `or_else_error` instead.
+     * \details
+     * \snippet or_tap_error.cpp observe error
+     */
+    template <typename Action>
+    [[nodiscard]]
+    constexpr auto or_tap_error(Action&& action)
+    {
+        using Algorithm = detail::or_tap_error_t<Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+}
+
+#endif

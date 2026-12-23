@@ -3,10 +3,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
-#include "../TestCommons.hpp"
+#include "../test_commons.hpp"
 
 #include <gimo.hpp>
-#include <gimo/Concepts.hpp>
+#include <gimo/concepts.hpp>
 #include <gimo_ext/std-unique-ptr.hpp>
 
 #include <concepts>

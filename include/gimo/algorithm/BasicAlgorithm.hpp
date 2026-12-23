@@ -8,10 +8,10 @@
 
 #pragma once
 
-#include "../Concepts.hpp"
-#include "../Config.hpp"
-#include "../detail/Utility.hpp"
-#include "Common.hpp"
+#include "../concepts.hpp"
+#include "../config.hpp"
+#include "../detail/utility.hpp"
+#include "common.hpp"
 
 #include <concepts>
 #include <functional>

@@ -4,7 +4,7 @@
 #          https://www.boost.org/LICENSE_1_0.txt)
 
 # Checks that the readme contains the current version of the given doxygen snippet.
-# The code block in the readme must follow a tag like `<!-- snippet: AndMap.cpp [map value] -->`.
+# The code block in the readme must follow a tag like `<!-- snippet: and_map.cpp [map value] -->`.
 # Any whitespace is ignored, so that both files can be formatted independently.
 cmake_minimum_required(VERSION 3.15...3.31)
 

@@ -41,7 +41,7 @@ They work with all *observable* types, i.e. *nullables* like `std::optional` and
 
 In the following example, `find_user` returns a raw pointer, while `User::age` is a `std::optional<int>`:
 
-<!-- snippet: Introduction.cpp [introduction] -->
+<!-- snippet: introduction.cpp [introduction] -->
 
 ```cpp
 std::string describe_age(int const id)
@@ -156,7 +156,7 @@ Consider a case where we want to use both [std::optional](https://en.cppreferenc
 [nonstd-lite/optional-lite](https://github.com/nonstd-lite/optional-lite) in the same pipeline.
 With the integrations for both types included, the following just works:
 
-<!-- snippet: Interchangeability.cpp [interchangeability] -->
+<!-- snippet: interchangeability.cpp [interchangeability] -->
 ```cpp
 std::optional<std::string> const result = std::optional{1337}
     >>= gimo::and_then([](int const v) { return nonstd::optional<std::string>{std::to_string(v)}; })
@@ -164,7 +164,7 @@ std::optional<std::string> const result = std::optional{1337}
 ```
 
 Note that *optional-lite* is just an alias for `std::optional` since C++17, unless its own implementation is selected via
-`optional_CONFIG_SELECT_OPTIONAL`, as done in the [complete example](https://github.com/DNKpp/gimo/blob/main/examples/Interchangeability.cpp).
+`optional_CONFIG_SELECT_OPTIONAL`, as done in the [complete example](https://github.com/DNKpp/gimo/blob/main/examples/interchangeability.cpp).
 
 
 <a name="zero-cost-abstraction"></a>
@@ -175,7 +175,7 @@ but it’s something I like to point out in discussions,
 because it supports the idea that monadic operations should be free functions.
 
 Consider the following snippet, where several transform operations are composed in a single pipeline:
-<!-- snippet: ZeroCostAbstraction.cpp [std transform chain] -->
+<!-- snippet: zero_cost_abstraction.cpp [std transform chain] -->
 ```cpp
 std::optional<std::string> const result = std::optional{1337}
     .transform([](int const v) { return static_cast<float>(v); })
@@ -192,7 +192,7 @@ even though the first transform can never change that invariant.
 Each operation is fully isolated, and no information is propagated between them.
 
 Now let’s look at the same example using gimo:
-<!-- snippet: ZeroCostAbstraction.cpp [gimo map chain] -->
+<!-- snippet: zero_cost_abstraction.cpp [gimo map chain] -->
 ```cpp
 std::optional<std::string> const result = std::optional{1337}
     >>= gimo::and_map([](int const v) { return static_cast<float>(v); })
@@ -267,7 +267,7 @@ Any movable type can be used with *gimo*, by specializing `gimo::traits`.
 The specialization declares the kind of the type via a category tag, which also states its value- and error-type.
 For a typical optional-like type, that's already sufficient:
 
-<!-- snippet: CustomNullable.cpp [custom traits] -->
+<!-- snippet: custom_nullable.cpp [custom traits] -->
 ```cpp
 template <typename T>
 struct gimo::traits<my::Maybe<T>>
@@ -319,7 +319,7 @@ The traits may additionally declare the following members, which just enable mor
 
 The rebound type must be the same kind of type, just with the new value- or error-type (e.g. `my::Maybe<V>`).
 
-The [examples](https://github.com/DNKpp/gimo/blob/main/examples/CustomNullable.cpp) contain the complete code,
+The [examples](https://github.com/DNKpp/gimo/blob/main/examples/custom_nullable.cpp) contain the complete code,
 and the [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-expected.hpp) extension shows the
 integration of an *expected-like* type.
 

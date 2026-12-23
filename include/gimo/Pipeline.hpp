@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "Concepts.hpp"
 #include "algorithm/BasicAlgorithm.hpp"
-#include "detail/Utility.hpp"
+#include "concepts.hpp"
+#include "detail/utility.hpp"
 
 #include <functional>
 #include <tuple>

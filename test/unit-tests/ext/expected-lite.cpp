@@ -9,10 +9,10 @@
 
 static_assert(!nsel_USES_STD_EXPECTED);
 
-#include "../TestCommons.hpp"
+#include "../test_commons.hpp"
 
 #include <gimo.hpp>
-#include <gimo/Concepts.hpp>
+#include <gimo/concepts.hpp>
 
 #include <concepts>
 #include <cstddef>

@@ -7,31 +7,31 @@
 #define GIMO_HPP
 
 // IWYU pragma: begin_exports
-#include "gimo/Version.hpp"
+#include "gimo/version.hpp"
 
-#include "gimo/Config.hpp"
+#include "gimo/config.hpp"
 
-#include "gimo/Category.hpp"
-#include "gimo/Common.hpp"
-#include "gimo/Concepts.hpp"
 #include "gimo/Pipeline.hpp"
+#include "gimo/category.hpp"
+#include "gimo/common.hpp"
+#include "gimo/concepts.hpp"
 
-#include "gimo/detail/Core.hpp"
-#include "gimo/detail/Utility.hpp"
+#include "gimo/detail/core.hpp"
+#include "gimo/detail/utility.hpp"
 
 #include "gimo/algorithm/BasicAlgorithm.hpp"
-#include "gimo/algorithm/Common.hpp"
+#include "gimo/algorithm/common.hpp"
 
-#include "gimo/algorithm/AndForward.hpp"
-#include "gimo/algorithm/AndMap.hpp"
-#include "gimo/algorithm/AndTap.hpp"
-#include "gimo/algorithm/AndThen.hpp"
-#include "gimo/algorithm/OrElse.hpp"
-#include "gimo/algorithm/OrElseError.hpp"
-#include "gimo/algorithm/OrMapError.hpp"
-#include "gimo/algorithm/OrTap.hpp"
-#include "gimo/algorithm/OrTapError.hpp"
-#include "gimo/algorithm/ValueOrElse.hpp"
+#include "gimo/algorithm/and_forward.hpp"
+#include "gimo/algorithm/and_map.hpp"
+#include "gimo/algorithm/and_tap.hpp"
+#include "gimo/algorithm/and_then.hpp"
+#include "gimo/algorithm/or_else.hpp"
+#include "gimo/algorithm/or_else_error.hpp"
+#include "gimo/algorithm/or_map_error.hpp"
+#include "gimo/algorithm/or_tap.hpp"
+#include "gimo/algorithm/or_tap_error.hpp"
+#include "gimo/algorithm/value_or_else.hpp"
 // IWYU pragma: end_exports
 
 #endif

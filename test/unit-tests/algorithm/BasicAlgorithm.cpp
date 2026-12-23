@@ -7,8 +7,8 @@
 #undef GIMO_ASSERT
 #define GIMO_ASSERT(condition, msg, ...) (void(0))
 
-#include "../TestCommons.hpp"
-#include "../TestFakes.hpp"
+#include "../test_commons.hpp"
+#include "../test_fakes.hpp"
 
 #include <gimo/algorithm/BasicAlgorithm.hpp>
 

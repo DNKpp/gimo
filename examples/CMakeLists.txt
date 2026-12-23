@@ -6,26 +6,26 @@
 set(TARGET_NAME gimo-examples)
 
 add_executable(${TARGET_NAME}
-    "AndMap.cpp"
-    "AndTap.cpp"
-    "AndThen.cpp"
-    "CustomNullable.cpp"
-    "Interchangeability.cpp"
-    "Introduction.cpp"
-    "OrTap.cpp"
+    "and_map.cpp"
+    "and_tap.cpp"
+    "and_then.cpp"
+    "custom_nullable.cpp"
+    "interchangeability.cpp"
+    "introduction.cpp"
+    "or_tap.cpp"
     "Pipeline.cpp"
-    "ValueOrElse.cpp"
-    "ZeroCostAbstraction.cpp"
+    "value_or_else.cpp"
+    "zero_cost_abstraction.cpp"
 )
 
 include(Gimo-HasStdExpected)
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     AND GIMO_HAS_STD_EXPECTED)
     target_sources(${TARGET_NAME} PRIVATE
-        "OrElse.cpp"
-        "OrElseError.cpp"
-        "OrMapError.cpp"
-        "OrTapError.cpp"
+        "or_else.cpp"
+        "or_else_error.cpp"
+        "or_map_error.cpp"
+        "or_tap_error.cpp"
     )
 endif ()
 
@@ -53,8 +53,8 @@ function(check_readme_snippet SOURCE_FILE SNIPPET_NAME)
     )
 endfunction()
 
-check_readme_snippet("Introduction.cpp" "introduction")
-check_readme_snippet("Interchangeability.cpp" "interchangeability")
-check_readme_snippet("ZeroCostAbstraction.cpp" "std transform chain")
-check_readme_snippet("ZeroCostAbstraction.cpp" "gimo map chain")
-check_readme_snippet("CustomNullable.cpp" "custom traits")
+check_readme_snippet("introduction.cpp" "introduction")
+check_readme_snippet("interchangeability.cpp" "interchangeability")
+check_readme_snippet("zero_cost_abstraction.cpp" "std transform chain")
+check_readme_snippet("zero_cost_abstraction.cpp" "gimo map chain")
+check_readme_snippet("custom_nullable.cpp" "custom traits")

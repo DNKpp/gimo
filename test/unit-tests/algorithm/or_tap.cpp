@@ -1,0 +1,276 @@
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#include "../test_commons.hpp"
+#include "../test_fakes.hpp"
+
+#include <gimo.hpp>
+
+#include <concepts>
+#include <functional>
+#include <memory>
+#include <string>
+#include <utility>
+
+using namespace gimo;
+
+namespace
+{
+    using Nullable = testing::NullableFake<int>;
+
+    template <typename Result>
+    struct ReturnAs
+    {
+        Result operator()() const;
+    };
+
+    /**
+     * \brief Number of moves to expect, when the input is propagated with the given qualification.
+     * \details Only a non-const rvalue may be moved from; all other qualifications must result in a copy.
+     */
+    template <typename Qualification>
+    constexpr int expected_moves_v = std::same_as<Qualification, testing::as_rvalue_ref> ? 1 : 0;
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_tap algorithm invokes its action only when the input has no value.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    mimicpp::Mock<
+        void() &,
+        void() const&,
+        void() &&,
+        void() const&&>
+        action{};
+
+    using Algorithm = detail::or_tap_t<decltype(action)>;
+    STATIC_REQUIRE(gimo::applicable_to<Nullable, typename with_qualification::template type<Algorithm>>);
+
+    SECTION("When input has no value, the action is invoked and null is propagated.")
+    {
+        constexpr Nullable opt{detail::null_v<Nullable>};
+
+        SCOPED_EXP with_qualification::cast(action).expect_call();
+
+        Algorithm orTap{std::move(action)};
+        decltype(auto) result = with_qualification::cast(orTap)(opt);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        CHECK(!result);
+    }
+
+    SECTION("When input has a value, the action is not invoked and the value is propagated.")
+    {
+        Algorithm orTap{std::move(action)};
+        constexpr Nullable opt{1337};
+
+        decltype(auto) result = with_qualification::cast(orTap)(opt);
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_tap algorithm accepts nullables with any cv-ref qualification.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    mimicpp::Mock<void() const> const action{};
+
+    using Algorithm = detail::or_tap_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<Nullable>, Algorithm const&>);
+
+    Algorithm const orTap{std::cref(action)};
+
+    SECTION("When input has no value, the action is invoked.")
+    {
+        Nullable opt{detail::null_v<Nullable>};
+
+        SCOPED_EXP action.expect_call();
+
+        decltype(auto) result = orTap(with_qualification::cast(opt));
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        CHECK(!result);
+    }
+
+    SECTION("When input has a value, the action is not invoked.")
+    {
+        Nullable opt{1337};
+
+        decltype(auto) result = orTap(with_qualification::cast(opt));
+        STATIC_REQUIRE(std::same_as<Nullable, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_tap algorithm treats expected_like types as general nullables.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using ExpectedLike = testing::ExpectedFake<int>;
+
+    mimicpp::Mock<void() const> const action{};
+
+    using Algorithm = detail::or_tap_t<decltype(std::cref(action))>;
+    STATIC_REQUIRE(gimo::applicable_to<typename with_qualification::template type<ExpectedLike>, Algorithm const&>);
+
+    Algorithm const orTap{std::cref(action)};
+
+    SECTION("When input holds an error, the action is invoked and the error is propagated.")
+    {
+        auto expected = ExpectedLike::from_error("An error.");
+
+        SCOPED_EXP action.expect_call();
+
+        decltype(auto) result = orTap(with_qualification::cast(expected));
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
+        REQUIRE(!result);
+        CHECK("An error." == result.error());
+    }
+
+    SECTION("When input holds a value, the action is not invoked and the value is propagated.")
+    {
+        ExpectedLike expected{1337};
+
+        decltype(auto) result = orTap(with_qualification::cast(expected));
+        STATIC_REQUIRE(std::same_as<ExpectedLike, decltype(result)>);
+        REQUIRE(result);
+        CHECK(1337 == *result);
+    }
+}
+
+TEST_CASE(
+    "or_tap algorithm is only applicable, if the action is nullary and returns void.",
+    "[algorithm]")
+{
+    SECTION("Nullary actions returning void are accepted.")
+    {
+        STATIC_CHECK(gimo::applicable_to<Nullable, detail::or_tap_t<ReturnAs<void>>>);
+        STATIC_CHECK(gimo::applicable_to<testing::ExpectedFake<int>, detail::or_tap_t<ReturnAs<void>>>);
+    }
+
+    SECTION("Actions returning anything else are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_tap_t<ReturnAs<int>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_tap_t<ReturnAs<Nullable>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_tap_t<ReturnAs<Nullable&>>>);
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_tap_t<ReturnAs<testing::ExpectedFake<int>>>>);
+    }
+
+    SECTION("Actions requiring arguments are rejected.")
+    {
+        STATIC_CHECK(!gimo::applicable_to<Nullable, detail::or_tap_t<decltype([](int) {})>>);
+        STATIC_CHECK(!gimo::applicable_to<testing::ExpectedFake<int>, detail::or_tap_t<decltype([](std::string const&) {})>>);
+    }
+}
+
+TEST_CASE(
+    "or_tap algorithm does not require a forwardable input, as it just passes it on.",
+    "[algorithm]")
+{
+    using Opt = testing::NullableFake<std::unique_ptr<int>>;
+    using Algorithm = detail::or_tap_t<ReturnAs<void>>;
+
+    STATIC_CHECK(gimo::applicable_to<Opt, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt&&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt const&, Algorithm>);
+    STATIC_CHECK(gimo::applicable_to<Opt const&&, Algorithm>);
+}
+
+TEST_CASE(
+    "or_tap algorithm propagates exceptions thrown by the action.",
+    "[algorithm]")
+{
+    auto const orTap = detail::or_tap_t<decltype([] { throw 42; })>{};
+
+    REQUIRE_THROWS_AS(orTap(Nullable{detail::null_v<Nullable>}), int);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_tap algorithm yields the input itself on both paths.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using InputRef = with_qualification::template type<Nullable>;
+    using Traits = detail::or_tap::traits;
+
+    auto const action = [] {};
+
+    SECTION("When input has a value.")
+    {
+        Nullable input{42};
+
+        decltype(auto) result = Traits::on_value(action, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
+    }
+
+    SECTION("When input is empty.")
+    {
+        Nullable input{detail::null_v<Nullable>};
+
+        decltype(auto) result = Traits::on_null(action, with_qualification::cast(input));
+        STATIC_REQUIRE(std::same_as<InputRef, decltype(result)>);
+        CHECK(&input == std::addressof(result));
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "or_tap algorithm moves the input into the result only, if the input is a non-const rvalue.",
+    "[algorithm][move]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using Input = testing::NullableFake<testing::Tracked>;
+
+    auto const orTap = detail::or_tap_t<decltype([] {})>{};
+
+    Input input{1337}; // constructed in-place, no move involved
+    SCOPED_EXP(*input).expect_relocate()
+        and expect::times(expected_moves_v<with_qualification>);
+
+    decltype(auto) result = std::invoke(orTap, with_qualification::cast(input));
+    STATIC_REQUIRE(std::same_as<Input, decltype(result)>);
+    REQUIRE(result);
+    CHECK(1337 == (*result).value);
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "gimo::or_tap creates an appropriate pipeline.",
+    "[algorithm]",
+    testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    mimicpp::Mock<void() const> const inner{};
+    auto action = [&] { inner(); };
+    using DummyAction = decltype(action);
+
+    decltype(auto) pipeline = or_tap(with_qualification::cast(action));
+    STATIC_CHECK(std::same_as<Pipeline<detail::or_tap_t<DummyAction>>, decltype(pipeline)>);
+    STATIC_CHECK(gimo::applicable_to<Nullable, detail::or_tap_t<DummyAction>>);
+    STATIC_CHECK(gimo::processable_by<Nullable, decltype(pipeline)>);
+
+    SECTION("When input has no value, the action is invoked.")
+    {
+        SCOPED_EXP inner.expect_call();
+        CHECK(!pipeline(Nullable{detail::null_v<Nullable>}));
+    }
+
+    SECTION("When input has a value, the action is not invoked.")
+    {
+        CHECK(1337 == *pipeline(Nullable{1337}));
+    }
+}

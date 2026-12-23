@@ -8,7 +8,7 @@
 #define GIMO_ASSERT(condition, msg, ...) (void(0))
 
 #include <gimo/Pipeline.hpp>
-#include <gimo/algorithm/AndThen.hpp>
+#include <gimo/algorithm/and_then.hpp>
 
 #include <concepts>
 #include <functional>

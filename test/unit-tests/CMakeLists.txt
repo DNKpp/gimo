@@ -6,12 +6,12 @@
 set(TARGET_NAME gimo-tests)
 
 add_executable(${TARGET_NAME}
-    "Assertions.cpp"
-    "Category.cpp"
-    "Concepts.cpp"
-    "Integration.cpp"
+    "assertions.cpp"
+    "category.cpp"
+    "concepts.cpp"
+    "integration.cpp"
     "Pipeline.cpp"
-    "UnreachableCode.cpp"
+    "unreachable_code.cpp"
 )
 add_subdirectory(algorithm)
 add_subdirectory(config)

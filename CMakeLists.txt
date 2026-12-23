@@ -9,7 +9,7 @@ set(MESSAGE_PREFIX "gimo:")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(GimoReadVersion)
-gimo_read_version("include/gimo/Version.hpp" GIMO_VERSION)
+gimo_read_version("include/gimo/version.hpp" GIMO_VERSION)
 
 project(gimo
 	LANGUAGES CXX

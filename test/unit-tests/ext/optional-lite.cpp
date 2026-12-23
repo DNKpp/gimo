@@ -9,10 +9,10 @@
 
 static_assert(!optional_USES_STD_OPTIONAL);
 
-#include "../TestCommons.hpp"
+#include "../test_commons.hpp"
 
 #include <gimo.hpp>
-#include <gimo/Concepts.hpp>
+#include <gimo/concepts.hpp>
 #include <gimo_ext/std-optional.hpp>
 
 #include <concepts>

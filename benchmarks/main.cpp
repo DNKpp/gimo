@@ -4,7 +4,7 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 #include "gimo/Pipeline.hpp"
-#include "gimo/algorithm/AndThen.hpp"
+#include "gimo/algorithm/and_then.hpp"
 #include "gimo_ext/std-optional.hpp"
 
 #define ANKERL_NANOBENCH_IMPLEMENT
