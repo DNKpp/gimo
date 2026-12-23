@@ -15,31 +15,36 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <string>
-#include <vector>
 
 #include "TestCommons.hpp"
 
 TEST_CASE("Testing gimo integration.")
 {
-    int misses{};
-    std::vector<int> inspected{};
+    mimicpp::Mock<void(int) const> const inspect{};
+    mimicpp::Mock<void() const> const miss{};
+    mimicpp::Mock<void() const> const unreachable{};
+
+    mimicpp::ScopedSequence sequence{};
+    sequence += inspect.expect_call(42);
+    sequence += miss.expect_call();
+    sequence += inspect.expect_call(7);
+
     int const result = gimo::apply(
         std::make_unique<int>(1337),
         gimo::and_then([](int const /*x*/) { return std::optional{42.f}; })
-            | gimo::or_tap([] { throw 42; })
+            | gimo::or_tap(std::cref(unreachable))
             | gimo::and_map([](float const x) { return static_cast<int>(x); })
-            | gimo::and_tap([&](int const x) { inspected.emplace_back(x); })
+            | gimo::and_tap(std::cref(inspect))
             | gimo::and_then([](int const /*x*/) { return std::shared_ptr<int>{}; })
-            | gimo::and_tap([&](int const x) { inspected.emplace_back(x); })
-            | gimo::or_tap([&] { ++misses; })
+            | gimo::and_tap(std::cref(inspect))
+            | gimo::or_tap(std::cref(miss))
             | gimo::or_else([] { return std::optional{7}; })
-            | gimo::and_tap([&](int const x) { inspected.emplace_back(x); })
+            | gimo::and_tap(std::cref(inspect))
             | gimo::and_map([](int const x) { return 6 * x; })
             | gimo::value_or(-42));
     CHECK(42 == result);
-    CHECK(1 == misses);
-    CHECK_THAT(inspected, Catch::Matchers::RangeEquals(std::array{42, 7}));
 }
 
 TEST_CASE("Testing gimo integration with expected-like types.")
@@ -66,27 +71,34 @@ TEST_CASE("Pipelines never alter an lvalue input, if a step may replace it.")
 {
     using Nullable = gimo::testing::NullableFake<std::string>;
 
-    std::string const* address{};
+    mimicpp::Mock<
+        std::size_t(std::string&) const,
+        std::size_t(std::string const&) const,
+        std::size_t(std::string&&) const,
+        std::size_t(std::string const&&) const> const
+        action{};
     auto const pipeline = gimo::or_else([] { return Nullable{"fallback"}; })
-                        | gimo::and_map([&](auto&& value) {
-                              STATIC_CHECK(std::same_as<std::string&&, decltype(value)>);
-                              address = &value;
-                              return value.size();
-                          })
+                        | gimo::and_map(std::cref(action))
                         | gimo::value_or(std::size_t{0});
 
     SECTION("When input has a value.")
     {
         Nullable input{"value"};
+        SCOPED_EXP action.expect_call(matches::type<std::string&&>)
+            and expect::arg<0>(matches::str::eq("value"))
+            and expect::arg<0>(!matches::instance(*input))
+            and finally::returns_apply_result_of<0u>(std::ranges::size);
 
         CHECK(5u == gimo::apply(input, pipeline));
-        CHECK(address != &*input);
         CHECK("value" == *input);
     }
 
     SECTION("When input is empty.")
     {
         Nullable input{gimo::detail::null_v<Nullable>};
+        SCOPED_EXP action.expect_call(matches::type<std::string&&>)
+            and expect::arg<0>(matches::str::eq("fallback"))
+            and finally::returns_apply_result_of<0u>(std::ranges::size);
 
         CHECK(8u == gimo::apply(input, pipeline));
         CHECK(!input);
