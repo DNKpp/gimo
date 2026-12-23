@@ -46,10 +46,17 @@ namespace
 
         struct null_t
         {
-            [[nodiscard]]
-            friend constexpr bool operator==(BrokenNullable const& nullable, [[maybe_unused]] null_t const tag) noexcept
+            [[nodiscard, maybe_unused]]
+            friend constexpr bool operator==(BrokenNullable const& nullable, null_t const /*tag*/) noexcept
             {
                 return !nullable.hasValue;
+            }
+
+            // Violates the contract, as the result must not contain a value.
+            [[nodiscard]]
+            explicit(false) constexpr operator BrokenNullable() const noexcept
+            {
+                return BrokenNullable{.hasValue = true};
             }
         };
 
@@ -60,18 +67,16 @@ namespace
         }
     };
 
-    struct BrokenVoidNullable
+    struct BrokenVoidFallible
     {
         bool hasValue{};
+        std::string err{};
 
-        struct null_t
+        [[nodiscard]]
+        constexpr std::string const& error() const noexcept
         {
-            [[nodiscard]]
-            friend constexpr bool operator==(BrokenVoidNullable const& nullable, [[maybe_unused]] null_t const tag) noexcept
-            {
-                return !nullable.hasValue;
-            }
-        };
+            return err;
+        }
     };
 
     struct BrokenExpected
@@ -79,15 +84,6 @@ namespace
         bool hasValue{};
         int value{};
         std::string err{};
-
-        struct null_t
-        {
-            [[nodiscard]]
-            friend constexpr bool operator==(BrokenExpected const& expected, [[maybe_unused]] null_t const tag) noexcept
-            {
-                return !expected.hasValue;
-            }
-        };
 
         [[nodiscard]]
         constexpr int const& operator*() const noexcept
@@ -106,38 +102,47 @@ namespace
 template <>
 struct gimo::traits<BrokenNullable>
 {
+    using category = gimo::category::nullable<int>;
     static constexpr BrokenNullable::null_t null{};
 
     [[nodiscard]]
-    static BrokenNullable from_value([[maybe_unused]] int const value)
+    static BrokenNullable from_value(int const /*value*/)
     {
         return BrokenNullable{.hasValue = false};
     }
 };
 
 template <>
-struct gimo::traits<BrokenVoidNullable>
+struct gimo::traits<BrokenVoidFallible>
 {
-    static constexpr BrokenVoidNullable::null_t null{};
+    using category = gimo::category::fallible<void, std::string>;
 
-    static constexpr void value([[maybe_unused]] BrokenVoidNullable const& nullable) noexcept
+    [[nodiscard]]
+    static constexpr bool has_value(BrokenVoidFallible const& fallible) noexcept
     {
+        return fallible.hasValue;
     }
 
     [[nodiscard]]
-    static BrokenVoidNullable from_value()
+    static BrokenVoidFallible from_value()
     {
-        return BrokenVoidNullable{.hasValue = false};
+        return BrokenVoidFallible{.hasValue = false};
     }
 };
 
 template <>
 struct gimo::traits<BrokenExpected>
 {
-    static constexpr BrokenExpected::null_t null{};
+    using category = gimo::category::fallible<int, std::string>;
 
     [[nodiscard]]
-    static BrokenExpected from_error([[maybe_unused]] std::string error)
+    static constexpr bool has_value(BrokenExpected const& expected) noexcept
+    {
+        return expected.hasValue;
+    }
+
+    [[nodiscard]]
+    static BrokenExpected from_error(std::string /*error*/)
     {
         return BrokenExpected{.hasValue = true, .value = 42};
     }
@@ -148,10 +153,10 @@ TEST_CASE(
     "[assertion]")
 {
     STATIC_REQUIRE(constructible_from_value<BrokenNullable, int>);
-    STATIC_REQUIRE(constructible_from_value<BrokenVoidNullable, void>);
+    STATIC_REQUIRE(constructible_from_value<BrokenVoidFallible, void>);
 
     CHECK_THROWS_AS(detail::construct_from_value<BrokenNullable>(42), testing::assertion_violation);
-    CHECK_THROWS_AS(detail::construct_from_value<BrokenVoidNullable>(), testing::assertion_violation);
+    CHECK_THROWS_AS(detail::construct_from_value<BrokenVoidFallible>(), testing::assertion_violation);
 }
 
 TEST_CASE(
@@ -161,4 +166,53 @@ TEST_CASE(
     STATIC_REQUIRE(constructible_from_error<BrokenExpected, std::string>);
 
     CHECK_THROWS_AS(detail::construct_from_error<BrokenExpected>(std::string{"An error."}), testing::assertion_violation);
+}
+
+TEST_CASE(
+    "Constructing from null asserts, that the result does not contain a value.",
+    "[assertion]")
+{
+    CHECK_THROWS_AS(detail::construct_empty<BrokenNullable>(), testing::assertion_violation);
+}
+
+TEST_CASE(
+    "Invoking an action without the value asserts, that the input is in the value-state.",
+    "[assertion]")
+{
+    using Input = testing::ExpectedFake<void>;
+
+    auto const error = Input::from_error("An error.");
+
+    CHECK_THROWS_AS((detail::invoke_with_value<Input const&>([] {}, error)), testing::assertion_violation);
+}
+
+TEST_CASE(
+    "Propagating the value-state of an input without a value asserts, that the input is in the value-state.",
+    "[assertion]")
+{
+    using Input = testing::ExpectedFake<void>;
+    using Result = testing::ExpectedFake<void, int>;
+
+    auto const error = Input::from_error("An error.");
+
+    CHECK_THROWS_AS((detail::propagate_value<Result, Input const&>(error)), testing::assertion_violation);
+}
+
+TEST_CASE(
+    "Propagating the null-state asserts, that the input does not contain a value.",
+    "[assertion]")
+{
+    using Input = testing::NullableFake<int>;
+
+    Input input{42};
+
+    SECTION("When the input is forwarded.")
+    {
+        CHECK_THROWS_AS((detail::propagate_null<Input, Input&>(input)), testing::assertion_violation);
+    }
+
+    SECTION("When an empty result is constructed.")
+    {
+        CHECK_THROWS_AS((detail::propagate_null<testing::NullableFake<long>, Input&>(input)), testing::assertion_violation);
+    }
 }

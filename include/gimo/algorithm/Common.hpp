@@ -92,7 +92,7 @@ namespace gimo::detail
     [[nodiscard]]
     constexpr T construct_empty()
     {
-        T result{null_v<T>};
+        T result(null_v<T>);
         GIMO_ASSERT(!detail::has_value(result), "Object constructed from null must not contain a value.", result);
         return result;
     }
