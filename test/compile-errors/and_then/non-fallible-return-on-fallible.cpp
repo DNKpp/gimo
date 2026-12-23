@@ -3,18 +3,18 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "TestCommons.hpp"
 #include "gimo.hpp"
-#include "gimo_ext/StdOptional.hpp"
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires an action returning a nullable\.
+The and_then algorithm requires an action returning a fallible, when applied on a fallible\.
 <end-expected-compile-error>
 */
 
 void check()
 {
     std::ignore = gimo::apply(
-        std::optional{1337},
-        gimo::or_else([] { return 42; }));
+        gimo::testing::ExpectedFake<int>{42},
+        gimo::and_then([](int const v) { return gimo::testing::NullableFake<int>{v}; }));
 }

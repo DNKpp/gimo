@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_tap algorithm requires an action invocable with the nullable's value, as read from a const lvalue\.
+The and_tap algorithm requires an action invocable with the observable's value, as read from a const lvalue\.
 <end-expected-compile-error>
 */
 

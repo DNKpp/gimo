@@ -11,7 +11,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires the input's value to be propagatable to the returned nullable\.
+The or_else algorithm requires the input's value to be propagatable to the returned observable\.
 <end-expected-compile-error>
 */
 

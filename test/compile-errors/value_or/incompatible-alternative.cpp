@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The value_or\(_else\) algorithm requires an alternative of exactly the nullable's value-type\.
+The value_or\(_else\) algorithm requires an alternative of exactly the observable's value-type\.
 <end-expected-compile-error>
 */
 

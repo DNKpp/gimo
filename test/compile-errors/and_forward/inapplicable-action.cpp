@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_forward algorithm requires an action invocable with the nullable's value\.
+The and_forward algorithm requires an action invocable with the observable's value\.
 <end-expected-compile-error>
 */
 

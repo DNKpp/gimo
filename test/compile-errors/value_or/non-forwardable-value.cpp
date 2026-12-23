@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The value_or\(_else\) algorithm requires a nullable, whose value is forwardable\.
+The value_or\(_else\) algorithm requires an observable, whose value is forwardable\.
 <end-expected-compile-error>
 */
 

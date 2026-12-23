@@ -10,7 +10,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_tap_error algorithm requires an expected-like input\. Use or_tap for plain nullables\.
+The or_tap_error algorithm requires a fallible input\. Use or_tap for nullables\.
 <end-expected-compile-error>
 */
 

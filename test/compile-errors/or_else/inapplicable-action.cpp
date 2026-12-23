@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires an action invocable without any arguments\. To receive the error of an expected-like, use or_else_error\.
+The or_else algorithm requires an action invocable without any arguments\. To receive the error of a fallible, use or_else_error\.
 <end-expected-compile-error>
 */
 

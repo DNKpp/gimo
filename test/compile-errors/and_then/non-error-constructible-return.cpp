@@ -3,52 +3,37 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "TestCommons.hpp"
 #include "gimo.hpp"
+
+#include <string>
 
 /*
 <begin-expected-compile-error>
-The and_then algorithm requires an action returning an expected-like type, which is constructible from the input's error\.
+The and_then algorithm requires an action returning a type, into which the input's null-state can be propagated\.
 <end-expected-compile-error>
 */
 
 namespace
 {
-    struct ExpectedWithoutFromError
+    // A plain fallible, which can not be created from a value or an error.
+    template <typename Value, typename Error = std::string>
+    struct Fallible
+        : public gimo::testing::ExpectedFake<Value, Error>
     {
-        struct null_t
-        {
-            [[nodiscard]]
-            friend constexpr bool operator==(ExpectedWithoutFromError const& /*expected*/, null_t const /*tag*/) noexcept
-            {
-                return true;
-            }
-        };
-
-        [[nodiscard]]
-        constexpr int operator*() const
-        {
-            return 42;
-        }
-
-        [[nodiscard]]
-        constexpr int error() const
-        {
-            return 1337;
-        }
+        using gimo::testing::ExpectedFake<Value, Error>::ExpectedFake;
     };
 }
 
-template <>
-struct gimo::traits<ExpectedWithoutFromError>
+template <typename Value, typename Error>
+struct gimo::traits<Fallible<Value, Error>>
 {
-    static constexpr ExpectedWithoutFromError::null_t null{};
+    using category = gimo::category::fallible<Value, Error>;
 };
-
-static_assert(gimo::expected_like<ExpectedWithoutFromError>);
 
 void check()
 {
     std::ignore = gimo::apply(
-        ExpectedWithoutFromError{},
-        gimo::and_then([](int) { return ExpectedWithoutFromError{}; }));
+        gimo::testing::ExpectedFake<int>{42},
+        gimo::and_then([](int const v) { return Fallible<int>{v}; }));
 }

@@ -3,36 +3,18 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "TestCommons.hpp"
 #include "gimo.hpp"
-
-#include <optional>
-#include <string>
 
 /*
 <begin-expected-compile-error>
-The or_else_error algorithm requires an action invocable with the expected's error\.
+The or_else_error algorithm requires an action invocable with the fallible's error\.
 <end-expected-compile-error>
 */
-
-namespace
-{
-    // A minimal expected-like, which does not depend on the availability of std::expected.
-    struct Expected
-        : public std::optional<int>
-    {
-        std::string const& error() const&;
-    };
-}
-
-template <>
-struct gimo::traits<Expected>
-{
-    static constexpr auto null{std::nullopt};
-};
 
 void check()
 {
     std::ignore = gimo::apply(
-        Expected{},
-        gimo::or_else_error([] { return Expected{}; }));
+        gimo::testing::ExpectedFake<int>{42},
+        gimo::or_else_error([] { return gimo::testing::ExpectedFake<int>{1337}; }));
 }

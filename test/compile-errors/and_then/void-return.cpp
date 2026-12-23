@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_then algorithm requires an action returning a nullable\. Use and_tap for side effects\.
+The and_then algorithm requires an action returning an observable\. Use and_tap for side effects\.
 <end-expected-compile-error>
 */
 

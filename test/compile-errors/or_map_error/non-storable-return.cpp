@@ -3,9 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "TestCommons.hpp"
 #include "gimo.hpp"
 
-#include <optional>
 #include <string>
 
 /*
@@ -14,25 +14,9 @@ The or_map_error algorithm requires an action whose result can be forwarded into
 <end-expected-compile-error>
 */
 
-namespace
-{
-    // A minimal expected-like, which does not depend on the availability of std::expected.
-    struct Expected
-        : public std::optional<int>
-    {
-        std::string const& error() const&;
-    };
-}
-
-template <>
-struct gimo::traits<Expected>
-{
-    static constexpr auto null{std::nullopt};
-};
-
 void check()
 {
     std::ignore = gimo::apply(
-        Expected{},
+        gimo::testing::ExpectedFake<int>{42},
         gimo::or_map_error([](std::string const&) -> char const (&)[4] { return "foo"; }));
 }

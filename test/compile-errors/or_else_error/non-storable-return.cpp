@@ -3,9 +3,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "TestCommons.hpp"
 #include "gimo.hpp"
 
-#include <optional>
+#include <memory>
 #include <string>
 
 /*
@@ -14,30 +15,12 @@ The or_else_error algorithm requires an action whose result can be forwarded int
 <end-expected-compile-error>
 */
 
-namespace
-{
-    // A minimal expected-like, which does not depend on the availability of std::expected.
-    struct Expected
-        : public std::optional<int>
-    {
-        Expected() = default;
-        Expected(Expected&&) = default;
-        Expected& operator=(Expected&&) = default;
-
-        std::string const& error() const&;
-    };
-}
-
-template <>
-struct gimo::traits<Expected>
-{
-    static constexpr auto null{std::nullopt};
-};
+using Expected = gimo::testing::ExpectedFake<std::unique_ptr<int>>;
 
 void check()
 {
-    static Expected other{};
+    static Expected other{std::make_unique<int>(1337)};
     std::ignore = gimo::apply(
-        Expected{},
+        Expected{std::make_unique<int>(42)},
         gimo::or_else_error([](std::string const&) -> Expected& { return other; }));
 }

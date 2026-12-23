@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_tap algorithm requires an action invocable without any arguments\. To receive the error of an expected-like, use or_tap_error\.
+The or_tap algorithm requires an action invocable without any arguments\. To receive the error of a fallible, use or_tap_error\.
 <end-expected-compile-error>
 */
 

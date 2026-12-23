@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_map_error algorithm requires an action invocable with the expected's error\.
+The or_map_error algorithm requires an action invocable with the fallible's error\.
 <end-expected-compile-error>
 */
 

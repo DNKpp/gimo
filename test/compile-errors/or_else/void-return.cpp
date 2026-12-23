@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_else algorithm requires an action returning a nullable\. Use or_tap for side effects\.
+The or_else algorithm requires an action returning an observable\. Use or_tap for side effects\.
 <end-expected-compile-error>
 */
 
