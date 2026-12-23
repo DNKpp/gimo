@@ -248,7 +248,7 @@ jobs:
             cmake_generator: "Visual Studio 17 2022"
 
           # AppleClang
-          # The specified AppleClang version is just an assumption, which will be verified during the setup step.
+          # The specified AppleClang version is just an assumption, which will be verified after the configure step.
           - prefix: "macOS"
             os: "macos-15"
             xcode: "16.2"
@@ -311,11 +311,6 @@ jobs:
         run: |
           ls /Applications | grep Xcode
           sudo xcode-select -s "/Applications/Xcode_${{ matrix.config.xcode }}.app/Contents/Developer"
-          clang --version
-          clang --version | grep -q "Apple clang version ${{ matrix.config.compiler.version }}." || {
-              echo "ERROR: Expected AppleClang ${{ matrix.config.compiler.version }}.x, but got something else."
-              exit 1
-          }
           
           echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ matrix.build_mode }})" >> $GITHUB_ENV
 
@@ -386,6 +381,44 @@ jobs:
               -S . \
               -B build \
               ${{ env.CMAKE_BASE_OPTIONS }}
+
+      # Verify that the job really uses, what its name claims.
+      - name: Verify compiler and architecture
+        shell: bash
+        run: |
+          # read what cmake has actually detected
+          detected() {
+            sed -n "s/^set($1 \"\(.*\)\").*/\1/p" build/CMakeFiles/*/CMakeCXXCompiler.cmake
+          }
+          ID="$(detected CMAKE_CXX_COMPILER_ID)"
+          VERSION="$(detected CMAKE_CXX_COMPILER_VERSION)"
+          POINTER_SIZE="$(detected CMAKE_CXX_SIZEOF_DATA_PTR)"
+          echo "Detected: ${ID} ${VERSION}, pointer size: ${POINTER_SIZE}"
+
+          case "${{ matrix.config.compiler.name }}-${{ matrix.config.compiler.version }}" in
+            msvc-ClangCl) EXPECTED="Clang-*" ;;
+            msvc-v143)    EXPECTED="MSVC-19.[34]*" ;;
+            gcc-*)        EXPECTED="GNU-${{ matrix.config.compiler.version }}.*" ;;
+            clang-*)      EXPECTED="Clang-${{ matrix.config.compiler.version }}.*" ;;
+            AppleClang-*) EXPECTED="AppleClang-${{ matrix.config.compiler.version }}.*" ;;
+            *)            EXPECTED="unknown compiler" ;;
+          esac
+
+          if [[ "${ID}-${VERSION}" != ${EXPECTED} ]]; then
+            echo "::error::Expected compiler '${EXPECTED}', but got '${ID}-${VERSION}'."
+            exit 1
+          fi
+
+          case "${{ matrix.architecture }}" in
+            64bit) EXPECTED_SIZE=8 ;;
+            32bit) EXPECTED_SIZE=4 ;;
+            *)     EXPECTED_SIZE="unknown architecture" ;;
+          esac
+
+          if [[ "${POINTER_SIZE}" != "${EXPECTED_SIZE}" ]]; then
+            echo "::error::Expected pointer size '${EXPECTED_SIZE}' (${{ matrix.architecture }}), but got '${POINTER_SIZE}'."
+            exit 1
+          fi
 
       - name: Build Framework
         shell: bash
