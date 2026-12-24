@@ -1,0 +1,4 @@
+var structgimo_1_1rebind__boost__outcome__result__policy_3_01_b_o_o_s_t___o_u_t_c_o_m_e___v2___n_a_me61c81d0b2e4ae87c1b505db904c2fa2 =
+[
+    [ "type", "dc/d8f/structgimo_1_1rebind__boost__outcome__result__policy_3_01_b_o_o_s_t___o_u_t_c_o_m_e___v2___n_a_me61c81d0b2e4ae87c1b505db904c2fa2.html#ad3cbde6651dc87cfceaf4e3d3edb23c6", null ]
+];

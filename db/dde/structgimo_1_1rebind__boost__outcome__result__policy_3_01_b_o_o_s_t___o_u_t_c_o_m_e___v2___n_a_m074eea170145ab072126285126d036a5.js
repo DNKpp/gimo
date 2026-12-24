@@ -1,0 +1,4 @@
+var structgimo_1_1rebind__boost__outcome__result__policy_3_01_b_o_o_s_t___o_u_t_c_o_m_e___v2___n_a_m074eea170145ab072126285126d036a5 =
+[
+    [ "type", "db/dde/structgimo_1_1rebind__boost__outcome__result__policy_3_01_b_o_o_s_t___o_u_t_c_o_m_e___v2___n_a_m074eea170145ab072126285126d036a5.html#a48b683d1fcad7705e74b0c1d8eed49cd", null ]
+];

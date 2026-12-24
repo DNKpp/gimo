@@ -2,43 +2,46 @@
 <area shape="rect" id="Node000000" title=" " alt="" coords="258,5,398,61"/>
 <area shape="rect" id="Node000001" href="$de/d3c/structgimo_1_1category_1_1expected__like.html" title="Declares a fallible, whose value and error are readable in every value&#45;category and from either of wh..." alt="" coords="494,13,656,54"/>
 <area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="414,30,493,30,493,36,414,36"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="25,209,162,250"/>
-<area shape="rect" id="Node000008" href="$d3/d44/structgimo_1_1category_1_1fallible.html" title=" " alt="" coords="255,274,402,315"/>
-<area shape="poly" id="edge2_Node000009_Node000008" title=" " alt="" coords="177,250,255,271,254,277,176,255"/>
-<area shape="rect" id="Node000002" href="$d3/d44/structgimo_1_1category_1_1fallible.html" title="Declares a type, which either has a value of type Value or an error of type Error." alt="" coords="255,144,402,184"/>
-<area shape="poly" id="edge4_Node000009_Node000002" title=" " alt="" coords="176,204,254,182,255,187,177,209"/>
-<area shape="rect" id="Node000007" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title="Declares a fallible without a value, whose error is readable in every value&#45;category and which can be..." alt="" coords="502,274,648,315"/>
-<area shape="poly" id="edge3_Node000008_Node000007" title=" " alt="" coords="417,292,501,292,501,297,417,297"/>
-<area shape="poly" id="edge8_Node000002_Node000001" title=" " alt="" coords="367,132,417,97,474,64,503,52,505,56,476,69,419,102,370,136"/>
-<area shape="rect" id="Node000003" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="502,78,648,119"/>
-<area shape="poly" id="edge5_Node000002_Node000003" title=" " alt="" coords="416,138,500,115,502,120,417,143"/>
-<area shape="rect" id="Node000005" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="497,144,652,184"/>
-<area shape="poly" id="edge6_Node000002_Node000005" title=" " alt="" coords="417,161,497,161,497,166,417,166"/>
-<area shape="rect" id="Node000006" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="489,209,660,250"/>
-<area shape="poly" id="edge7_Node000002_Node000006" title=" " alt="" coords="418,185,496,206,495,211,416,190"/>
-<area shape="rect" id="Node000016" title=" " alt="" coords="22,484,165,524"/>
-<area shape="rect" id="Node000011" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title=" " alt="" coords="242,340,414,380"/>
-<area shape="poly" id="edge9_Node000016_Node000011" title=" " alt="" coords="124,470,171,429,228,390,252,378,255,383,231,394,174,433,128,474"/>
-<area shape="rect" id="Node000017" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title=" " alt="" coords="230,549,427,590"/>
-<area shape="poly" id="edge11_Node000016_Node000017" title=" " alt="" coords="181,525,253,546,252,551,180,530"/>
-<area shape="rect" id="Node000015" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title="Declares a type, which either has a value of type Value or is null." alt="" coords="251,484,406,524"/>
-<area shape="poly" id="edge12_Node000016_Node000015" title=" " alt="" coords="181,501,251,501,251,506,181,506"/>
-<area shape="rect" id="Node000012" href="$de/d24/structgimo_1_1category_1_1optional__like.html" title=" " alt="" coords="475,378,674,419"/>
-<area shape="poly" id="edge10_Node000011_Node000012" title=" " alt="" coords="430,373,475,380,474,385,430,378"/>
-<area shape="rect" id="Node000014" href="$de/d24/structgimo_1_1category_1_1optional__like.html" title="Declares a nullable, whose value is readable in every value&#45;category and from which it can be constru..." alt="" coords="497,446,652,487"/>
-<area shape="poly" id="edge13_Node000015_Node000014" title=" " alt="" coords="421,487,496,476,497,481,422,492"/>
-<area shape="rect" id="Node000013" title=" " alt="" coords="262,404,395,460"/>
-<area shape="poly" id="edge14_Node000013_Node000012" title=" " alt="" coords="410,418,474,409,475,415,411,423"/>
-<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="411,441,497,453,496,458,410,446"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="247,209,410,250"/>
-<area shape="poly" id="edge19_Node000004_Node000007" title=" " alt="" coords="423,251,502,273,500,278,422,257"/>
-<area shape="poly" id="edge16_Node000004_Node000003" title=" " alt="" coords="417,199,425,194,440,178,449,163,457,146,473,130,500,115,502,120,477,134,462,149,453,165,445,182,429,198,420,204"/>
-<area shape="poly" id="edge17_Node000004_Node000005" title=" " alt="" coords="422,202,496,182,497,187,423,207"/>
-<area shape="poly" id="edge18_Node000004_Node000006" title=" " alt="" coords="425,226,488,226,488,232,425,232"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="5,347,182,373"/>
-<area shape="poly" id="edge20_Node000010_Node000008" title=" " alt="" coords="156,340,254,312,255,318,158,345"/>
-<area shape="poly" id="edge23_Node000010_Node000002" title=" " alt="" coords="115,334,180,260,201,225,211,210,228,195,253,181,256,186,231,199,215,214,206,228,184,263,119,337"/>
-<area shape="poly" id="edge21_Node000010_Node000011" title=" " alt="" coords="197,357,242,357,242,362,197,362"/>
-<area shape="poly" id="edge22_Node000010_Node000017" title=" " alt="" coords="117,383,184,470,205,505,215,519,231,534,252,546,250,550,228,538,211,523,201,508,179,473,113,387"/>
-<area shape="poly" id="edge24_Node000010_Node000015" title=" " alt="" coords="120,382,169,426,231,470,255,481,252,485,228,474,165,430,116,386"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="25,177,162,218"/>
+<area shape="rect" id="Node000009" href="$d3/d44/structgimo_1_1category_1_1fallible.html" title=" " alt="" coords="255,144,402,184"/>
+<area shape="poly" id="edge2_Node000010_Node000009" title=" " alt="" coords="177,183,254,172,255,177,177,188"/>
+<area shape="rect" id="Node000002" href="$d3/d44/structgimo_1_1category_1_1fallible.html" title="Declares a type, which either has a value of type Value or an error of type Error." alt="" coords="255,209,402,250"/>
+<area shape="poly" id="edge4_Node000010_Node000002" title=" " alt="" coords="177,206,255,217,254,222,177,211"/>
+<area shape="rect" id="Node000008" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title="Declares a fallible without a value, whose error is readable in every value&#45;category and which can be..." alt="" coords="502,78,648,119"/>
+<area shape="poly" id="edge3_Node000009_Node000008" title=" " alt="" coords="416,138,500,115,502,120,417,143"/>
+<area shape="poly" id="edge9_Node000002_Node000001" title=" " alt="" coords="414,203,425,194,438,178,444,163,448,131,453,98,460,81,473,65,491,51,495,55,477,68,464,84,458,99,454,131,449,164,442,181,429,198,417,207"/>
+<area shape="rect" id="Node000003" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="502,273,648,329"/>
+<area shape="poly" id="edge5_Node000002_Node000003" title=" " alt="" coords="415,252,502,277,500,282,414,257"/>
+<area shape="rect" id="Node000005" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="502,353,648,394"/>
+<area shape="poly" id="edge6_Node000002_Node000005" title=" " alt="" coords="417,252,429,261,446,281,453,301,461,320,477,339,502,354,500,359,473,343,456,323,448,303,441,283,425,264,414,257"/>
+<area shape="rect" id="Node000006" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="497,144,652,184"/>
+<area shape="poly" id="edge7_Node000002_Node000006" title=" " alt="" coords="416,203,496,182,497,187,417,208"/>
+<area shape="rect" id="Node000007" href="$d4/dfa/structgimo_1_1category_1_1status__like.html" title=" " alt="" coords="489,209,660,250"/>
+<area shape="poly" id="edge8_Node000002_Node000007" title=" " alt="" coords="417,226,489,226,489,232,417,232"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="22,486,165,527"/>
+<area shape="rect" id="Node000012" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title=" " alt="" coords="242,342,414,383"/>
+<area shape="poly" id="edge10_Node000017_Node000012" title=" " alt="" coords="124,473,171,431,228,392,252,381,255,386,231,397,174,436,128,477"/>
+<area shape="rect" id="Node000018" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title=" " alt="" coords="230,552,427,592"/>
+<area shape="poly" id="edge12_Node000017_Node000018" title=" " alt="" coords="181,528,253,548,252,553,180,533"/>
+<area shape="rect" id="Node000016" href="$da/d4a/structgimo_1_1category_1_1nullable.html" title="Declares a type, which either has a value of type Value or is null." alt="" coords="251,486,406,527"/>
+<area shape="poly" id="edge13_Node000017_Node000016" title=" " alt="" coords="181,504,251,504,251,509,181,509"/>
+<area shape="rect" id="Node000013" href="$de/d24/structgimo_1_1category_1_1optional__like.html" title=" " alt="" coords="475,418,674,459"/>
+<area shape="poly" id="edge11_Node000012_Node000013" title=" " alt="" coords="412,385,507,415,506,420,410,390"/>
+<area shape="rect" id="Node000015" href="$de/d24/structgimo_1_1category_1_1optional__like.html" title="Declares a nullable, whose value is readable in every value&#45;category and from which it can be constru..." alt="" coords="497,485,652,526"/>
+<area shape="poly" id="edge14_Node000016_Node000015" title=" " alt="" coords="421,503,496,503,496,508,421,509"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="262,407,395,462"/>
+<area shape="poly" id="edge15_Node000014_Node000013" title=" " alt="" coords="411,433,474,434,474,440,411,438"/>
+<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="411,455,502,482,501,487,409,460"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="247,274,410,315"/>
+<area shape="poly" id="edge21_Node000004_Node000008" title=" " alt="" coords="421,263,425,259,438,244,444,228,448,196,453,163,460,147,473,130,500,112,503,117,477,134,464,149,458,165,454,197,449,230,442,246,429,263,424,267"/>
+<area shape="poly" id="edge17_Node000004_Node000003" title=" " alt="" coords="425,294,501,297,501,302,425,300"/>
+<area shape="poly" id="edge18_Node000004_Node000005" title=" " alt="" coords="410,317,509,350,508,355,408,323"/>
+<area shape="poly" id="edge19_Node000004_Node000006" title=" " alt="" coords="417,264,425,259,440,244,449,228,457,211,473,195,495,182,498,187,477,199,462,215,453,230,445,247,429,263,420,269"/>
+<area shape="poly" id="edge20_Node000004_Node000007" title=" " alt="" coords="422,267,495,248,496,253,423,272"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="5,350,182,375"/>
+<area shape="poly" id="edge22_Node000011_Node000009" title=" " alt="" coords="108,334,156,265,189,228,228,195,253,181,255,186,231,199,193,232,160,269,112,338"/>
+<area shape="poly" id="edge25_Node000011_Node000002" title=" " alt="" coords="119,337,168,298,228,260,256,248,258,253,231,265,171,303,123,341"/>
+<area shape="poly" id="edge23_Node000011_Node000012" title=" " alt="" coords="197,360,242,360,242,365,197,365"/>
+<area shape="poly" id="edge24_Node000011_Node000018" title=" " alt="" coords="117,386,184,473,205,508,215,522,231,536,252,549,250,553,228,541,211,525,201,511,179,476,113,389"/>
+<area shape="poly" id="edge26_Node000011_Node000016" title=" " alt="" coords="120,385,169,429,231,472,255,483,252,488,228,477,165,433,116,388"/>
 </map>

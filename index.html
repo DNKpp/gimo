@@ -281,28 +281,19 @@ Supported Types</h3>
 <p>The <em>gimo</em> core is a type-agnostic framework for free-standing monadic operations. Support for specific types is available via an opt-in model through the <span class="tt">gimo_ext</span> directory. These headers provide the necessary trait specializations to adapt existing types to the gimo pipeline. For instance, to enable support for <span class="tt">std::optional</span>, simply include the corresponding adapter:</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="d2/def/std-optional_8hpp.html">gimo_ext/std-optional.hpp</a>&gt;</span></div>
 <div class="ttc" id="astd-optional_8hpp_html"><div class="ttname"><a href="d2/def/std-optional_8hpp.html">std-optional.hpp</a></div></div>
-</div><!-- fragment --><p>Currently, the following extensions are provided:</p>
+</div><!-- fragment --><p>Extensions are available for many common types, for example:</p>
 <ul>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-optional.hpp">std::optional</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-expected.hpp">std::expected</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/raw-pointer.hpp">raw-pointers</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-unique-ptr.hpp">std::unique_ptr</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-shared-ptr.hpp">std::shared_ptr</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-error-code.hpp">std::error_code</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-errc.hpp">std::errc</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-exception-ptr.hpp">std::exception_ptr</a></li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-default-sentinel.hpp">Iterators comparable with <span class="tt">std::default_sentinel</span></a> (e.g. <span class="tt">std::counted_iterator</span>, <span class="tt">std::istream_iterator</span> and, depending on the standard-library version, <span class="tt">std::regex_iterator</span>)</li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/optional-lite.hpp">nonstd::optional</a> (<a href="https://github.com/nonstd-lite/optional-lite">optional-lite</a>)</li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/expected-lite.hpp">nonstd::expected</a> (<a href="https://github.com/nonstd-lite/expected-lite">expected-lite</a>)</li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp">tl::optional</a> (<a href="https://github.com/TartanLlama/optional">TartanLlama/optional</a>)</li>
-<li><a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-expected.hpp">tl::expected</a> (<a href="https://github.com/TartanLlama/expected">TartanLlama/expected</a>)</li>
+<li><b>Standard library:</b> <span class="tt">std::optional</span>, <span class="tt">std::expected</span>, smart pointers, <span class="tt">std::error_code</span></li>
+<li><b>Boost:</b> <span class="tt">boost::optional</span>, <span class="tt">boost::system::result</span>, Boost.Outcome</li>
+<li><b>Other libraries:</b> <span class="tt">tl::optional</span>/<span class="tt">tl::expected</span>, optional-lite/expected-lite</li>
+<li><b>Beyond the obvious:</b> raw pointers and iterators comparable with <span class="tt">std::default_sentinel</span></li>
 </ul>
-<p>The following types are intentionally rejected:</p>
+<p>See <a href="https://github.com/DNKpp/gimo/tree/main/include/gimo_ext"><span class="tt">gimo_ext</span></a> for the complete list.</p>
+<p>Some types are intentionally rejected:</p>
 <ul>
-<li><span class="tt">std::optional&lt;T&amp;&gt;</span> (C++26) and <span class="tt">tl::optional&lt;T&amp;&gt;</span>, as views require a dedicated treatment, which is not available yet.</li>
-<li>Raw- and smart-pointers to <span class="tt">void</span>, as their value is not accessible.</li>
-<li>Smart-pointers to arrays.</li>
-<li>Iterators yielding proxies (e.g. <span class="tt">std::counted_iterator&lt;std::vector&lt;bool&gt;::iterator&gt;</span>).</li>
+<li><b>Optional references</b> (aka "views", e.g. <span class="tt">std::optional&lt;T&amp;&gt;</span>), as they require a dedicated treatment, which is not available yet.</li>
+<li><b>Proxies</b> (e.g. iterators of <span class="tt">std::vector&lt;bool&gt;</span>), as they are neither the actual value nor independent of their source.</li>
+<li><b>Pointers without a single accessible value</b>, i.e. pointers to <span class="tt">void</span> and smart pointers to arrays.</li>
 </ul>
 <p><a class="anchor" id="custom-types"></a></p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md13"></a>

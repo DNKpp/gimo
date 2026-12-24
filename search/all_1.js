@@ -12,5 +12,11 @@ var searchData=
   ['basicalgorithm_3c_20or_5ftap_3a_3atraits_2c_20std_3a_3aremove_5fcvref_5ft_3c_20action_20_3e_20_3e_9',['BasicAlgorithm&lt; or_tap::traits, std::remove_cvref_t&lt; Action &gt; &gt;',['../d5/dfb/classgimo_1_1_basic_algorithm.html',1,'gimo']]],
   ['basicalgorithm_3c_20or_5ftap_5ferror_3a_3atraits_2c_20std_3a_3aremove_5fcvref_5ft_3c_20action_20_3e_20_3e_10',['BasicAlgorithm&lt; or_tap_error::traits, std::remove_cvref_t&lt; Action &gt; &gt;',['../d5/dfb/classgimo_1_1_basic_algorithm.html',1,'gimo']]],
   ['basicalgorithm_3c_20value_5for_5felse_3a_3atraits_2c_20std_3a_3aremove_5fcvref_5ft_3c_20action_20_3e_20_3e_11',['BasicAlgorithm&lt; value_or_else::traits, std::remove_cvref_t&lt; Action &gt; &gt;',['../d5/dfb/classgimo_1_1_basic_algorithm.html',1,'gimo']]],
-  ['basicalgorithm_3c_20value_5for_5felse_3a_3atraits_2c_20std_3a_3aremove_5fcvref_5ft_3c_20action_20_3e_20_3e_3c_20boundback_3c_20std_3a_3aidentity_2c_20std_3a_3adecay_5ft_3c_20alternative_20_3e_20_3e_20_3e_12',['BasicAlgorithm&lt; value_or_else::traits, std::remove_cvref_t&lt; Action &gt; &gt;&lt; BoundBack&lt; std::identity, std::decay_t&lt; Alternative &gt; &gt; &gt;',['../d5/dfb/classgimo_1_1_basic_algorithm.html',1,'gimo']]]
+  ['basicalgorithm_3c_20value_5for_5felse_3a_3atraits_2c_20std_3a_3aremove_5fcvref_5ft_3c_20action_20_3e_20_3e_3c_20boundback_3c_20std_3a_3aidentity_2c_20std_3a_3adecay_5ft_3c_20alternative_20_3e_20_3e_20_3e_12',['BasicAlgorithm&lt; value_or_else::traits, std::remove_cvref_t&lt; Action &gt; &gt;&lt; BoundBack&lt; std::identity, std::decay_t&lt; Alternative &gt; &gt; &gt;',['../d5/dfb/classgimo_1_1_basic_algorithm.html',1,'gimo']]],
+  ['boost_2dintrusive_2dptr_2ehpp_13',['boost-intrusive-ptr.hpp',['../d1/dca/boost-intrusive-ptr_8hpp.html',1,'']]],
+  ['boost_2doptional_2ehpp_14',['boost-optional.hpp',['../d6/dcb/boost-optional_8hpp.html',1,'']]],
+  ['boost_2doutcome_2dresult_2ehpp_15',['boost-outcome-result.hpp',['../dd/d04/boost-outcome-result_8hpp.html',1,'']]],
+  ['boost_2dshared_2dptr_2ehpp_16',['boost-shared-ptr.hpp',['../d8/daa/boost-shared-ptr_8hpp.html',1,'']]],
+  ['boost_2dsystem_2derror_2dcode_2ehpp_17',['boost-system-error-code.hpp',['../d9/dff/boost-system-error-code_8hpp.html',1,'']]],
+  ['boost_2dsystem_2dresult_2ehpp_18',['boost-system-result.hpp',['../d9/d8c/boost-system-result_8hpp.html',1,'']]]
 ];
