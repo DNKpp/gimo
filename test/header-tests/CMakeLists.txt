@@ -84,6 +84,7 @@ if (GIMO_ENABLE_INCLUDE_CLEANER)
     # Regexes of (private) third-party headers, which must not be suggested by the include-cleaner.
     set(IGNORED_HEADERS
         "boost/optional/detail/.*"
+        "boost/system/detail/.*"
     )
     list(JOIN IGNORED_HEADERS "," IGNORED_HEADERS_ARG)
 

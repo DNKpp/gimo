@@ -8,6 +8,7 @@ include(Gimo-HasStdExpected)
 target_sources(${TARGET_NAME} PRIVATE
     "boost-optional.cpp"
     "boost-outcome-result.cpp"
+    "boost-system-error-code.cpp"
     "boost-system-result.cpp"
     "expected-lite.cpp"
     "lite-aliases.cpp"
