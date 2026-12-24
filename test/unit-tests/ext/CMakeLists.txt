@@ -6,6 +6,7 @@
 include(Gimo-HasStdExpected)
 
 target_sources(${TARGET_NAME} PRIVATE
+    "boost-intrusive-ptr.cpp"
     "boost-optional.cpp"
     "boost-outcome-result.cpp"
     "boost-shared-ptr.cpp"
