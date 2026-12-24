@@ -48,6 +48,7 @@ target_link_libraries(${TARGET_NAME} PRIVATE
 
     Boost::optional
     Boost::outcome
+    Boost::smart_ptr
     Boost::system
     nonstd::optional-lite
     nonstd::expected-lite

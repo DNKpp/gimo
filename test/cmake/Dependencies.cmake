@@ -48,7 +48,7 @@ CPMAddPackage(
 )
 
 # The cmake-specific release archive is much faster to obtain than the git repository with its submodules.
-set(BOOST_INCLUDE_LIBRARIES optional system outcome)
+set(BOOST_INCLUDE_LIBRARIES optional outcome smart_ptr system)
 CPMAddPackage(
     NAME Boost
     VERSION 1.93.0
