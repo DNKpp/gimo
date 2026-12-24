@@ -1,0 +1,150 @@
+#          Copyright Dominic (DNKpp) Koepke 2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          https://www.boost.org/LICENSE_1_0.txt)
+
+# Builds (almost) every possible configuration, which is far too much for each pull request.
+# 64bit is built completely, while 32bit and arm are limited to Release.
+name: build (full)
+on:
+  schedule:
+    - cron: '17 2 * * 0' # each sunday
+  workflow_dispatch:
+
+jobs:
+  gcc:
+    name: "gcc"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "Ubuntu", "Ubuntu-arm64" ]
+        compiler: [ "gcc" ]
+        version: [ "10", "11", "12", "13", "14", "15", "16" ]
+        cxx_standard: [ "20", "23", "26" ]
+        build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit", "32bit" ]
+        exclude:
+          - { architecture: "32bit", build_mode: "Debug" }
+          - { platform: "Ubuntu-arm64", build_mode: "Debug" }
+          - { platform: "Ubuntu-arm64", architecture: "32bit" }
+          # gcc-10 doesn't know C++-23
+          - { version: "10", cxx_standard: "23" }
+          # gcc-13 and older don't know C++-26
+          - { version: "10", cxx_standard: "26" }
+          - { version: "11", cxx_standard: "26" }
+          - { version: "12", cxx_standard: "26" }
+          - { version: "13", cxx_standard: "26" }
+        include:
+          - { platform: "Ubuntu", os: "ubuntu-latest" }
+          - { platform: "Ubuntu-arm64", os: "ubuntu-24.04-arm", cpu: "aarch64" }
+
+  # The default compilers of debian-11 (aka `bullseye`) and debian-12 (aka `bookworm`)
+  debian:
+    name: "debian"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "Debian-11", "Debian-12", "Debian-11-arm64", "Debian-12-arm64" ]
+        compiler: [ "gcc" ]
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit", "32bit" ]
+        exclude:
+          - { architecture: "32bit", build_mode: "Debug" }
+          - { platform: "Debian-11-arm64", build_mode: "Debug" }
+          - { platform: "Debian-11-arm64", architecture: "32bit" }
+          - { platform: "Debian-12-arm64", build_mode: "Debug" }
+          - { platform: "Debian-12-arm64", architecture: "32bit" }
+          # gcc-10 doesn't know C++-23
+          - { platform: "Debian-11", cxx_standard: "23" }
+          - { platform: "Debian-11-arm64", cxx_standard: "23" }
+        include:
+          - { platform: "Debian-11", version: "10.2", image: "ghcr.io/dnkpp/debian:bullseye-slim", os: "ubuntu-latest" }
+          - { platform: "Debian-12", version: "12.2", image: "ghcr.io/dnkpp/debian:bookworm-slim", os: "ubuntu-latest" }
+          - { platform: "Debian-11-arm64", version: "10.2", image: "ghcr.io/dnkpp/debian:bullseye-slim", os: "ubuntu-24.04-arm", cpu: "aarch64" }
+          - { platform: "Debian-12-arm64", version: "12.2", image: "ghcr.io/dnkpp/debian:bookworm-slim", os: "ubuntu-24.04-arm", cpu: "aarch64" }
+
+  clang:
+    name: "clang"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "Ubuntu", "Ubuntu-arm64" ]
+        compiler: [ "clang" ]
+        version: [ "16", "17", "18", "19", "20", "21", "22" ]
+        libcxx: [ false, true ]
+        cxx_standard: [ "20", "23", "26" ]
+        build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit", "32bit" ]
+        exclude:
+          - { architecture: "32bit", build_mode: "Debug" }
+          - { platform: "Ubuntu-arm64", build_mode: "Debug" }
+          - { platform: "Ubuntu-arm64", architecture: "32bit" }
+          # mimic++ does not work with clang-18 and libc++, because the std::invocable concept is flawed.
+          - { version: "18", libcxx: true }
+          # clang-16 doesn't know C++-26
+          - { version: "16", cxx_standard: "26" }
+        include:
+          - { platform: "Ubuntu", os: "ubuntu-latest" }
+          - { platform: "Ubuntu-arm64", os: "ubuntu-24.04-arm", cpu: "aarch64" }
+
+  # cmake doesn't offer C++26 for msvc yet
+  msvc:
+    name: "msvc"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        compiler: [ "msvc" ]
+        version: [ "v143", "v145", "ClangCl" ]
+        cxx_standard: [ "20", "23" ]
+        build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit", "32bit" ]
+        exclude:
+          - { architecture: "32bit", build_mode: "Debug" }
+        include:
+          - { version: "v143", platform: "Windows 2022", os: "windows-2022", cmake_generator: "Visual Studio 17 2022" }
+          - { version: "v145", platform: "Windows 2025", os: "windows-2025-vs2026", cmake_generator: "Visual Studio 18 2026" }
+          - { version: "ClangCl", platform: "Windows 2022", os: "windows-2022", cmake_generator: "Visual Studio 17 2022" }
+
+  apple-clang:
+    name: "AppleClang"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      matrix: |
+        platform: [ "macOS" ]
+        compiler: [ "AppleClang" ]
+        version: [ "16", "17", "21" ]
+        cxx_standard: [ "20", "23", "26" ]
+        build_mode: [ "Debug", "Release" ]
+        architecture: [ "64bit" ]
+        exclude:
+          # C++26 is only built with recent compilers
+          - { version: "16", cxx_standard: "26" }
+          - { version: "17", cxx_standard: "26" }
+        include:
+          # The specified AppleClang version is just an assumption, which will be verified after the configure step.
+          - { version: "16", xcode: "16.2", os: "macos-15" }
+          - { version: "17", xcode: "16.4", os: "macos-15" }
+          - { version: "21", xcode: "26.6", os: "macos-26" }
+
+  sanitizers:
+    name: "sanitizers"
+    uses: ./.github/workflows/build_and_test_run.yml
+    secrets: inherit
+    with:
+      defaults: |
+        platform: "Ubuntu"
+        os: "ubuntu-latest"
+        cxx_standard: "23"
+        build_mode: "Debug"
+        architecture: "64bit"
+        sanitize: true
+      matrix: |
+        include:
+          - { compiler: "gcc", version: "16" }
+          - { compiler: "clang", version: "22" }
