@@ -24,7 +24,7 @@ concurrency:
 jobs:
   #############
   #
-  # Every compiler with its supported (stable) c++ standards.
+  # The oldest and the newest version of each compiler, clang-19 and debian-12; `build_weekly.yml` covers everything else.
   # C++20 is the primary target and thus built in all modes; later standards are Release only.
   #
   gcc:
@@ -36,7 +36,7 @@ jobs:
         platform: [ "Ubuntu" ]
         os: [ "ubuntu-latest" ]
         compiler: [ "gcc" ]
-        version: [ "10", "11", "12", "13", "14", "15", "16" ]
+        version: [ "10", "16" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
         architecture: [ "64bit" ]
@@ -47,32 +47,21 @@ jobs:
           - version: "10"
             cxx_standard: "23"
 
-  # The default compilers of debian-11 (aka `bullseye`) and debian-12 (aka `bookworm`)
+  # The default compiler of debian-12 (aka `bookworm`)
   debian:
     name: "debian"
     uses: ./.github/workflows/build_and_test_run.yml
     secrets: inherit
     with:
       matrix: |
-        platform: [ "Debian-11", "Debian-12" ]
+        platform: [ "Debian-12" ]
         os: [ "ubuntu-latest" ]
+        image: [ "ghcr.io/dnkpp/debian:bookworm-slim" ]
         compiler: [ "gcc" ]
-        cxx_standard: [ "20", "23" ]
+        version: [ "12.2" ]
+        cxx_standard: [ "20" ]
         build_mode: [ "Debug", "Release" ]
         architecture: [ "64bit" ]
-        exclude:
-          - cxx_standard: "23"
-            build_mode: "Debug"
-          # gcc-10 doesn't know C++-23
-          - platform: "Debian-11"
-            cxx_standard: "23"
-        include:
-          - platform: "Debian-11"
-            version: "10.2"
-            image: "ghcr.io/dnkpp/debian:bullseye-slim"
-          - platform: "Debian-12"
-            version: "12.2"
-            image: "ghcr.io/dnkpp/debian:bookworm-slim"
 
   clang:
     name: "clang"
@@ -83,7 +72,7 @@ jobs:
         platform: [ "Ubuntu" ]
         os: [ "ubuntu-latest" ]
         compiler: [ "clang" ]
-        version: [ "16", "17", "18", "19", "20", "21", "22" ]
+        version: [ "16", "19", "22" ]
         libcxx: [ false, true ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
@@ -91,9 +80,8 @@ jobs:
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
-          # mimic++ does not work with clang-18 and libc++, because the std::invocable concept is flawed.
-          - version: "18"
-            libcxx: true
+          - version: "16"
+            cxx_standard: "23"
 
   msvc:
     name: "msvc"
@@ -109,6 +97,10 @@ jobs:
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
+          - version: "v143"
+            cxx_standard: "23"
+          - version: "ClangCl"
+            cxx_standard: "23"
         include:
           - version: "v143"
             platform: "Windows 2022"
@@ -131,20 +123,19 @@ jobs:
       matrix: |
         platform: [ "macOS" ]
         compiler: [ "AppleClang" ]
-        version: [ "16", "17", "21" ]
+        version: [ "16", "21" ]
         cxx_standard: [ "20", "23" ]
         build_mode: [ "Debug", "Release" ]
         architecture: [ "64bit" ]
         exclude:
           - cxx_standard: "23"
             build_mode: "Debug"
+          - version: "16"
+            cxx_standard: "23"
         include:
           # The specified AppleClang version is just an assumption, which will be verified after the configure step.
           - version: "16"
             xcode: "16.2"
-            os: "macos-15"
-          - version: "17"
-            xcode: "16.4"
             os: "macos-15"
           - version: "21"
             xcode: "26.6"
@@ -167,16 +158,9 @@ jobs:
         architecture: "64bit"
       matrix: |
         include:
-          - { compiler: "gcc", version: "14" }
-          - { compiler: "gcc", version: "15" }
           - { compiler: "gcc", version: "16" }
-          - { compiler: "clang", version: "20" }
-          - { compiler: "clang", version: "20", libcxx: true }
-          - { compiler: "clang", version: "21" }
-          - { compiler: "clang", version: "21", libcxx: true }
-          - { compiler: "clang", version: "22" }
+          - { compiler: "clang", version: "19", libcxx: true }
           - { compiler: "clang", version: "22", libcxx: true }
-          - { platform: "macOS", os: "macos-26", compiler: "AppleClang", version: "21", xcode: "26.6" }
 
   x86-32bit:
     name: "32bit"
@@ -191,12 +175,7 @@ jobs:
         architecture: "32bit"
       matrix: |
         include:
-          - { compiler: "gcc", version: "10", cxx_standard: "20" }
-          - { compiler: "gcc", version: "16" }
-          - { compiler: "clang", version: "22" }
-          - { compiler: "clang", version: "22", libcxx: true }
-          - { platform: "Debian-11", compiler: "gcc", version: "10.2", image: "ghcr.io/dnkpp/debian:bullseye-slim", cxx_standard: "20" }
-          - { platform: "Debian-12", compiler: "gcc", version: "12.2", image: "ghcr.io/dnkpp/debian:bookworm-slim" }
+          - { compiler: "clang", version: "19" }
           - { platform: "Windows 2022", os: "windows-2022", compiler: "msvc", version: "v143", cmake_generator: "Visual Studio 17 2022" }
 
   arm:
@@ -213,9 +192,7 @@ jobs:
         architecture: "64bit"
       matrix: |
         include:
-          - { compiler: "gcc", version: "16" }
-          - { compiler: "clang", version: "22" }
-          - { compiler: "clang", version: "22", libcxx: true }
+          - { compiler: "clang", version: "19" }
 
   sanitizers:
     name: "sanitizers"
@@ -231,5 +208,4 @@ jobs:
         sanitize: true
       matrix: |
         include:
-          - { compiler: "gcc", version: "16" }
           - { compiler: "clang", version: "22" }
