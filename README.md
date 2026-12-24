@@ -241,32 +241,20 @@ For instance, to enable support for `std::optional`, simply include the correspo
 #include <gimo_ext/std-optional.hpp>
 ```
 
-Currently, the following extensions are provided:
+Extensions are available for many common types, for example:
 
-- [std::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-optional.hpp)
-- [std::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-expected.hpp)
-- [raw-pointers](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/raw-pointer.hpp)
-- [std::unique_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-unique-ptr.hpp)
-- [std::shared_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-shared-ptr.hpp)
-- [std::error_code](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-error-code.hpp)
-- [std::errc](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-errc.hpp)
-- [std::exception_ptr](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-exception-ptr.hpp)
-- [Iterators comparable with `std::default_sentinel`](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-default-sentinel.hpp) (e.g. `std::counted_iterator`, `std::istream_iterator` and, depending on the standard-library version, `std::regex_iterator`)
-- [nonstd::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/optional-lite.hpp) ([optional-lite](https://github.com/nonstd-lite/optional-lite))
-- [nonstd::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/expected-lite.hpp) ([expected-lite](https://github.com/nonstd-lite/expected-lite))
-- [tl::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-optional.hpp) ([TartanLlama/optional](https://github.com/TartanLlama/optional))
-- [tl::expected](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/tl-expected.hpp) ([TartanLlama/expected](https://github.com/TartanLlama/expected))
-- [boost::optional](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-optional.hpp)
-- [boost::outcome_v2::result](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-outcome-result.hpp)
-- [boost::system::result](https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/boost-system-result.hpp)
+- **Standard library:** `std::optional`, `std::expected`, smart pointers, `std::error_code`
+- **Boost:** `boost::optional`, `boost::system::result`, Boost.Outcome
+- **Other libraries:** `tl::optional`/`tl::expected`, optional-lite/expected-lite
+- **Beyond the obvious:** raw pointers and iterators comparable with `std::default_sentinel`
 
-The following types are intentionally rejected:
+See [`gimo_ext`](https://github.com/DNKpp/gimo/tree/main/include/gimo_ext) for the complete list.
 
-- `std::optional<T&>` (C++26), `tl::optional<T&>`, `boost::optional<T&>` and `boost::system::result<T&, E>`, as views require a dedicated
-  treatment, which is not available yet.
-- Raw- and smart-pointers to `void`, as their value is not accessible.
-- Smart-pointers to arrays.
-- Iterators yielding proxies (e.g. `std::counted_iterator<std::vector<bool>::iterator>`).
+Some types are intentionally rejected:
+
+- **Optional references** (aka "views", e.g. `std::optional<T&>`), as they require a dedicated treatment, which is not available yet.
+- **Proxies** (e.g. iterators of `std::vector<bool>`), as they are neither the actual value nor independent of their source.
+- **Pointers without a single accessible value**, i.e. pointers to `void` and smart pointers to arrays.
 
 <a name="custom-types"></a>
 
