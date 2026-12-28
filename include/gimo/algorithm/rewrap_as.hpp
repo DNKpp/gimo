@@ -198,7 +198,7 @@ namespace gimo
      * In that case, they are constructed from the input's value or error, which includes `explicit` constructors.
      * \snippet rewrap_as.cpp rewrap into type
      *
-     * \attention If the new value- or error-type just refers to another object (e.g., `std::string_view`), the input must outlive the result.
+     * \warning If the new value- or error-type just refers to another object (e.g., `std::string_view`), the input must outlive the result.
      */
     template <detail::unqualified Target>
     [[nodiscard]]

@@ -319,7 +319,7 @@ namespace gimo
      *
      * Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object.
      * It's up to this class to keep that object alive and to determine the common type, which is received by the next step.
-     * \attention The return-types of `on_value` and `on_null` should be explicitly specified (i.e. no placeholders like `auto`).
+     * \warning The return-types of `on_value` and `on_null` should be explicitly specified (i.e. no placeholders like `auto`).
      * Otherwise, their bodies must be instantiated, just to determine whether the next step is applicable.
      * \details
      *

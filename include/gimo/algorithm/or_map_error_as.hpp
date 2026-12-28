@@ -212,7 +212,7 @@ namespace gimo
      *
      * The value-type is never changed: the target must have the **exact same** value-type as the input.
      *
-     * \attention If the error-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
+     * \warning If the error-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
      */
     template <detail::unqualified Target, typename Action>
     [[nodiscard]]
