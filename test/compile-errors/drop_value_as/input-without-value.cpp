@@ -9,7 +9,7 @@
 
 /*
 <begin-expected-compile-error>
-The drop_value_as algorithm requires an input, which has a value-type\.
+The drop_value_as algorithm requires an input, which has a value-type\. Use rewrap_as to just change the fallible\.
 <end-expected-compile-error>
 */
 

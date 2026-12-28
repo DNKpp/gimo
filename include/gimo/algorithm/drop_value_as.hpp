@@ -54,7 +54,7 @@ namespace gimo::detail::drop_value_as
             }
             else if constexpr (std::is_void_v<value_t<Observable>>)
             {
-                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires an input, which has a value-type.");
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires an input, which has a value-type. Use rewrap_as to just change the fallible.");
                 return false;
             }
             else if constexpr (!requires { typename result_t<Observable>; })

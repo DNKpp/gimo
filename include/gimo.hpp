@@ -36,6 +36,7 @@
 #include "gimo/algorithm/or_map_error_as.hpp"
 #include "gimo/algorithm/or_tap.hpp"
 #include "gimo/algorithm/or_tap_error.hpp"
+#include "gimo/algorithm/rewrap_as.hpp"
 #include "gimo/algorithm/value_or_else.hpp"
 // IWYU pragma: end_exports
 
