@@ -1474,8 +1474,15 @@ namespace gimo::detail
     template <unqualified Target>
     struct explicit_target
     {
-        template <typename Input, typename Content>
+        template <typename...>
         using type = Target;
+    };
+
+    /**
+     * \brief Placeholder for algorithms, which do not invoke any action.
+     */
+    struct no_action
+    {
     };
 }
 
@@ -3010,6 +3017,421 @@ namespace gimo
 #endif
 
 /*** End of inlined file: and_then.hpp ***/
+
+
+/*** Start of inlined file: drop_error_as.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_DROP_ERROR_AS_HPP
+#define GIMO_ALGORITHM_DROP_ERROR_AS_HPP
+
+#pragma once
+
+#include <concepts>
+#include <tuple>
+#include <type_traits>
+
+namespace gimo::detail::drop_error_as
+{
+    /**
+     * \brief Determines the target observable by instantiating the given template with the input's value-type.
+     */
+    template <template <typename...> typename Target>
+    struct template_target
+    {
+        template <fallible Input>
+        using type = decltype(detail::instantiate_template<Target, value_t<Input>>());
+    };
+
+    /**
+     * \tparam Target Determines the resulting observable (see `template_target` and `explicit_target`).
+     */
+    template <typename Target>
+    struct traits
+    {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
+        template <typename Fallible>
+        using result_t = typename Target::template type<Fallible>;
+
+        template <observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!fallible<Observable>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_error_as algorithm requires a fallible input.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<value_t<Observable>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_error_as algorithm requires an input, which has a value-type.");
+                return false;
+            }
+            else if constexpr (!requires { typename result_t<Observable>; })
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_error_as algorithm requires a target template, which accepts the input's value-type.");
+                return false;
+            }
+            else if constexpr (!nullable<result_t<Observable>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_error_as algorithm requires a target, which is a nullable.");
+                return false;
+            }
+            else if constexpr (!std::same_as<value_t<result_t<Observable>>, value_t<Observable>>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The drop_error_as algorithm requires a target with the same value-type as the input. Use and_map to change it.");
+                return false;
+            }
+            else if constexpr (!value_propagatable_from<result_t<Observable>, Observable>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_error_as algorithm requires a target, into which the input's value can be propagated.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr propagated_value_t<result_t<Fallible>, Fallible> on_value(Action&& /*action*/, Fallible&& closure)
+        {
+            return detail::propagate_value<result_t<Fallible>, Fallible>(closure);
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr result_t<Fallible> on_null(Action&& /*action*/, Fallible&& /*closure*/)
+        {
+            return detail::construct_empty<result_t<Fallible>>();
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Target>
+        using drop_error_as_t = BasicAlgorithm<drop_error_as::traits<Target>, no_action>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that drops the error of a fallible and stores its value in a nullable of the specified template.
+     * \ingroup ALGORITHM
+     * \tparam Target The template of the resulting nullable (e.g., `std::optional`).
+     * \return A Pipeline step containing the `drop_error_as` algorithm.
+     * \details
+     * - **On Value**: Propagates the value into the resulting nullable.
+     * - **On Error**: Discards the error; the resulting nullable is null.
+     *
+     * The template is instantiated with the input's value-type.
+     * \snippet drop_error_as.cpp drop into template
+     *
+     * The target must be a `nullable`, which is constructible from the input's value (see `gimo::constructible_from_value`).
+     * Fallibles without a value-type (e.g., `std::error_code`) are not supported, as a nullable always has one.
+     *
+     * \note To handle the error before it's dropped (e.g., logging), use `or_tap_error` beforehand.
+     */
+    template <template <typename...> typename Target>
+    [[nodiscard]]
+    constexpr auto drop_error_as()
+    {
+        using Algorithm = detail::drop_error_as_t<detail::drop_error_as::template_target<Target>>;
+
+        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+    }
+
+    /**
+     * \brief Creates a pipeline step that drops the error of a fallible and stores its value in a nullable of exactly the specified type.
+     * \ingroup ALGORITHM
+     * \tparam Target The type of the resulting nullable (e.g., `std::optional<int>`).
+     * \return A Pipeline step containing the `drop_error_as` algorithm.
+     * \details
+     * This behaves like the overload for templates.
+     * The value-type is never changed: the target must have the **exact same** value-type as the input.
+     * \snippet drop_error_as.cpp drop into type
+     */
+    template <detail::unqualified Target>
+    [[nodiscard]]
+    constexpr auto drop_error_as()
+    {
+        using Algorithm = detail::drop_error_as_t<detail::explicit_target<Target>>;
+
+        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: drop_error_as.hpp ***/
+
+
+/*** Start of inlined file: drop_value.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_DROP_VALUE_HPP
+#define GIMO_ALGORITHM_DROP_VALUE_HPP
+
+#pragma once
+
+
+/*** Start of inlined file: drop_value_as.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_DROP_VALUE_AS_HPP
+#define GIMO_ALGORITHM_DROP_VALUE_AS_HPP
+
+#pragma once
+
+#include <concepts>
+#include <tuple>
+#include <type_traits>
+
+namespace gimo::detail::drop_value_as
+{
+    /**
+     * \brief Determines the target observable by instantiating the given template with `void` and the input's error-type.
+     */
+    template <template <typename...> typename Target>
+    struct template_target
+    {
+        template <fallible Input>
+        using type = decltype(detail::instantiate_template<Target, void, error_t<Input>>());
+    };
+
+    /**
+     * \tparam Target Determines the resulting observable (see `template_target` and `explicit_target`).
+     */
+    template <typename Target>
+    struct traits
+    {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
+        template <typename Fallible>
+        using result_t = typename Target::template type<Fallible>;
+
+        template <observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!fallible<Observable>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires a fallible input.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<value_t<Observable>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires an input, which has a value-type.");
+                return false;
+            }
+            else if constexpr (!requires { typename result_t<Observable>; })
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires a target template, which accepts void and the input's error-type.");
+                return false;
+            }
+            else if constexpr (!requires {
+                                   requires fallible<result_t<Observable>>
+                                                && std::is_void_v<value_t<result_t<Observable>>>;
+                               })
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires a target, which is a fallible without a value-type.");
+                return false;
+            }
+            else if constexpr (!constructible_from_value<result_t<Observable>, void>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires a target, which can be created without a value.");
+                return false;
+            }
+            else if constexpr (!std::same_as<error_t<result_t<Observable>>, error_t<Observable>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires a target with the same error-type as the input. Use or_map_error to change it.");
+                return false;
+            }
+            else if constexpr (!null_propagatable_from<result_t<Observable>, Observable>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value_as algorithm requires a target, into which the input's error can be propagated.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr result_t<Fallible> on_value(Action&& /*action*/, Fallible&& /*closure*/)
+        {
+            return detail::construct_from_value<result_t<Fallible>>();
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr propagated_null_t<result_t<Fallible>, Fallible> on_null(Action&& /*action*/, Fallible&& closure)
+        {
+            return detail::propagate_null<result_t<Fallible>, Fallible>(closure);
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Target>
+        using drop_value_as_t = BasicAlgorithm<drop_value_as::traits<Target>, no_action>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that drops the value of a fallible and stores its error in a fallible of the specified template.
+     * \ingroup ALGORITHM
+     * \tparam Target The template of the resulting fallible (e.g., `std::expected`).
+     * \return A Pipeline step containing the `drop_value_as` algorithm.
+     * \details
+     * - **On Value**: Discards the value; the resulting fallible still denotes success.
+     * - **On Error**: Propagates the error into the resulting fallible.
+     *
+     * The template is instantiated with `void` and the input's error-type.
+     * \snippet drop_value_as.cpp drop into template
+     *
+     * The target must be a `fallible` without a value-type, which is constructible from the input's error (see `gimo::constructible_from_error`).
+     *
+     * \note To process the value before it's dropped, use `and_tap` beforehand.
+     * \note If the input's type supports value-type rebinding, `drop_value` determines the target on its own.
+     */
+    template <template <typename...> typename Target>
+    [[nodiscard]]
+    constexpr auto drop_value_as()
+    {
+        using Algorithm = detail::drop_value_as_t<detail::drop_value_as::template_target<Target>>;
+
+        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+    }
+
+    /**
+     * \brief Creates a pipeline step that drops the value of a fallible and stores its error in a fallible of exactly the specified type.
+     * \ingroup ALGORITHM
+     * \tparam Target The type of the resulting fallible (e.g., `std::error_code`).
+     * \return A Pipeline step containing the `drop_value_as` algorithm.
+     * \details
+     * This behaves like the overload for templates.
+     * The error-type is never changed: the target must have the **exact same** error-type as the input.
+     * \snippet drop_value_as.cpp drop into type
+     */
+    template <detail::unqualified Target>
+    [[nodiscard]]
+    constexpr auto drop_value_as()
+    {
+        using Algorithm = detail::drop_value_as_t<detail::explicit_target<Target>>;
+
+        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: drop_value_as.hpp ***/
+
+#include <tuple>
+#include <type_traits>
+
+namespace gimo::detail::drop_value
+{
+    /**
+     * \brief Determines the target observable by rebinding the input's value-type to `void`.
+     */
+    struct rebind_target
+    {
+        template <fallible Input>
+        using type = rebind_value_t<Input, void>;
+    };
+
+    struct traits
+        : public drop_value_as::traits<rebind_target>
+    {
+        template <observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!fallible<Observable>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value algorithm requires a fallible input.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<value_t<Observable>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The drop_value algorithm requires an input, which has a value-type.");
+                return false;
+            }
+            else if constexpr (!requires { requires rebound_value<rebind_value_t<Observable, void>, void>; })
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The drop_value algorithm requires a fallible whose value-type can be rebound to void. Use drop_value_as to choose the resulting fallible explicitly.");
+                return false;
+            }
+            else if constexpr (!null_propagatable_from<rebind_value_t<Observable, void>, Observable>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The drop_value algorithm requires the input's error to be propagatable to the rebound fallible.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        using drop_value_t = BasicAlgorithm<drop_value::traits, no_action>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that drops the value of a fallible.
+     * \ingroup ALGORITHM
+     * \return A Pipeline step containing the `drop_value` algorithm.
+     * \details
+     * - **On Value**: Discards the value; the result still denotes success.
+     * - **On Error**: Propagates the error.
+     *
+     * The result is the input's type with its value-type rebound to `void` (see `gimo::rebind_value_t`).
+     * \snippet drop_value.cpp drop value
+     *
+     * \note To process the value before it's dropped, use `and_tap` beforehand.
+     * \note If the input's type doesn't support value-type rebinding or another fallible is desired, use `drop_value_as`.
+     */
+    [[nodiscard]]
+    constexpr auto drop_value()
+    {
+        return Pipeline{std::tuple<detail::drop_value_t>{}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: drop_value.hpp ***/
 
 
 /*** Start of inlined file: or_else.hpp ***/
