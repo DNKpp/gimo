@@ -24,6 +24,7 @@
 
 #include "gimo/algorithm/and_forward.hpp"
 #include "gimo/algorithm/and_map.hpp"
+#include "gimo/algorithm/and_map_as.hpp"
 #include "gimo/algorithm/and_tap.hpp"
 #include "gimo/algorithm/and_then.hpp"
 #include "gimo/algorithm/or_else.hpp"

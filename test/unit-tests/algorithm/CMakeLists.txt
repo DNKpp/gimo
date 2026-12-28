@@ -8,6 +8,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "common.cpp"
     "and_forward.cpp"
     "and_map.cpp"
+    "and_map_as.cpp"
     "and_tap.cpp"
     "and_then.cpp"
     "or_else.cpp"
