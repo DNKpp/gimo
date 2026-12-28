@@ -273,7 +273,6 @@ namespace gimo
 
     /**
      * \brief Function object, which applies an observable input on a pipeline.
-     * \relates Pipeline
      * \details
      * It supports the following forms:
      * - `gimo::apply(input, pipeline)`: Executes the pipeline with the given input and returns its result.
