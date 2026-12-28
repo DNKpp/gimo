@@ -12,6 +12,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "and_tap.cpp"
     "and_then.cpp"
     "drop_error_as.cpp"
+    "drop_value.cpp"
     "drop_value_as.cpp"
     "or_else.cpp"
     "or_else_error.cpp"
