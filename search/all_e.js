@@ -18,5 +18,7 @@ var searchData=
   ['rebindable_5ferror_5fto_15',['rebindable_error_to',['../da/d07/conceptgimo_1_1rebindable__error__to.html',1,'gimo']]],
   ['rebindable_5fvalue_5fto_16',['rebindable_value_to',['../df/dbc/conceptgimo_1_1rebindable__value__to.html',1,'gimo']]],
   ['requirements_17',['Minimum Toolchain Requirements',['../index.html#autotoc_md15',1,'']]],
-  ['result_18',['result',['../db/dca/structgimo_1_1traits_3_01_b_o_o_s_t___o_u_t_c_o_m_e___v2___n_a_m_e_s_p_a_c_e_1_1basic__result_3_419490556c2e83bb7f064da9e517cefd.html#a0d45784e83c96eb8e9acc799a536d3b1',1,'gimo::traits&lt; BOOST_OUTCOME_V2_NAMESPACE::basic_result&lt; Value, Error, Policy &gt; &gt;::result'],['../df/deb/structgimo_1_1traits_3_01boost_1_1system_1_1result_3_01_value_00_01_error_01_4_01_4.html#ade9f44d69d54e99518e6a5c60d3d479e',1,'gimo::traits&lt; boost::system::result&lt; Value, Error &gt; &gt;::result']]]
+  ['result_18',['result',['../db/dca/structgimo_1_1traits_3_01_b_o_o_s_t___o_u_t_c_o_m_e___v2___n_a_m_e_s_p_a_c_e_1_1basic__result_3_419490556c2e83bb7f064da9e517cefd.html#a0d45784e83c96eb8e9acc799a536d3b1',1,'gimo::traits&lt; BOOST_OUTCOME_V2_NAMESPACE::basic_result&lt; Value, Error, Policy &gt; &gt;::result'],['../df/deb/structgimo_1_1traits_3_01boost_1_1system_1_1result_3_01_value_00_01_error_01_4_01_4.html#ade9f44d69d54e99518e6a5c60d3d479e',1,'gimo::traits&lt; boost::system::result&lt; Value, Error &gt; &gt;::result']]],
+  ['rewrap_5fas_19',['rewrap_as',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gac83733151b5f945e888e5120ad784bf0',1,'gimo::rewrap_as()'],['../d6/d90/namespacegimo.html#gac83733151b5f945e888e5120ad784bf0',1,'gimo::rewrap_as()']]],
+  ['rewrap_5fas_2ehpp_20',['rewrap_as.hpp',['../d7/da4/rewrap__as_8hpp.html',1,'']]]
 ];

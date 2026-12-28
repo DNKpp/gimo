@@ -174,6 +174,9 @@ Functions</h2></td></tr>
 <tr class="memitem:gaeadd3d93292b64c8207a37cb0b2cc76c" id="r_gaeadd3d93292b64c8207a37cb0b2cc76c"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:gaeadd3d93292b64c8207a37cb0b2cc76c template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#gaeadd3d93292b64c8207a37cb0b2cc76c">gimo::or_tap_error</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:gaeadd3d93292b64c8207a37cb0b2cc76c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that observes the error of a fallible without altering the input.  <br /></td></tr>
+<tr class="memitem:gac83733151b5f945e888e5120ad784bf0" id="r_gac83733151b5f945e888e5120ad784bf0"><td class="memTemplParams" colspan="2">template&lt;template&lt; typename... &gt; typename Target&gt; </td></tr>
+<tr class="memitem:gac83733151b5f945e888e5120ad784bf0 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#gac83733151b5f945e888e5120ad784bf0">gimo::rewrap_as</a> ()</td></tr>
+<tr class="memdesc:gac83733151b5f945e888e5120ad784bf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that puts the content of the input into an observable of the specified template.  <br /></td></tr>
 <tr class="memitem:ga06c2c7d6ce8659a8356a7460cfa43d02" id="r_ga06c2c7d6ce8659a8356a7460cfa43d02"><td class="memTemplParams" colspan="2">template&lt;std::invocable Action&gt; </td></tr>
 <tr class="memitem:ga06c2c7d6ce8659a8356a7460cfa43d02 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga06c2c7d6ce8659a8356a7460cfa43d02">gimo::value_or_else</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:ga06c2c7d6ce8659a8356a7460cfa43d02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a terminating pipeline step that returns the contained value or invokes a fallback action if there is none.  <br /></td></tr>
@@ -1204,6 +1207,69 @@ template&lt;typename Action&gt; </div>
 
 </div>
 </div>
+<a id="gac83733151b5f945e888e5120ad784bf0" name="gac83733151b5f945e888e5120ad784bf0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac83733151b5f945e888e5120ad784bf0">&#9670;&#160;</a></span>rewrap_as()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;template&lt; typename... &gt; typename Target&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto gimo::rewrap_as </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a pipeline step that puts the content of the input into an observable of the specified template. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Target</td><td>The template of the resulting observable (e.g., <span class="tt">std::optional</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html" title="A composite object representing a sequence of monadic operations.">Pipeline</a> step containing the <span class="tt"><a class="el" href="#gac83733151b5f945e888e5120ad784bf0" title="Creates a pipeline step that puts the content of the input into an observable of the specified templa...">rewrap_as</a></span> algorithm.</dd></dl>
+<ul>
+<li><b>On Value</b>: Propagates the value into the resulting observable.</li>
+<li><b>On Null</b>: Propagates the null-state (or error) into the resulting observable.</li>
+</ul>
+<p>The template is instantiated with the input's value-type. If the input is a <span class="tt"><a class="el" href="../../de/de3/conceptgimo_1_1fallible.html" title="Concept describing a type, which either has a value or an error.">fallible</a></span>, its error-type becomes the second template argument, if the template accepts one. </p><div class="fragment"><div class="line">    <span class="keyword">auto</span> <span class="keyword">const</span> pipeline = <a class="code hl_function" href="#gac83733151b5f945e888e5120ad784bf0">gimo::rewrap_as&lt;std::optional&gt;</a>();</div>
+<div class="line"> </div>
+<div class="line">    <span class="keywordtype">int</span> <span class="keyword">const</span> value{42};</div>
+<div class="line">    std::optional&lt;int&gt; <span class="keyword">const</span> result = gimo::apply(&amp;value, pipeline);</div>
+<div class="line">    CHECK(42 == result);</div>
+<div class="line"> </div>
+<div class="line">    <span class="keywordtype">int</span> <span class="keyword">const</span>* <span class="keyword">const</span> <a class="code hl_enumvalue" href="#gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd">null</a>{<span class="keyword">nullptr</span>};</div>
+<div class="line">    std::optional&lt;int&gt; <span class="keyword">const</span> empty = gimo::apply(null, pipeline);</div>
+<div class="line">    CHECK(std::nullopt == empty);</div>
+</div><!-- fragment --><p>The target must be of the same kind as the input (i.e. a <span class="tt"><a class="el" href="../../d8/d8e/conceptgimo_1_1nullable.html" title="Concept describing a type, which either has a value or is null.">nullable</a></span> for a <span class="tt"><a class="el" href="../../d8/d8e/conceptgimo_1_1nullable.html" title="Concept describing a type, which either has a value or is null.">nullable</a></span> and a <span class="tt"><a class="el" href="../../de/de3/conceptgimo_1_1fallible.html" title="Concept describing a type, which either has a value or an error.">fallible</a></span> for a <span class="tt"><a class="el" href="../../de/de3/conceptgimo_1_1fallible.html" title="Concept describing a type, which either has a value or an error.">fallible</a></span>), and nothing gets lost: to get rid of the value or the error, use <span class="tt"><a class="el" href="#ga5f6d8eaf3f938bac98bbdee9269aa9c4" title="Creates a pipeline step that drops the value of a fallible and stores its error in a fallible of the ...">drop_value_as</a></span> or <span class="tt"><a class="el" href="#ga062a3bdf9a9b01db3ce4698bc8ff2f56" title="Creates a pipeline step that drops the error of a fallible and stores its value in a nullable of the ...">drop_error_as</a></span>.</p>
+<dl class="section note"><dt>Note</dt><dd>To transform the value or the error by an action, use <span class="tt"><a class="el" href="#ga96d1531c8d6a97af32fdf397b75d712c" title="Creates a pipeline step that transforms the value and stores it in an observable of the specified tem...">and_map_as</a></span> or <span class="tt"><a class="el" href="#ga890f34bc4ee4e452d47cbdc70f7105a6" title="Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of the sp...">or_map_error_as</a></span>. </dd></dl>
+<div id="dynsection-28" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-28-summary" class="dynsummary">
+</div>
+<div id="dynsection-28-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_gac83733151b5f945e888e5120ad784bf0_cgraph.svg" width="127" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div id="dynsection-29" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-29-summary" class="dynsummary">
+</div>
+<div id="dynsection-29-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_gac83733151b5f945e888e5120ad784bf0_icgraph.svg" width="127" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
 <a id="ga7e0acef4717e898b796b37320bf4ac81" name="ga7e0acef4717e898b796b37320bf4ac81"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga7e0acef4717e898b796b37320bf4ac81">&#9670;&#160;</a></span>value_or()</h2>
 
@@ -1249,16 +1315,16 @@ template&lt;typename Alternative&gt; </div>
 </ul>
 <p>The unqualified <span class="tt">Alternative</span> must be exactly the input's value-type, as the alternative is never implicitly converted. </p><dl class="section note"><dt>Note</dt><dd>The alternative is stored in the pipeline and thus always created, even if it's never needed. Use <span class="tt"><a class="el" href="#ga06c2c7d6ce8659a8356a7460cfa43d02" title="Creates a terminating pipeline step that returns the contained value or invokes a fallback action if ...">value_or_else</a></span> to defer an expensive construction.</dd></dl>
 <p>The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value. Observables with a <span class="tt">void</span> value-type (e.g., status-likes) are not supported, as there is no value to return. </p>
-<div id="dynsection-28" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-28-summary" class="dynsummary">
+<div id="dynsection-30" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-30-summary" class="dynsummary">
 </div>
-<div id="dynsection-28-content" class="dyncontent hidden">
+<div id="dynsection-30-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga7e0acef4717e898b796b37320bf4ac81_cgraph.svg" width="115" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-29" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-29-summary" class="dynsummary">
+<div id="dynsection-31" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-31-summary" class="dynsummary">
 </div>
-<div id="dynsection-29-content" class="dyncontent hidden">
+<div id="dynsection-31-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga7e0acef4717e898b796b37320bf4ac81_icgraph.svg" width="115" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
@@ -1313,16 +1379,16 @@ template&lt;std::invocable Action&gt; </div>
 <div class="line">    CHECK(<span class="stringliteral">&quot;Expensive to create.&quot;</span> == gimo::apply(std::optional&lt;std::string&gt;{}, pipeline));</div>
 </div><!-- fragment --><dl class="section note"><dt>Note</dt><dd>If the alternative already exists or is cheap to create, <span class="tt"><a class="el" href="#ga7e0acef4717e898b796b37320bf4ac81" title="Creates a terminating pipeline step that returns the contained value or a specified alternative if th...">value_or</a></span> is more convenient.</dd></dl>
 <p>The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value. Observables with a <span class="tt">void</span> value-type (e.g., status-likes) are not supported, as there is no value to return. </p>
-<div id="dynsection-30" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
-<div id="dynsection-30-summary" class="dynsummary">
+<div id="dynsection-32" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-32-summary" class="dynsummary">
 </div>
-<div id="dynsection-30-content" class="dyncontent hidden">
+<div id="dynsection-32-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga06c2c7d6ce8659a8356a7460cfa43d02_cgraph.svg" width="147" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-<div id="dynsection-31" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
-<div id="dynsection-31-summary" class="dynsummary">
+<div id="dynsection-33" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the caller graph for this function:</div>
+<div id="dynsection-33-summary" class="dynsummary">
 </div>
-<div id="dynsection-31-content" class="dyncontent hidden">
+<div id="dynsection-33-content" class="dyncontent hidden">
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d7/de2/group___a_l_g_o_r_i_t_h_m_ga06c2c7d6ce8659a8356a7460cfa43d02_icgraph.svg" width="147" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 

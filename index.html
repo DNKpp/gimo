@@ -205,6 +205,10 @@ Algorithms</h2>
 <td class="markdownTableBodyNone"><span class="tt">drop_value</span>  </td><td class="markdownTableBodyNone">drops the value, but still tells success from error  </td><td class="markdownTableBodyNone">-  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">drop_value_as</span>  </td><td class="markdownTableBodyNone">like <span class="tt">drop_value</span>, but into an explicit fallible  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><b>On both</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">rewrap_as</span>  </td><td class="markdownTableBodyNone">puts value or error into an explicitly given observable  </td><td class="markdownTableBodyNone">-  </td></tr>
 </table>
 <p>If the value-type is <span class="tt">void</span> (e.g. <span class="tt">std::expected&lt;void, E&gt;</span>), the <span class="tt">and_*</span> actions are invoked without any arguments. <span class="tt">and_forward</span>, <span class="tt">value_or</span> and <span class="tt">value_or_else</span> are not available in that case, as there is no value to provide.</p>
 <p><a class="anchor" id="executing-pipelines"></a></p>
@@ -230,7 +234,7 @@ Executing Pipelines</h3>
 Differences to the Standard Library</h3>
 <p><em>gimo</em> is intentionally stricter than the standard library in some regards, as silent conversions and references easily lead to dangling results:</p>
 <ul>
-<li><b>Values and errors are never converted.</b> E.g., <span class="tt">value_or("text")</span> is not applicable on a <span class="tt">std::optional&lt;std::string&gt;</span>; use <span class="tt">value_or(std::string{"text"})</span>, or <span class="tt">value_or_else</span>, if the alternative should only be created when it's needed. The only exception are <span class="tt">and_map_as</span> and <span class="tt">or_map_error_as</span> with an explicitly given type (e.g. <span class="tt">and_map_as&lt;std::optional&lt;std::string&gt;&gt;(action)</span>), which construct the new value or error from the action's result.</li>
+<li><b>Values and errors are never converted.</b> E.g., <span class="tt">value_or("text")</span> is not applicable on a <span class="tt">std::optional&lt;std::string&gt;</span>; use <span class="tt">value_or(std::string{"text"})</span>, or <span class="tt">value_or_else</span>, if the alternative should only be created when it's needed. The only exception are <span class="tt">and_map_as</span>, <span class="tt">or_map_error_as</span> and <span class="tt">rewrap_as</span> with an explicitly given type (e.g. <span class="tt">and_map_as&lt;std::optional&lt;std::string&gt;&gt;(action)</span>), which construct the new value or error from the action's result (or the input, in case of <span class="tt">rewrap_as</span>).</li>
 <li><b><span class="tt">and_map</span> always yields an owning observable.</b> If the action returns a reference, the value is forwarded into a new object, while <span class="tt">std::optional::transform</span> may yield a <span class="tt">std::optional&lt;T&amp;&gt;</span> since C++26.</li>
 <li><b><span class="tt">and_map</span> is not available for pointers</b>, as storing the result would require a hidden allocation. Use <span class="tt">and_map_as</span> and state the desired observable (e.g. <span class="tt">and_map_as&lt;std::optional&gt;(action)</span>).</li>
 </ul>

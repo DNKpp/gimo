@@ -16,5 +16,6 @@ var dir_7b80b7bebfe849b9687fffbfb039db57 =
     [ "or_map_error_as.hpp", "d7/d97/or__map__error__as_8hpp.html", "d7/d97/or__map__error__as_8hpp" ],
     [ "or_tap.hpp", "d3/db4/or__tap_8hpp.html", "d3/db4/or__tap_8hpp" ],
     [ "or_tap_error.hpp", "d0/dea/or__tap__error_8hpp.html", "d0/dea/or__tap__error_8hpp" ],
+    [ "rewrap_as.hpp", "d7/da4/rewrap__as_8hpp.html", "d7/da4/rewrap__as_8hpp" ],
     [ "value_or_else.hpp", "d9/dfb/value__or__else_8hpp.html", "d9/dfb/value__or__else_8hpp" ]
 ];
