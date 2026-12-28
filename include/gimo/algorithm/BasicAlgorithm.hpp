@@ -253,7 +253,6 @@ namespace gimo
 
     /**
      * \brief Evaluates whether an `Observable` type is compatible with the specific `Algorithm`.
-     * \ingroup ALGORITHM
      * \tparam Observable The observable type.
      * \tparam Algorithm The monadic operation to be performed.
      */
