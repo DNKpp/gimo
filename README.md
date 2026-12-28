@@ -80,6 +80,7 @@ Algorithms ending with `_error` additionally provide the error to the action and
 | **On error**           |                                                           |                   |
 | `or_else_error`        | like `or_else`, but the action receives the error         | `or_else`         |
 | `or_map_error`         | replaces the error with the action's result               | `transform_error` |
+| `or_map_error_as`      | like `or_map_error`, but into an explicit fallible        | -                 |
 | `or_tap_error`         | observes the error and passes the input on                | -                 |
 
 If the value-type is `void` (e.g. `std::expected<void, E>`), the `and_*` actions are invoked without any arguments.

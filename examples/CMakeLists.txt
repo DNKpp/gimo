@@ -27,6 +27,7 @@ if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
         "or_else.cpp"
         "or_else_error.cpp"
         "or_map_error.cpp"
+        "or_map_error_as.cpp"
         "or_tap_error.cpp"
     )
 endif ()
