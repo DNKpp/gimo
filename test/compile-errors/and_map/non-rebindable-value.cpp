@@ -8,7 +8,7 @@
 
 /*
 <begin-expected-compile-error>
-The and_map algorithm requires an observable whose value-type can be rebound\. Use and_then to choose the resulting observable explicitly\.
+The and_map algorithm requires an observable whose value-type can be rebound\. Use and_map_as to choose the resulting observable explicitly\.
 <end-expected-compile-error>
 */
 

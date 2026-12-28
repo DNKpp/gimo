@@ -146,7 +146,7 @@ namespace gimo
      * (see `gimo::constructible_from_error`), if the input is a `fallible`.
      *
      * \note `and_then` is meant for altering the value; use `or_map_error` beforehand to change the error-type.
-     * \note If the `action` can not fail, use `and_map` instead. For side effects only (e.g., logging), use `and_tap`.
+     * \note If the `action` can not fail, use `and_map` or `and_map_as` instead. For side effects only (e.g., logging), use `and_tap`.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>

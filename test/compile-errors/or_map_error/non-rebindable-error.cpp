@@ -11,7 +11,7 @@
 
 /*
 <begin-expected-compile-error>
-The or_map_error algorithm requires a fallible whose error-type can be rebound\.
+The or_map_error algorithm requires a fallible whose error-type can be rebound\. Use or_map_error_as to choose the resulting fallible explicitly\.
 <end-expected-compile-error>
 */
 

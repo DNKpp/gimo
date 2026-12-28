@@ -63,7 +63,9 @@ namespace gimo::detail::or_map_error
             }
             else if constexpr (!rebindable_error_to<Observable, std::invoke_result_t<Action, error_result_t<Observable>>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires a fallible whose error-type can be rebound.");
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error algorithm requires a fallible whose error-type can be rebound. Use or_map_error_as to choose the resulting fallible explicitly.");
                 return false;
             }
             else if constexpr (!value_propagatable_from<result_t<Observable, Action>, Observable>)
@@ -128,6 +130,9 @@ namespace gimo
      * \note The input's type must support error-type rebinding (see `gimo::traits::rebind_error` and `gimo::rebindable_error_to`),
      * and the input's value must be propagatable to the rebound type. The same requirements apply as for `or_else`,
      * i.e. the rebound type must be constructible from the input (only if the error-type remains unchanged) or its value.
+     *
+     * Types, which are just an error (e.g., `std::error_code`), do not support this.
+     * Use `or_map_error_as` for such inputs and choose the resulting fallible explicitly (e.g., `std::expected`).
      */
     template <typename Action>
     [[nodiscard]]

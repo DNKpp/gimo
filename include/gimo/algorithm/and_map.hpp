@@ -55,7 +55,7 @@ namespace gimo::detail::and_map
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The and_map algorithm requires an observable whose value-type can be rebound. Use and_then to choose the resulting observable explicitly.");
+                    "The and_map algorithm requires an observable whose value-type can be rebound. Use and_map_as to choose the resulting observable explicitly.");
                 return false;
             }
             else if constexpr (!null_propagatable_from<result_t<Observable, Action>, Observable>)
@@ -127,7 +127,7 @@ namespace gimo
      *
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
-     * Use `and_then` for such inputs and let the `action` choose the resulting observable explicitly (e.g., `std::optional`).
+     * Use `and_map_as` for such inputs and choose the resulting observable explicitly (e.g., `std::optional`).
      */
     template <typename Action>
     [[nodiscard]]
