@@ -114,10 +114,12 @@ lead to dangling results:
 - **Values and errors are never converted.**
   E.g., `value_or("text")` is not applicable on a `std::optional<std::string>`; use `value_or(std::string{"text"})`,
   or `value_or_else`, if the alternative should only be created when it's needed.
+  The only exception are `and_map_as` and `or_map_error_as` with an explicitly given type
+  (e.g. `and_map_as<std::optional<std::string>>(action)`), which construct the new value or error from the action's result.
 - **`and_map` always yields an owning observable.** If the action returns a reference, the value is forwarded into a new
   object, while `std::optional::transform` may yield a `std::optional<T&>` since C++26.
 - **`and_map` is not available for pointers**, as storing the result would require a hidden allocation.
-  Use `and_then` and return the desired observable (e.g. a `std::optional`).
+  Use `and_map_as` and state the desired observable (e.g. `and_map_as<std::optional>(action)`).
 
 <a name="motivation"></a>
 
