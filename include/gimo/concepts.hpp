@@ -153,7 +153,6 @@ namespace gimo
      * \brief Helper alias to obtain the `Source` type with the rebound `Value` type.
      * \tparam Source The source type to adapt the new value-type.
      * \tparam Value The new value-type to rebind to. Any cv- and reference-qualifiers are removed.
-     * \note As the traits are only ever asked for unqualified types, the result never refers to an existing value.
      */
     template <observable Source, typename Value>
     using rebind_value_t = typename traits<std::remove_cvref_t<Source>>::template rebind_value<std::remove_cvref_t<Value>>;
@@ -197,7 +196,6 @@ namespace gimo
      * \brief Helper alias to obtain the `Fallible` type with the rebound `Error` type.
      * \tparam Fallible The source type to adapt the new error-type.
      * \tparam Error The new error-type to rebind to. Any cv- and reference-qualifiers are removed.
-     * \note As the traits are only ever asked for unqualified types, the result never refers to an existing error.
      */
     template <fallible Fallible, typename Error>
     using rebind_error_t = typename traits<std::remove_cvref_t<Fallible>>::template rebind_error<std::remove_cvref_t<Error>>;
