@@ -52,7 +52,7 @@ TEST_CASE(
 
     auto const nameOf = [&](int const id) {
         return std::ranges::find(counted(users), id, &User::id) //
-           >>= gimo::and_then([](User const& user) { return std::optional<std::string_view>{user.name}; })
+           >>= gimo::and_map_as<std::optional<std::string_view>>(&User::name)
              | gimo::value_or(std::string_view{"unknown"});
     };
 
@@ -73,7 +73,7 @@ TEST_CASE(
 
     auto const rename = [&](int const id, std::string const& name) {
         return std::ranges::find(counted(users), id, &User::id) //
-           >>= gimo::and_then([&](User& user) { return std::optional{std::exchange(user.name, name)}; });
+           >>= gimo::and_map_as<std::optional>([&](User& user) { return std::exchange(user.name, name); });
     };
 
     CHECK("Bob" == rename(2, "Charlie"));
