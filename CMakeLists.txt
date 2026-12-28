@@ -62,6 +62,11 @@ if (GIMO_CONFIGURE_DOXYGEN)
 	add_subdirectory("docs")
 endif ()
 
+option(GIMO_ENABLE_WEBSITE "Enable the documentation website target." OFF)
+if (GIMO_ENABLE_WEBSITE)
+	add_subdirectory("docs/website")
+endif ()
+
 option(GIMO_ENABLE_AMALGAMATE_HEADERS "Enables the amalgamation target." OFF)
 if (GIMO_ENABLE_AMALGAMATE_HEADERS)
 	add_subdirectory("tools/amalgamate-headers")

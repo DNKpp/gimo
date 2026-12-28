@@ -1,0 +1,11 @@
+{{#if (eq symbol.kind "overloads")}}
+{{! Shows all overloads in full, instead of just linking them. }}
+{{#each (transform symbol.members @root.mrdocs.corpus.get) as | member |}}
+
+## Overload {{add @index 1}}
+
+{{> symbol symbol=member level=2 }}
+{{/each}}
+{{else}}
+{{> symbol }}
+{{/if}}

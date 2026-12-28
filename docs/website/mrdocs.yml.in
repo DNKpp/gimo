@@ -1,0 +1,27 @@
+source-root: "@PROJECT_SOURCE_DIR@"
+input:
+  - "@PROJECT_SOURCE_DIR@/include"
+includes:
+  - "$<JOIN:$<REMOVE_DUPLICATES:$<TARGET_PROPERTY:gimo-website-dependencies,INCLUDE_DIRECTORIES>>,"
+  - ">"
+exclude-symbols:
+  - "gimo::detail"
+  - "gimo::detail::**"
+  - "gimo::*::detail"
+  - "gimo::*::detail::**"
+  - "boost"
+  - "boost::**"
+base-url: "https://github.com/DNKpp/gimo/blob/main/"
+addons-supplemental:
+  - "@CMAKE_CURRENT_SOURCE_DIR@/addons"
+generator:
+  - md
+  - gimo-reference
+transform-options:
+  gimo-snippets:
+    source: "@PROJECT_SOURCE_DIR@/examples"
+generator-options:
+  md:
+    output: "@CMAKE_CURRENT_BINARY_DIR@/pages/reference"
+  gimo-reference:
+    output: "@CMAKE_CURRENT_BINARY_DIR@/pages/reference"
