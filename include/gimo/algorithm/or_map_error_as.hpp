@@ -104,18 +104,10 @@ namespace gimo::detail::or_map_error_as
         [[nodiscard]]
         static constexpr result_t<Fallible, Action> on_null(Action&& action, Fallible&& closure)
         {
-            using Result = result_t<Fallible, Action>;
-
-            if constexpr (constructible_from_error<Result, std::invoke_result_t<Action, error_result_t<Fallible>>>)
-            {
-                return detail::construct_from_error<Result>(
-                    std::invoke(std::forward<Action>(action), detail::forward_error<Fallible>(closure)));
-            }
-            else
-            {
-                return detail::construct_from_error<Result>(
-                    error_t<Result>(std::invoke(std::forward<Action>(action), detail::forward_error<Fallible>(closure))));
-            }
+            return detail::construct_from_error<result_t<Fallible, Action>>(
+                std::invoke(
+                    std::forward<Action>(action),
+                    detail::forward_error<Fallible>(closure)));
         }
 
     private:

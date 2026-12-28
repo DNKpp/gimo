@@ -48,20 +48,38 @@ namespace gimo::detail
     inline constexpr auto null_v{traits<std::remove_cvref_t<Nullable>>::null};
 
     /**
-     * \brief Constructs the specified `T` with the provided value.
-     * \tparam T The target type.
-     * \tparam Arg The value type to forward.
-     * \param arg The value forwarded to `gimo::traits<T>::from_value`.
-     * \return A newly created `T` instance, which has a value.
+     * \brief Determines whether `T` can be created with a value, which is constructed from the given argument.
      */
-    template <observable T, typename Arg>
-        requires unqualified<T>
-              && constructible_from_value<T, Arg&&>
+    template <typename Arg, typename T>
+    concept value_argument_for = std::constructible_from<value_t<T>, Arg>
+                              && constructible_from_value<T, value_t<T>>;
+
+    /**
+     * \brief Constructs the specified `T` with a value, which is constructed from the provided argument.
+     * \tparam T The target type.
+     * \tparam Arg The argument type to forward.
+     * \param arg The argument, from which the value is constructed.
+     * \return A newly created `T` instance, which has a value.
+     * \details The argument is directly forwarded to `gimo::traits<T>::from_value`.
+     * Algorithms, which must not change the value-type, have to check that on their own.
+     */
+    template <observable T, value_argument_for<T> Arg>
+        requires constructible_from_value<T, Arg>
     constexpr T construct_from_value(Arg&& arg)
     {
         T result = traits<T>::from_value(std::forward<Arg>(arg));
         GIMO_ASSERT(detail::has_value(result), "Object constructed from a value must contain a value.", result);
         return result;
+    }
+
+    /**
+     * \brief Constructs the specified `T` with a value, which is constructed from the provided argument beforehand.
+     * \details This is the fallback, if `gimo::traits<T>::from_value` doesn't accept the argument.
+     */
+    template <observable T, value_argument_for<T> Arg>
+    constexpr T construct_from_value(Arg&& arg)
+    {
+        return detail::construct_from_value<T>(value_t<T>(std::forward<Arg>(arg)));
     }
 
     /**
@@ -79,14 +97,41 @@ namespace gimo::detail
         return result;
     }
 
-    template <observable T, typename Error>
-        requires unqualified<T>
-              && constructible_from_error<T, Error&&>
-    constexpr T construct_from_error(Error&& error)
+    /**
+     * \brief Determines whether `T` can be created with an error, which is constructed from the given argument.
+     */
+    template <typename Arg, typename T>
+    concept error_argument_for = std::constructible_from<error_t<T>, Arg>
+                              && constructible_from_error<T, error_t<T>>;
+
+    /**
+     * \brief Constructs the specified `T` with an error, which is constructed from the provided argument.
+     * \tparam T The target type.
+     * \tparam Arg The argument type to forward.
+     * \param arg The argument, from which the error is constructed.
+     * \return A newly created `T` instance, which holds an error.
+     * \details The argument is directly forwarded to `gimo::traits<T>::from_error`.
+     * Algorithms, which must not change the error-type, have to check that on their own.
+     */
+    // The fallback is intentionally a separate overload instead of an `if constexpr` branch:
+    // gcc prior to version 14 doesn't elide the move of a returned variable, which is declared in a nested block.
+    template <observable T, error_argument_for<T> Arg>
+        requires constructible_from_error<T, Arg>
+    constexpr T construct_from_error(Arg&& arg)
     {
-        T result = traits<T>::from_error(std::forward<Error>(error));
+        T result = traits<T>::from_error(std::forward<Arg>(arg));
         GIMO_ASSERT(!detail::has_value(result), "Object constructed from an error must not contain a value.", result);
         return result;
+    }
+
+    /**
+     * \brief Constructs the specified `T` with an error, which is constructed from the provided argument beforehand.
+     * \details This is the fallback, if `gimo::traits<T>::from_error` doesn't accept the argument.
+     */
+    template <observable T, error_argument_for<T> Arg>
+    constexpr T construct_from_error(Arg&& arg)
+    {
+        return detail::construct_from_error<T>(error_t<T>(std::forward<Arg>(arg)));
     }
 
     template <nullable T>

@@ -95,20 +95,8 @@ namespace gimo::detail::and_map_as
         [[nodiscard]]
         static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
         {
-            using Result = result_t<Observable, Action>;
-
-            // Prefer constructing the actual value by the observable, if this supports it
-            // (i.e., if `from_value` is not strictly tied to the corresponding value-type).
-            if constexpr (constructible_from_value<Result, value_invoke_result_t<Action, Observable>>)
-            {
-                return detail::construct_from_value<Result>(
-                    detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
-            }
-            else
-            {
-                return detail::construct_from_value<Result>(
-                    value_t<Result>(detail::invoke_with_value<Observable>(std::forward<Action>(action), opt)));
-            }
+            return detail::construct_from_value<result_t<Observable, Action>>(
+                detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
         }
 
         template <typename Action, observable Observable>

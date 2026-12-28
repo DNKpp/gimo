@@ -11,11 +11,9 @@
 #include <concepts>
 #include <functional>
 #include <memory>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
-#include <type_traits>
 #include <utility>
 
 using namespace gimo;
@@ -84,92 +82,12 @@ namespace
         }
     };
 
-    // A fallible without a value, which stores its error in-place.
-    template <typename Error>
-    class InplaceStatus
-    {
-    public:
-        [[nodiscard]]
-        InplaceStatus() = default;
-
-        template <typename Arg>
-        [[nodiscard]]
-        explicit InplaceStatus(std::in_place_t, Arg&& arg)
-            : m_Error{std::in_place, std::forward<Arg>(arg)}
-        {
-        }
-
-        [[nodiscard]]
-        bool has_value() const noexcept
-        {
-            return !m_Error.has_value();
-        }
-
-        [[nodiscard]]
-        Error const& error() const
-        {
-            return m_Error.value();
-        }
-
-    private:
-        std::optional<Error> m_Error{};
-    };
-
-    // Only accepts objects of the actual error-type.
-    template <typename Error>
-    class StrictStatus
-        : public InplaceStatus<Error>
-    {
-    public:
-        using InplaceStatus<Error>::InplaceStatus;
-    };
-
     // Can't be created from an error.
     class WithoutFromError
-        : public InplaceStatus<int>
+        : public testing::ExpectedFake<void, int>
     {
-    public:
-        using InplaceStatus::InplaceStatus;
     };
 }
-
-template <typename Error>
-struct gimo::traits<InplaceStatus<Error>>
-{
-    using category = gimo::category::fallible<void, Error>;
-
-    [[nodiscard]]
-    static InplaceStatus<Error> from_value()
-    {
-        return InplaceStatus<Error>{};
-    }
-
-    template <typename Arg>
-        requires std::constructible_from<Error, Arg&&>
-    [[nodiscard]]
-    static InplaceStatus<Error> from_error(Arg&& arg)
-    {
-        return InplaceStatus<Error>{std::in_place, std::forward<Arg>(arg)};
-    }
-};
-
-template <typename Error>
-struct gimo::traits<StrictStatus<Error>>
-{
-    using category = gimo::category::fallible<void, Error>;
-
-    [[nodiscard]]
-    static StrictStatus<Error> from_value()
-    {
-        return StrictStatus<Error>{};
-    }
-
-    [[nodiscard]]
-    static StrictStatus<Error> from_error(Error error)
-    {
-        return StrictStatus<Error>{std::in_place, std::move(error)};
-    }
-};
 
 template <>
 struct gimo::traits<WithoutFromError>
@@ -340,62 +258,6 @@ TEMPLATE_LIST_TEST_CASE(
     SECTION("With an explicit type.")
     {
         check(or_map_error_as<Output>(action));
-    }
-}
-
-TEST_CASE(
-    "or_map_error_as algorithm constructs the error directly from the action's result, if the target supports it.",
-    "[algorithm]")
-{
-    using testing::Tracked;
-    using Input = testing::ExpectedFake<void, int>;
-    using Target = InplaceStatus<Tracked>;
-
-    SECTION("When the action returns a rvalue-reference.")
-    {
-        Tracked source{42};
-        SCOPED_EXP source.expect_relocate()
-            and expect::once();
-
-        decltype(auto) result = or_map_error_as<Target>([&](int) -> Tracked&& { return std::move(source); })(Input::from_error(1337));
-        STATIC_REQUIRE(std::same_as<Target, decltype(result)>);
-        REQUIRE(!result.has_value());
-        CHECK(42 == result.error().value);
-    }
-
-    SECTION("When the action returns a different type, the error is constructed in-place.")
-    {
-        decltype(auto) result = or_map_error_as<Target>(std::identity{})(Input::from_error(42));
-        STATIC_REQUIRE(std::same_as<Target, decltype(result)>);
-        REQUIRE(!result.has_value());
-        CHECK(42 == result.error().value);
-    }
-}
-
-TEST_CASE(
-    "or_map_error_as algorithm constructs the error on its own, if the target only accepts its error-type.",
-    "[algorithm]")
-{
-    using Input = testing::ExpectedFake<void, int>;
-    using Target = StrictStatus<ExplicitlyConvertible>;
-
-    auto const pipeline = or_map_error_as<Target>(std::identity{});
-    STATIC_REQUIRE(!gimo::constructible_from_error<Target, int>);
-    STATIC_REQUIRE(gimo::processable_by<Input, decltype(pipeline)>);
-
-    SECTION("When input holds an error.")
-    {
-        decltype(auto) result = pipeline(Input::from_error(42));
-        STATIC_REQUIRE(std::same_as<Target, decltype(result)>);
-        REQUIRE(!result.has_value());
-        CHECK(42 == result.error().value);
-    }
-
-    SECTION("When input denotes success.")
-    {
-        decltype(auto) result = pipeline(Input{});
-        STATIC_REQUIRE(std::same_as<Target, decltype(result)>);
-        CHECK(result.has_value());
     }
 }
 

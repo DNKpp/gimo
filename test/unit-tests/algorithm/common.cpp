@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          https://www.boost.org/LICENSE_1_0.txt)
 
+#include "../test_commons.hpp"
 #include "../test_fakes.hpp"
 
 #include <gimo/algorithm/common.hpp>
@@ -152,6 +153,181 @@ TEST_CASE(
     constexpr auto obj = gimo::detail::construct_from_value<IndirectlyConstructibleNullable>(42);
 
     STATIC_CHECK(42 == *obj);
+}
+
+namespace
+{
+    struct ExplicitlyConvertible
+    {
+        int value{};
+
+        [[nodiscard]]
+        explicit constexpr ExplicitlyConvertible(int const v) noexcept
+            : value{v}
+        {
+        }
+    };
+
+    // Only accepts objects of the actual value- and error-type.
+    class StrictFallible
+        : public gimo::testing::ExpectedFake<ExplicitlyConvertible, ExplicitlyConvertible>
+    {
+        using Super = gimo::testing::ExpectedFake<ExplicitlyConvertible, ExplicitlyConvertible>;
+
+    public:
+        [[nodiscard]]
+        explicit StrictFallible(Super super)
+            : Super{std::move(super)}
+        {
+        }
+    };
+
+    // A fallible without a value, which stores its error in-place.
+    template <typename Error>
+    class InplaceStatus
+    {
+    public:
+        [[nodiscard]]
+        InplaceStatus() = default;
+
+        template <typename Arg>
+        [[nodiscard]]
+        explicit InplaceStatus(std::in_place_t, Arg&& arg)
+            : m_Error{std::in_place, std::forward<Arg>(arg)}
+        {
+        }
+
+        [[nodiscard]]
+        bool has_value() const noexcept
+        {
+            return !m_Error.has_value();
+        }
+
+        [[nodiscard]]
+        Error const& error() const
+        {
+            return m_Error.value();
+        }
+
+    private:
+        std::optional<Error> m_Error{};
+    };
+
+    template <typename T, typename Arg>
+    concept value_constructible = requires(Arg&& arg) { gimo::detail::construct_from_value<T>(std::forward<Arg>(arg)); };
+
+    template <typename T, typename Arg>
+    concept error_constructible = requires(Arg&& arg) { gimo::detail::construct_from_error<T>(std::forward<Arg>(arg)); };
+}
+
+template <typename Error>
+struct gimo::traits<InplaceStatus<Error>>
+{
+    using category = gimo::category::fallible<void, Error>;
+
+    [[nodiscard]]
+    static InplaceStatus<Error> from_value()
+    {
+        return InplaceStatus<Error>{};
+    }
+
+    template <typename Arg>
+        requires std::constructible_from<Error, Arg&&>
+    [[nodiscard]]
+    static InplaceStatus<Error> from_error(Arg&& arg)
+    {
+        return InplaceStatus<Error>{std::in_place, std::forward<Arg>(arg)};
+    }
+};
+
+template <>
+struct gimo::traits<StrictFallible>
+{
+    using category = gimo::category::fallible<ExplicitlyConvertible, ExplicitlyConvertible>;
+
+    static StrictFallible from_value(ExplicitlyConvertible value)
+    {
+        return StrictFallible{gimo::testing::ExpectedFake<ExplicitlyConvertible, ExplicitlyConvertible>{value}};
+    }
+
+    static StrictFallible from_error(ExplicitlyConvertible error)
+    {
+        return StrictFallible{gimo::testing::ExpectedFake<ExplicitlyConvertible, ExplicitlyConvertible>::from_error(error)};
+    }
+};
+
+TEST_CASE(
+    "detail::construct_from_value and detail::construct_from_error directly forward the argument, if the traits accept it.",
+    "[detail]")
+{
+    using gimo::testing::NullableFake;
+    using gimo::testing::Tracked;
+
+    SECTION("When the argument is of the same type, it's moved once.")
+    {
+        Tracked source{42};
+        SCOPED_EXP source.expect_relocate()
+            and expect::once();
+
+        SECTION("For values.")
+        {
+            auto const result = gimo::detail::construct_from_value<NullableFake<Tracked>>(std::move(source));
+            REQUIRE(result);
+            CHECK(42 == (*result).value);
+        }
+
+        SECTION("For errors.")
+        {
+            auto const result = gimo::detail::construct_from_error<InplaceStatus<Tracked>>(std::move(source));
+            REQUIRE(!result.has_value());
+            CHECK(42 == result.error().value);
+        }
+    }
+
+    SECTION("When the argument is of a different type, the value or error is constructed in-place.")
+    {
+        auto const succeeded = gimo::detail::construct_from_value<NullableFake<Tracked>>(42);
+        REQUIRE(succeeded);
+        CHECK(42 == (*succeeded).value);
+
+        auto const failed = gimo::detail::construct_from_error<InplaceStatus<Tracked>>(1337);
+        REQUIRE(!failed.has_value());
+        CHECK(1337 == failed.error().value);
+    }
+}
+
+TEST_CASE(
+    "detail::construct_from_value and detail::construct_from_error construct the value or error on their own, if the traits do not accept the argument.",
+    "[detail]")
+{
+    STATIC_REQUIRE(!gimo::constructible_from_value<StrictFallible, int>);
+    auto const succeeded = gimo::detail::construct_from_value<StrictFallible>(42);
+    REQUIRE(succeeded);
+    CHECK(42 == (*succeeded).value);
+
+    STATIC_REQUIRE(!gimo::constructible_from_error<StrictFallible, int>);
+    auto const failed = gimo::detail::construct_from_error<StrictFallible>(1337);
+    REQUIRE(!failed);
+    CHECK(1337 == failed.error().value);
+}
+
+TEST_CASE(
+    "detail::construct_from_value and detail::construct_from_error reject unsuitable arguments.",
+    "[detail]")
+{
+    using gimo::testing::ExpectedFake;
+    using gimo::testing::PlainNullableFake;
+
+    STATIC_CHECK(value_constructible<StrictFallible, int>);
+    STATIC_CHECK(!value_constructible<StrictFallible, std::string>);
+    STATIC_CHECK(!value_constructible<ExpectedFake<int>, std::string>);
+    STATIC_CHECK(!value_constructible<ExpectedFake<void>, int>);
+    STATIC_CHECK(!value_constructible<PlainNullableFake<int>, int>);
+
+    STATIC_CHECK(error_constructible<StrictFallible, int>);
+    STATIC_CHECK(!error_constructible<StrictFallible, std::string>);
+    STATIC_CHECK(!error_constructible<ExpectedFake<int, int>, std::string>);
+    STATIC_CHECK(!error_constructible<PlainNullableFake<int>, int>);
 }
 
 TEST_CASE(
