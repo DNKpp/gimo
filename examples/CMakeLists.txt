@@ -16,6 +16,7 @@ add_executable(${TARGET_NAME}
     "introduction.cpp"
     "or_tap.cpp"
     "Pipeline.cpp"
+    "rewrap_as.cpp"
     "value_or_else.cpp"
     "zero_cost_abstraction.cpp"
 )

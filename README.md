@@ -85,6 +85,8 @@ Algorithms ending with `_error` additionally provide the error to the action and
 | `drop_error_as`        | drops the error, resulting in an explicit nullable        | -                 |
 | `drop_value`           | drops the value, but still tells success from error       | -                 |
 | `drop_value_as`        | like `drop_value`, but into an explicit fallible          | -                 |
+| **On both**            |                                                           |                   |
+| `rewrap_as`            | puts value or error into an explicitly given observable   | -                 |
 
 If the value-type is `void` (e.g. `std::expected<void, E>`), the `and_*` actions are invoked without any arguments.
 `and_forward`, `value_or` and `value_or_else` are not available in that case, as there is no value to provide.
@@ -117,8 +119,8 @@ lead to dangling results:
 - **Values and errors are never converted.**
   E.g., `value_or("text")` is not applicable on a `std::optional<std::string>`; use `value_or(std::string{"text"})`,
   or `value_or_else`, if the alternative should only be created when it's needed.
-  The only exception are `and_map_as` and `or_map_error_as` with an explicitly given type
-  (e.g. `and_map_as<std::optional<std::string>>(action)`), which construct the new value or error from the action's result.
+  The only exception are `and_map_as`, `or_map_error_as` and `rewrap_as` with an explicitly given type
+  (e.g. `and_map_as<std::optional<std::string>>(action)`), which construct the new value or error from the action's result (or the input, in case of `rewrap_as`).
 - **`and_map` always yields an owning observable.** If the action returns a reference, the value is forwarded into a new
   object, while `std::optional::transform` may yield a `std::optional<T&>` since C++26.
 - **`and_map` is not available for pointers**, as storing the result would require a hidden allocation.
