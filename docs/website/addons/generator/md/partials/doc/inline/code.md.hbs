@@ -1,0 +1,12 @@
+{{! Links code, which just consists of the name of a documented symbol (e.g., `and_map` or `gimo::and_map`). }}
+{{~#with (first children)~}}
+{{~#with (or (@root.mrdocs.corpus.lookup (concat "gimo::" literal)) (@root.mrdocs.corpus.lookup literal)) as | target |~}}
+{{~#if (@root.mrdocs.corpus.getUrl target)~}}
+{{#> markup/a href=(@root.mrdocs.corpus.getUrl target)}}{{#> markup/code}}{{../literal}}{{/markup/code}}{{/markup/a}}
+{{~else~}}
+{{#> markup/code}}{{../literal}}{{/markup/code}}
+{{~/if~}}
+{{~else~}}
+{{#> markup/code}}{{literal}}{{/markup/code}}
+{{~/with~}}
+{{~/with~}}
