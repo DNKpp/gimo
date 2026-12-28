@@ -5,12 +5,12 @@ includes:
   - "$<JOIN:$<REMOVE_DUPLICATES:$<TARGET_PROPERTY:gimo-website-dependencies,INCLUDE_DIRECTORIES>>,"
   - ">"
 exclude-symbols:
-  - "gimo::detail"
-  - "gimo::detail::**"
-  - "gimo::*::detail"
-  - "gimo::*::detail::**"
   - "boost"
   - "boost::**"
+implementation-defined:
+  - "gimo::detail"
+  - "gimo::*::detail"
+warn-if-undocumented: false
 base-url: "https://github.com/DNKpp/gimo/blob/main/"
 addons-supplemental:
   - "@CMAKE_CURRENT_SOURCE_DIR@/addons"
