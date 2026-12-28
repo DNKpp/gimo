@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 // see: https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2445r1.pdf
 TEMPLATE_TEST_CASE_SIG(
@@ -214,4 +215,39 @@ TEST_CASE(
 
     STATIC_CHECK_FALSE(referenceable<void>);
     STATIC_CHECK_FALSE(referenceable<void const>);
+}
+
+namespace
+{
+    template <typename T, typename Unused = int>
+    using AliasWithDefault = std::optional<T>;
+
+    template <typename T>
+    using AliasWithFixed = std::pair<T, float>;
+
+    template <template <typename...> typename Target>
+    struct Instantiator
+    {
+        template <typename... Args>
+        using type = decltype(gimo::detail::instantiate_template<Target, Args...>());
+    };
+
+    template <typename Instantiator, typename... Args>
+    concept instantiable_with = requires { typename Instantiator::template type<Args...>; };
+}
+
+TEST_CASE(
+    "detail::instantiate_template yields the instantiated template and is SFINAE-friendly.",
+    "[detail]")
+{
+    STATIC_CHECK(std::same_as<std::optional<int>, Instantiator<std::optional>::type<int>>);
+    STATIC_CHECK(std::same_as<std::pair<int, float>, Instantiator<std::pair>::type<int, float>>);
+
+    STATIC_CHECK(std::same_as<std::optional<int>, Instantiator<AliasWithDefault>::type<int>>);
+    STATIC_CHECK(std::same_as<std::optional<int>, Instantiator<AliasWithDefault>::type<int, float>>);
+    STATIC_CHECK(std::same_as<std::pair<int, float>, Instantiator<AliasWithFixed>::type<int>>);
+
+    STATIC_CHECK_FALSE(instantiable_with<Instantiator<AliasWithFixed>, int, float>);
+    STATIC_CHECK_FALSE(instantiable_with<Instantiator<std::optional>, int, float>);
+    STATIC_CHECK_FALSE(instantiable_with<Instantiator<std::pair>, int>);
 }

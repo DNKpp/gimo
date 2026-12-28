@@ -155,6 +155,24 @@ namespace gimo::detail
             { u == t } -> boolean_testable;
             { u != t } -> boolean_testable;
         };
+
+    /**
+     * \brief Declares a function, whose return-type is the given template instantiated with the given arguments.
+     * \details It's intended to be used in unevaluated contexts only.
+     * If the template doesn't accept the arguments, it's always a substitution failure.
+     * Directly naming `Target<Args...>` would be a hard error, when `Target` is already known (e.g., as parameter of an enclosing class).
+     */
+    template <template <typename...> typename Target, typename First>
+    Target<First> instantiate_template();
+
+    // The arity is intentionally fixed, instead of accepting a pack: compilers reject the expansion of a pack into the
+    // fixed parameters of an alias template (e.g., `template <typename T, typename E = int> using Alias = ...`).
+    // see: https://cplusplus.github.io/CWG/issues/1430.html
+    /**
+     * \copydoc instantiate_template
+     */
+    template <template <typename...> typename Target, typename First, typename Second>
+    Target<First, Second> instantiate_template();
 }
 
 #endif
