@@ -7,6 +7,7 @@ set(TARGET_NAME gimo-examples)
 
 add_executable(${TARGET_NAME}
     "and_map.cpp"
+    "and_map_as.cpp"
     "and_tap.cpp"
     "and_then.cpp"
     "custom_nullable.cpp"

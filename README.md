@@ -69,6 +69,7 @@ Algorithms ending with `_error` additionally provide the error to the action and
 | **On value**           |                                                           |                   |
 | `and_then`             | continues with the observable returned by the action      | `and_then`        |
 | `and_map`              | replaces the value with the action's result               | `transform`       |
+| `and_map_as`           | like `and_map`, but into an explicitly given observable   | -                 |
 | `and_tap`              | observes the value and passes the input on                | -                 |
 | `and_forward`          | hands the value to the action and ends the pipeline       | -                 |
 | **On null (or error)** |                                                           |                   |
