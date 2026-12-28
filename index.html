@@ -199,6 +199,12 @@ Algorithms</h2>
 <td class="markdownTableBodyNone"><span class="tt">or_map_error_as</span>  </td><td class="markdownTableBodyNone">like <span class="tt">or_map_error</span>, but into an explicit fallible  </td><td class="markdownTableBodyNone">-  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">or_tap_error</span>  </td><td class="markdownTableBodyNone">observes the error and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">drop_error_as</span>  </td><td class="markdownTableBodyNone">drops the error, resulting in an explicit nullable  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">drop_value</span>  </td><td class="markdownTableBodyNone">drops the value, but still tells success from error  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">drop_value_as</span>  </td><td class="markdownTableBodyNone">like <span class="tt">drop_value</span>, but into an explicit fallible  </td><td class="markdownTableBodyNone">-  </td></tr>
 </table>
 <p>If the value-type is <span class="tt">void</span> (e.g. <span class="tt">std::expected&lt;void, E&gt;</span>), the <span class="tt">and_*</span> actions are invoked without any arguments. <span class="tt">and_forward</span>, <span class="tt">value_or</span> and <span class="tt">value_or_else</span> are not available in that case, as there is no value to provide.</p>
 <p><a class="anchor" id="executing-pipelines"></a></p>
