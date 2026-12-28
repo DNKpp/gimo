@@ -48,12 +48,24 @@ local function comment_of(config, symbol)
     while lines[last] and lines[last]:match("^%s*%[%[.*%]%]%s*$") do
         last = last - 1
     end
+    -- For qualified specializations (e.g., `struct gimo::traits<T>`), it doesn't include the template head, too.
+    local head = last
+    while symbol.kind == "record" and lines[head] and lines[head]:match("%S") and not lines[head]:match("%*/%s*$") do
+        if lines[head]:match("^%s*template%s*<") then
+            last = head - 1
+            break
+        end
+        head = head - 1
+    end
     if not lines[last] or not lines[last]:match("%*/%s*$") then
         return {}
     end
 
     local first = last
-    while lines[first] and not lines[first]:match("/%*%*") do
+    while lines[first] and not lines[first]:match("^%s*/%*%*") do
+        if not lines[first]:match("^%s*%*") then
+            return {}
+        end
         first = first - 1
     end
     return table.move(lines, first, last, 1, {})
@@ -262,18 +274,20 @@ local function collect_groups(ctx)
 
     for path in pairs(paths) do
         -- The commands of a comment may appear in any order.
-        local id, title, brief
+        local id, title, brief, parent
         for _, line in ipairs(lines_of(path)) do
             if line:match("/%*%*") then
-                id, title, brief = nil, nil, nil
+                id, title, brief, parent = nil, nil, nil, nil
             end
             if line:match("\\defgroup") then
                 id, title = line:match("\\defgroup%s+(%S+)%s+(.-)%s*$")
             end
             brief = line:match("\\brief%s+(.-)%s*$") or brief
+            parent = line:match("\\ingroup%s+(%S+)") or parent
             if id and line:match("%*/") then
                 group(id).title = title
                 group(id).brief = brief or ""
+                group(id).parent = parent
                 id = nil
             end
         end
@@ -283,7 +297,6 @@ local function collect_groups(ctx)
 end
 
 local categories = {
-    { kind = "namespace", title = "Namespaces" },
     { kind = "record", title = "Types" },
     { kind = "enum", title = "Enums" },
     { kind = "typedef", title = "Type Aliases" },
@@ -291,6 +304,58 @@ local categories = {
     { kind = "function", title = "Functions" },
     { kind = "variable", title = "Variables" }
 }
+
+local function escape(text)
+    return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- Renders the inline elements of a doc-comment.
+local function inline_html(node)
+    local text = node.literal and escape(node.literal) or ""
+    for _, child in ipairs(node.children or {}) do
+        text = text .. inline_html(child)
+    end
+    return node.kind == "code" and "<code>" .. text .. "</code>" or text
+end
+
+-- Yields links to the category tags, which are used by the given specialization of `gimo::traits`.
+local function categories_of(ctx, symbol)
+    local location = location_of(symbol)
+    local lines = lines_of(ctx.config.sourceRoot .. "/" .. location.sourcePath)
+    local links = {}
+    local found = false
+    for i = math.tointeger(location.lineNumber), #lines do
+        found = found or lines[i]:match("using category =") ~= nil
+        if found then
+            for name in lines[i]:gmatch("gimo::category::([%w_]+)") do
+                links[#links + 1] = "[<code>" .. name .. "</code>](" .. url_of(ctx.corpus, ctx.corpus.lookup("gimo::category::" .. name)) .. ")"
+            end
+            if lines[i]:match(";") then
+                break
+            end
+        end
+    end
+    table.sort(links)
+    return table.concat(links, ", ")
+end
+
+local function render_integration(ctx, group)
+    table.sort(group.members, function(lhs, rhs)
+        return location_of(lhs).sourcePath < location_of(rhs).sourcePath
+    end)
+    local page = { "# " .. group.title .. "\n\n" .. group.brief .. "\n\n| Description | Header | Category |\n|---|---|---|" }
+    for _, symbol in ipairs(group.members) do
+        page[#page + 1] = "| <a href=\"" .. url_of(ctx.corpus, symbol) .. "\">" .. inline_html(symbol.doc.brief) .. "</a>"
+            .. " | `<" .. location_of(symbol).sourcePath:gsub("^include/", "") .. ">` | " .. categories_of(ctx, symbol) .. " |"
+    end
+    return table.concat(page, "\n") .. "\n"
+end
+
+-- Hidden friends are reported as members of the namespace. Those without a doc-comment are just details of their class.
+local function is_internal_friend(symbol)
+    local location = location_of(symbol)
+    return symbol.hiddenFriendOf and not (location and location.documented)
+end
 
 -- Writes the overview page and the navigation of the reference.
 mrdocs.register_generator("gimo-reference", function(ctx)
@@ -308,7 +373,7 @@ mrdocs.register_generator("gimo-reference", function(ctx)
     local page = { "# Reference" }
     local navigation = { "* [Overview](index.md)" }
     local listed = {}
-    local function add_section(title, symbols)
+    local function add_section(title, symbols, overview)
         table.sort(symbols, function(lhs, rhs)
             if lhs.name ~= rhs.name then
                 return lhs.name < rhs.name
@@ -335,6 +400,9 @@ mrdocs.register_generator("gimo-reference", function(ctx)
 
         if #entries > 0 then
             navigation[#navigation + 1] = "* " .. title
+            if overview then
+                navigation[#navigation + 1] = "    * [Overview](" .. url_of(corpus, overview) .. ")"
+            end
             page[#page + 1] = "\n## " .. title .. "\n\n| Name | Description |\n|---|---|"
             for _, entry in ipairs(entries) do
                 navigation[#navigation + 1] = "    * [" .. entry.name .. "](" .. entry.url .. ")"
@@ -344,23 +412,52 @@ mrdocs.register_generator("gimo-reference", function(ctx)
     end
 
     local groups = {}
-    for _, group in pairs(collect_groups(ctx)) do
-        groups[#groups + 1] = group
+    local integrations = {}
+    for id, group in pairs(collect_groups(ctx)) do
+        if group.parent == "INTEGRATION" then
+            integrations[#integrations + 1] = group
+        elseif id ~= "INTEGRATION" then
+            groups[#groups + 1] = group
+        end
     end
-    table.sort(groups, function(lhs, rhs) return lhs.title < rhs.title end)
+    local function by_title(lhs, rhs)
+        return lhs.title < rhs.title
+    end
+    table.sort(groups, by_title)
+    table.sort(integrations, by_title)
     for _, group in ipairs(groups) do
         add_section(group.title:sub(1, 1):upper() .. group.title:sub(2) .. "s", group.members)
     end
+
+    local tags = {}
+    local tag_namespace = corpus.lookup("gimo::category")
+    for _, symbol in ipairs(corpus.symbols) do
+        if symbol.parent == tag_namespace.id and symbol.kind == "record" and symbol.extraction == "regular" then
+            tags[#tags + 1] = symbol
+        end
+    end
+    add_section("Categories", tags, tag_namespace)
+
+    navigation[#navigation + 1] = "* Integrations"
+    page[#page + 1] = "\n## Integrations\n\n| Library | Description |\n|---|---|"
+    for _, group in ipairs(integrations) do
+        local path = group.id:lower():gsub("_", "-") .. ".md"
+        ctx.output.write(path, render_integration(ctx, group))
+        navigation[#navigation + 1] = "    * [" .. group.title .. "](" .. path .. ")"
+        page[#page + 1] = "| [" .. group.title .. "](" .. path .. ") | " .. group.brief .. " |"
+    end
+
     for _, category in ipairs(categories) do
         local symbols = {}
         for _, symbol in ipairs(corpus.symbols) do
             if symbol.parent == root.id and symbol.kind == category.kind and symbol.extraction == "regular" and symbol.name
-                and not (symbol.template and #(symbol.template.args or {}) > 0) then
+                and not (symbol.template and #(symbol.template.args or {}) > 0) and not is_internal_friend(symbol) then
                 symbols[#symbols + 1] = symbol
             end
         end
         add_section(category.title, symbols)
     end
+
     ctx.output.write("index.md", table.concat(page, "\n") .. "\n")
     ctx.output.write("SUMMARY.md", table.concat(navigation, "\n") .. "\n")
 end)

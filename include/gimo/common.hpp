@@ -11,6 +11,11 @@
 namespace gimo
 {
     /**
+     * \brief Support for third-party types, which is available via the headers in `gimo_ext`.
+     * \defgroup INTEGRATION integration
+     */
+
+    /**
      * \brief The central customization point for the library.
      * \tparam Observable The type to be adapted.
      * \details

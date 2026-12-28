@@ -41,6 +41,10 @@ namespace gimo
     }
 }
 
+/**
+ * \brief Adapts `nonstd::expected`.
+ * \ingroup INTEGRATION_NONSTD
+ */
 template <typename Value, typename Error>
 struct gimo::traits<nonstd::expected<Value, Error>>
 {

@@ -34,6 +34,17 @@ namespace gimo
     }
 }
 
+/**
+ * \brief Support for the `tl::optional` and `tl::expected` libraries by Sy Brand.
+ * \defgroup INTEGRATION_TL tl
+ * \ingroup INTEGRATION
+ */
+
+/**
+ * \brief Adapts `tl::optional`.
+ * \ingroup INTEGRATION_TL
+ * \note `tl::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
+ */
 template <typename T>
     requires(!std::is_reference_v<T>)
 struct gimo::traits<tl::optional<T>>

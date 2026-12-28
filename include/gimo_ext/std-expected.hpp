@@ -28,6 +28,10 @@ namespace gimo
     }
 }
 
+/**
+ * \brief Adapts `std::expected`.
+ * \ingroup INTEGRATION_STD
+ */
 template <typename Value, typename Error>
 struct gimo::traits<std::expected<Value, Error>>
 {

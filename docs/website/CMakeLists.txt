@@ -27,12 +27,20 @@ add_custom_command(
 	VERBATIM
 )
 
-# MrDocs compiles the headers and thus requires the include directories of all supported libraries.
-# This target is never built; it just collects them.
+# MrDocs compiles all headers as a single source file, as it duplicates base-classes when merging several ones.
+file(GLOB_RECURSE HEADERS
+	RELATIVE "${PROJECT_SOURCE_DIR}/include"
+	CONFIGURE_DEPENDS
+	"${PROJECT_SOURCE_DIR}/include/*.hpp"
+)
+list(TRANSFORM HEADERS REPLACE "(.+)" "#include <\\1>\n")
+list(JOIN HEADERS "" HEADERS)
+file(CONFIGURE OUTPUT all-headers.cpp CONTENT "${HEADERS}")
+
+# This target is never built; it just collects the include directories of all supported libraries.
 include(Gimo-IntegrationDependencies)
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/dependencies.cpp" CONTENT "")
 add_library(gimo-website-dependencies OBJECT EXCLUDE_FROM_ALL
-	"${CMAKE_CURRENT_BINARY_DIR}/dependencies.cpp"
+	"${CMAKE_CURRENT_BINARY_DIR}/all-headers.cpp"
 )
 target_link_libraries(gimo-website-dependencies PRIVATE
 	gimo::gimo
@@ -48,11 +56,24 @@ target_link_libraries(gimo-website-dependencies PRIVATE
 
 configure_file(zensical.toml.in zensical.toml @ONLY)
 configure_file(version.css.in version.css @ONLY)
-configure_file(mrdocs.yml.in mrdocs.yml.gen @ONLY)
+configure_file(mrdocs.yml.in mrdocs.yml @ONLY)
+# By default, the types of the nonstd libraries are just aliases for their std equivalents.
 file(GENERATE
-	OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/mrdocs.yml"
-	INPUT "${CMAKE_CURRENT_BINARY_DIR}/mrdocs.yml.gen"
-)
+	OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/compile_commands.json"
+	CONTENT "[{
+	\"directory\": \"${CMAKE_CURRENT_BINARY_DIR}\",
+	\"file\": \"${CMAKE_CURRENT_BINARY_DIR}/all-headers.cpp\",
+	\"arguments\": [
+		\"clang++\",
+		\"-std=c++23\",
+		\"-Doptional_CONFIG_SELECT_OPTIONAL=optional_OPTIONAL_NONSTD\",
+		\"-Dnsel_CONFIG_SELECT_EXPECTED=nsel_EXPECTED_NONSTD\",
+		\"-I$<JOIN:$<REMOVE_DUPLICATES:$<TARGET_PROPERTY:gimo-website-dependencies,INCLUDE_DIRECTORIES>>,\", \"-I>\",
+		\"-c\",
+		\"${CMAKE_CURRENT_BINARY_DIR}/all-headers.cpp\"
+	]
+}]
+")
 
 add_custom_target(gimo-generate-website
 	COMMAND "${CMAKE_COMMAND}" -E rm -rf pages

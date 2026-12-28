@@ -25,7 +25,17 @@ namespace gimo
     }
 }
 
-// `std::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
+/**
+ * \brief Support for types of the C++ standard library.
+ * \defgroup INTEGRATION_STD Standard Library
+ * \ingroup INTEGRATION
+ */
+
+/**
+ * \brief Adapts `std::optional`.
+ * \ingroup INTEGRATION_STD
+ * \note `std::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
+ */
 template <typename T>
     requires(!std::is_reference_v<T>)
 struct gimo::traits<std::optional<T>>

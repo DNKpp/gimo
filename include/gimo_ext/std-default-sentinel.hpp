@@ -24,10 +24,14 @@ namespace gimo
     }
 }
 
-// Iterators, which know their own end, are null as soon as they reach it.
-// A value-initialized iterator is expected to denote the end, too.
-// Iterators yielding proxies (e.g. `std::counted_iterator<std::vector<bool>::iterator>`) are intentionally not supported,
-// as these are neither the actual value nor independent of the iterated range.
+/**
+ * \brief Adapts iterators, which are comparable with `std::default_sentinel`.
+ * \ingroup INTEGRATION_STD
+ * \details Iterators, which know their own end, are null as soon as they reach it.
+ * A value-initialized iterator is expected to denote the end, too.
+ * \note Iterators yielding proxies (e.g. `std::counted_iterator<std::vector<bool>::iterator>`) are intentionally not supported,
+ * as these are neither the actual value nor independent of the iterated range.
+ */
 template <std::input_iterator Iterator>
     requires std::sentinel_for<std::default_sentinel_t, Iterator>
           && std::default_initializable<Iterator>

@@ -127,7 +127,11 @@ namespace gimo
     }
 }
 
-// Results with the same value- and error-type are not supported, as Boost.Outcome disables their observers.
+/**
+ * \brief Adapts `boost::outcome_v2::basic_result`.
+ * \ingroup INTEGRATION_BOOST
+ * \note Results with the same value- and error-type are not supported, as Boost.Outcome disables their observers.
+ */
 template <typename Value, typename Error, typename Policy>
     requires(!std::same_as<std::remove_cv_t<Value>, std::remove_cv_t<Error>>)
 struct gimo::traits<BOOST_OUTCOME_V2_NAMESPACE::basic_result<Value, Error, Policy>>

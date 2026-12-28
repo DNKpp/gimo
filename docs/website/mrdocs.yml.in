@@ -1,9 +1,7 @@
 source-root: "@PROJECT_SOURCE_DIR@"
 input:
   - "@PROJECT_SOURCE_DIR@/include"
-includes:
-  - "$<JOIN:$<REMOVE_DUPLICATES:$<TARGET_PROPERTY:gimo-website-dependencies,INCLUDE_DIRECTORIES>>,"
-  - ">"
+compilation-database: "@CMAKE_CURRENT_BINARY_DIR@/compile_commands.json"
 exclude-symbols:
   - "boost"
   - "boost::**"

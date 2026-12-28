@@ -22,7 +22,11 @@ namespace gimo
     }
 }
 
-// The `std::error_code` is its own error, unless it denotes success.
+/**
+ * \brief Adapts `std::error_code`.
+ * \ingroup INTEGRATION_STD
+ * \details The `std::error_code` is its own error, unless it denotes success.
+ */
 template <>
 struct gimo::traits<std::error_code>
 {

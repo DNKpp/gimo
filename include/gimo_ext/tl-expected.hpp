@@ -37,6 +37,10 @@ namespace gimo
     }
 }
 
+/**
+ * \brief Adapts `tl::expected`.
+ * \ingroup INTEGRATION_TL
+ */
 template <typename Value, typename Error>
 struct gimo::traits<tl::expected<Value, Error>>
 {

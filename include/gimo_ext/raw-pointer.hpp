@@ -23,6 +23,17 @@ namespace gimo
     }
 }
 
+/**
+ * \brief Support for types of the core language.
+ * \defgroup INTEGRATION_LANGUAGE Language
+ * \ingroup INTEGRATION
+ */
+
+/**
+ * \brief Adapts raw pointers.
+ * \ingroup INTEGRATION_LANGUAGE
+ * \note Pointers to `void` are not supported, as they don't provide an accessible value.
+ */
 template <typename T>
     requires(!std::is_void_v<T>)
 struct gimo::traits<T*>

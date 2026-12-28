@@ -33,7 +33,17 @@ namespace gimo
     }
 }
 
-// `boost::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
+/**
+ * \brief Support for types of the [Boost](https://www.boost.org) libraries.
+ * \defgroup INTEGRATION_BOOST Boost
+ * \ingroup INTEGRATION
+ */
+
+/**
+ * \brief Adapts `boost::optional`.
+ * \ingroup INTEGRATION_BOOST
+ * \note `boost::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
+ */
 template <typename T>
     requires(!std::is_reference_v<T>)
 struct gimo::traits<boost::optional<T>>

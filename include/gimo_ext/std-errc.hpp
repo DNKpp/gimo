@@ -22,7 +22,11 @@ namespace gimo
     }
 }
 
-// The `std::errc` is its own error, unless it's value-initialized, which denotes success (e.g. for `std::from_chars`).
+/**
+ * \brief Adapts `std::errc`.
+ * \ingroup INTEGRATION_STD
+ * \details The `std::errc` is its own error, unless it's value-initialized, which denotes success (e.g. for `std::from_chars`).
+ */
 template <>
 struct gimo::traits<std::errc>
 {

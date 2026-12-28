@@ -27,7 +27,11 @@ namespace gimo
     }
 }
 
-// The `boost::system::error_code` is its own error, unless it denotes success.
+/**
+ * \brief Adapts `boost::system::error_code`.
+ * \ingroup INTEGRATION_BOOST
+ * \details The `boost::system::error_code` is its own error, unless it denotes success.
+ */
 template <>
 struct gimo::traits<boost::system::error_code>
 {

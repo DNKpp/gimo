@@ -23,8 +23,12 @@ namespace gimo
     }
 }
 
-// The `std::exception_ptr` is its own error, unless it's null, which denotes success.
-// The type of the actual exception is erased, thus accessing it is up to the actions.
+/**
+ * \brief Adapts `std::exception_ptr`.
+ * \ingroup INTEGRATION_STD
+ * \details The `std::exception_ptr` is its own error, unless it's null, which denotes success.
+ * The type of the actual exception is erased, thus accessing it is up to the actions.
+ */
 template <>
 struct gimo::traits<std::exception_ptr>
 {

@@ -38,6 +38,16 @@ namespace gimo
     }
 }
 
+/**
+ * \brief Support for the `optional-lite` and `expected-lite` libraries by Martin Moene.
+ * \defgroup INTEGRATION_NONSTD nonstd
+ * \ingroup INTEGRATION
+ */
+
+/**
+ * \brief Adapts `nonstd::optional`.
+ * \ingroup INTEGRATION_NONSTD
+ */
 template <typename T>
 struct gimo::traits<nonstd::optional<T>>
 {

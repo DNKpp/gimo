@@ -34,7 +34,11 @@ namespace gimo
     }
 }
 
-// `boost::system::result<T&, E>` is intentionally not supported yet, as views require a dedicated treatment.
+/**
+ * \brief Adapts `boost::system::result`.
+ * \ingroup INTEGRATION_BOOST
+ * \note `boost::system::result<T&, E>` is intentionally not supported yet, as views require a dedicated treatment.
+ */
 template <typename Value, typename Error>
     requires(!std::is_reference_v<Value>)
 struct gimo::traits<boost::system::result<Value, Error>>
