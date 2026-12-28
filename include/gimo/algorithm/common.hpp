@@ -271,8 +271,15 @@ namespace gimo::detail
     template <unqualified Target>
     struct explicit_target
     {
-        template <typename Input, typename Content>
+        template <typename...>
         using type = Target;
+    };
+
+    /**
+     * \brief Placeholder for algorithms, which do not invoke any action.
+     */
+    struct no_action
+    {
     };
 }
 

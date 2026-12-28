@@ -27,6 +27,7 @@
 #include "gimo/algorithm/and_map_as.hpp"
 #include "gimo/algorithm/and_tap.hpp"
 #include "gimo/algorithm/and_then.hpp"
+#include "gimo/algorithm/drop_error_as.hpp"
 #include "gimo/algorithm/or_else.hpp"
 #include "gimo/algorithm/or_else_error.hpp"
 #include "gimo/algorithm/or_map_error.hpp"
