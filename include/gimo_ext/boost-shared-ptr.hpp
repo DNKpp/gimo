@@ -31,8 +31,14 @@ namespace gimo
 }
 
 /**
- * \brief Adapts `boost::shared_ptr`.
+ * \brief Support for the Boost.SmartPtr library.
+ * \defgroup INTEGRATION_BOOST_SMART_PTR Boost.SmartPtr
  * \ingroup INTEGRATION_BOOST
+ */
+
+/**
+ * \brief Adapts `boost::shared_ptr`.
+ * \ingroup INTEGRATION_BOOST_SMART_PTR
  * \note Pointers to arrays and to `void` are not supported, as they don't provide a single accessible value.
  */
 template <typename T>

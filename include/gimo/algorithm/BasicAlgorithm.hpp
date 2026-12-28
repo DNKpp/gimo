@@ -22,7 +22,7 @@ namespace gimo
 {
     /**
      * \brief Monadic algorithms.
-     * \defgroup ALGORITHM algorithm
+     * \defgroup ALGORITHM Algorithms
      */
 
     /**

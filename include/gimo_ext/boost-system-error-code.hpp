@@ -29,7 +29,7 @@ namespace gimo
 
 /**
  * \brief Adapts `boost::system::error_code`.
- * \ingroup INTEGRATION_BOOST
+ * \ingroup INTEGRATION_BOOST_SYSTEM
  * \details The `boost::system::error_code` is its own error, unless it denotes success.
  */
 template <>

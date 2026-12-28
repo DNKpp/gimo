@@ -42,6 +42,8 @@ namespace gimo
  * \brief Support for the `optional-lite` and `expected-lite` libraries by Martin Moene.
  * \defgroup INTEGRATION_NONSTD nonstd
  * \ingroup INTEGRATION
+ * \details If the standard library already provides the respective type, these libraries just alias it by default.
+ * In that case, the headers simply forward to the integrations of the standard library.
  */
 
 /**

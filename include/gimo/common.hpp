@@ -12,7 +12,7 @@ namespace gimo
 {
     /**
      * \brief Support for third-party types, which is available via the headers in `gimo_ext`.
-     * \defgroup INTEGRATION integration
+     * \defgroup INTEGRATION Integrations
      */
 
     /**

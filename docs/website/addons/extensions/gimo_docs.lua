@@ -249,10 +249,20 @@ local function url_of(corpus, symbol)
     return table.concat(parts, "/") .. ".md"
 end
 
+local categories = {
+    { kind = "record", title = "Types" },
+    { kind = "enum", title = "Enums" },
+    { kind = "typedef", title = "Type Aliases" },
+    { kind = "concept", title = "Concepts" },
+    { kind = "function", title = "Functions" },
+    { kind = "variable", title = "Variables" }
+}
+
+-- Yields all groups by their id. Each one may contain symbols and further groups.
 local function collect_groups(ctx)
     local groups = {}
     local function group(id)
-        groups[id] = groups[id] or { id = id, title = id, brief = "", members = {} }
+        groups[id] = groups[id] or { id = id, title = id, brief = "", details = {}, members = {}, children = {} }
         return groups[id]
     end
 
@@ -274,36 +284,38 @@ local function collect_groups(ctx)
 
     for path in pairs(paths) do
         -- The commands of a comment may appear in any order.
-        local id, title, brief, parent
+        local id, title, brief, parent, details
         for _, line in ipairs(lines_of(path)) do
             if line:match("/%*%*") then
-                id, title, brief, parent = nil, nil, nil, nil
-            end
-            if line:match("\\defgroup") then
+                id, title, brief, parent, details = nil, nil, nil, nil, {}
+            elseif line:match("\\defgroup") then
                 id, title = line:match("\\defgroup%s+(%S+)%s+(.-)%s*$")
-            end
-            brief = line:match("\\brief%s+(.-)%s*$") or brief
-            parent = line:match("\\ingroup%s+(%S+)") or parent
-            if id and line:match("%*/") then
-                group(id).title = title
-                group(id).brief = brief or ""
-                group(id).parent = parent
+            elseif line:match("\\brief") then
+                brief = line:match("\\brief%s+(.-)%s*$")
+            elseif line:match("\\ingroup") then
+                parent = line:match("\\ingroup%s+(%S+)")
+            elseif line:match("%*/") then
+                if id then
+                    local result = group(id)
+                    result.title, result.brief, result.parent, result.details = title, brief or "", parent, details
+                end
                 id = nil
+            elseif details then
+                details[#details + 1] = line:match("^%s*%*%s?(.-)%s*$")
             end
         end
     end
 
+    for _, child in pairs(groups) do
+        if child.parent then
+            table.insert(group(child.parent).children, child)
+        end
+    end
+    for _, parent in pairs(groups) do
+        table.sort(parent.children, function(lhs, rhs) return lhs.title < rhs.title end)
+    end
     return groups
 end
-
-local categories = {
-    { kind = "record", title = "Types" },
-    { kind = "enum", title = "Enums" },
-    { kind = "typedef", title = "Type Aliases" },
-    { kind = "concept", title = "Concepts" },
-    { kind = "function", title = "Functions" },
-    { kind = "variable", title = "Variables" }
-}
 
 local function escape(text)
     return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
@@ -318,38 +330,113 @@ local function inline_html(node)
     return node.kind == "code" and "<code>" .. text .. "</code>" or text
 end
 
--- Yields links to the category tags, which are used by the given specialization of `gimo::traits`.
-local function categories_of(ctx, symbol)
-    local location = location_of(symbol)
-    local lines = lines_of(ctx.config.sourceRoot .. "/" .. location.sourcePath)
-    local links = {}
-    local found = false
-    for i = math.tointeger(location.lineNumber), #lines do
-        found = found or lines[i]:match("using category =") ~= nil
-        if found then
-            for name in lines[i]:gmatch("gimo::category::([%w_]+)") do
-                links[#links + 1] = "[<code>" .. name .. "</code>](" .. url_of(ctx.corpus, ctx.corpus.lookup("gimo::category::" .. name)) .. ")"
-            end
-            if lines[i]:match(";") then
-                break
+-- The pages of the groups are located next to the reference.
+local function reference_url_of(ctx, symbol)
+    return "../reference/" .. url_of(ctx.corpus, symbol)
+end
+
+-- MrDocs doesn't parse the comments of groups. They are already markdown, except for some commands and the links to symbols.
+local function group_text(ctx, lines)
+    local result = {}
+    local indent = ""
+    for _, line in ipairs(lines) do
+        local kind, text = line:match("^\\(%a+)%s*(.*)$")
+        if kind == "note" or kind == "warning" then
+            result[#result + 1] = "\n!!! " .. kind .. "\n"
+            indent, line = "    ", text
+        elseif kind == "details" then
+            indent, line = "", "\n" .. text
+        elseif line == "" then
+            indent = ""
+        end
+        result[#result + 1] = indent .. line:gsub("`([%w_:]+)`", function(name)
+            local symbol = ctx.corpus.lookup("gimo::" .. name:gsub("^gimo::", ""))
+            return symbol and symbol.extraction == "regular"
+                and "[`" .. name .. "`](" .. reference_url_of(ctx, symbol) .. ")" or nil
+        end)
+    end
+    return table.concat(result, "\n")
+end
+
+-- Yields the name including the template arguments of specializations, as printed by MrDocs on the page of the symbol.
+local function full_name_of(ctx, symbol)
+    for _, line in ipairs(lines_of(ctx.outputPath .. "/reference/" .. url_of(ctx.corpus, symbol))) do
+        local name = line:match("^# <code>gimo::(.+)</code>$")
+        if name then
+            return name
+        end
+    end
+    error("missing page of: " .. symbol.name)
+end
+
+-- Follows the structure of the pages, which are generated by MrDocs.
+local function render_group(ctx, group, path_of)
+    local page = { "# " .. group.title .. "\n", group_text(ctx, { group.brief, "", table.unpack(group.details) }) }
+    local function add_table(title, rows)
+        if #rows > 0 then
+            table.sort(rows, function(lhs, rhs) return lhs.name < rhs.name end)
+            page[#page + 1] = "\n## " .. title .. "\n\n| Name | Description |\n|---|---|"
+            for _, row in ipairs(rows) do
+                page[#page + 1] = "| <a href=\"" .. row.url .. "\">" .. row.name .. "</a> | " .. row.brief .. " |"
             end
         end
     end
-    table.sort(links)
-    return table.concat(links, ", ")
-end
 
-local function render_integration(ctx, group)
-    table.sort(group.members, function(lhs, rhs)
-        return location_of(lhs).sourcePath < location_of(rhs).sourcePath
-    end)
-    local page = { "# " .. group.title .. "\n\n" .. group.brief .. "\n\n| Description | Header | Category |\n|---|---|---|" }
-    for _, symbol in ipairs(group.members) do
-        page[#page + 1] = "| <a href=\"" .. url_of(ctx.corpus, symbol) .. "\">" .. inline_html(symbol.doc.brief) .. "</a>"
-            .. " | `<" .. location_of(symbol).sourcePath:gsub("^include/", "") .. ">` | " .. categories_of(ctx, symbol) .. " |"
+    local children = {}
+    for _, child in ipairs(group.children) do
+        children[#children + 1] = { name = child.title, url = path_of(child), brief = group_text(ctx, { child.brief }) }
+    end
+    add_table("Groups", children)
+
+    for _, category in ipairs(categories) do
+        local members = {}
+        for _, symbol in ipairs(group.members) do
+            if symbol.kind == category.kind then
+                members[#members + 1] = {
+                    name = "<code>" .. full_name_of(ctx, symbol):gsub("|", "&#124;") .. "</code>",
+                    url = reference_url_of(ctx, symbol),
+                    brief = inline_html(symbol.doc.brief)
+                }
+            end
+        end
+        add_table(category.title, members)
     end
     return table.concat(page, "\n") .. "\n"
 end
+
+-- Writes a group and all groups it contains as a dedicated section. All contained symbols are added to `listed`.
+local function write_section(ctx, root, listed)
+    local directory = root.id:lower() .. "/"
+    local function path_of(group)
+        return group == root and "index.md" or group.id:lower():gsub("_", "-") .. ".md"
+    end
+
+    local navigation = {}
+    local function visit(group, indent)
+        ctx.output.write(directory .. path_of(group), render_group(ctx, group, path_of))
+        for _, symbol in ipairs(group.members) do
+            listed[symbol.id] = true
+        end
+
+        local child_indent = indent
+        if group == root or #group.children > 0 then
+            if group ~= root then
+                navigation[#navigation + 1] = indent .. "* " .. group.title
+                child_indent = indent .. "    "
+            end
+            navigation[#navigation + 1] = child_indent .. "* [Overview](" .. path_of(group) .. ")"
+        else
+            navigation[#navigation + 1] = indent .. "* [" .. group.title .. "](" .. path_of(group) .. ")"
+        end
+        for _, child in ipairs(group.children) do
+            visit(child, child_indent)
+        end
+    end
+    visit(root, "")
+    ctx.output.write(directory .. "SUMMARY.md", table.concat(navigation, "\n") .. "\n")
+end
+
+-- Reference
 
 -- Hidden friends are reported as members of the namespace. Those without a doc-comment are just details of their class.
 local function is_internal_friend(symbol)
@@ -357,7 +444,7 @@ local function is_internal_friend(symbol)
     return symbol.hiddenFriendOf and not (location and location.documented)
 end
 
--- Writes the overview page and the navigation of the reference.
+-- Writes the overview page and the navigation of the reference. Groups, which contain other groups, get their own section.
 mrdocs.register_generator("gimo-reference", function(ctx)
     local corpus = ctx.corpus
     local root = corpus.lookup("gimo")
@@ -412,21 +499,16 @@ mrdocs.register_generator("gimo-reference", function(ctx)
     end
 
     local groups = {}
-    local integrations = {}
-    for id, group in pairs(collect_groups(ctx)) do
-        if group.parent == "INTEGRATION" then
-            integrations[#integrations + 1] = group
-        elseif id ~= "INTEGRATION" then
+    for _, group in pairs(collect_groups(ctx)) do
+        if #group.children > 0 and not group.parent then
+            write_section(ctx, group, listed)
+        elseif not group.parent then
             groups[#groups + 1] = group
         end
     end
-    local function by_title(lhs, rhs)
-        return lhs.title < rhs.title
-    end
-    table.sort(groups, by_title)
-    table.sort(integrations, by_title)
+    table.sort(groups, function(lhs, rhs) return lhs.title < rhs.title end)
     for _, group in ipairs(groups) do
-        add_section(group.title:sub(1, 1):upper() .. group.title:sub(2) .. "s", group.members)
+        add_section(group.title, group.members)
     end
 
     local tags = {}
@@ -437,15 +519,6 @@ mrdocs.register_generator("gimo-reference", function(ctx)
         end
     end
     add_section("Categories", tags, tag_namespace)
-
-    navigation[#navigation + 1] = "* Integrations"
-    page[#page + 1] = "\n## Integrations\n\n| Library | Description |\n|---|---|"
-    for _, group in ipairs(integrations) do
-        local path = group.id:lower():gsub("_", "-") .. ".md"
-        ctx.output.write(path, render_integration(ctx, group))
-        navigation[#navigation + 1] = "    * [" .. group.title .. "](" .. path .. ")"
-        page[#page + 1] = "| [" .. group.title .. "](" .. path .. ") | " .. group.brief .. " |"
-    end
 
     for _, category in ipairs(categories) do
         local symbols = {}
@@ -458,6 +531,6 @@ mrdocs.register_generator("gimo-reference", function(ctx)
         add_section(category.title, symbols)
     end
 
-    ctx.output.write("index.md", table.concat(page, "\n") .. "\n")
-    ctx.output.write("SUMMARY.md", table.concat(navigation, "\n") .. "\n")
+    ctx.output.write("reference/index.md", table.concat(page, "\n") .. "\n")
+    ctx.output.write("reference/SUMMARY.md", table.concat(navigation, "\n") .. "\n")
 end)

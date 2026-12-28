@@ -32,7 +32,7 @@ namespace gimo
 
 /**
  * \brief Adapts `boost::intrusive_ptr`.
- * \ingroup INTEGRATION_BOOST
+ * \ingroup INTEGRATION_BOOST_SMART_PTR
  * \note Pointers to arrays and to `void` are not supported, as they don't provide a single accessible value.
  */
 template <typename T>

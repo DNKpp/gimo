@@ -1,9 +1,0 @@
-/* Shows the version next to the name of the site. */
-.md-header__topic:first-child .md-ellipsis::after {
-    content: "v@PROJECT_VERSION@";
-    margin-left: .4rem;
-    font-size: .7em;
-    font-style: italic;
-    font-weight: normal;
-    opacity: .8;
-}

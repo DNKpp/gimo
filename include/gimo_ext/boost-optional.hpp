@@ -40,8 +40,14 @@ namespace gimo
  */
 
 /**
- * \brief Adapts `boost::optional`.
+ * \brief Support for the Boost.Optional library.
+ * \defgroup INTEGRATION_BOOST_OPTIONAL Boost.Optional
  * \ingroup INTEGRATION_BOOST
+ */
+
+/**
+ * \brief Adapts `boost::optional`.
+ * \ingroup INTEGRATION_BOOST_OPTIONAL
  * \note `boost::optional<T&>` is intentionally not supported yet, as views require a dedicated treatment.
  */
 template <typename T>

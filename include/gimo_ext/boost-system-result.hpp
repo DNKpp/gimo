@@ -35,8 +35,14 @@ namespace gimo
 }
 
 /**
- * \brief Adapts `boost::system::result`.
+ * \brief Support for the Boost.System library.
+ * \defgroup INTEGRATION_BOOST_SYSTEM Boost.System
  * \ingroup INTEGRATION_BOOST
+ */
+
+/**
+ * \brief Adapts `boost::system::result`.
+ * \ingroup INTEGRATION_BOOST_SYSTEM
  * \note `boost::system::result<T&, E>` is intentionally not supported yet, as views require a dedicated treatment.
  */
 template <typename Value, typename Error>

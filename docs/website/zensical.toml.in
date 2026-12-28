@@ -1,6 +1,6 @@
 [project]
 site_name = "gimo"
-extra_css = ["version.css"]
+extra_css = ["style.css"]
 site_description = "Generic Interchangeable Monadic Operations for C++20"
 repo_url = "https://github.com/DNKpp/gimo"
 repo_name = "DNKpp/gimo"
@@ -12,6 +12,7 @@ site_url = "https://dnkpp.github.io/gimo/"
 nav = [
     { "Home" = "index.md" },
     { "Reference" = "reference/" },
+    { "Integrations" = "integration/" },
 ]
 
 [project.theme]

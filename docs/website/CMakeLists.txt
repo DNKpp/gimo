@@ -55,7 +55,7 @@ target_link_libraries(gimo-website-dependencies PRIVATE
 )
 
 configure_file(zensical.toml.in zensical.toml @ONLY)
-configure_file(version.css.in version.css @ONLY)
+configure_file(style.css.in style.css @ONLY)
 configure_file(mrdocs.yml.in mrdocs.yml @ONLY)
 # By default, the types of the nonstd libraries are just aliases for their std equivalents.
 file(GENERATE
@@ -78,7 +78,7 @@ file(GENERATE
 add_custom_target(gimo-generate-website
 	COMMAND "${CMAKE_COMMAND}" -E rm -rf pages
 	COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/pages" pages
-	COMMAND "${CMAKE_COMMAND}" -E copy version.css pages/version.css
+	COMMAND "${CMAKE_COMMAND}" -E copy style.css pages/style.css
 	COMMAND "${MRDOCS_EXECUTABLE}" --config=mrdocs.yml
 	COMMAND "${ZENSICAL_BIN_DIR}/zensical" build --clean --strict
 	DEPENDS "${ZENSICAL_VENV}/installed.stamp"

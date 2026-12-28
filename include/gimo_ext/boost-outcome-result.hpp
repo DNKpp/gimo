@@ -55,6 +55,7 @@ namespace gimo
 
     /**
      * \brief Trait determining the policy of a rebound `BOOST_OUTCOME_V2_NAMESPACE::basic_result`.
+     * \ingroup INTEGRATION_BOOST_OUTCOME
      * \tparam Policy The policy of the original result.
      * \details Specializations provide a member alias template `type<Value, Error>`, which yields the policy for the rebound result.
      * A policy must never change its category; if the new types do not support it, `type` must not be formed.
@@ -128,8 +129,14 @@ namespace gimo
 }
 
 /**
- * \brief Adapts `boost::outcome_v2::basic_result`.
+ * \brief Support for the Boost.Outcome library.
+ * \defgroup INTEGRATION_BOOST_OUTCOME Boost.Outcome
  * \ingroup INTEGRATION_BOOST
+ */
+
+/**
+ * \brief Adapts `boost::outcome_v2::basic_result`.
+ * \ingroup INTEGRATION_BOOST_OUTCOME
  * \note Results with the same value- and error-type are not supported, as Boost.Outcome disables their observers.
  */
 template <typename Value, typename Error, typename Policy>
