@@ -83,6 +83,8 @@ Algorithms ending with `_error` additionally provide the error to the action and
 | `or_map_error_as`      | like `or_map_error`, but into an explicit fallible        | -                 |
 | `or_tap_error`         | observes the error and passes the input on                | -                 |
 | `drop_error_as`        | drops the error, resulting in an explicit nullable        | -                 |
+| `drop_value`           | drops the value, but still tells success from error       | -                 |
+| `drop_value_as`        | like `drop_value`, but into an explicit fallible          | -                 |
 
 If the value-type is `void` (e.g. `std::expected<void, E>`), the `and_*` actions are invoked without any arguments.
 `and_forward`, `value_or` and `value_or_else` are not available in that case, as there is no value to provide.
