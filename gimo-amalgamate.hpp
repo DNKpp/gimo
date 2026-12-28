@@ -316,6 +316,24 @@ namespace gimo::detail
             { u == t } -> boolean_testable;
             { u != t } -> boolean_testable;
         };
+
+    /**
+     * \brief Declares a function, whose return-type is the given template instantiated with the given arguments.
+     * \details It's intended to be used in unevaluated contexts only.
+     * If the template doesn't accept the arguments, it's always a substitution failure.
+     * Directly naming `Target<Args...>` would be a hard error, when `Target` is already known (e.g., as parameter of an enclosing class).
+     */
+    template <template <typename...> typename Target, typename First>
+    Target<First> instantiate_template();
+
+    // The arity is intentionally fixed, instead of accepting a pack: compilers reject the expansion of a pack into the
+    // fixed parameters of an alias template (e.g., `template <typename T, typename E = int> using Alias = ...`).
+    // see: https://cplusplus.github.io/CWG/issues/1430.html
+    /**
+     * \copydoc instantiate_template
+     */
+    template <template <typename...> typename Target, typename First, typename Second>
+    Target<First, Second> instantiate_template();
 }
 
 #endif
@@ -528,11 +546,12 @@ namespace gimo::detail
     template <typename T, typename Arg>
     concept constructible_from_value =
         unqualified<T>
-        && ((std::is_void_v<Arg>
-             && std::is_void_v<value_t<T>>
-             && requires { { traits<T>::from_value() } -> std::same_as<T>; })
-            || (std::same_as<std::remove_cvref_t<Arg>, value_t<T>>
-                && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; }));
+        && (std::is_void_v<value_t<T>>
+            || (std::constructible_from<value_t<T>, Arg>
+                && requires { { traits<T>::from_value(std::declval<Arg>()) } -> std::same_as<T>; }))
+        && (!std::is_void_v<value_t<T>>
+            || (std::is_void_v<Arg>
+                && requires { { traits<T>::from_value() } -> std::same_as<T>; }));
 
     /**
      * \brief The actual check of `gimo::constructible_from_error`, which is needed before the public concept can be declared.
@@ -540,7 +559,7 @@ namespace gimo::detail
     template <typename T, typename Error>
     concept constructible_from_error =
         unqualified<T>
-        && std::same_as<std::remove_cvref_t<Error>, error_t<T>>
+        && std::constructible_from<error_t<T>, Error>
         && requires(Error&& e) {
                { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
            };
@@ -979,6 +998,7 @@ namespace gimo::detail
 
 /*** End of inlined file: category.hpp ***/
 
+#include <concepts>
 #include <type_traits>
 
 namespace gimo
@@ -1019,13 +1039,14 @@ namespace gimo
     /**
      * \brief Concept determining whether `T` can be created from the specified value, via the `from_value` of its `gimo::traits`.
      * \tparam T The type to check.
-     * \tparam Arg The value type to forward (`void`, if `T` is created without any value).
+     * \tparam Arg The type to forward (`void`, if `T` is created without any value).
      * \details
+     * `Arg` is not required to be the value-type of `T`; it's up to `from_value`, which arguments it accepts.
+     *
      * Semantic requirements:
-     * - A `T` created from a value has a value equal to it.
+     * - A `T` created from an argument has a value, which is constructed from that argument.
      * - A `T` created without any value (i.e. its value-type is `void`) has a value.
-     * \note A value is never implicitly converted, and constructors are intentionally never considered,
-     * as they do not tell whether the result actually contains the given value.
+     * \note Constructors of `T` are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
     concept constructible_from_value = detail::constructible_from_value<T, Arg>;
@@ -1033,10 +1054,11 @@ namespace gimo
     /**
      * \brief Concept determining whether `T` can be created from the specified error, via the `from_error` of its `gimo::traits`.
      * \tparam T The type to check.
-     * \tparam Error The error type to forward.
+     * \tparam Error The type to forward.
      * \details
-     * Semantic requirement: A `T` created from an error has no value, but an error equal to it.
-     * \note An error is never implicitly converted.
+     * `Error` is not required to be the error-type of `T`; it's up to `from_error`, which arguments it accepts.
+     *
+     * Semantic requirement: A `T` created from an argument has no value, but an error, which is constructed from that argument.
      */
     template <typename T, typename Error>
     concept constructible_from_error = detail::constructible_from_error<T, Error>;
@@ -1121,6 +1143,27 @@ namespace gimo
     template <observable Source, typename Value>
     using rebind_value_t = typename traits<std::remove_cvref_t<Source>>::template rebind_value<std::remove_cvref_t<Value>>;
 
+    namespace detail
+    {
+        /**
+         * \brief Determines whether `Rebound` (as yielded by `rebind_value`) has the requested value-type and can be created from it.
+         */
+        template <typename Rebound, typename Value>
+        concept rebound_value =
+            observable<Rebound>
+            && std::same_as<std::remove_cvref_t<Value>, value_t<Rebound>>
+            && gimo::constructible_from_value<Rebound, Value>;
+
+        /**
+         * \brief Determines whether `Rebound` (as yielded by `rebind_error`) has the requested error-type and can be created from it.
+         */
+        template <typename Rebound, typename Error>
+        concept rebound_error =
+            fallible<Rebound>
+            && std::same_as<std::remove_cvref_t<Error>, error_t<Rebound>>
+            && gimo::constructible_from_error<Rebound, Error>;
+    }
+
     /**
      * \brief Concept determining whether the `Source` type supports rebinding its value-type.
      * \tparam Source The source type to adapt the new value-type.
@@ -1133,10 +1176,7 @@ namespace gimo
     concept rebindable_value_to =
         observable<Source>
         && detail::forwardable<Value>
-        && requires {
-               requires observable<rebind_value_t<Source, Value>>;
-               requires constructible_from_value<rebind_value_t<Source, Value>, Value>;
-           };
+        && detail::rebound_value<rebind_value_t<Source, Value>, Value>;
 
     /**
      * \brief Helper alias to obtain the `Fallible` type with the rebound `Error` type.
@@ -1159,10 +1199,7 @@ namespace gimo
     concept rebindable_error_to =
         fallible<Fallible>
         && detail::forwardable<Error>
-        && requires {
-               requires fallible<rebind_error_t<Fallible, Error>>;
-               requires constructible_from_error<rebind_error_t<Fallible, Error>, Error>;
-           };
+        && detail::rebound_error<rebind_error_t<Fallible, Error>, Error>;
 }
 
 #endif
@@ -1342,6 +1379,7 @@ namespace gimo::detail
      */
     template <observable Result, readable_value Source>
         requires(!constructible_from_input<Result, Source>)
+             && std::same_as<value_t<Result>, value_t<Source>>
              && constructible_from_value<Result, value_result_t<Source>>
     [[nodiscard]]
     constexpr Result propagate_value(std::remove_reference_t<Source>& source)
@@ -1395,6 +1433,7 @@ namespace gimo::detail
     template <observable Result, observable Source>
         requires(!constructible_from_input<Result, Source>)
              && readable_error<Source>
+             && std::same_as<error_t<Result>, error_t<Source>>
              && constructible_from_error<Result, error_result_t<Source>>
     [[nodiscard]]
     constexpr Result propagate_null(std::remove_reference_t<Source>& source)
@@ -1428,6 +1467,16 @@ namespace gimo::detail
      */
     template <observable Result, observable Source>
     using propagated_null_t = decltype(detail::propagate_null<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));
+
+    /**
+     * \brief Determines the target observable of an algorithm as exactly the given type.
+     */
+    template <unqualified Target>
+    struct explicit_target
+    {
+        template <typename Input, typename Content>
+        using type = Target;
+    };
 }
 
 #endif
@@ -2362,7 +2411,7 @@ namespace gimo::detail::and_map
             {
                 static_assert(
                     dry_v<Observable, loud>,
-                    "The and_map algorithm requires an observable whose value-type can be rebound. Use and_then to choose the resulting observable explicitly.");
+                    "The and_map algorithm requires an observable whose value-type can be rebound. Use and_map_as to choose the resulting observable explicitly.");
                 return false;
             }
             else if constexpr (!null_propagatable_from<result_t<Observable, Action>, Observable>)
@@ -2434,7 +2483,7 @@ namespace gimo
      *
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
-     * Use `and_then` for such inputs and let the `action` choose the resulting observable explicitly (e.g., `std::optional`).
+     * Use `and_map_as` for such inputs and choose the resulting observable explicitly (e.g., `std::optional`).
      */
     template <typename Action>
     [[nodiscard]]
@@ -2449,6 +2498,241 @@ namespace gimo
 #endif
 
 /*** End of inlined file: and_map.hpp ***/
+
+
+/*** Start of inlined file: and_map_as.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_AND_MAP_AS_HPP
+#define GIMO_ALGORITHM_AND_MAP_AS_HPP
+
+#pragma once
+
+#include <concepts>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail::and_map_as
+{
+    /**
+     * \brief Determines the target observable of an algorithm by instantiating the given template.
+     * \details For fallible inputs, the template also receives the error-type of the input, if it accepts one.
+     */
+    template <template <typename...> typename Target>
+    struct template_target
+    {
+        // Fallibles prefer the second overload, but also end up here, if the template doesn't accept the error-type
+        // (e.g., an alias with a fixed error-type).
+        template <observable Input, forwardable Value>
+        static decltype(detail::instantiate_template<Target, std::remove_cvref_t<Value>>()) select();
+
+        template <fallible Input, forwardable Value>
+        static decltype(detail::instantiate_template<Target, std::remove_cvref_t<Value>, error_t<Input>>()) select();
+
+        template <typename Input, typename Value>
+        using type = decltype(select<Input, Value>());
+    };
+
+    /**
+     * \tparam Target Determines the resulting observable (see `template_target` and `explicit_target`).
+     */
+    template <typename Target>
+    struct traits
+    {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
+        template <typename Observable, typename Action>
+        using result_t = typename Target::template type<Observable, value_invoke_result_t<Action, Observable>>;
+
+        template <observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!requires { typename value_invoke_result_t<Action, Observable>; })
+            {
+                static_assert(dry_v<Observable, loud>, "The and_map_as algorithm requires an action invocable with the observable's value.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<value_invoke_result_t<Action, Observable>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The and_map_as algorithm requires an action returning a value. Use and_tap for side effects.");
+                return false;
+            }
+            else if constexpr (!requires { typename result_t<Observable, Action>; })
+            {
+                if constexpr (!forwardable<value_invoke_result_t<Action, Observable>>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_map_as algorithm requires an action whose result can be forwarded into an independent object.");
+                }
+                else
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_map_as algorithm requires a target template, "
+                        "which accepts the type of the action's result (and the input's error-type, if it's a fallible).");
+                }
+
+                return false;
+            }
+            else
+            {
+                return verify_target<Observable, value_invoke_result_t<Action, Observable>, result_t<Observable, Action>, loud>();
+            }
+        }
+
+        template <typename Action, observable Observable>
+        [[nodiscard]]
+        static constexpr result_t<Observable, Action> on_value(Action&& action, Observable&& opt)
+        {
+            using Result = result_t<Observable, Action>;
+
+            // Prefer constructing the actual value by the observable, if this supports it
+            // (i.e., if `from_value` is not strictly tied to the corresponding value-type).
+            if constexpr (constructible_from_value<Result, value_invoke_result_t<Action, Observable>>)
+            {
+                return detail::construct_from_value<Result>(
+                    detail::invoke_with_value<Observable>(std::forward<Action>(action), opt));
+            }
+            else
+            {
+                return detail::construct_from_value<Result>(
+                    value_t<Result>(detail::invoke_with_value<Observable>(std::forward<Action>(action), opt)));
+            }
+        }
+
+        template <typename Action, observable Observable>
+        [[nodiscard]]
+        static constexpr propagated_null_t<result_t<Observable, Action>, Observable> on_null(Action&& /*action*/, Observable&& opt)
+        {
+            return detail::propagate_null<result_t<Observable, Action>, Observable>(opt);
+        }
+
+    private:
+        template <typename Observable, typename Value, typename Result, bool loud>
+        [[nodiscard]]
+        static consteval bool verify_target()
+        {
+            if constexpr (!observable<Result> //
+                          || nullable<Observable> != nullable<Result>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The and_map_as algorithm requires a target, which is an observable of the same kind as the input (nullable or fallible).");
+                return false;
+            }
+            else if constexpr (!std::constructible_from<value_t<Result>, Value>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The and_map_as algorithm requires a target, whose value-type is constructible from the action's result.");
+                return false;
+            }
+            else if constexpr (!constructible_from_value<Result, value_t<Result>>)
+            {
+                static_assert(dry_v<Observable, loud>, "The and_map_as algorithm requires a target, which can be created from a value.");
+                return false;
+            }
+            else if constexpr (!null_propagatable_from<Result, Observable>)
+            {
+                if constexpr (fallible<Observable> && !std::same_as<error_t<Result>, error_t<Observable>>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_map_as algorithm requires a target with the same error-type as the input. Use or_map_error to change it.");
+                }
+                else
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The and_map_as algorithm requires a target, into which the input's null-state can be propagated.");
+                }
+
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Target, typename Action>
+        using and_map_as_t = BasicAlgorithm<and_map_as::traits<Target>, std::remove_cvref_t<Action>>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that transforms the value and stores it in an observable of the specified template.
+     * \ingroup ALGORITHM
+     * \tparam Target The template of the resulting observable (e.g., `std::optional`).
+     * \tparam Action The action type.
+     * \param action A unary operation (nullary, if the input's value-type is `void`).
+     * \return A Pipeline step containing the `and_map_as` algorithm.
+     * \details
+     * - **On Value**: Invokes the `action` with the value of the input.
+     * The result of this invocation becomes the value of the resulting observable.
+     * - **On Null**: Propagates the null-state (or error) immediately (i.e., `action` is not executed).
+     *
+     * The `action`'s return-type without any cv- and reference-qualifiers becomes the value-type of the result.
+     * If the input is a `fallible`, its error-type becomes the second template argument, if the template accepts one.
+     * \snippet and_map_as.cpp map into template
+     *
+     * In contrast to `and_map`, the input's type is not required to support value-type rebinding.
+     *
+     * The target must be of the same kind as the input (i.e. a `nullable` for a `nullable` and a `fallible` for a `fallible`)
+     * and must be constructible from a value (see `gimo::constructible_from_value`).
+     *
+     * \note If the `action` can fail, use `and_then` instead. For side effects only (e.g., logging), use `and_tap`.
+     */
+    template <template <typename...> typename Target, typename Action>
+    [[nodiscard]]
+    constexpr auto and_map_as(Action&& action)
+    {
+        using Algorithm = detail::and_map_as_t<detail::and_map_as::template_target<Target>, Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+
+    /**
+     * \brief Creates a pipeline step that transforms the value and stores it in an observable of exactly the specified type.
+     * \ingroup ALGORITHM
+     * \tparam Target The type of the resulting observable (e.g., `std::optional<int>`).
+     * \tparam Action The action type.
+     * \param action A unary operation (nullary, if the input's value-type is `void`).
+     * \return A Pipeline step containing the `and_map_as` algorithm.
+     * \details
+     * This behaves like the overload for templates, but the value of the resulting observable is constructed from the `action`'s result.
+     * Hence, the value-type must be constructible from it, which includes `explicit` constructors.
+     * \snippet and_map_as.cpp map into type
+     *
+     * The error-type is never changed: a `fallible` target must have the **exact same** error-type as the input.
+     *
+     * \attention If the value-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
+     */
+    template <detail::unqualified Target, typename Action>
+    [[nodiscard]]
+    constexpr auto and_map_as(Action&& action)
+    {
+        using Algorithm = detail::and_map_as_t<detail::explicit_target<Target>, Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: and_map_as.hpp ***/
 
 
 /*** Start of inlined file: and_tap.hpp ***/
@@ -2710,7 +2994,7 @@ namespace gimo
      * (see `gimo::constructible_from_error`), if the input is a `fallible`.
      *
      * \note `and_then` is meant for altering the value; use `or_map_error` beforehand to change the error-type.
-     * \note If the `action` can not fail, use `and_map` instead. For side effects only (e.g., logging), use `and_tap`.
+     * \note If the `action` can not fail, use `and_map` or `and_map_as` instead. For side effects only (e.g., logging), use `and_tap`.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
      */
     template <typename Action>
@@ -3100,7 +3384,9 @@ namespace gimo::detail::or_map_error
             }
             else if constexpr (!rebindable_error_to<Observable, std::invoke_result_t<Action, error_result_t<Observable>>>)
             {
-                static_assert(dry_v<Observable, loud>, "The or_map_error algorithm requires a fallible whose error-type can be rebound.");
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error algorithm requires a fallible whose error-type can be rebound. Use or_map_error_as to choose the resulting fallible explicitly.");
                 return false;
             }
             else if constexpr (!value_propagatable_from<result_t<Observable, Action>, Observable>)
@@ -3165,6 +3451,9 @@ namespace gimo
      * \note The input's type must support error-type rebinding (see `gimo::traits::rebind_error` and `gimo::rebindable_error_to`),
      * and the input's value must be propagatable to the rebound type. The same requirements apply as for `or_else`,
      * i.e. the rebound type must be constructible from the input (only if the error-type remains unchanged) or its value.
+     *
+     * Types, which are just an error (e.g., `std::error_code`), do not support this.
+     * Use `or_map_error_as` for such inputs and choose the resulting fallible explicitly (e.g., `std::expected`).
      */
     template <typename Action>
     [[nodiscard]]
@@ -3179,6 +3468,239 @@ namespace gimo
 #endif
 
 /*** End of inlined file: or_map_error.hpp ***/
+
+
+/*** Start of inlined file: or_map_error_as.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_ALGORITHM_OR_MAP_ERROR_AS_HPP
+#define GIMO_ALGORITHM_OR_MAP_ERROR_AS_HPP
+
+#pragma once
+
+#include <concepts>
+#include <functional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail::or_map_error_as
+{
+    /**
+     * \brief Determines the target observable by instantiating the given template with the input's value-type and the new error-type.
+     */
+    template <template <typename...> typename Target>
+    struct template_target
+    {
+        template <fallible Input, forwardable Error>
+        using type = decltype(detail::instantiate_template<Target, value_t<Input>, std::remove_cvref_t<Error>>());
+    };
+
+    /**
+     * \tparam Target Determines the resulting observable (see `template_target` and `explicit_target`).
+     */
+    template <typename Target>
+    struct traits
+    {
+        static constexpr state state_after_value = state::value;
+        static constexpr state state_after_null = state::null;
+
+        template <typename Fallible, typename Action>
+        using result_t = typename Target::template type<Fallible, std::invoke_result_t<Action, error_result_t<Fallible>>>;
+
+        template <observable Observable, typename Action, bool loud>
+        [[nodiscard]]
+        static consteval bool verify()
+        {
+            if constexpr (!fallible<Observable>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires a fallible input.");
+                return false;
+            }
+            else if constexpr (!std::invocable<Action, error_result_t<Observable>>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires an action invocable with the fallible's error.");
+                return false;
+            }
+            else if constexpr (std::is_void_v<std::invoke_result_t<Action, error_result_t<Observable>>>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires an action returning a value. Use or_tap_error for side effects.");
+                return false;
+            }
+            else if constexpr (!requires { typename result_t<Observable, Action>; })
+            {
+                if constexpr (!forwardable<std::invoke_result_t<Action, error_result_t<Observable>>>)
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The or_map_error_as algorithm requires an action whose result can be forwarded into an independent object.");
+                }
+                else
+                {
+                    static_assert(
+                        dry_v<Observable, loud>,
+                        "The or_map_error_as algorithm requires a target template, which accepts the input's value-type and the type of the action's result.");
+                }
+
+                return false;
+            }
+            else
+            {
+                return verify_target<Observable, std::invoke_result_t<Action, error_result_t<Observable>>, result_t<Observable, Action>, loud>();
+            }
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr propagated_value_t<result_t<Fallible, Action>, Fallible> on_value(Action&& /*action*/, Fallible&& closure)
+        {
+            return detail::propagate_value<result_t<Fallible, Action>, Fallible>(closure);
+        }
+
+        template <typename Action, fallible Fallible>
+        [[nodiscard]]
+        static constexpr result_t<Fallible, Action> on_null(Action&& action, Fallible&& closure)
+        {
+            using Result = result_t<Fallible, Action>;
+
+            if constexpr (constructible_from_error<Result, std::invoke_result_t<Action, error_result_t<Fallible>>>)
+            {
+                return detail::construct_from_error<Result>(
+                    std::invoke(std::forward<Action>(action), detail::forward_error<Fallible>(closure)));
+            }
+            else
+            {
+                return detail::construct_from_error<Result>(
+                    error_t<Result>(std::invoke(std::forward<Action>(action), detail::forward_error<Fallible>(closure))));
+            }
+        }
+
+    private:
+        template <typename Observable, typename Error, typename Result, bool loud>
+        [[nodiscard]]
+        static consteval bool verify_target()
+        {
+            if constexpr (!fallible<Result>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires a target, which is a fallible.");
+                return false;
+            }
+            else if constexpr (!std::constructible_from<error_t<Result>, Error>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires a target, whose error-type is constructible from the action's result.");
+                return false;
+            }
+            else if constexpr (!constructible_from_error<Result, error_t<Result>>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires a target, which can be created from an error.");
+                return false;
+            }
+            else if constexpr (!std::same_as<value_t<Result>, value_t<Observable>>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires a target with the same value-type as the input. Use and_map to change it.");
+                return false;
+            }
+            else if constexpr (!value_propagatable_from<Result, Observable>)
+            {
+                static_assert(
+                    dry_v<Observable, loud>,
+                    "The or_map_error_as algorithm requires a target, into which the input's value can be propagated.");
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+    };
+}
+
+namespace gimo
+{
+    namespace detail
+    {
+        template <typename Target, typename Action>
+        using or_map_error_as_t = BasicAlgorithm<or_map_error_as::traits<Target>, std::remove_cvref_t<Action>>;
+    }
+
+    /**
+     * \brief Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of the specified template.
+     * \ingroup ALGORITHM
+     * \tparam Target The template of the resulting fallible (e.g., `std::expected`).
+     * \tparam Action The action type.
+     * \param action A unary operation.
+     * \return A Pipeline step containing the `or_map_error_as` algorithm.
+     * \details
+     * - **On Value**: Propagates the value state immediately (i.e., `action` is not executed).
+     * - **On Error**: Invokes the `action` with the error of the input.
+     * The result of this invocation becomes the error of the resulting fallible.
+     *
+     * The template is instantiated with the input's value-type and the `action`'s return-type without any cv- and reference-qualifiers.
+     * \snippet or_map_error_as.cpp map into template
+     *
+     * In contrast to `or_map_error`, the input's type is not required to support error-type rebinding.
+     * Thus, this is especially useful for inputs like `std::error_code`.
+     *
+     * The target must be a `fallible`, which is constructible from an error (see `gimo::constructible_from_error`),
+     * and the input's value must be propagatable to it.
+     *
+     * \note If the `action` can recover from the error, use `or_else_error` instead. For side effects only (e.g., logging), use `or_tap_error`.
+     */
+    template <template <typename...> typename Target, typename Action>
+    [[nodiscard]]
+    constexpr auto or_map_error_as(Action&& action)
+    {
+        using Algorithm = detail::or_map_error_as_t<detail::or_map_error_as::template_target<Target>, Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+
+    /**
+     * \brief Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of exactly the specified type.
+     * \ingroup ALGORITHM
+     * \tparam Target The type of the resulting fallible (e.g., `std::expected<int, std::string>`).
+     * \tparam Action The action type.
+     * \param action A unary operation.
+     * \return A Pipeline step containing the `or_map_error_as` algorithm.
+     * \details
+     * This behaves like the overload for templates, but the error of the resulting fallible is constructed from the `action`'s result.
+     * Hence, the error-type must be constructible from it, which includes `explicit` constructors.
+     * \snippet or_map_error_as.cpp map into type
+     *
+     * The value-type is never changed: the target must have the **exact same** value-type as the input.
+     *
+     * \attention If the error-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
+     */
+    template <detail::unqualified Target, typename Action>
+    [[nodiscard]]
+    constexpr auto or_map_error_as(Action&& action)
+    {
+        using Algorithm = detail::or_map_error_as_t<detail::explicit_target<Target>, Action>;
+
+        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+    }
+}
+
+#endif
+
+/*** End of inlined file: or_map_error_as.hpp ***/
 
 
 /*** Start of inlined file: or_tap.hpp ***/
