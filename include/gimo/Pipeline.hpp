@@ -188,7 +188,9 @@ namespace gimo
         }
 
         /**
-         * \copydoc append
+         * \brief Appends another pipeline to the end of this one.
+         * \tparam SuffixSteps The steps of the appended pipeline.
+         * \return A new Pipeline containing all steps from both pipelines.
          */
         template <typename... SuffixSteps>
         constexpr auto append(Pipeline<SuffixSteps...> suffix) &&
@@ -209,7 +211,9 @@ namespace gimo
         }
 
         /**
-         * \copydoc operator|
+         * \brief Appends the right-hand-side pipeline to the end of the left-hand-side pipeline.
+         * \tparam SuffixSteps The steps of the appended pipeline.
+         * \return A new Pipeline containing all steps from both pipelines.
          */
         template <typename... SuffixSteps>
         [[nodiscard]]
