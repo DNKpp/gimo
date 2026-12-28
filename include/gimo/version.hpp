@@ -10,8 +10,19 @@
 
 namespace gimo
 {
+    /**
+     * \brief The major version of the library.
+     */
     inline constexpr int version_major{0};
+
+    /**
+     * \brief The minor version of the library.
+     */
     inline constexpr int version_minor{5};
+
+    /**
+     * \brief The patch version of the library.
+     */
     inline constexpr int version_patch{0};
 }
 
