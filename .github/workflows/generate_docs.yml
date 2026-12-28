@@ -1,4 +1,4 @@
-#          Copyright Dominic (DNKpp) Koepke 2025.
+#          Copyright Dominic (DNKpp) Koepke 2025-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          https://www.boost.org/LICENSE_1_0.txt)
@@ -13,6 +13,10 @@ on:
   release:
     types: [ released ]
 
+env:
+  MRDOCS_VERSION: 2026.11.10
+  MRDOCS_SHA256: c7e24b9986ec27740582a01b8ca6f86efcda105d0eaedb5faf10d9acf563ef14
+
 jobs:
   create-documentation:
     runs-on: ubuntu-latest
@@ -24,28 +28,43 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # we must configure, because the Doxyfile is generated via cmake
+      - name: Install MrDocs
+        run: |
+          curl -fsSL -o mrdocs.tar.xz \
+              "https://github.com/cppalliance/mrdocs/releases/download/${MRDOCS_VERSION}/MrDocs-${MRDOCS_VERSION}-Linux.tar.xz"
+          echo "${MRDOCS_SHA256}  mrdocs.tar.xz" | sha256sum --check
+          mkdir "${RUNNER_TEMP}/mrdocs"
+          tar -xf mrdocs.tar.xz -C "${RUNNER_TEMP}/mrdocs" --strip-components=1
+          echo "${RUNNER_TEMP}/mrdocs/bin" >> "${GITHUB_PATH}"
+
+      # Only restores; the build workflow fills the cache with the (larger) set of Debug packages.
+      - name: Restore CPM sources
+        uses: actions/cache/restore@v6
+        with:
+          path: .cpm-cache
+          key: cpm-${{ runner.os }}-Debug-${{ hashFiles('test/cmake/Dependencies.cmake', 'cmake/*.cmake', 'benchmarks/CMakeLists.txt') }}
+          restore-keys: cpm-${{ runner.os }}-Debug-
+
       - name: Configure
         run: |
           cmake \
               -S . \
               -B build \
               --log-level=VERBOSE \
-              -DGIMO_CONFIGURE_DOXYGEN=ON \
+              -D CPM_SOURCE_CACHE="${PWD}/.cpm-cache" \
+              -DGIMO_ENABLE_WEBSITE=ON \
               -DGIMO_BUILD_TESTS=OFF \
               -DGIMO_BUILD_BENCHMARKS=OFF \
               -DGIMO_BUILD_EXAMPLES=OFF
 
-      - name: Generate Doxygen Documentation
-        uses: mattnotmitt/doxygen-action@edge
-        with:
-          doxyfile-path: build/docs/Doxyfile
+      - name: Generate Website
+        run: cmake --build build --target gimo-generate-website
 
       - name: Upload html documentation
         uses: actions/upload-artifact@v7
         with:
           name: HTML-Documentation
-          path: build/docs/html
+          path: build/docs/website/html
 
       # publish to main gh-pages, when main branch is pushed
       - name: Deploy to GitHub main Pages
@@ -53,7 +72,7 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: build/docs/html
+          publish_dir: build/docs/website/html
 
   release-documentation:
     runs-on: ubuntu-latest
