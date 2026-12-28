@@ -1,0 +1,6 @@
+<map id="gimo::and_map_as" name="gimo::and_map_as">
+<area shape="rect" id="Node000001" title="Creates a pipeline step that transforms the value and stores it in an observable of exactly the speci..." alt="" coords="5,29,135,55"/>
+<area shape="rect" id="Node000002" href="$d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga96d1531c8d6a97af32fdf397b75d712c" title="Creates a pipeline step that transforms the value and stores it in an observable of the specified tem..." alt="" coords="183,29,312,55"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="135,40,167,40,167,45,135,45"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="217,30,212,21,215,11,227,5,247,3,269,5,280,12,277,16,267,10,247,8,229,10,219,15,217,20,222,28"/>
+</map>

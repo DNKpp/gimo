@@ -117,19 +117,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('da/d82/concept
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
 <div class="fragment"><div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Arg&gt;</div>
 <div class="line">    <span class="keyword">concept </span><a class="code hl_concept" href="../../da/d82/conceptgimo_1_1constructible__from__value.html">constructible_from_value</a> = detail::constructible_from_value&lt;T, Arg&gt;</div>
-<div class="ttc" id="aconceptgimo_1_1constructible__from__value_html"><div class="ttname"><a href="../../da/d82/conceptgimo_1_1constructible__from__value.html">gimo::constructible_from_value</a></div><div class="ttdoc">Concept determining whether T can be created from the specified value, via the from_value of its gimo...</div><div class="ttdef"><b>Definition</b> concepts.hpp:65</div></div>
+<div class="ttc" id="aconceptgimo_1_1constructible__from__value_html"><div class="ttname"><a href="../../da/d82/conceptgimo_1_1constructible__from__value.html">gimo::constructible_from_value</a></div><div class="ttdoc">Concept determining whether T can be created from the specified value, via the from_value of its gimo...</div><div class="ttdef"><b>Definition</b> concepts.hpp:67</div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Concept determining whether <span class="tt">T</span> can be created from the specified value, via the <span class="tt">from_value</span> of its <span class="tt"><a class="el" href="../../d9/d18/structgimo_1_1traits.html" title="The central customization point for the library.">gimo::traits</a></span>. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>The type to check. </td></tr>
-    <tr><td class="paramname">Arg</td><td>The value type to forward (<span class="tt">void</span>, if <span class="tt">T</span> is created without any value).</td></tr>
+    <tr><td class="paramname">Arg</td><td>The type to forward (<span class="tt">void</span>, if <span class="tt">T</span> is created without any value).</td></tr>
   </table>
   </dd>
 </dl>
+<p><span class="tt">Arg</span> is not required to be the value-type of <span class="tt">T</span>; it's up to <span class="tt">from_value</span>, which arguments it accepts.</p>
 <p>Semantic requirements:</p><ul>
-<li>A <span class="tt">T</span> created from a value has a value equal to it.</li>
-<li>A <span class="tt">T</span> created without any value (i.e. its value-type is <span class="tt">void</span>) has a value. <dl class="section note"><dt>Note</dt><dd>A value is never implicitly converted, and constructors are intentionally never considered, as they do not tell whether the result actually contains the given value. </dd></dl>
+<li>A <span class="tt">T</span> created from an argument has a value, which is constructed from that argument.</li>
+<li>A <span class="tt">T</span> created without any value (i.e. its value-type is <span class="tt">void</span>) has a value. <dl class="section note"><dt>Note</dt><dd>Constructors of <span class="tt">T</span> are intentionally never considered, as they do not tell whether the result actually contains the given value. </dd></dl>
 </li>
 </ul>
 </div></div><!-- contents -->

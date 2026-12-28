@@ -295,34 +295,35 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('da/d47/core_8h
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Arg&gt;</div>
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="keyword">concept </span>constructible_from_value =</div>
 <div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>        unqualified&lt;T&gt;</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>        &amp;&amp; ((std::is_void_v&lt;Arg&gt;</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>             &amp;&amp; std::is_void_v&lt;value_t&lt;T&gt;&gt;</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>             &amp;&amp; <span class="keyword">requires</span> { { traits&lt;T&gt;::from_value() } -&gt; std::same_as&lt;T&gt;; })</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>            || (std::same_as&lt;std::remove_cvref_t&lt;Arg&gt;, value_t&lt;T&gt;&gt;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>                &amp;&amp; <span class="keyword">requires</span>(Arg&amp;&amp; arg) { { traits&lt;T&gt;::from_value(std::forward&lt;Arg&gt;(arg)) } -&gt; std::same_as&lt;T&gt;; }));</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span></div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Error&gt;</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keyword">concept </span>constructible_from_error =</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>        unqualified&lt;T&gt;</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>        &amp;&amp; std::same_as&lt;std::remove_cvref_t&lt;Error&gt;, error_t&lt;T&gt;&gt;</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>        &amp;&amp; <span class="keyword">requires</span>(Error&amp;&amp; e) {</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>               { traits&lt;T&gt;::from_error(std::forward&lt;Error&gt;(e)) } -&gt; std::same_as&lt;T&gt;;</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>           };</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span></div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keywordtype">bool</span> loud&gt;</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keyword">inline</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> dry_v = !loud;</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span></div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keyword">struct </span>category_base</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    {</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    };</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span></div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="keyword">template</span> &lt;<span class="keyword">template</span> &lt;<span class="keyword">typename</span>...&gt; <span class="keyword">typename</span> Self&gt;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keyword">struct </span>base_category</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    {</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    };</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>}</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span> </div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>        &amp;&amp; (std::is_void_v&lt;value_t&lt;T&gt;&gt;</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>            || (std::constructible_from&lt;value_t&lt;T&gt;, Arg&gt;</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>                &amp;&amp; <span class="keyword">requires</span> { { traits&lt;T&gt;::from_value(std::declval&lt;Arg&gt;()) } -&gt; std::same_as&lt;T&gt;; }))</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        &amp;&amp; (!std::is_void_v&lt;value_t&lt;T&gt;&gt;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>            || (std::is_void_v&lt;Arg&gt;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>                &amp;&amp; <span class="keyword">requires</span> { { traits&lt;T&gt;::from_value() } -&gt; std::same_as&lt;T&gt;; }));</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span></div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> Error&gt;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keyword">concept </span>constructible_from_error =</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>        unqualified&lt;T&gt;</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>        &amp;&amp; std::constructible_from&lt;error_t&lt;T&gt;, Error&gt;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        &amp;&amp; <span class="keyword">requires</span>(Error&amp;&amp; e) {</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>               { traits&lt;T&gt;::from_error(std::forward&lt;Error&gt;(e)) } -&gt; std::same_as&lt;T&gt;;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>           };</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span></div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keywordtype">bool</span> loud&gt;</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keyword">inline</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> dry_v = !loud;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span></div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keyword">struct </span>category_base</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    {</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    };</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span></div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keyword">template</span> &lt;<span class="keyword">template</span> &lt;<span class="keyword">typename</span>...&gt; <span class="keyword">typename</span> Self&gt;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keyword">struct </span>base_category</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    {</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    };</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>}</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span> </div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="acommon_8hpp_html"><div class="ttname"><a href="../../dd/d3a/common_8hpp.html">common.hpp</a></div></div>
 <div class="ttc" id="agroup___a_l_g_o_r_i_t_h_m_html_gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd"><div class="ttname"><a href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gga04405740ee16936f475c6127b3bec37aa37a6259cc0c1dae299a7866489dff0bd">gimo::state::null</a></div><div class="ttdeci">@ null</div><div class="ttdoc">The observable is guaranteed to be null (or to hold an error).</div><div class="ttdef"><b>Definition</b> BasicAlgorithm.hpp:36</div></div>
 <div class="ttc" id="autility_8hpp_html"><div class="ttname"><a href="../../d1/d4e/utility_8hpp.html">utility.hpp</a></div></div>

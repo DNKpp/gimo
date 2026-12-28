@@ -8,6 +8,7 @@ var searchData=
   ['or_5felse_5',['or_else',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1562cdcb003130aab0cdb9e52a8069ae',1,'gimo']]],
   ['or_5felse_5ferror_6',['or_else_error',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaac83650cb529e0e5013e1424291cad20',1,'gimo']]],
   ['or_5fmap_5ferror_7',['or_map_error',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaf22b6ba1728716400474d60165c54728',1,'gimo']]],
-  ['or_5ftap_8',['or_tap',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846',1,'gimo']]],
-  ['or_5ftap_5ferror_9',['or_tap_error',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c',1,'gimo']]]
+  ['or_5fmap_5ferror_5fas_8',['or_map_error_as',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga890f34bc4ee4e452d47cbdc70f7105a6',1,'gimo::or_map_error_as(Action &amp;&amp;action)'],['../d6/d90/namespacegimo.html#ga890f34bc4ee4e452d47cbdc70f7105a6',1,'gimo::or_map_error_as(Action &amp;&amp;action)']]],
+  ['or_5ftap_9',['or_tap',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846',1,'gimo']]],
+  ['or_5ftap_5ferror_10',['or_tap_error',['../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaeadd3d93292b64c8207a37cb0b2cc76c',1,'gimo']]]
 ];

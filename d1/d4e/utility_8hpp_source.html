@@ -245,9 +245,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('d1/d4e/utility
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>            { u == t } -&gt; boolean_testable;</div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>            { u != t } -&gt; boolean_testable;</div>
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        };</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>}</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span></div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keyword">template</span> &lt;<span class="keyword">template</span> &lt;<span class="keyword">typename</span>...&gt; <span class="keyword">typename</span> Target, <span class="keyword">typename</span> First&gt;</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    Target&lt;First&gt; instantiate_template();</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span> </div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="comment">// The arity is intentionally fixed, instead of accepting a pack: compilers reject the expansion of a pack into the</span></div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="comment">// fixed parameters of an alias template (e.g., `template &lt;typename T, typename E = int&gt; using Alias = ...`).</span></div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="comment">// see: https://cplusplus.github.io/CWG/issues/1430.html</span></div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keyword">template</span> &lt;<span class="keyword">template</span> &lt;<span class="keyword">typename</span>...&gt; <span class="keyword">typename</span> Target, <span class="keyword">typename</span> First, <span class="keyword">typename</span> Second&gt;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    Target&lt;First, Second&gt; instantiate_template();</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>}</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span> </div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span><span class="preprocessor">#endif</span></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -211,6 +211,12 @@ Functions</h2></td></tr>
 <tr class="memitem:ga01b4441d68a5f7859ae604510fc78fd6" id="r_ga01b4441d68a5f7859ae604510fc78fd6"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:ga01b4441d68a5f7859ae604510fc78fd6 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga01b4441d68a5f7859ae604510fc78fd6">and_map</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:ga01b4441d68a5f7859ae604510fc78fd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that transforms the value.  <br /></td></tr>
+<tr class="memitem:ga96d1531c8d6a97af32fdf397b75d712c" id="r_ga96d1531c8d6a97af32fdf397b75d712c"><td class="memTemplParams" colspan="2">template&lt;template&lt; typename... &gt; typename Target, typename Action&gt; </td></tr>
+<tr class="memitem:ga96d1531c8d6a97af32fdf397b75d712c template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga96d1531c8d6a97af32fdf397b75d712c">and_map_as</a> (Action &amp;&amp;action)</td></tr>
+<tr class="memdesc:ga96d1531c8d6a97af32fdf397b75d712c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that transforms the value and stores it in an observable of the specified template.  <br /></td></tr>
+<tr class="memitem:ga96d1531c8d6a97af32fdf397b75d712c" id="r_ga96d1531c8d6a97af32fdf397b75d712c"><td class="memTemplParams" colspan="2">template&lt;detail::unqualified Target, typename Action&gt; </td></tr>
+<tr class="memitem:ga96d1531c8d6a97af32fdf397b75d712c template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga96d1531c8d6a97af32fdf397b75d712c">and_map_as</a> (Action &amp;&amp;action)</td></tr>
+<tr class="memdesc:ga96d1531c8d6a97af32fdf397b75d712c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that transforms the value and stores it in an observable of exactly the specified type.  <br /></td></tr>
 <tr class="memitem:ga1a068f779195b7d0d99896eca4c39e97" id="r_ga1a068f779195b7d0d99896eca4c39e97"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:ga1a068f779195b7d0d99896eca4c39e97 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga1a068f779195b7d0d99896eca4c39e97">and_tap</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:ga1a068f779195b7d0d99896eca4c39e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that observes the contained value without altering the input.  <br /></td></tr>
@@ -226,6 +232,12 @@ Functions</h2></td></tr>
 <tr class="memitem:gaf22b6ba1728716400474d60165c54728" id="r_gaf22b6ba1728716400474d60165c54728"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:gaf22b6ba1728716400474d60165c54728 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#gaf22b6ba1728716400474d60165c54728">or_map_error</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:gaf22b6ba1728716400474d60165c54728"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that transforms the error of a fallible.  <br /></td></tr>
+<tr class="memitem:ga890f34bc4ee4e452d47cbdc70f7105a6" id="r_ga890f34bc4ee4e452d47cbdc70f7105a6"><td class="memTemplParams" colspan="2">template&lt;template&lt; typename... &gt; typename Target, typename Action&gt; </td></tr>
+<tr class="memitem:ga890f34bc4ee4e452d47cbdc70f7105a6 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga890f34bc4ee4e452d47cbdc70f7105a6">or_map_error_as</a> (Action &amp;&amp;action)</td></tr>
+<tr class="memdesc:ga890f34bc4ee4e452d47cbdc70f7105a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of the specified template.  <br /></td></tr>
+<tr class="memitem:ga890f34bc4ee4e452d47cbdc70f7105a6" id="r_ga890f34bc4ee4e452d47cbdc70f7105a6"><td class="memTemplParams" colspan="2">template&lt;detail::unqualified Target, typename Action&gt; </td></tr>
+<tr class="memitem:ga890f34bc4ee4e452d47cbdc70f7105a6 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga890f34bc4ee4e452d47cbdc70f7105a6">or_map_error_as</a> (Action &amp;&amp;action)</td></tr>
+<tr class="memdesc:ga890f34bc4ee4e452d47cbdc70f7105a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of exactly the specified type.  <br /></td></tr>
 <tr class="memitem:ga6ee4d165f4c3c9846a6e03b4950ed846" id="r_ga6ee4d165f4c3c9846a6e03b4950ed846"><td class="memTemplParams" colspan="2">template&lt;typename Action&gt; </td></tr>
 <tr class="memitem:ga6ee4d165f4c3c9846a6e03b4950ed846 template"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga6ee4d165f4c3c9846a6e03b4950ed846">or_tap</a> (Action &amp;&amp;action)</td></tr>
 <tr class="memdesc:ga6ee4d165f4c3c9846a6e03b4950ed846"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a pipeline step that observes the null/error case without altering the input.  <br /></td></tr>
@@ -298,6 +310,128 @@ template&lt;observable Source, typename Value&gt; </div>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>As the traits are only ever asked for unqualified types, the result never refers to an existing value. </dd></dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ga96d1531c8d6a97af32fdf397b75d712c" name="ga96d1531c8d6a97af32fdf397b75d712c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga96d1531c8d6a97af32fdf397b75d712c">&#9670;&#160;</a></span>and_map_as()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;detail::unqualified Target, typename Action&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto gimo::and_map_as </td>
+          <td>(</td>
+          <td class="paramtype">Action &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>action</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a pipeline step that transforms the value and stores it in an observable of exactly the specified type. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Target</td><td>The type of the resulting observable (e.g., <span class="tt">std::optional&lt;int&gt;</span>). </td></tr>
+    <tr><td class="paramname">Action</td><td>The action type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">action</td><td>A unary operation (nullary, if the input's value-type is <span class="tt">void</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html" title="A composite object representing a sequence of monadic operations.">Pipeline</a> step containing the <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga96d1531c8d6a97af32fdf397b75d712c" title="Creates a pipeline step that transforms the value and stores it in an observable of the specified tem...">and_map_as</a></span> algorithm.</dd></dl>
+<p>This behaves like the overload for templates, but the value of the resulting observable is constructed from the <span class="tt">action</span>'s result. Hence, the value-type must be constructible from it, which includes <span class="tt">explicit</span> constructors. </p><div class="fragment"><div class="line">    User <span class="keyword">const</span> user{.name = <span class="stringliteral">&quot;Alice&quot;</span>};</div>
+<div class="line"> </div>
+<div class="line">    <span class="comment">// The view refers to the name of the user, thus no string is copied.</span></div>
+<div class="line">    std::optional&lt;std::string_view&gt; <span class="keyword">const</span> result = gimo::apply(</div>
+<div class="line">        &amp;user,</div>
+<div class="line">        <a class="code hl_function" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga96d1531c8d6a97af32fdf397b75d712c">gimo::and_map_as</a>&lt;std::optional&lt;std::string_view&gt;&gt;(&amp;User::name));</div>
+<div class="line"> </div>
+<div class="line">    CHECK(<span class="stringliteral">&quot;Alice&quot;</span> == result);</div>
+<div class="line">    CHECK(user.name.data() == result-&gt;data());</div>
+</div><!-- fragment --><p>The error-type is never changed: a <span class="tt"><a class="el" href="../../de/de3/conceptgimo_1_1fallible.html" title="Concept describing a type, which either has a value or an error.">fallible</a></span> target must have the <b>exact same</b> error-type as the input.</p>
+<dl class="section attention"><dt>Attention</dt><dd>If the value-type just refers to another object (e.g., <span class="tt">std::string_view</span>), the <span class="tt">action</span> must not return a temporary. </dd></dl>
+<div id="dynsection-0" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-0-summary" class="dynsummary">
+</div>
+<div id="dynsection-0-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_ga96d1531c8d6a97af32fdf397b75d712c_cgraph.svg" width="318" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ga890f34bc4ee4e452d47cbdc70f7105a6" name="ga890f34bc4ee4e452d47cbdc70f7105a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga890f34bc4ee4e452d47cbdc70f7105a6">&#9670;&#160;</a></span>or_map_error_as()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;detail::unqualified Target, typename Action&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto gimo::or_map_error_as </td>
+          <td>(</td>
+          <td class="paramtype">Action &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>action</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of exactly the specified type. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Target</td><td>The type of the resulting fallible (e.g., <span class="tt">std::expected&lt;int, std::string&gt;</span>). </td></tr>
+    <tr><td class="paramname">Action</td><td>The action type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">action</td><td>A unary operation. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="../../d5/d89/classgimo_1_1_pipeline.html" title="A composite object representing a sequence of monadic operations.">Pipeline</a> step containing the <span class="tt"><a class="el" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga890f34bc4ee4e452d47cbdc70f7105a6" title="Creates a pipeline step that transforms the error of a fallible and stores it in a fallible of the sp...">or_map_error_as</a></span> algorithm.</dd></dl>
+<p>This behaves like the overload for templates, but the error of the resulting fallible is constructed from the <span class="tt">action</span>'s result. Hence, the error-type must be constructible from it, which includes <span class="tt">explicit</span> constructors. </p><div class="fragment"><div class="line">    std::expected&lt;int, std::error_code&gt; <span class="keyword">const</span> input{</div>
+<div class="line">        std::unexpect,</div>
+<div class="line">        std::error_code{42, std::generic_category()}</div>
+<div class="line">    };</div>
+<div class="line"> </div>
+<div class="line">    std::expected&lt;int, MyError&gt; <span class="keyword">const</span> result = gimo::apply(</div>
+<div class="line">        input,</div>
+<div class="line">        <a class="code hl_function" href="../../d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga890f34bc4ee4e452d47cbdc70f7105a6">gimo::or_map_error_as</a>&lt;std::expected&lt;int, MyError&gt;&gt;(std::identity{}));</div>
+<div class="line"> </div>
+<div class="line">    CHECK(<span class="stringliteral">&quot;code 42&quot;</span> == result.error().message);</div>
+</div><!-- fragment --><p>The value-type is never changed: the target must have the <b>exact same</b> value-type as the input.</p>
+<dl class="section attention"><dt>Attention</dt><dd>If the error-type just refers to another object (e.g., <span class="tt">std::string_view</span>), the <span class="tt">action</span> must not return a temporary. </dd></dl>
+<div id="dynsection-1" class="dynheader closed"><span class="dynarrow"><span class="arrowhead closed"></span></span>Here is the call graph for this function:</div>
+<div id="dynsection-1-summary" class="dynsummary">
+</div>
+<div id="dynsection-1-content" class="dyncontent hidden">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="../../d6/d90/namespacegimo_ga890f34bc4ee4e452d47cbdc70f7105a6_cgraph.svg" width="364" height="60"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 
 </div>
 </div>

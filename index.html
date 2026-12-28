@@ -174,25 +174,29 @@ Algorithms</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">and_map</span>  </td><td class="markdownTableBodyNone">replaces the value with the action's result  </td><td class="markdownTableBodyNone"><span class="tt">transform</span>  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">and_map_as</span>  </td><td class="markdownTableBodyNone">like <span class="tt">and_map</span>, but into an explicitly given observable  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">and_tap</span>  </td><td class="markdownTableBodyNone">observes the value and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">and_forward</span>  </td><td class="markdownTableBodyNone">hands the value to the action and ends the pipeline  </td><td class="markdownTableBodyNone">-  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><b>On null (or error)</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td><td class="markdownTableBodyNone">recovers with the observable returned by the action  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">or_tap</span>  </td><td class="markdownTableBodyNone">observes the null-state and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">value_or</span>  </td><td class="markdownTableBodyNone">ends the pipeline with the value or the given alternative  </td><td class="markdownTableBodyNone"><span class="tt">value_or</span>  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">value_or_else</span>  </td><td class="markdownTableBodyNone">like <span class="tt">value_or</span>, but creates the alternative on demand  </td><td class="markdownTableBodyNone">-  </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><b>On error</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">or_else_error</span>  </td><td class="markdownTableBodyNone">like <span class="tt">or_else</span>, but the action receives the error  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
+<td class="markdownTableBodyNone"><b>On error</b>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">or_else_error</span>  </td><td class="markdownTableBodyNone">like <span class="tt">or_else</span>, but the action receives the error  </td><td class="markdownTableBodyNone"><span class="tt">or_else</span>  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">or_map_error</span>  </td><td class="markdownTableBodyNone">replaces the error with the action's result  </td><td class="markdownTableBodyNone"><span class="tt">transform_error</span>  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">or_map_error_as</span>  </td><td class="markdownTableBodyNone">like <span class="tt">or_map_error</span>, but into an explicit fallible  </td><td class="markdownTableBodyNone">-  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">or_tap_error</span>  </td><td class="markdownTableBodyNone">observes the error and passes the input on  </td><td class="markdownTableBodyNone">-  </td></tr>
 </table>
@@ -220,9 +224,9 @@ Executing Pipelines</h3>
 Differences to the Standard Library</h3>
 <p><em>gimo</em> is intentionally stricter than the standard library in some regards, as silent conversions and references easily lead to dangling results:</p>
 <ul>
-<li><b>Values and errors are never converted.</b> E.g., <span class="tt">value_or("text")</span> is not applicable on a <span class="tt">std::optional&lt;std::string&gt;</span>; use <span class="tt">value_or(std::string{"text"})</span>, or <span class="tt">value_or_else</span>, if the alternative should only be created when it's needed.</li>
+<li><b>Values and errors are never converted.</b> E.g., <span class="tt">value_or("text")</span> is not applicable on a <span class="tt">std::optional&lt;std::string&gt;</span>; use <span class="tt">value_or(std::string{"text"})</span>, or <span class="tt">value_or_else</span>, if the alternative should only be created when it's needed. The only exception are <span class="tt">and_map_as</span> and <span class="tt">or_map_error_as</span> with an explicitly given type (e.g. <span class="tt">and_map_as&lt;std::optional&lt;std::string&gt;&gt;(action)</span>), which construct the new value or error from the action's result.</li>
 <li><b><span class="tt">and_map</span> always yields an owning observable.</b> If the action returns a reference, the value is forwarded into a new object, while <span class="tt">std::optional::transform</span> may yield a <span class="tt">std::optional&lt;T&amp;&gt;</span> since C++26.</li>
-<li><b><span class="tt">and_map</span> is not available for pointers</b>, as storing the result would require a hidden allocation. Use <span class="tt">and_then</span> and return the desired observable (e.g. a <span class="tt">std::optional</span>).</li>
+<li><b><span class="tt">and_map</span> is not available for pointers</b>, as storing the result would require a hidden allocation. Use <span class="tt">and_map_as</span> and state the desired observable (e.g. <span class="tt">and_map_as&lt;std::optional&gt;(action)</span>).</li>
 </ul>
 <p><a class="anchor" id="motivation"></a></p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
