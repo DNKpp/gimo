@@ -13,6 +13,7 @@
 #include "detail/core.hpp"
 #include "detail/utility.hpp"
 
+#include <concepts>
 #include <type_traits>
 
 namespace gimo
@@ -53,13 +54,14 @@ namespace gimo
     /**
      * \brief Concept determining whether `T` can be created from the specified value, via the `from_value` of its `gimo::traits`.
      * \tparam T The type to check.
-     * \tparam Arg The value type to forward (`void`, if `T` is created without any value).
+     * \tparam Arg The type to forward (`void`, if `T` is created without any value).
      * \details
+     * `Arg` is not required to be the value-type of `T`; it's up to `from_value`, which arguments it accepts.
+     *
      * Semantic requirements:
-     * - A `T` created from a value has a value equal to it.
+     * - A `T` created from an argument has a value, which is constructed from that argument.
      * - A `T` created without any value (i.e. its value-type is `void`) has a value.
-     * \note A value is never implicitly converted, and constructors are intentionally never considered,
-     * as they do not tell whether the result actually contains the given value.
+     * \note Constructors of `T` are intentionally never considered, as they do not tell whether the result actually contains the given value.
      */
     template <typename T, typename Arg>
     concept constructible_from_value = detail::constructible_from_value<T, Arg>;
@@ -67,10 +69,11 @@ namespace gimo
     /**
      * \brief Concept determining whether `T` can be created from the specified error, via the `from_error` of its `gimo::traits`.
      * \tparam T The type to check.
-     * \tparam Error The error type to forward.
+     * \tparam Error The type to forward.
      * \details
-     * Semantic requirement: A `T` created from an error has no value, but an error equal to it.
-     * \note An error is never implicitly converted.
+     * `Error` is not required to be the error-type of `T`; it's up to `from_error`, which arguments it accepts.
+     *
+     * Semantic requirement: A `T` created from an argument has no value, but an error, which is constructed from that argument.
      */
     template <typename T, typename Error>
     concept constructible_from_error = detail::constructible_from_error<T, Error>;
@@ -155,6 +158,27 @@ namespace gimo
     template <observable Source, typename Value>
     using rebind_value_t = typename traits<std::remove_cvref_t<Source>>::template rebind_value<std::remove_cvref_t<Value>>;
 
+    namespace detail
+    {
+        /**
+         * \brief Determines whether `Rebound` (as yielded by `rebind_value`) has the requested value-type and can be created from it.
+         */
+        template <typename Rebound, typename Value>
+        concept rebound_value =
+            observable<Rebound>
+            && std::same_as<std::remove_cvref_t<Value>, value_t<Rebound>>
+            && gimo::constructible_from_value<Rebound, Value>;
+
+        /**
+         * \brief Determines whether `Rebound` (as yielded by `rebind_error`) has the requested error-type and can be created from it.
+         */
+        template <typename Rebound, typename Error>
+        concept rebound_error =
+            fallible<Rebound>
+            && std::same_as<std::remove_cvref_t<Error>, error_t<Rebound>>
+            && gimo::constructible_from_error<Rebound, Error>;
+    }
+
     /**
      * \brief Concept determining whether the `Source` type supports rebinding its value-type.
      * \tparam Source The source type to adapt the new value-type.
@@ -167,10 +191,7 @@ namespace gimo
     concept rebindable_value_to =
         observable<Source>
         && detail::forwardable<Value>
-        && requires {
-               requires observable<rebind_value_t<Source, Value>>;
-               requires constructible_from_value<rebind_value_t<Source, Value>, Value>;
-           };
+        && detail::rebound_value<rebind_value_t<Source, Value>, Value>;
 
     /**
      * \brief Helper alias to obtain the `Fallible` type with the rebound `Error` type.
@@ -193,10 +214,7 @@ namespace gimo
     concept rebindable_error_to =
         fallible<Fallible>
         && detail::forwardable<Error>
-        && requires {
-               requires fallible<rebind_error_t<Fallible, Error>>;
-               requires constructible_from_error<rebind_error_t<Fallible, Error>, Error>;
-           };
+        && detail::rebound_error<rebind_error_t<Fallible, Error>, Error>;
 }
 
 #endif

@@ -8,9 +8,9 @@
 #include <gimo/concepts.hpp>
 
 #include <concepts>
+#include <cstddef>
 #include <optional>
 #include <string>
-#include <string_view>
 
 TEMPLATE_TEST_CASE_SIG(
     "nullable determines whether the specified type satisfies the requirements.",
@@ -119,29 +119,154 @@ TEMPLATE_TEST_CASE(
 }
 
 TEST_CASE(
-    "Observables are only constructible from exactly their value- or error-type.",
+    "Observables are constructible from everything, that is accepted by their from_value or from_error.",
     "[customization-point]")
 {
     using gimo::constructible_from_error;
     using gimo::constructible_from_value;
     using gimo::testing::ExpectedFake;
-    using gimo::testing::NullableFake;
 
     using T = ExpectedFake<std::string, std::string>;
     STATIC_CHECK(constructible_from_value<T, std::string>);
     STATIC_CHECK(constructible_from_value<T, std::string&>);
     STATIC_CHECK(constructible_from_value<T, std::string const&>);
-    STATIC_CHECK_FALSE(constructible_from_value<T, char const*>);
+    STATIC_CHECK(constructible_from_value<T, char const*>);
+    STATIC_CHECK_FALSE(constructible_from_value<T, std::nullptr_t*>);
     STATIC_CHECK(constructible_from_error<T, std::string>);
     STATIC_CHECK(constructible_from_error<T, std::string&>);
     STATIC_CHECK(constructible_from_error<T, std::string const&>);
-    STATIC_CHECK_FALSE(constructible_from_error<T, char const*>);
+    STATIC_CHECK(constructible_from_error<T, char const*>);
+    STATIC_CHECK_FALSE(constructible_from_error<T, std::nullptr_t*>);
+}
 
-    using View = ExpectedFake<std::string_view, std::string_view>;
-    STATIC_CHECK_FALSE(constructible_from_value<View, std::string>);
-    STATIC_CHECK_FALSE(constructible_from_error<View, std::string>);
+namespace
+{
+    // The following types provide a from_value or from_error, which contradicts their category.
+    struct GreedyStatus
+    {
+    };
 
-    STATIC_CHECK_FALSE(constructible_from_value<NullableFake<NullableFake<int>>, int>);
+    struct GreedyFallible
+    {
+    };
+
+    struct DefaultedValue
+    {
+    };
+
+    struct NullableWithError
+    {
+    };
+
+    struct WithoutCategory
+    {
+    };
+}
+
+template <>
+struct gimo::traits<GreedyStatus>
+{
+    using category = gimo::category::fallible<void, int>;
+
+    template <typename... Args>
+    static GreedyStatus from_value(Args&&... args);
+};
+
+template <>
+struct gimo::traits<GreedyFallible>
+{
+    using category = gimo::category::fallible<int, int>;
+
+    template <typename... Args>
+    static GreedyFallible from_value(Args&&... args);
+
+    template <typename Error>
+    static GreedyFallible from_error(Error&& error);
+};
+
+template <>
+struct gimo::traits<DefaultedValue>
+{
+    using category = gimo::category::fallible<int, int>;
+
+    static DefaultedValue from_value(int value = 42);
+};
+
+template <>
+struct gimo::traits<NullableWithError>
+{
+    using category = gimo::category::nullable<int>;
+
+    static NullableWithError from_error(int error);
+};
+
+template <>
+struct gimo::traits<WithoutCategory>
+{
+    static WithoutCategory from_value(int value);
+    static WithoutCategory from_error(int error);
+};
+
+TEST_CASE(
+    "Observables are only constructible from what their category declares, regardless of what their from_value or from_error accepts.",
+    "[customization-point]")
+{
+    using gimo::constructible_from_error;
+    using gimo::constructible_from_value;
+
+    STATIC_CHECK(constructible_from_value<GreedyStatus, void>);
+    STATIC_CHECK_FALSE(constructible_from_value<GreedyStatus, int>);
+
+    STATIC_CHECK(constructible_from_value<GreedyFallible, int>);
+    STATIC_CHECK(constructible_from_value<GreedyFallible, long>);
+    STATIC_CHECK_FALSE(constructible_from_value<GreedyFallible, std::string>);
+    STATIC_CHECK_FALSE(constructible_from_value<GreedyFallible, void>);
+    STATIC_CHECK(constructible_from_error<GreedyFallible, int>);
+    STATIC_CHECK(constructible_from_error<GreedyFallible, long>);
+    STATIC_CHECK_FALSE(constructible_from_error<GreedyFallible, std::string>);
+
+    STATIC_CHECK(constructible_from_value<DefaultedValue, int>);
+    STATIC_CHECK_FALSE(constructible_from_value<DefaultedValue, void>);
+    STATIC_CHECK_FALSE(constructible_from_value<DefaultedValue, std::string>);
+
+    STATIC_CHECK_FALSE(constructible_from_error<NullableWithError, int>);
+
+    STATIC_CHECK_FALSE(constructible_from_value<WithoutCategory, int>);
+    STATIC_CHECK_FALSE(constructible_from_value<WithoutCategory, void>);
+    STATIC_CHECK_FALSE(constructible_from_error<WithoutCategory, int>);
+}
+
+namespace
+{
+    // Rebinds to a fixed value- and error-type, regardless of the requested one.
+    struct WronglyRebindable
+        : public gimo::testing::ExpectedFake<int, int>
+    {
+        using ExpectedFake::ExpectedFake;
+    };
+}
+
+template <>
+struct gimo::traits<WronglyRebindable>
+{
+    using category = gimo::category::fallible<int, int>;
+
+    template <typename V>
+    using rebind_value = gimo::testing::ExpectedFake<long, int>;
+
+    template <typename E>
+    using rebind_error = gimo::testing::ExpectedFake<int, long>;
+};
+
+TEST_CASE(
+    "Rebinding requires, that the rebound type actually has the requested value- or error-type.",
+    "[customization-point]")
+{
+    STATIC_CHECK(gimo::rebindable_value_to<WronglyRebindable, long>);
+    STATIC_CHECK_FALSE(gimo::rebindable_value_to<WronglyRebindable, int>);
+
+    STATIC_CHECK(gimo::rebindable_error_to<WronglyRebindable, long>);
+    STATIC_CHECK_FALSE(gimo::rebindable_error_to<WronglyRebindable, int>);
 }
 
 TEST_CASE(

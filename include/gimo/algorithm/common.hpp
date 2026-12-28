@@ -176,6 +176,7 @@ namespace gimo::detail
      */
     template <observable Result, readable_value Source>
         requires(!constructible_from_input<Result, Source>)
+             && std::same_as<value_t<Result>, value_t<Source>>
              && constructible_from_value<Result, value_result_t<Source>>
     [[nodiscard]]
     constexpr Result propagate_value(std::remove_reference_t<Source>& source)
@@ -229,6 +230,7 @@ namespace gimo::detail
     template <observable Result, observable Source>
         requires(!constructible_from_input<Result, Source>)
              && readable_error<Source>
+             && std::same_as<error_t<Result>, error_t<Source>>
              && constructible_from_error<Result, error_result_t<Source>>
     [[nodiscard]]
     constexpr Result propagate_null(std::remove_reference_t<Source>& source)

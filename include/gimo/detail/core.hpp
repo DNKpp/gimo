@@ -217,11 +217,12 @@ namespace gimo::detail
     template <typename T, typename Arg>
     concept constructible_from_value =
         unqualified<T>
-        && ((std::is_void_v<Arg>
-             && std::is_void_v<value_t<T>>
-             && requires { { traits<T>::from_value() } -> std::same_as<T>; })
-            || (std::same_as<std::remove_cvref_t<Arg>, value_t<T>>
-                && requires(Arg&& arg) { { traits<T>::from_value(std::forward<Arg>(arg)) } -> std::same_as<T>; }));
+        && (std::is_void_v<value_t<T>>
+            || (std::constructible_from<value_t<T>, Arg>
+                && requires { { traits<T>::from_value(std::declval<Arg>()) } -> std::same_as<T>; }))
+        && (!std::is_void_v<value_t<T>>
+            || (std::is_void_v<Arg>
+                && requires { { traits<T>::from_value() } -> std::same_as<T>; }));
 
     /**
      * \brief The actual check of `gimo::constructible_from_error`, which is needed before the public concept can be declared.
@@ -229,7 +230,7 @@ namespace gimo::detail
     template <typename T, typename Error>
     concept constructible_from_error =
         unqualified<T>
-        && std::same_as<std::remove_cvref_t<Error>, error_t<T>>
+        && std::constructible_from<error_t<T>, Error>
         && requires(Error&& e) {
                { traits<T>::from_error(std::forward<Error>(e)) } -> std::same_as<T>;
            };

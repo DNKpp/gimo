@@ -10,6 +10,7 @@
 #include <concepts>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -57,6 +58,18 @@ TEST_CASE(
         STATIC_CHECK_FALSE(value_propagatable_from<void, NullableFake<int>&>);
         STATIC_CHECK_FALSE(value_propagatable_from<int, int>);
     }
+}
+
+TEST_CASE(
+    "detail::null_propagatable_from requires the exact same error-type.",
+    "[detail]")
+{
+    using gimo::detail::null_propagatable_from;
+    using gimo::testing::ExpectedFake;
+
+    STATIC_CHECK(null_propagatable_from<ExpectedFake<float, int>, ExpectedFake<int, int> const&>);
+    STATIC_CHECK_FALSE(null_propagatable_from<ExpectedFake<int, long>, ExpectedFake<int, int> const&>);
+    STATIC_CHECK_FALSE(null_propagatable_from<ExpectedFake<int, std::string>, ExpectedFake<int, char const*> const&>);
 }
 
 TEST_CASE(
