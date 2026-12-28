@@ -24,6 +24,7 @@ include(Gimo-HasStdExpected)
 if (GIMO_CONFIG_CXX_STANDARD GREATER_EQUAL 23
     AND GIMO_HAS_STD_EXPECTED)
     target_sources(${TARGET_NAME} PRIVATE
+        "drop_error_as.cpp"
         "or_else.cpp"
         "or_else_error.cpp"
         "or_map_error.cpp"
