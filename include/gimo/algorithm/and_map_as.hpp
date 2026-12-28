@@ -42,16 +42,6 @@ namespace gimo::detail::and_map_as
     };
 
     /**
-     * \brief Determines the target observable of an algorithm as exactly the given type.
-     */
-    template <unqualified Target>
-    struct explicit_target
-    {
-        template <typename Input, typename Value>
-        using type = Target;
-    };
-
-    /**
      * \tparam Target Determines the resulting observable (see `template_target` and `explicit_target`).
      */
     template <typename Target>

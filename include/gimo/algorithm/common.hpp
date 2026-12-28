@@ -264,6 +264,16 @@ namespace gimo::detail
      */
     template <observable Result, observable Source>
     using propagated_null_t = decltype(detail::propagate_null<Result, Source>(std::declval<std::remove_reference_t<Source>&>()));
+
+    /**
+     * \brief Determines the target observable of an algorithm as exactly the given type.
+     */
+    template <unqualified Target>
+    struct explicit_target
+    {
+        template <typename Input, typename Content>
+        using type = Target;
+    };
 }
 
 #endif

@@ -14,6 +14,7 @@ target_sources(${TARGET_NAME} PRIVATE
     "or_else.cpp"
     "or_else_error.cpp"
     "or_map_error.cpp"
+    "or_map_error_as.cpp"
     "or_tap.cpp"
     "or_tap_error.cpp"
     "value_or_else.cpp"

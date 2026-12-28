@@ -30,6 +30,7 @@
 #include "gimo/algorithm/or_else.hpp"
 #include "gimo/algorithm/or_else_error.hpp"
 #include "gimo/algorithm/or_map_error.hpp"
+#include "gimo/algorithm/or_map_error_as.hpp"
 #include "gimo/algorithm/or_tap.hpp"
 #include "gimo/algorithm/or_tap_error.hpp"
 #include "gimo/algorithm/value_or_else.hpp"
