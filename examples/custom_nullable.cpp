@@ -52,7 +52,7 @@ namespace my
     };
 }
 
-//! [custom traits]
+// --8<-- [start:custom-traits]
 template <typename T>
 struct gimo::traits<my::Maybe<T>>
 {
@@ -71,7 +71,7 @@ struct gimo::traits<my::Maybe<T>>
     }
 };
 
-//! [custom traits]
+// --8<-- [end:custom-traits]
 
 TEST_CASE(
     "Custom nullables can be used after specializing gimo::traits.",

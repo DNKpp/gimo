@@ -144,6 +144,7 @@ namespace gimo
      * or explain the absence with an error.
      * \snippet or_else.cpp promote to expected
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#mixing)
      */
     template <typename Action>
     [[nodiscard]]

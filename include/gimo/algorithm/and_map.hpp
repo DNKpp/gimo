@@ -128,6 +128,7 @@ namespace gimo
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
      * Use `and_map_as` for such inputs and choose the resulting observable explicitly (e.g., `std::optional`).
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#ownership)
      */
     template <typename Action>
     [[nodiscard]]

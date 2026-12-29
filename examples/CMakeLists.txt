@@ -17,6 +17,7 @@ add_executable(${TARGET_NAME}
     "or_tap.cpp"
     "Pipeline.cpp"
     "rewrap_as.cpp"
+    "std_differences.cpp"
     "value_or_else.cpp"
     "zero_cost_abstraction.cpp"
 )
@@ -61,7 +62,3 @@ function(check_readme_snippet SOURCE_FILE SNIPPET_NAME)
 endfunction()
 
 check_readme_snippet("introduction.cpp" "introduction")
-check_readme_snippet("interchangeability.cpp" "interchangeability")
-check_readme_snippet("zero_cost_abstraction.cpp" "std transform chain")
-check_readme_snippet("zero_cost_abstraction.cpp" "gimo map chain")
-check_readme_snippet("custom_nullable.cpp" "custom traits")

@@ -335,6 +335,15 @@ local function reference_url_of(ctx, symbol)
     return "../reference/" .. url_of(ctx.corpus, symbol)
 end
 
+-- Links the names of symbols, which are written as code. Already existing links are kept.
+local function link_names(ctx, text, reference)
+    return (text:gsub("(%[?)`([%w_:]+)`", function(bracket, name)
+        local symbol = bracket == "" and ctx.corpus.lookup("gimo::" .. name:gsub("^gimo::", ""))
+        return symbol and symbol.extraction == "regular"
+            and "[`" .. name .. "`](" .. reference .. url_of(ctx.corpus, symbol) .. ")" or nil
+    end))
+end
+
 -- MrDocs doesn't parse the comments of groups. They are already markdown, except for some commands and the links to symbols.
 local function group_text(ctx, lines)
     local result = {}
@@ -349,11 +358,7 @@ local function group_text(ctx, lines)
         elseif line == "" then
             indent = ""
         end
-        result[#result + 1] = indent .. line:gsub("`([%w_:]+)`", function(name)
-            local symbol = ctx.corpus.lookup("gimo::" .. name:gsub("^gimo::", ""))
-            return symbol and symbol.extraction == "regular"
-                and "[`" .. name .. "`](" .. reference_url_of(ctx, symbol) .. ")" or nil
-        end)
+        result[#result + 1] = indent .. link_names(ctx, line, "../reference/")
     end
     return table.concat(result, "\n")
 end
@@ -436,6 +441,21 @@ local function write_section(ctx, root, listed)
     ctx.output.write(directory .. "SUMMARY.md", table.concat(navigation, "\n") .. "\n")
 end
 
+-- Links the symbols within the handwritten pages.
+local function link_pages(ctx)
+    for _, page in ipairs(ctx.params.pages) do
+        local _, depth = page:gsub("/", "")
+        local reference = ("../"):rep(depth) .. "reference/"
+        local lines = {}
+        local is_code = false
+        for i, line in ipairs(lines_of(ctx.outputPath .. "/" .. page)) do
+            is_code = is_code ~= (line:match("^%s*```") ~= nil)
+            lines[i] = is_code and line or link_names(ctx, line, reference)
+        end
+        ctx.output.write(page, table.concat(lines, "\n") .. "\n")
+    end
+end
+
 -- Reference
 
 -- Hidden friends are reported as members of the namespace. Those without a doc-comment are just details of their class.
@@ -458,7 +478,7 @@ mrdocs.register_generator("gimo-reference", function(ctx)
     end
 
     local page = { "# Reference" }
-    local navigation = { "* [Overview](index.md)" }
+    local navigation = { "* [Overview](index.md)", "* [Differences to the Standard Library](differences.md)" }
     local listed = {}
     local function add_section(title, symbols, overview)
         table.sort(symbols, function(lhs, rhs)
@@ -531,6 +551,7 @@ mrdocs.register_generator("gimo-reference", function(ctx)
         add_section(category.title, symbols)
     end
 
+    link_pages(ctx)
     ctx.output.write("reference/index.md", table.concat(page, "\n") .. "\n")
     ctx.output.write("reference/SUMMARY.md", table.concat(navigation, "\n") .. "\n")
 end)

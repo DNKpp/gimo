@@ -113,6 +113,7 @@ namespace gimo
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      * Observables with a `void` value-type (e.g., status-likes) are not supported, as there is no value to return.
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#conversions)
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -140,6 +141,7 @@ namespace gimo
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      * Observables with a `void` value-type (e.g., status-likes) are not supported, as there is no value to return.
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#conversions)
      */
     template <typename Alternative>
     [[nodiscard]]

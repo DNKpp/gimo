@@ -145,6 +145,7 @@ namespace gimo
      * from the input or its value; see `gimo::or_else` for details.
      *
      * \snippet or_else_error.cpp recover from error
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#errors)
      */
     template <typename Action>
     [[nodiscard]]

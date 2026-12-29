@@ -148,6 +148,7 @@ namespace gimo
      * \note `and_then` is meant for altering the value; use `or_map_error` beforehand to change the error-type.
      * \note If the `action` can not fail, use `and_map` or `and_map_as` instead. For side effects only (e.g., logging), use `and_tap`.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#mixing)
      */
     template <typename Action>
     [[nodiscard]]

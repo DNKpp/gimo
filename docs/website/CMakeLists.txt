@@ -56,6 +56,12 @@ target_link_libraries(gimo-website-dependencies PRIVATE
 
 configure_file(zensical.toml.in zensical.toml @ONLY)
 configure_file(style.css.in style.css @ONLY)
+file(GLOB_RECURSE PAGES
+	RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/pages"
+	CONFIGURE_DEPENDS
+	"${CMAKE_CURRENT_SOURCE_DIR}/pages/*.md"
+)
+list(JOIN PAGES ", " PAGES)
 configure_file(mrdocs.yml.in mrdocs.yml @ONLY)
 # By default, the types of the nonstd libraries are just aliases for their std equivalents.
 file(GENERATE

@@ -23,3 +23,4 @@ generator-options:
     output: "@CMAKE_CURRENT_BINARY_DIR@/pages/reference"
   gimo-reference:
     output: "@CMAKE_CURRENT_BINARY_DIR@/pages"
+    pages: [@PAGES@]

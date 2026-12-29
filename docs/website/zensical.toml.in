@@ -11,6 +11,10 @@ site_dir = "html"
 site_url = "https://dnkpp.github.io/gimo/"
 nav = [
     { "Home" = "index.md" },
+    { "Guide" = [
+        { "Motivation" = "guide/motivation.md" },
+        { "Custom Types" = "guide/custom-types.md" },
+    ] },
     { "Reference" = "reference/" },
     { "Integrations" = "integration/" },
 ]

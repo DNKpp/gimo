@@ -18,11 +18,11 @@ TEST_CASE(
     "Different optional types can be mixed in a single pipeline.",
     "[example][example::interchangeability]")
 {
-    //! [interchangeability]
+    // --8<-- [start:interchangeability]
     std::optional<std::string> const result = std::optional{1337}
         >>= gimo::and_then([](int const v) { return nonstd::optional<std::string>{std::to_string(v)}; })
           | gimo::or_else([] { return std::optional<std::string>{"fallback"}; });
-    //! [interchangeability]
+    // --8<-- [end:interchangeability]
 
     CHECK("1337" == result);
 }
