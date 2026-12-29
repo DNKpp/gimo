@@ -83,6 +83,8 @@ which users may have in mind when constructing the pipeline.
 --8<-- "examples/zero_cost_abstraction.cpp:gimo-equivalent"
 ```
 
+How well this works out in practice depends on the compiler; see [Benchmarks](benchmarks.md) for an overview.
+
 Note that these optimizations depend on the specific algorithm, as each has different semantic properties.
 For instance, `or_else` preserves the state when its input holds a value,
 allowing this information to be propagated.

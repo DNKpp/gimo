@@ -15,6 +15,7 @@ nav = [
         { "Motivation" = "guide/motivation.md" },
         { "Custom Types" = "guide/custom-types.md" },
         { "Diagnostics" = "guide/diagnostics.md" },
+        { "Benchmarks" = "guide/benchmarks.md" },
     ] },
     { "Reference" = "reference/" },
     { "Integrations" = "integration/" },
