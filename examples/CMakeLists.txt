@@ -42,7 +42,7 @@ include(Gimo-EnableSanitizers)
 enable_sanitizers(${TARGET_NAME})
 
 include(Gimo-EnableWarnings)
-include("${PROJECT_SOURCE_DIR}/test/cmake/Dependencies.cmake")
+include(Gimo-Dependencies)
 target_link_libraries(${TARGET_NAME} PRIVATE
     gimo::gimo
     gimo::internal::enable-warnings
@@ -55,10 +55,10 @@ catch_discover_tests(${TARGET_NAME})
 function(check_readme_snippet SOURCE_FILE SNIPPET_NAME)
     add_test(NAME "readme-snippet: ${SNIPPET_NAME}"
         COMMAND ${CMAKE_COMMAND}
-                -D "README=${gimo_SOURCE_DIR}/README.md"
-                -D "SOURCE_FILE=${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE}"
-                -D "SNIPPET_NAME=${SNIPPET_NAME}"
-                -P "${gimo_SOURCE_DIR}/cmake/CheckReadmeSnippet.cmake"
+            -D "README=${gimo_SOURCE_DIR}/README.md"
+            -D "SOURCE_FILE=${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE}"
+            -D "SNIPPET_NAME=${SNIPPET_NAME}"
+            -P "${gimo_SOURCE_DIR}/cmake/CheckReadmeSnippet.cmake"
     )
 endfunction()
 

@@ -18,8 +18,7 @@ target_compile_features(${TARGET_NAME} PRIVATE
 )
 
 include(Gimo-EnableWarnings)
-include(Gimo-get_cpm)
-CPMAddPackage("gh:martinus/nanobench@4.7.0")
+include(Gimo-Dependencies)
 target_link_libraries(${TARGET_NAME} PRIVATE
     nanobench::nanobench
     gimo::internal::enable-warnings

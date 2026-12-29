@@ -3,7 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          https://www.boost.org/LICENSE_1_0.txt)
 
-include("${CMAKE_CURRENT_LIST_DIR}/cmake/Dependencies.cmake")
+include(Gimo-Dependencies)
 
 # Tests, which invoke a build on the build-tree, must not run concurrently.
 set(GIMO_TEST_BUILD_LOCK gimo-test-build-lock)
