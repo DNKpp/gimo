@@ -21,8 +21,19 @@
 
 namespace gimo
 {
+    /**
+     * \brief The major version of the library.
+     */
     inline constexpr int version_major{0};
+
+    /**
+     * \brief The minor version of the library.
+     */
     inline constexpr int version_minor{5};
+
+    /**
+     * \brief The patch version of the library.
+     */
     inline constexpr int version_patch{0};
 }
 
@@ -124,6 +135,11 @@ namespace gimo
 
 namespace gimo
 {
+    /**
+     * \brief Support for third-party types, which is available via the headers in `gimo_ext`.
+     * \defgroup INTEGRATION Integrations
+     */
+
     /**
      * \brief The central customization point for the library.
      * \tparam Observable The type to be adapted.
@@ -609,6 +625,7 @@ namespace gimo::category
      * \brief Declares a type, which either has a value of type `Value` or is *null*.
      * \tparam Value The value-type, which must not be `void`.
      * \note The promise is verified by the `nullable` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value>
     struct nullable
@@ -665,6 +682,7 @@ namespace gimo::category
      * \tparam Value The value-type, which is `void`, if the type never carries a value.
      * \tparam Error The error-type.
      * \note The promise is verified by the `fallible` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value, typename Error>
     struct fallible
@@ -724,6 +742,7 @@ namespace gimo::category
      * \brief Declares a `nullable`, whose value is readable in every value-category and from which it can be constructed.
      * \tparam Value The value-type, which must not be `void`.
      * \note The promise is verified by the `optional_like` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value>
     struct optional_like
@@ -775,6 +794,7 @@ namespace gimo::category
      * \tparam Value The value-type, which must not be `void`.
      * \tparam Error The error-type.
      * \note The promise is verified by the `expected_like` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value, typename Error>
     struct expected_like
@@ -848,6 +868,7 @@ namespace gimo::category
      * and which can be constructed from its error or from nothing (i.e. into the value state).
      * \tparam Error The error-type.
      * \note The promise is verified by the `status_like` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Error>
     struct status_like
@@ -1083,6 +1104,7 @@ namespace gimo
      * - The state is solely determined by comparing with its `null`.
      * - The value is only accessed, if the nullable is not equal to its `null`.
      * \note The `optional_like` concept describes nullables, which can be created from their value.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept nullable = observable<T>
@@ -1099,6 +1121,7 @@ namespace gimo
      * - The value (if any) is only accessed, if the fallible has a value.
      * - The error is only accessed, if the fallible has no value.
      * \note The `expected_like` and `status_like` concepts describe fallibles, which can be created from their value and error.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept fallible = observable<T>
@@ -1109,6 +1132,7 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * Semantic requirement: The optional-like owns its value, i.e. it never just refers to a value owned by someone else.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept optional_like = nullable<T>
@@ -1119,6 +1143,7 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * Semantic requirement: The expected-like owns its value and error, i.e. it never just refers to ones owned by someone else.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept expected_like = fallible<T>
@@ -1129,6 +1154,7 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * Semantic requirement: The status-like owns its error, i.e. it never just refers to one owned by someone else.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept status_like = fallible<T>
@@ -1138,7 +1164,6 @@ namespace gimo
      * \brief Helper alias to obtain the `Source` type with the rebound `Value` type.
      * \tparam Source The source type to adapt the new value-type.
      * \tparam Value The new value-type to rebind to. Any cv- and reference-qualifiers are removed.
-     * \note As the traits are only ever asked for unqualified types, the result never refers to an existing value.
      */
     template <observable Source, typename Value>
     using rebind_value_t = typename traits<std::remove_cvref_t<Source>>::template rebind_value<std::remove_cvref_t<Value>>;
@@ -1182,7 +1207,6 @@ namespace gimo
      * \brief Helper alias to obtain the `Fallible` type with the rebound `Error` type.
      * \tparam Fallible The source type to adapt the new error-type.
      * \tparam Error The new error-type to rebind to. Any cv- and reference-qualifiers are removed.
-     * \note As the traits are only ever asked for unqualified types, the result never refers to an existing error.
      */
     template <fallible Fallible, typename Error>
     using rebind_error_t = typename traits<std::remove_cvref_t<Fallible>>::template rebind_error<std::remove_cvref_t<Error>>;
@@ -1544,7 +1568,7 @@ namespace gimo
 {
     /**
      * \brief Monadic algorithms.
-     * \defgroup ALGORITHM algorithm
+     * \defgroup ALGORITHM Algorithms
      */
 
     /**
@@ -1775,7 +1799,6 @@ namespace gimo
 
     /**
      * \brief Evaluates whether an `Observable` type is compatible with the specific `Algorithm`.
-     * \ingroup ALGORITHM
      * \tparam Observable The observable type.
      * \tparam Algorithm The monadic operation to be performed.
      */
@@ -1841,7 +1864,7 @@ namespace gimo
      *
      * Both paths must yield the same type, but one may yield a reference to its input, while the other one yields a new object.
      * It's up to this class to keep that object alive and to determine the common type, which is received by the next step.
-     * \attention The return-types of `on_value` and `on_null` should be explicitly specified (i.e. no placeholders like `auto`).
+     * \warning The return-types of `on_value` and `on_null` should be explicitly specified (i.e. no placeholders like `auto`).
      * Otherwise, their bodies must be instantiated, just to determine whether the next step is applicable.
      * \details
      *
@@ -2190,7 +2213,9 @@ namespace gimo
         }
 
         /**
-         * \copydoc append
+         * \brief Appends another pipeline to the end of this one.
+         * \tparam SuffixSteps The steps of the appended pipeline.
+         * \return A new Pipeline containing all steps from both pipelines.
          */
         template <typename... SuffixSteps>
         constexpr auto append(Pipeline<SuffixSteps...> suffix) &&
@@ -2211,7 +2236,9 @@ namespace gimo
         }
 
         /**
-         * \copydoc operator|
+         * \brief Appends the right-hand-side pipeline to the end of the left-hand-side pipeline.
+         * \tparam SuffixSteps The steps of the appended pipeline.
+         * \return A new Pipeline containing all steps from both pipelines.
          */
         template <typename... SuffixSteps>
         [[nodiscard]]
@@ -2271,7 +2298,6 @@ namespace gimo
 
     /**
      * \brief Function object, which applies an observable input on a pipeline.
-     * \relates Pipeline
      * \details
      * It supports the following forms:
      * - `gimo::apply(input, pipeline)`: Executes the pipeline with the given input and returns its result.
@@ -2536,6 +2562,7 @@ namespace gimo
      * Pointer-like types (e.g., raw-pointers, `std::unique_ptr` and `std::shared_ptr`) do intentionally not support this,
      * as storing the transformed value would require a hidden allocation.
      * Use `and_map_as` for such inputs and choose the resulting observable explicitly (e.g., `std::optional`).
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#ownership)
      */
     template <typename Action>
     [[nodiscard]]
@@ -2758,7 +2785,7 @@ namespace gimo
      *
      * The error-type is never changed: a `fallible` target must have the **exact same** error-type as the input.
      *
-     * \attention If the value-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
+     * \warning If the value-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
      */
     template <detail::unqualified Target, typename Action>
     [[nodiscard]]
@@ -3036,6 +3063,7 @@ namespace gimo
      * \note `and_then` is meant for altering the value; use `or_map_error` beforehand to change the error-type.
      * \note If the `action` can not fail, use `and_map` or `and_map_as` instead. For side effects only (e.g., logging), use `and_tap`.
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#mixing)
      */
     template <typename Action>
     [[nodiscard]]
@@ -3607,6 +3635,7 @@ namespace gimo
      * or explain the absence with an error.
      * \snippet or_else.cpp promote to expected
      * \see https://en.wikipedia.org/wiki/Monad_(functional_programming)
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#mixing)
      */
     template <typename Action>
     [[nodiscard]]
@@ -3764,6 +3793,7 @@ namespace gimo
      * from the input or its value; see `gimo::or_else` for details.
      *
      * \snippet or_else_error.cpp recover from error
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#errors)
      */
     template <typename Action>
     [[nodiscard]]
@@ -4133,7 +4163,7 @@ namespace gimo
      *
      * The value-type is never changed: the target must have the **exact same** value-type as the input.
      *
-     * \attention If the error-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
+     * \warning If the error-type just refers to another object (e.g., `std::string_view`), the `action` must not return a temporary.
      */
     template <detail::unqualified Target, typename Action>
     [[nodiscard]]
@@ -4582,7 +4612,7 @@ namespace gimo
      * In that case, they are constructed from the input's value or error, which includes `explicit` constructors.
      * \snippet rewrap_as.cpp rewrap into type
      *
-     * \attention If the new value- or error-type just refers to another object (e.g., `std::string_view`), the input must outlive the result.
+     * \warning If the new value- or error-type just refers to another object (e.g., `std::string_view`), the input must outlive the result.
      */
     template <detail::unqualified Target>
     [[nodiscard]]
@@ -4708,6 +4738,7 @@ namespace gimo
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      * Observables with a `void` value-type (e.g., status-likes) are not supported, as there is no value to return.
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#conversions)
      */
     template <std::invocable Action>
     [[nodiscard]]
@@ -4735,6 +4766,7 @@ namespace gimo
      * \details
      * The value of the input must be forwardable (i.e. constructible and assignable from its value category), as it's returned by value.
      * Observables with a `void` value-type (e.g., status-likes) are not supported, as there is no value to return.
+     * \see [Differences to the standard library](https://dnkpp.github.io/gimo/reference/differences.html#conversions)
      */
     template <typename Alternative>
     [[nodiscard]]
