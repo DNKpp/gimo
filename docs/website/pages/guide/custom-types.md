@@ -8,8 +8,10 @@ For a typical optional-like type, that's already sufficient:
 --8<-- "examples/custom_nullable.cpp:custom-traits"
 ```
 
+## Categories { #categories }
+
 Every category promises certain properties, which are verified as soon as the type is used with *gimo*;
-a broken promise is reported with a message, which names the missing part.
+a broken promise is reported with a message, which names the missing part (see [Diagnostics](diagnostics.md#custom-types)).
 
 | Category              | Describes                                                     | Requires                                                                                                     |
 |-----------------------|---------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|

@@ -30,6 +30,7 @@ namespace gimo::category
      * \brief Declares a type, which either has a value of type `Value` or is *null*.
      * \tparam Value The value-type, which must not be `void`.
      * \note The promise is verified by the `nullable` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value>
     struct nullable
@@ -86,6 +87,7 @@ namespace gimo::category
      * \tparam Value The value-type, which is `void`, if the type never carries a value.
      * \tparam Error The error-type.
      * \note The promise is verified by the `fallible` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value, typename Error>
     struct fallible
@@ -145,6 +147,7 @@ namespace gimo::category
      * \brief Declares a `nullable`, whose value is readable in every value-category and from which it can be constructed.
      * \tparam Value The value-type, which must not be `void`.
      * \note The promise is verified by the `optional_like` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value>
     struct optional_like
@@ -196,6 +199,7 @@ namespace gimo::category
      * \tparam Value The value-type, which must not be `void`.
      * \tparam Error The error-type.
      * \note The promise is verified by the `expected_like` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Value, typename Error>
     struct expected_like
@@ -269,6 +273,7 @@ namespace gimo::category
      * and which can be constructed from its error or from nothing (i.e. into the value state).
      * \tparam Error The error-type.
      * \note The promise is verified by the `status_like` concept.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename Error>
     struct status_like

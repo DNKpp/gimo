@@ -98,6 +98,7 @@ namespace gimo
      * - The state is solely determined by comparing with its `null`.
      * - The value is only accessed, if the nullable is not equal to its `null`.
      * \note The `optional_like` concept describes nullables, which can be created from their value.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept nullable = observable<T>
@@ -114,6 +115,7 @@ namespace gimo
      * - The value (if any) is only accessed, if the fallible has a value.
      * - The error is only accessed, if the fallible has no value.
      * \note The `expected_like` and `status_like` concepts describe fallibles, which can be created from their value and error.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept fallible = observable<T>
@@ -124,6 +126,7 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * Semantic requirement: The optional-like owns its value, i.e. it never just refers to a value owned by someone else.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept optional_like = nullable<T>
@@ -134,6 +137,7 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * Semantic requirement: The expected-like owns its value and error, i.e. it never just refers to ones owned by someone else.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept expected_like = fallible<T>
@@ -144,6 +148,7 @@ namespace gimo
      * \tparam T The type to check.
      * \details
      * Semantic requirement: The status-like owns its error, i.e. it never just refers to one owned by someone else.
+     * \see [Requirements of the categories](https://dnkpp.github.io/gimo/guide/custom-types.html#categories)
      */
     template <typename T>
     concept status_like = fallible<T>
