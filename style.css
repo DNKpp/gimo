@@ -1,0 +1,26 @@
+/* Shows the version next to the name of the site. */
+.md-header__topic:first-child .md-ellipsis::after {
+    content: "v0.5.0";
+    margin-left: .4rem;
+    font-size: .7em;
+    font-style: italic;
+    font-weight: normal;
+    opacity: .8;
+}
+
+/* Separates the sections of the navigation and indents their links. */
+@media screen and (min-width: 76.25em) {
+    .md-nav--primary .md-nav__item--section {
+        margin-top: 1.2rem;
+        padding-top: .6rem;
+        border-top: .05rem solid var(--md-default-fg-color--lightest);
+    }
+
+    .md-nav--primary > .md-nav__list > .md-nav__item:not(.md-nav__item--section) > .md-nav__link {
+        margin-left: .6rem;
+    }
+
+    .md-nav--primary .md-nav__item--section > .md-nav {
+        margin-left: 0;
+    }
+}

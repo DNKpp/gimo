@@ -1,6 +1,0 @@
-<map id="gimo::drop_value_as" name="gimo::drop_value_as">
-<area shape="rect" id="Node000001" title="Creates a pipeline step that drops the value of a fallible and stores its error in a fallible of exac..." alt="" coords="5,29,145,55"/>
-<area shape="rect" id="Node000002" href="$d7/de2/group___a_l_g_o_r_i_t_h_m.html#ga5f6d8eaf3f938bac98bbdee9269aa9c4" title="Creates a pipeline step that drops the value of a fallible and stores its error in a fallible of the ..." alt="" coords="193,29,332,55"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="145,40,177,40,177,45,145,45"/>
-<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="231,30,225,21,228,11,241,5,262,3,285,5,297,12,294,16,283,10,262,8,243,10,232,15,230,20,235,27"/>
-</map>
