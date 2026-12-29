@@ -11,23 +11,10 @@
 
 <b>G</b>eneric <b>I</b>nterchangeable <b>M</b>onadic <b>O</b>perations
 
-<p>
-  <a href="https://app.codacy.com/gh/DNKpp/gimo/dashboard">
-    <img src="https://app.codacy.com/project/badge/Grade/5951aba9d82f4fd1a18351275c50d0dc" alt="Codacy Grade">
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://app.codacy.com/gh/DNKpp/gimo/dashboard">
-    <img src="https://app.codacy.com/project/badge/Coverage/5951aba9d82f4fd1a18351275c50d0dc" alt="Codacy Coverage">
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://codecov.io/gh/DNKpp/gimo">
-    <img src="https://codecov.io/gh/DNKpp/gimo/graph/badge.svg" alt="Codecov">
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://coveralls.io/github/DNKpp/gimo">
-    <img src="https://coveralls.io/repos/github/DNKpp/gimo/badge.svg" alt="Coveralls">
-  </a>
-</p>
+[![Codacy Grade](https://app.codacy.com/project/badge/Grade/5951aba9d82f4fd1a18351275c50d0dc)](https://app.codacy.com/gh/DNKpp/gimo/dashboard)
+[![Codacy Coverage](https://app.codacy.com/project/badge/Coverage/5951aba9d82f4fd1a18351275c50d0dc)](https://app.codacy.com/gh/DNKpp/gimo/dashboard)
+[![Codecov](https://codecov.io/gh/DNKpp/gimo/graph/badge.svg)](https://codecov.io/gh/DNKpp/gimo)
+[![Coveralls](https://coveralls.io/repos/github/DNKpp/gimo/badge.svg)](https://coveralls.io/github/DNKpp/gimo)
 
 ---
 

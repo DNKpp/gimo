@@ -258,63 +258,95 @@ local categories = {
     { kind = "variable", title = "Variables" }
 }
 
--- Yields all groups by their id. Each one may contain symbols and further groups.
+local function is_documented_entity(symbol)
+    return symbol.name and symbol.extraction == "regular" and symbol.kind ~= "overloads"
+end
+
+-- Assigns the symbols to their groups and yields the paths of all visited source files.
+local function collect_group_members(ctx, group_of)
+    local paths = {}
+    for _, symbol in ipairs(ctx.corpus.symbols) do
+        local location = is_documented_entity(symbol) and location_of(symbol)
+        if location then
+            paths[ctx.config.sourceRoot .. "/" .. location.sourcePath] = true
+            for _, line in ipairs(comment_of(ctx.config, symbol)) do
+                local id = line:match("\\ingroup%s+(%S+)")
+                if id then
+                    table.insert(group_of(id).members, symbol)
+                end
+            end
+        end
+    end
+    return paths
+end
+
+-- Yields the id and the properties, if the given doc-comment defines a group. The commands may appear in any order.
+local function parse_group_definition(comment)
+    local id
+    local definition = { brief = "", details = {} }
+    for _, line in ipairs(comment) do
+        local command, argument = line:match("^%s*%*%s*\\(%a+)%s+(.-)%s*$")
+        if command == "defgroup" then
+            id, definition.title = argument:match("^(%S+)%s+(.*)$")
+        elseif command == "brief" then
+            definition.brief = argument
+        elseif command == "ingroup" then
+            definition.parent = argument
+        else
+            table.insert(definition.details, line:match("^%s*%*%s?(.-)%s*$"))
+        end
+    end
+    return id, definition
+end
+
+local function collect_group_definitions(path, group_of)
+    local comment
+    for _, line in ipairs(lines_of(path)) do
+        if line:match("/%*%*") then
+            comment = {}
+        elseif comment and line:match("%*/") then
+            local id, definition = parse_group_definition(comment)
+            if id then
+                for key, value in pairs(definition) do
+                    group_of(id)[key] = value
+                end
+            end
+            comment = nil
+        elseif comment then
+            comment[#comment + 1] = line
+        end
+    end
+end
+
+local function by_title(lhs, rhs)
+    return lhs.title < rhs.title
+end
+
+-- Yields all groups, which are not part of another one. Each one may contain symbols and further groups.
 local function collect_groups(ctx)
     local groups = {}
-    local function group(id)
+    local function group_of(id)
         groups[id] = groups[id] or { id = id, title = id, brief = "", details = {}, members = {}, children = {} }
         return groups[id]
     end
 
-    local paths = {}
-    for _, symbol in ipairs(ctx.corpus.symbols) do
-        if symbol.name and symbol.extraction == "regular" and symbol.kind ~= "overloads" then
-            local location = location_of(symbol)
-            if location then
-                paths[ctx.config.sourceRoot .. "/" .. location.sourcePath] = true
-            end
-            for _, line in ipairs(comment_of(ctx.config, symbol)) do
-                local id = line:match("\\ingroup%s+(%S+)")
-                if id then
-                    table.insert(group(id).members, symbol)
-                end
-            end
-        end
+    for path in pairs(collect_group_members(ctx, group_of)) do
+        collect_group_definitions(path, group_of)
     end
 
-    for path in pairs(paths) do
-        -- The commands of a comment may appear in any order.
-        local id, title, brief, parent, details
-        for _, line in ipairs(lines_of(path)) do
-            if line:match("/%*%*") then
-                id, title, brief, parent, details = nil, nil, nil, nil, {}
-            elseif line:match("\\defgroup") then
-                id, title = line:match("\\defgroup%s+(%S+)%s+(.-)%s*$")
-            elseif line:match("\\brief") then
-                brief = line:match("\\brief%s+(.-)%s*$")
-            elseif line:match("\\ingroup") then
-                parent = line:match("\\ingroup%s+(%S+)")
-            elseif line:match("%*/") then
-                if id then
-                    local result = group(id)
-                    result.title, result.brief, result.parent, result.details = title, brief or "", parent, details
-                end
-                id = nil
-            elseif details then
-                details[#details + 1] = line:match("^%s*%*%s?(.-)%s*$")
-            end
+    local roots = {}
+    for _, group in pairs(groups) do
+        local siblings = roots
+        if group.parent then
+            siblings = (groups[group.parent] or error("unknown group: " .. group.parent)).children
         end
+        table.insert(siblings, group)
     end
-
-    for _, child in pairs(groups) do
-        if child.parent then
-            table.insert(group(child.parent).children, child)
-        end
+    for _, group in pairs(groups) do
+        table.sort(group.children, by_title)
     end
-    for _, parent in pairs(groups) do
-        table.sort(parent.children, function(lhs, rhs) return lhs.title < rhs.title end)
-    end
-    return groups
+    table.sort(roots, by_title)
+    return roots
 end
 
 local function escape(text)
@@ -464,91 +496,105 @@ local function is_internal_friend(symbol)
     return symbol.hiddenFriendOf and not (location and location.documented)
 end
 
+local function filter(symbols, predicate)
+    local result = {}
+    for _, symbol in ipairs(symbols) do
+        if predicate(symbol) then
+            result[#result + 1] = symbol
+        end
+    end
+    return result
+end
+
+-- Maps the overloads to the set they belong to.
+local function collect_overload_sets(corpus)
+    local result = {}
+    for _, symbol in ipairs(corpus.symbols) do
+        for _, id in ipairs(symbol.kind == "overloads" and symbol.members or {}) do
+            result[id] = symbol
+        end
+    end
+    return result
+end
+
+local function by_name_and_line(lhs, rhs)
+    if lhs.name ~= rhs.name then
+        return lhs.name < rhs.name
+    end
+    return location_of(lhs).lineNumber < location_of(rhs).lineNumber
+end
+
+-- Overloads share a single entry, which contains the briefs of all of them. Already listed symbols are skipped.
+local function collect_entries(corpus, symbols, overload_sets, listed)
+    table.sort(symbols, by_name_and_line)
+    local entries = {}
+    local entry_of = {}
+    for _, symbol in ipairs(symbols) do
+        local target = overload_sets[symbol.id] or symbol
+        if not listed[target.id] then
+            listed[target.id] = true
+            entry_of[target.id] = { name = symbol.name, url = url_of(corpus, target), briefs = {} }
+            entries[#entries + 1] = entry_of[target.id]
+        end
+        local entry = entry_of[target.id]
+        local brief = symbol.doc and symbol.doc.brief and text_of(symbol.doc.brief) or ""
+        if entry and #brief > 0 and brief ~= entry.briefs[#entry.briefs] then
+            table.insert(entry.briefs, brief)
+        end
+    end
+    return entries
+end
+
 -- Writes the overview page and the navigation of the reference. Groups, which contain other groups, get their own section.
 mrdocs.register_generator("gimo-reference", function(ctx)
     local corpus = ctx.corpus
-    local root = corpus.lookup("gimo")
-    local overload_sets = {}
-    for _, symbol in ipairs(corpus.symbols) do
-        if symbol.kind == "overloads" then
-            for _, member in ipairs(symbol.members) do
-                overload_sets[type(member) == "string" and member or member.id] = symbol
-            end
-        end
-    end
-
+    local overload_sets = collect_overload_sets(corpus)
     local page = { "# Reference" }
     local navigation = { "* [Overview](index.md)", "* [Differences to the Standard Library](differences.md)" }
     local listed = {}
     local function add_section(title, symbols, overview)
-        table.sort(symbols, function(lhs, rhs)
-            if lhs.name ~= rhs.name then
-                return lhs.name < rhs.name
-            end
-            return location_of(lhs).lineNumber < location_of(rhs).lineNumber
-        end)
-
-        -- Overloads share a single entry, which contains the briefs of all of them.
-        local entries = {}
-        local entry_of = {}
-        for _, symbol in ipairs(symbols) do
-            local target = overload_sets[symbol.id] or symbol
-            if not listed[target.id] then
-                listed[target.id] = true
-                entry_of[target.id] = { name = symbol.name, url = url_of(corpus, target), briefs = {} }
-                entries[#entries + 1] = entry_of[target.id]
-            end
-            local entry = entry_of[target.id]
-            local brief = symbol.doc and symbol.doc.brief and text_of(symbol.doc.brief) or ""
-            if entry and #brief > 0 and brief ~= entry.briefs[#entry.briefs] then
-                table.insert(entry.briefs, brief)
-            end
+        local entries = collect_entries(corpus, symbols, overload_sets, listed)
+        if #entries == 0 then
+            return
         end
 
-        if #entries > 0 then
-            navigation[#navigation + 1] = "* " .. title
-            if overview then
-                navigation[#navigation + 1] = "    * [Overview](" .. url_of(corpus, overview) .. ")"
-            end
-            page[#page + 1] = "\n## " .. title .. "\n\n| Name | Description |\n|---|---|"
-            for _, entry in ipairs(entries) do
-                navigation[#navigation + 1] = "    * [" .. entry.name .. "](" .. entry.url .. ")"
-                page[#page + 1] = "| [<code>" .. entry.name:gsub("|", "&#124;") .. "</code>](" .. entry.url .. ") | " .. table.concat(entry.briefs, "<br>") .. " |"
-            end
+        navigation[#navigation + 1] = "* " .. title
+        if overview then
+            navigation[#navigation + 1] = "    * [Overview](" .. url_of(corpus, overview) .. ")"
+        end
+        page[#page + 1] = "\n## " .. title .. "\n\n| Name | Description |\n|---|---|"
+        for _, entry in ipairs(entries) do
+            navigation[#navigation + 1] = "    * [" .. entry.name .. "](" .. entry.url .. ")"
+            page[#page + 1] = "| [<code>" .. entry.name:gsub("|", "&#124;") .. "</code>](" .. entry.url .. ") | " .. table.concat(entry.briefs, "<br>") .. " |"
         end
     end
 
-    local groups = {}
-    for _, group in pairs(collect_groups(ctx)) do
-        if #group.children > 0 and not group.parent then
-            write_section(ctx, group, listed)
-        elseif not group.parent then
-            groups[#groups + 1] = group
-        end
-    end
-    table.sort(groups, function(lhs, rhs) return lhs.title < rhs.title end)
+    local groups = collect_groups(ctx)
     for _, group in ipairs(groups) do
-        add_section(group.title, group.members)
+        if #group.children > 0 then
+            write_section(ctx, group, listed)
+        end
+    end
+    for _, group in ipairs(groups) do
+        if #group.children == 0 then
+            add_section(group.title, group.members)
+        end
     end
 
-    local tags = {}
     local tag_namespace = corpus.lookup("gimo::category")
-    for _, symbol in ipairs(corpus.symbols) do
-        if symbol.parent == tag_namespace.id and symbol.kind == "record" and symbol.extraction == "regular" then
-            tags[#tags + 1] = symbol
-        end
-    end
-    add_section("Categories", tags, tag_namespace)
+    add_section("Categories", filter(corpus.symbols, function(symbol)
+        return symbol.parent == tag_namespace.id and symbol.kind == "record" and symbol.extraction == "regular"
+    end), tag_namespace)
 
+    local root = corpus.lookup("gimo")
+    local public_symbols = filter(corpus.symbols, function(symbol)
+        local is_specialization = symbol.template and #(symbol.template.args or {}) > 0
+        return symbol.parent == root.id and is_documented_entity(symbol) and not is_specialization and not is_internal_friend(symbol)
+    end)
     for _, category in ipairs(categories) do
-        local symbols = {}
-        for _, symbol in ipairs(corpus.symbols) do
-            if symbol.parent == root.id and symbol.kind == category.kind and symbol.extraction == "regular" and symbol.name
-                and not (symbol.template and #(symbol.template.args or {}) > 0) and not is_internal_friend(symbol) then
-                symbols[#symbols + 1] = symbol
-            end
-        end
-        add_section(category.title, symbols)
+        add_section(category.title, filter(public_symbols, function(symbol)
+            return symbol.kind == category.kind
+        end))
     end
 
     link_pages(ctx)

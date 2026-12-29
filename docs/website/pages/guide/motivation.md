@@ -40,7 +40,6 @@ With the integrations for both types included, the following just works:
 Note that *optional-lite* is just an alias for [`std::optional`][std::optional] since C++17, unless its own implementation is selected via
 `optional_CONFIG_SELECT_OPTIONAL`, as done in the [complete example](https://github.com/DNKpp/gimo/blob/main/examples/interchangeability.cpp).
 
-
 ## Zero Cost Abstraction
 
 This section describes more of a nice side effect,
