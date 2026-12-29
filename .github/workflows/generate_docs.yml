@@ -37,13 +37,13 @@ jobs:
           tar -xf mrdocs.tar.xz -C "${RUNNER_TEMP}/mrdocs" --strip-components=1
           echo "${RUNNER_TEMP}/mrdocs/bin" >> "${GITHUB_PATH}"
 
-      # Only restores; the build workflow fills the cache with the (larger) set of Debug packages.
+      # Only restores; the build workflow fills the cache.
       - name: Restore CPM sources
         uses: actions/cache/restore@v6
         with:
           path: .cpm-cache
-          key: cpm-${{ runner.os }}-Debug-${{ hashFiles('test/cmake/Dependencies.cmake', 'cmake/*.cmake', 'benchmarks/CMakeLists.txt') }}
-          restore-keys: cpm-${{ runner.os }}-Debug-
+          key: cpm-${{ runner.os }}-${{ hashFiles('cmake/Gimo-Dependencies.cmake', 'cmake/Gimo-get_cpm.cmake') }}
+          restore-keys: cpm-${{ runner.os }}-
 
       - name: Configure
         run: |

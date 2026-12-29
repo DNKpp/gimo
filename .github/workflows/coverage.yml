@@ -1,4 +1,4 @@
-#          Copyright Dominic (DNKpp) Koepke 2025.
+#          Copyright Dominic (DNKpp) Koepke 2025-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          https://www.boost.org/LICENSE_1_0.txt)
@@ -47,13 +47,14 @@ jobs:
           gcov --version
           gcovr --version
 
-      # Only restores; the build workflow fills the cache with the (larger) set of Debug packages.
+      # Never saves the cache: coverage doesn't need all packages (see the mimic++ options below),
+      # thus the other workflows would end up with an incomplete cache.
       - name: Restore CPM sources
         uses: actions/cache/restore@v6
         with:
           path: .cpm-cache
-          key: cpm-${{ runner.os }}-Debug-${{ hashFiles('test/cmake/Dependencies.cmake', 'cmake/*.cmake', 'benchmarks/CMakeLists.txt') }}
-          restore-keys: cpm-${{ runner.os }}-Debug-
+          key: cpm-${{ runner.os }}-${{ hashFiles('cmake/Gimo-Dependencies.cmake', 'cmake/Gimo-get_cpm.cmake') }}
+          restore-keys: cpm-${{ runner.os }}-
 
       - name: Configure
         shell: bash

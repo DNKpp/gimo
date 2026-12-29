@@ -85,10 +85,6 @@ jobs:
                           -D GIMO_BUILD_TESTS=ON \
                           -D GIMO_BUILD_BENCHMARKS=OFF"
           
-          if [[ "${{ matrix.build_mode }}" == "Release" ]]; then
-            CMAKE_OPTIONS="${CMAKE_OPTIONS} -D GIMO_BUILD_BENCHMARKS=ON"
-          fi
-          
           echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} ${CMAKE_OPTIONS})" >> $GITHUB_ENV
 
       - name: Setup macOS
@@ -164,8 +160,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cpm-cache
-          key: cpm-${{ runner.os }}-${{ matrix.build_mode }}-${{ hashFiles('test/cmake/Dependencies.cmake', 'cmake/*.cmake', 'benchmarks/CMakeLists.txt') }}
-          restore-keys: cpm-${{ runner.os }}-${{ matrix.build_mode }}-
+          key: cpm-${{ runner.os }}-${{ hashFiles('cmake/Gimo-Dependencies.cmake', 'cmake/Gimo-get_cpm.cmake') }}
+          restore-keys: cpm-${{ runner.os }}-
 
       - name: Configure Framework
         shell: bash
