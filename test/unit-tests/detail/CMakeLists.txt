@@ -6,5 +6,6 @@
 target_sources(${TARGET_NAME} PRIVATE
     "compressed.cpp"
     "core.cpp"
+    "step_storage.cpp"
     "utility.cpp"
 )
