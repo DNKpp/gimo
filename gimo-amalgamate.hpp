@@ -69,6 +69,16 @@ namespace gimo
     #define GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 #endif
 
+// The msvc abi ignores the standard attribute and, by default, doesn't fully apply the empty-base-class optimization
+// to classes with multiple bases.
+#if defined(_MSC_VER)
+    #define GIMO_DETAIL_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+    #define GIMO_DETAIL_EMPTY_BASES __declspec(empty_bases)
+#else
+    #define GIMO_DETAIL_NO_UNIQUE_ADDRESS [[no_unique_address]]
+    #define GIMO_DETAIL_EMPTY_BASES
+#endif
+
 #endif
 
 /*** End of inlined file: config.hpp ***/
@@ -1231,6 +1241,93 @@ namespace gimo
 /*** End of inlined file: concepts.hpp ***/
 
 
+/*** Start of inlined file: compressed.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_DETAIL_COMPRESSED_HPP
+#define GIMO_DETAIL_COMPRESSED_HPP
+
+#pragma once
+
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail
+{
+    /**
+     * \brief Stores an object, without requiring any space for empty types, when it's used as a base-class.
+     * \tparam T The type of the stored object.
+     */
+    template <typename T, typename Tag = void>
+    struct compressed
+    {
+        GIMO_DETAIL_NO_UNIQUE_ADDRESS T value;
+
+        [[nodiscard]]
+        constexpr T& get() & noexcept
+        {
+            return value;
+        }
+
+        [[nodiscard]]
+        constexpr T const& get() const& noexcept
+        {
+            return value;
+        }
+
+        [[nodiscard]]
+        constexpr T&& get() && noexcept
+        {
+            return std::move(value);
+        }
+
+        [[nodiscard]]
+        constexpr T const&& get() const&& noexcept
+        {
+            return std::move(value);
+        }
+    };
+
+    template <typename T, typename Tag>
+        requires std::is_empty_v<T>
+              && (!std::is_final_v<T>)
+    struct compressed<T, Tag>
+        : public T
+    {
+        [[nodiscard]]
+        constexpr T& get() & noexcept
+        {
+            return *this;
+        }
+
+        [[nodiscard]]
+        constexpr T const& get() const& noexcept
+        {
+            return *this;
+        }
+
+        [[nodiscard]]
+        constexpr T&& get() && noexcept
+        {
+            return std::move(*this);
+        }
+
+        [[nodiscard]]
+        constexpr T const&& get() const&& noexcept
+        {
+            return std::move(*this);
+        }
+    };
+}
+
+#endif
+
+/*** End of inlined file: compressed.hpp ***/
+
+
 /*** Start of inlined file: common.hpp ***/
 //          Copyright Dominic (DNKpp) Koepke 2026.
 // Distributed under the Boost Software License, Version 1.0.
@@ -1879,7 +1976,10 @@ namespace gimo
      */
     template <detail::unqualified Traits, detail::unqualified Action>
     class BasicAlgorithm
+        : private detail::compressed<Action>
     {
+        using storage_t = detail::compressed<Action>;
+
     public:
         using traits_type = Traits;
         using action_type = Action;
@@ -1888,7 +1988,7 @@ namespace gimo
             requires std::constructible_from<Action, Args&&...>
         [[nodiscard]] //
         explicit constexpr BasicAlgorithm(Args&&... args) noexcept(std::is_nothrow_constructible_v<Action, Args&&...>)
-            : m_Action{std::forward<Args>(args)...}
+            : storage_t{Action{std::forward<Args>(args)...}}
         {
         }
 
@@ -1897,7 +1997,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) &
         {
             return detail::test_and_execute<Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1907,7 +2007,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) const&
         {
             return detail::test_and_execute<Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1917,7 +2017,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) &&
         {
             return detail::test_and_execute<Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1927,7 +2027,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) const&&
         {
             return detail::test_and_execute<Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1939,7 +2039,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1951,7 +2051,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1963,7 +2063,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1975,7 +2075,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1987,7 +2087,7 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -1999,7 +2099,7 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -2011,7 +2111,7 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -2023,13 +2123,10 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
-
-    private:
-        [[no_unique_address]] Action m_Action;
     };
 }
 
@@ -2037,8 +2134,110 @@ namespace gimo
 
 /*** End of inlined file: BasicAlgorithm.hpp ***/
 
+
+/*** Start of inlined file: step_storage.hpp ***/
+//          Copyright Dominic (DNKpp) Koepke 2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          https://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef GIMO_DETAIL_STEP_STORAGE_HPP
+#define GIMO_DETAIL_STEP_STORAGE_HPP
+
+#pragma once
+
+#include <cstddef>
 #include <functional>
-#include <tuple>
+#include <type_traits>
+#include <utility>
+
+namespace gimo::detail
+{
+    template <std::size_t index, typename Step>
+    using step_slot = compressed<Step, std::integral_constant<std::size_t, index>>;
+
+    // msvc only respects the attribute on the declaration of the primary template, not on its specializations.
+    template <typename Indices, typename... Steps>
+    struct GIMO_DETAIL_EMPTY_BASES basic_step_storage;
+
+    /**
+     * \brief Stores the steps of a pipeline.
+     * \details This is a minimal replacement for `std::tuple`, which is considerably more expensive to compile.
+     */
+    template <typename... Steps>
+    using step_storage = basic_step_storage<std::index_sequence_for<Steps...>, Steps...>;
+
+    template <std::size_t... indices, typename... Steps>
+    struct GIMO_DETAIL_EMPTY_BASES basic_step_storage<std::index_sequence<indices...>, Steps...>
+        : public step_slot<indices, Steps>...
+    {
+    };
+
+    template <typename Storage, typename Fun, std::size_t... indices, typename... Steps>
+    [[nodiscard]]
+    constexpr decltype(auto) apply_impl(
+        Storage&& storage,
+        Fun&& fun,
+        std::type_identity<basic_step_storage<std::index_sequence<indices...>, Steps...>> const /*tag*/)
+    {
+        return std::invoke(
+            std::forward<Fun>(fun),
+            std::forward<Storage>(storage).step_slot<indices, Steps>::get()...);
+    }
+
+    /**
+     * \brief Invokes the function with all steps, which receive the const- and reference-qualification of the storage.
+     * \note This should always be called qualified, as it's otherwise ambiguous with `std::apply`.
+     */
+    template <typename Storage, typename Fun>
+    [[nodiscard]]
+    constexpr decltype(auto) apply(Storage&& storage, Fun&& fun)
+    {
+        return detail::apply_impl(
+            std::forward<Storage>(storage),
+            std::forward<Fun>(fun),
+            std::type_identity<std::remove_cvref_t<Storage>>{});
+    }
+
+    template <
+        typename Prefix,
+        typename Suffix,
+        std::size_t... prefixIndices,
+        typename... PrefixSteps,
+        std::size_t... suffixIndices,
+        typename... SuffixSteps>
+    [[nodiscard]]
+    constexpr step_storage<PrefixSteps..., SuffixSteps...> concat_impl(
+        Prefix&& prefix,
+        Suffix&& suffix,
+        std::type_identity<basic_step_storage<std::index_sequence<prefixIndices...>, PrefixSteps...>> const /*tag*/,
+        std::type_identity<basic_step_storage<std::index_sequence<suffixIndices...>, SuffixSteps...>> const /*tag*/)
+    {
+        return {
+            {std::forward<Prefix>(prefix).step_slot<prefixIndices, PrefixSteps>::get()}...,
+            {std::forward<Suffix>(suffix).step_slot<suffixIndices, SuffixSteps>::get()}...,
+        };
+    }
+
+    /**
+     * \brief Creates a new storage, containing the steps of `prefix` followed by the steps of `suffix`.
+     */
+    template <typename Prefix, typename Suffix>
+    [[nodiscard]]
+    constexpr auto concat(Prefix&& prefix, Suffix&& suffix)
+    {
+        return detail::concat_impl(
+            std::forward<Prefix>(prefix),
+            std::forward<Suffix>(suffix),
+            std::type_identity<std::remove_cvref_t<Prefix>>{},
+            std::type_identity<std::remove_cvref_t<Suffix>>{});
+    }
+}
+
+#endif
+
+/*** End of inlined file: step_storage.hpp ***/
+
 #include <type_traits>
 #include <utility>
 
@@ -2118,6 +2317,7 @@ namespace gimo
     namespace detail
     {
         struct apply_fn;
+        struct make_pipeline_fn;
     }
 
     /**
@@ -2142,18 +2342,9 @@ namespace gimo
         friend class Pipeline;
 
         friend struct detail::apply_fn;
+        friend struct detail::make_pipeline_fn;
 
     public:
-        /**
-         * \brief Constructs a pipeline from a tuple of steps.
-         * \param steps The tuple containing the algorithm instances.
-         */
-        [[nodiscard]]
-        explicit constexpr Pipeline(std::tuple<Steps...> steps)
-            : m_Steps{std::move(steps)}
-        {
-        }
-
         /**
          * \brief Executes the pipeline with the given input.
          * \tparam Observable The input type.
@@ -2209,7 +2400,7 @@ namespace gimo
         template <typename... SuffixSteps>
         constexpr auto append(Pipeline<SuffixSteps...> suffix) const&
         {
-            return append(*this, std::move(suffix.m_Steps));
+            return append<Pipeline const&, SuffixSteps...>(*this, std::move(suffix.m_steps));
         }
 
         /**
@@ -2220,7 +2411,7 @@ namespace gimo
         template <typename... SuffixSteps>
         constexpr auto append(Pipeline<SuffixSteps...> suffix) &&
         {
-            return append(std::move(*this), std::move(suffix.m_Steps));
+            return append<Pipeline, SuffixSteps...>(std::move(*this), std::move(suffix.m_steps));
         }
 
         /**
@@ -2248,33 +2439,71 @@ namespace gimo
         }
 
     private:
-        std::tuple<Steps...> m_Steps{};
+        using storage_t = detail::step_storage<Steps...>;
+
+        GIMO_DETAIL_NO_UNIQUE_ADDRESS storage_t m_steps;
+
+        [[nodiscard]]
+        explicit constexpr Pipeline(storage_t steps)
+            : m_steps{std::move(steps)}
+        {
+        }
 
         // Does intentionally not require `processable_by`, so that the diagnostics become visible.
         template <typename Self, typename Observable>
         [[nodiscard]]
         static constexpr auto execute(Self&& self, Observable&& opt)
         {
-            return std::apply(
+            return detail::apply(
+                std::forward<Self>(self).m_steps,
                 [&]<typename First, typename... Others>(First&& first, Others&&... steps) {
-                    return std::invoke(
-                        std::forward<First>(first),
+                    return std::forward<First>(first)(
                         std::forward<Observable>(opt),
                         std::forward<Others>(steps)...);
-                },
-                std::forward<Self>(self).m_Steps);
+                });
         }
 
         template <typename Self, typename... SuffixSteps>
         [[nodiscard]]
-        static constexpr auto append(Self&& self, std::tuple<SuffixSteps...>&& suffixSteps)
+        static constexpr auto append(Self&& self, detail::step_storage<SuffixSteps...>&& suffixSteps)
         {
             using Appended = Pipeline<Steps..., SuffixSteps...>;
 
             return Appended{
-                std::tuple_cat(std::forward<Self>(self).m_Steps, std::move(suffixSteps))};
+                detail::concat(std::forward<Self>(self).m_steps, std::move(suffixSteps))};
         }
     };
+
+    namespace detail
+    {
+        struct make_pipeline_fn
+        {
+            template <typename Step>
+            [[nodiscard]]
+            static constexpr Pipeline<Step> make(Step&& step)
+            {
+                return Pipeline<Step>{step_storage<Step>{{std::move(step)}}};
+            }
+        };
+    }
+
+    /**
+     * \brief Creates a pipeline, which consists of the given step.
+     * \relates Pipeline
+     * \tparam Traits The policy struct, describing the behavior of the algorithm.
+     * \tparam Action The action type.
+     * \param step The algorithm instance.
+     * \return A pipeline containing just the given step.
+     * \details
+     * This is the entry point for custom algorithms (see `gimo::BasicAlgorithm` for the requirements on the `Traits`).
+     * The result can be composed with any other pipeline via `operator|`.
+     */
+    template <typename Traits, typename Action>
+    [[nodiscard]]
+    constexpr Pipeline<BasicAlgorithm<Traits, Action>> make_pipeline(BasicAlgorithm<Traits, Action> step)
+    {
+        return detail::make_pipeline_fn::make(std::move(step));
+    }
 
     namespace detail
     {
@@ -2353,7 +2582,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -2428,7 +2656,7 @@ namespace gimo
     {
         using Algorithm = detail::and_forward_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -2448,7 +2676,6 @@ namespace gimo
 
 #pragma once
 
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -2570,7 +2797,7 @@ namespace gimo
     {
         using Algorithm = detail::and_map_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -2591,7 +2818,6 @@ namespace gimo
 #pragma once
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -2768,7 +2994,7 @@ namespace gimo
     {
         using Algorithm = detail::and_map_as_t<detail::and_map_as::template_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 
     /**
@@ -2793,7 +3019,7 @@ namespace gimo
     {
         using Algorithm = detail::and_map_as_t<detail::explicit_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -2813,7 +3039,6 @@ namespace gimo
 
 #pragma once
 
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -2910,7 +3135,7 @@ namespace gimo
     {
         using Algorithm = detail::and_tap_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -2931,7 +3156,6 @@ namespace gimo
 #pragma once
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -3071,7 +3295,7 @@ namespace gimo
     {
         using Algorithm = detail::and_then_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -3092,7 +3316,6 @@ namespace gimo
 #pragma once
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::drop_error_as
@@ -3208,7 +3431,7 @@ namespace gimo
     {
         using Algorithm = detail::drop_error_as_t<detail::drop_error_as::template_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 
     /**
@@ -3227,7 +3450,7 @@ namespace gimo
     {
         using Algorithm = detail::drop_error_as_t<detail::explicit_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 }
 
@@ -3260,7 +3483,6 @@ namespace gimo
 #pragma once
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::drop_value_as
@@ -3382,7 +3604,7 @@ namespace gimo
     {
         using Algorithm = detail::drop_value_as_t<detail::drop_value_as::template_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 
     /**
@@ -3401,7 +3623,7 @@ namespace gimo
     {
         using Algorithm = detail::drop_value_as_t<detail::explicit_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 }
 
@@ -3409,7 +3631,6 @@ namespace gimo
 
 /*** End of inlined file: drop_value_as.hpp ***/
 
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::drop_value
@@ -3486,7 +3707,7 @@ namespace gimo
     [[nodiscard]]
     constexpr auto drop_value()
     {
-        return Pipeline{std::tuple<detail::drop_value_t>{}};
+        return gimo::make_pipeline(detail::drop_value_t{});
     }
 }
 
@@ -3508,7 +3729,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -3643,7 +3863,7 @@ namespace gimo
     {
         using Algorithm = detail::or_else_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -3665,7 +3885,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -3801,7 +4020,7 @@ namespace gimo
     {
         using Algorithm = detail::or_else_error_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -3823,7 +4042,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -3946,7 +4164,7 @@ namespace gimo
     {
         using Algorithm = detail::or_map_error_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -3968,7 +4186,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -4146,7 +4363,7 @@ namespace gimo
     {
         using Algorithm = detail::or_map_error_as_t<detail::or_map_error_as::template_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 
     /**
@@ -4171,7 +4388,7 @@ namespace gimo
     {
         using Algorithm = detail::or_map_error_as_t<detail::explicit_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -4193,7 +4410,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -4281,7 +4497,7 @@ namespace gimo
     {
         using Algorithm = detail::or_tap_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -4303,7 +4519,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -4409,7 +4624,7 @@ namespace gimo
     {
         using Algorithm = detail::or_tap_error_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
@@ -4429,7 +4644,6 @@ namespace gimo
 
 #pragma once
 
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::rewrap_as
@@ -4599,7 +4813,7 @@ namespace gimo
     {
         using Algorithm = detail::rewrap_as_t<detail::rewrap_as::template_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 
     /**
@@ -4620,7 +4834,7 @@ namespace gimo
     {
         using Algorithm = detail::rewrap_as_t<detail::explicit_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 }
 
@@ -4642,7 +4856,6 @@ namespace gimo
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -4746,8 +4959,7 @@ namespace gimo
     {
         using Algorithm = detail::value_or_else_t<Action>;
 
-        return Pipeline{
-            std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 
     /**
@@ -4774,7 +4986,7 @@ namespace gimo
     {
         using Algorithm = detail::value_or_t<Alternative>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Alternative>(alternative)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Alternative>(alternative)});
     }
 }
 
