@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://dnkpp.github.io/gimo/reference/gimo/traits-0c/from_value.html">
+        <link rel="canonical" href="https://dnkpp.github.io/gimo/reference/gimo/traits-0c0/null.html">
       
       
       
@@ -27,7 +27,7 @@
     
     
       
-        <title>from_value - gimo</title>
+        <title>null - gimo</title>
       
     
     
@@ -120,7 +120,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              from_value
+              null
             
           </span>
         </div>
@@ -2426,6 +2426,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../../integration/integration-absl.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abseil
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
     
     
     
@@ -2437,10 +2464,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
         
           
-          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
             
   
   
@@ -2458,8 +2485,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_4_2">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2767,17 +2794,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#return-value" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Return Value
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2798,19 +2814,11 @@
   
 
 
-<h1 id="gimotraitsstdoptionaltfrom_value"><code>gimo::traits&lt;std::optional&lt;T&gt;&gt;::from_value</code><a class="headerlink" href="#gimotraitsstdoptionaltfrom_value" title="Permanent link">&para;</a></h1>
+<h1 id="gimotraitsstdoptionaltnull"><code>gimo::traits&lt;std::optional&lt;T&gt;&gt;::null</code><a class="headerlink" href="#gimotraitsstdoptionaltnull" title="Permanent link">&para;</a></h1>
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<p>Declared in <code>&lt;<a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-optional.hpp#L50">gimo_ext/std-optional.hpp</a>&gt;</code></p>
-<pre><code class="source-code cpp">template&lt;typename V&gt;
-requires std::constructible_from&lt;std::optional&lt;T&gt;, std::in_place_t, V&amp;&amp;&gt;
-[[nodiscard]]
-constexpr
-static
-std::optional&lt;T&gt;
-from_value(V&& value) noexcept(std::is_nothrow_constructible_v&lt;T, V &amp;&amp;&gt;);</code></pre>
-
-<h2 id="return-value">Return Value<a class="headerlink" href="#return-value" title="Permanent link">&para;</a></h2>
-<div class="admonition note"><p class="admonition-title">NOTE</p><p>The return value <a href="https://en.cppreference.com/cpp/language/attributes/nodiscard" target="_blank" rel="noopener">should not be discarded</a>.</p></div>
+<p>Declared in <code>&lt;<a href="https://github.com/DNKpp/gimo/blob/main/include/gimo_ext/std-optional.hpp#L45">gimo_ext/std-optional.hpp</a>&gt;</code></p>
+<pre><code class="source-code cpp">inline constexpr static
+auto null = null{std::nullopt};</code></pre>
 
 
 

@@ -22,6 +22,9 @@
         <loc>https://dnkpp.github.io/gimo/integration/index.html</loc>
       </url>
       <url>
+        <loc>https://dnkpp.github.io/gimo/integration/integration-absl.html</loc>
+      </url>
+      <url>
         <loc>https://dnkpp.github.io/gimo/integration/integration-boost-optional.html</loc>
       </url>
       <url>
@@ -553,6 +556,30 @@
         <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-082/rebind_value.html</loc>
       </url>
       <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/category.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/error.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/from_error.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/from_value.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/has_value.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/rebind_value.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a0/status_or.html</loc>
+      </url>
+      <url>
         <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0a1.html</loc>
       </url>
       <url>
@@ -652,19 +679,43 @@
         <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0be/has_value.html</loc>
       </url>
       <url>
-        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c.html</loc>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c0.html</loc>
       </url>
       <url>
-        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c/category.html</loc>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c0/category.html</loc>
       </url>
       <url>
-        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c/from_value.html</loc>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c0/from_value.html</loc>
       </url>
       <url>
-        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c/null.html</loc>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c0/null.html</loc>
       </url>
       <url>
-        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c/rebind_value.html</loc>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0c0/rebind_value.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/category.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/error-060.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/error-067.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/error-0b.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/from_error.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/from_value.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0ca/has_value.html</loc>
       </url>
       <url>
         <loc>https://dnkpp.github.io/gimo/reference/gimo/traits-0d.html</loc>

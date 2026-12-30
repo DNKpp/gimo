@@ -34,6 +34,8 @@
   <class kind="class">gimo::traits</class>
   <class kind="class">gimo::traits</class>
   <class kind="class">gimo::traits</class>
+  <class kind="class">gimo::traits</class>
+  <class kind="class">gimo::traits</class>
   <class kind="class">gimo::state</class>
   <class kind="class">gimo::and_map_as</class>
   <class kind="class">gimo::drop_error_as</class>
@@ -383,6 +385,41 @@
 </compound>
 <compound kind="class">
   <name>gimo::traits</name>
+  <filename>gimo/traits-0ca.md</filename>
+  <class kind="class">gimo::traits::category</class>
+  <class kind="class">gimo::traits::error</class>
+  <member kind="function">
+    <type>absl::Status</type>
+    <name>from_error</name>
+    <anchorfile>gimo/traits-0ca/from_error.md</anchorfile>
+    <anchor/>
+    <arglist>(absl::Status error)</arglist>
+  </member>
+  <member kind="function">
+    <type>absl::Status</type>
+    <name>from_value</name>
+    <anchorfile>gimo/traits-0ca/from_value.md</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
+    <type>bool</type>
+    <name>has_value</name>
+    <anchorfile>gimo/traits-0ca/has_value.md</anchorfile>
+    <anchor/>
+    <arglist>(const absl::Status&amp; status)</arglist>
+  </member>
+</compound>
+<compound kind="class">
+  <name>gimo::traits::category</name>
+  <filename>gimo/traits-0ca/category.md</filename>
+</compound>
+<compound kind="class">
+  <name>gimo::traits::error</name>
+  <filename>gimo/traits-0ca/error-067.md</filename>
+</compound>
+<compound kind="class">
+  <name>gimo::traits</name>
   <filename>gimo/traits-03.md</filename>
   <class kind="class">gimo::traits::category</class>
   <member kind="function">
@@ -555,6 +592,53 @@
 </compound>
 <compound kind="class">
   <name>gimo::traits</name>
+  <filename>gimo/traits-0a0.md</filename>
+  <class kind="class">gimo::traits::category</class>
+  <class kind="class">gimo::traits::rebind_value</class>
+  <class kind="class">gimo::traits::status_or</class>
+  <member kind="function">
+    <type>decltype(auto)</type>
+    <name>error</name>
+    <anchorfile>gimo/traits-0a0/error.md</anchorfile>
+    <anchor/>
+    <arglist>(Result&amp;&amp; result)</arglist>
+  </member>
+  <member kind="function">
+    <type>status_or</type>
+    <name>from_error</name>
+    <anchorfile>gimo/traits-0a0/from_error.md</anchorfile>
+    <anchor/>
+    <arglist>(E&amp;&amp; error)</arglist>
+  </member>
+  <member kind="function">
+    <type>status_or</type>
+    <name>from_value</name>
+    <anchorfile>gimo/traits-0a0/from_value.md</anchorfile>
+    <anchor/>
+    <arglist>(V&amp;&amp; value)</arglist>
+  </member>
+  <member kind="function">
+    <type>bool</type>
+    <name>has_value</name>
+    <anchorfile>gimo/traits-0a0/has_value.md</anchorfile>
+    <anchor/>
+    <arglist>(const status_or&amp; statusOr)</arglist>
+  </member>
+</compound>
+<compound kind="class">
+  <name>gimo::traits::category</name>
+  <filename>gimo/traits-0a0/category.md</filename>
+</compound>
+<compound kind="class">
+  <name>gimo::traits::rebind_value</name>
+  <filename>gimo/traits-0a0/rebind_value.md</filename>
+</compound>
+<compound kind="class">
+  <name>gimo::traits::status_or</name>
+  <filename>gimo/traits-0a0/status_or.md</filename>
+</compound>
+<compound kind="class">
+  <name>gimo::traits</name>
   <filename>gimo/traits-0d.md</filename>
   <class kind="class">gimo::traits::category</class>
   <class kind="class">gimo::traits::null</class>
@@ -621,29 +705,29 @@
 </compound>
 <compound kind="class">
   <name>gimo::traits</name>
-  <filename>gimo/traits-0c.md</filename>
+  <filename>gimo/traits-0c0.md</filename>
   <class kind="class">gimo::traits::category</class>
   <class kind="class">gimo::traits::rebind_value</class>
   <class kind="class">gimo::traits::null</class>
   <member kind="function">
     <type>std::optional&lt;T&gt;</type>
     <name>from_value</name>
-    <anchorfile>gimo/traits-0c/from_value.md</anchorfile>
+    <anchorfile>gimo/traits-0c0/from_value.md</anchorfile>
     <anchor/>
     <arglist>(V&amp;&amp; value)</arglist>
   </member>
 </compound>
 <compound kind="class">
   <name>gimo::traits::category</name>
-  <filename>gimo/traits-0c/category.md</filename>
+  <filename>gimo/traits-0c0/category.md</filename>
 </compound>
 <compound kind="class">
   <name>gimo::traits::rebind_value</name>
-  <filename>gimo/traits-0c/rebind_value.md</filename>
+  <filename>gimo/traits-0c0/rebind_value.md</filename>
 </compound>
 <compound kind="class">
   <name>gimo::traits::null</name>
-  <filename>gimo/traits-0c/null.md</filename>
+  <filename>gimo/traits-0c0/null.md</filename>
 </compound>
 <compound kind="class">
   <name>gimo::traits</name>
