@@ -16,7 +16,6 @@
 #include "common.hpp"
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -193,7 +192,7 @@ namespace gimo
     {
         using Algorithm = detail::and_map_as_t<detail::and_map_as::template_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 
     /**
@@ -218,7 +217,7 @@ namespace gimo
     {
         using Algorithm = detail::and_map_as_t<detail::explicit_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 

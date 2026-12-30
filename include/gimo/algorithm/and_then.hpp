@@ -16,7 +16,6 @@
 #include "common.hpp"
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -156,7 +155,7 @@ namespace gimo
     {
         using Algorithm = detail::and_then_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 

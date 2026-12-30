@@ -17,7 +17,6 @@
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -121,8 +120,7 @@ namespace gimo
     {
         using Algorithm = detail::value_or_else_t<Action>;
 
-        return Pipeline{
-            std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 
     /**
@@ -149,7 +147,7 @@ namespace gimo
     {
         using Algorithm = detail::value_or_t<Alternative>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Alternative>(alternative)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Alternative>(alternative)});
     }
 }
 

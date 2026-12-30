@@ -17,7 +17,6 @@
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -123,7 +122,7 @@ namespace gimo
     {
         using Algorithm = detail::or_tap_error_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 

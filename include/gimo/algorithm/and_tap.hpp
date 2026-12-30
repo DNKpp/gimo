@@ -13,7 +13,6 @@
 #include "BasicAlgorithm.hpp"
 #include "common.hpp"
 
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -110,7 +109,7 @@ namespace gimo
     {
         using Algorithm = detail::and_tap_t<Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 

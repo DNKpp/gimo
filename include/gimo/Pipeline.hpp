@@ -10,10 +10,9 @@
 
 #include "algorithm/BasicAlgorithm.hpp"
 #include "concepts.hpp"
+#include "detail/step_storage.hpp"
 #include "detail/utility.hpp"
 
-#include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -93,6 +92,7 @@ namespace gimo
     namespace detail
     {
         struct apply_fn;
+        struct make_pipeline_fn;
     }
 
     /**
@@ -117,18 +117,9 @@ namespace gimo
         friend class Pipeline;
 
         friend struct detail::apply_fn;
+        friend struct detail::make_pipeline_fn;
 
     public:
-        /**
-         * \brief Constructs a pipeline from a tuple of steps.
-         * \param steps The tuple containing the algorithm instances.
-         */
-        [[nodiscard]]
-        explicit constexpr Pipeline(std::tuple<Steps...> steps)
-            : m_Steps{std::move(steps)}
-        {
-        }
-
         /**
          * \brief Executes the pipeline with the given input.
          * \tparam Observable The input type.
@@ -184,7 +175,7 @@ namespace gimo
         template <typename... SuffixSteps>
         constexpr auto append(Pipeline<SuffixSteps...> suffix) const&
         {
-            return append(*this, std::move(suffix.m_Steps));
+            return append<Pipeline const&, SuffixSteps...>(*this, std::move(suffix.m_steps));
         }
 
         /**
@@ -195,7 +186,7 @@ namespace gimo
         template <typename... SuffixSteps>
         constexpr auto append(Pipeline<SuffixSteps...> suffix) &&
         {
-            return append(std::move(*this), std::move(suffix.m_Steps));
+            return append<Pipeline, SuffixSteps...>(std::move(*this), std::move(suffix.m_steps));
         }
 
         /**
@@ -223,33 +214,71 @@ namespace gimo
         }
 
     private:
-        std::tuple<Steps...> m_Steps{};
+        using storage_t = detail::step_storage<Steps...>;
+
+        [[no_unique_address]] storage_t m_steps;
+
+        [[nodiscard]]
+        explicit constexpr Pipeline(storage_t steps)
+            : m_steps{std::move(steps)}
+        {
+        }
 
         // Does intentionally not require `processable_by`, so that the diagnostics become visible.
         template <typename Self, typename Observable>
         [[nodiscard]]
         static constexpr auto execute(Self&& self, Observable&& opt)
         {
-            return std::apply(
+            return detail::apply(
+                std::forward<Self>(self).m_steps,
                 [&]<typename First, typename... Others>(First&& first, Others&&... steps) {
-                    return std::invoke(
-                        std::forward<First>(first),
+                    return std::forward<First>(first)(
                         std::forward<Observable>(opt),
                         std::forward<Others>(steps)...);
-                },
-                std::forward<Self>(self).m_Steps);
+                });
         }
 
         template <typename Self, typename... SuffixSteps>
         [[nodiscard]]
-        static constexpr auto append(Self&& self, std::tuple<SuffixSteps...>&& suffixSteps)
+        static constexpr auto append(Self&& self, detail::step_storage<SuffixSteps...>&& suffixSteps)
         {
             using Appended = Pipeline<Steps..., SuffixSteps...>;
 
             return Appended{
-                std::tuple_cat(std::forward<Self>(self).m_Steps, std::move(suffixSteps))};
+                detail::concat(std::forward<Self>(self).m_steps, std::move(suffixSteps))};
         }
     };
+
+    namespace detail
+    {
+        struct make_pipeline_fn
+        {
+            template <typename Step>
+            [[nodiscard]]
+            static constexpr Pipeline<Step> make(Step&& step)
+            {
+                return Pipeline<Step>{step_storage<Step>{{std::move(step)}}};
+            }
+        };
+    }
+
+    /**
+     * \brief Creates a pipeline, which consists of the given step.
+     * \relates Pipeline
+     * \tparam Traits The policy struct, describing the behavior of the algorithm.
+     * \tparam Action The action type.
+     * \param step The algorithm instance.
+     * \return A pipeline containing just the given step.
+     * \details
+     * This is the entry point for custom algorithms (see `gimo::BasicAlgorithm` for the requirements on the `Traits`).
+     * The result can be composed with any other pipeline via `operator|`.
+     */
+    template <typename Traits, typename Action>
+    [[nodiscard]]
+    constexpr Pipeline<BasicAlgorithm<Traits, Action>> make_pipeline(BasicAlgorithm<Traits, Action> step)
+    {
+        return detail::make_pipeline_fn::make(std::move(step));
+    }
 
     namespace detail
     {

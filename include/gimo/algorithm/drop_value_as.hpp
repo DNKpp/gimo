@@ -16,7 +16,6 @@
 #include "common.hpp"
 
 #include <concepts>
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::drop_value_as
@@ -138,7 +137,7 @@ namespace gimo
     {
         using Algorithm = detail::drop_value_as_t<detail::drop_value_as::template_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 
     /**
@@ -157,7 +156,7 @@ namespace gimo
     {
         using Algorithm = detail::drop_value_as_t<detail::explicit_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 }
 

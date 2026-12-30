@@ -17,6 +17,7 @@
 #include "gimo/concepts.hpp"
 
 #include "gimo/detail/core.hpp"
+#include "gimo/detail/step_storage.hpp"
 #include "gimo/detail/utility.hpp"
 
 #include "gimo/algorithm/BasicAlgorithm.hpp"

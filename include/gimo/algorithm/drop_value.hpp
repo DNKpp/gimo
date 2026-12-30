@@ -15,7 +15,6 @@
 #include "common.hpp"
 #include "drop_value_as.hpp"
 
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::drop_value
@@ -92,7 +91,7 @@ namespace gimo
     [[nodiscard]]
     constexpr auto drop_value()
     {
-        return Pipeline{std::tuple<detail::drop_value_t>{}};
+        return gimo::make_pipeline(detail::drop_value_t{});
     }
 }
 

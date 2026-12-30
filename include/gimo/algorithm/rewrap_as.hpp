@@ -15,7 +15,6 @@
 #include "BasicAlgorithm.hpp"
 #include "common.hpp"
 
-#include <tuple>
 #include <type_traits>
 
 namespace gimo::detail::rewrap_as
@@ -185,7 +184,7 @@ namespace gimo
     {
         using Algorithm = detail::rewrap_as_t<detail::rewrap_as::template_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 
     /**
@@ -206,7 +205,7 @@ namespace gimo
     {
         using Algorithm = detail::rewrap_as_t<detail::explicit_target<Target>>;
 
-        return Pipeline{std::tuple<Algorithm>{Algorithm{}}};
+        return gimo::make_pipeline(Algorithm{});
     }
 }
 

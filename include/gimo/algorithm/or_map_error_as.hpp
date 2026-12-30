@@ -17,7 +17,6 @@
 
 #include <concepts>
 #include <functional>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -195,7 +194,7 @@ namespace gimo
     {
         using Algorithm = detail::or_map_error_as_t<detail::or_map_error_as::template_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 
     /**
@@ -220,7 +219,7 @@ namespace gimo
     {
         using Algorithm = detail::or_map_error_as_t<detail::explicit_target<Target>, Action>;
 
-        return Pipeline{std::tuple<Algorithm>{std::forward<Action>(action)}};
+        return gimo::make_pipeline(Algorithm{std::forward<Action>(action)});
     }
 }
 
