@@ -7,12 +7,14 @@
 
 #include <gimo/detail/utility.hpp>
 
+#include <any>
 #include <concepts>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 // see: https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2445r1.pdf
 TEMPLATE_TEST_CASE_SIG(
@@ -198,6 +200,20 @@ TEMPLATE_LIST_TEST_CASE(
         int second{2};
         CHECK("12value" == with_qualification::cast(bound)(std::make_unique<int>(1), second));
     }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "detail::BoundBack stores the value itself, even if it's list-initializable from its own type.",
+    "[detail]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+
+    // List-initialization would create a vector, which contains the given vector as its only element.
+    using Value = std::vector<std::any>;
+    gimo::detail::BoundBack<std::identity, Value> bound{Value(3u)};
+
+    CHECK(3u == with_qualification::cast(bound)().size());
 }
 
 TEST_CASE(
