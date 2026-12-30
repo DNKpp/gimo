@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "../config.hpp"
+
 #include <type_traits>
 #include <utility>
 
@@ -20,7 +22,7 @@ namespace gimo::detail
     template <typename T, typename Tag = void>
     struct compressed
     {
-        [[no_unique_address]] T value;
+        GIMO_DETAIL_NO_UNIQUE_ADDRESS T value;
 
         [[nodiscard]]
         constexpr T& get() & noexcept

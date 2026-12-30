@@ -23,4 +23,14 @@
     #define GIMO_DETAIL_SUPPRESS_UNREACHABLE_CODE_END
 #endif
 
+// The msvc abi ignores the standard attribute and, by default, doesn't fully apply the empty-base-class optimization
+// to classes with multiple bases.
+#if defined(_MSC_VER)
+    #define GIMO_DETAIL_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+    #define GIMO_DETAIL_EMPTY_BASES __declspec(empty_bases)
+#else
+    #define GIMO_DETAIL_NO_UNIQUE_ADDRESS [[no_unique_address]]
+    #define GIMO_DETAIL_EMPTY_BASES
+#endif
+
 #endif

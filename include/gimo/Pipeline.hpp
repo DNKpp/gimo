@@ -10,6 +10,7 @@
 
 #include "algorithm/BasicAlgorithm.hpp"
 #include "concepts.hpp"
+#include "config.hpp"
 #include "detail/step_storage.hpp"
 #include "detail/utility.hpp"
 
@@ -216,7 +217,7 @@ namespace gimo
     private:
         using storage_t = detail::step_storage<Steps...>;
 
-        [[no_unique_address]] storage_t m_steps;
+        GIMO_DETAIL_NO_UNIQUE_ADDRESS storage_t m_steps;
 
         [[nodiscard]]
         explicit constexpr Pipeline(storage_t steps)

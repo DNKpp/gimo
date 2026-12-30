@@ -483,7 +483,7 @@ namespace gimo
         }
 
     private:
-        [[no_unique_address]] Action m_Action;
+        GIMO_DETAIL_NO_UNIQUE_ADDRESS Action m_Action;
     };
 }
 

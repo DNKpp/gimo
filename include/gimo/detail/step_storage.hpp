@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../config.hpp"
 #include "compressed.hpp"
 
 #include <cstddef>
@@ -20,8 +21,9 @@ namespace gimo::detail
     template <std::size_t index, typename Step>
     using step_slot = compressed<Step, std::integral_constant<std::size_t, index>>;
 
+    // msvc only respects the attribute on the declaration of the primary template, not on its specializations.
     template <typename Indices, typename... Steps>
-    struct basic_step_storage;
+    struct GIMO_DETAIL_EMPTY_BASES basic_step_storage;
 
     /**
      * \brief Stores the steps of a pipeline.
