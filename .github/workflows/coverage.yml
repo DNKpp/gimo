@@ -35,6 +35,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Applies to each `cmake --build` invocation, including the nested ones of the tests.
+      - name: Setup build parallelism
+        shell: cmake -P {0}
+        run: |
+          cmake_host_system_information(RESULT CORES QUERY NUMBER_OF_LOGICAL_CORES)
+          message(STATUS "Detected logical cores: ${CORES}")
+          file(APPEND "$ENV{GITHUB_ENV}" "CMAKE_BUILD_PARALLEL_LEVEL=${CORES}\n")
+
       - name: Install gcovr
         run: |
           python -m pip install gcovr
@@ -82,7 +90,7 @@ jobs:
 
       - name: Build
         run: |
-          cmake --build build --parallel
+          cmake --build build
 
       - name: Run tests
         shell: bash

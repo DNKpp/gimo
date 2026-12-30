@@ -74,6 +74,14 @@ jobs:
       #
       # Start Setup
       #
+      # Applies to each `cmake --build` invocation, including the nested ones of the tests.
+      - name: Setup build parallelism
+        shell: cmake -P {0}
+        run: |
+          cmake_host_system_information(RESULT CORES QUERY NUMBER_OF_LOGICAL_CORES)
+          message(STATUS "Detected logical cores: ${CORES}")
+          file(APPEND "$ENV{GITHUB_ENV}" "CMAKE_BUILD_PARALLEL_LEVEL=${CORES}\n")
+
       - name: Setup base cmake options
         shell: bash
         run: |
@@ -119,6 +127,13 @@ jobs:
                                             -A\"${PLATFORM}\" \
                                       )" >> $GITHUB_ENV
           echo "CMAKE_BUILD_EXTRA=$(echo ${CMAKE_BUILD_EXTRA} --config ${{ matrix.build_mode }})" >> $GITHUB_ENV
+
+          # MSBuild just builds projects in parallel by default; this also covers the source files of each project.
+          echo "UseMultiToolTask=true" >> $GITHUB_ENV
+          echo "EnforceProcessCountAcrossBuilds=true" >> $GITHUB_ENV
+          # The concurrent compiler processes of a project share a single pdb file.
+          # Note: `/FS` would be converted to a path by the git bash.
+          echo "CL=-FS" >> $GITHUB_ENV
 
       - name: Clang libc++ setup
         if: ${{ matrix.compiler == 'clang' && matrix.libcxx }}
@@ -248,7 +263,6 @@ jobs:
         id: build
         run: |
           cmake --build build \
-              -j5 \
               ${{ env.CMAKE_BUILD_EXTRA }}
 
       - name: Run Tests
