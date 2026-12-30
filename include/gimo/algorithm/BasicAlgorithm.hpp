@@ -10,6 +10,7 @@
 
 #include "../concepts.hpp"
 #include "../config.hpp"
+#include "../detail/compressed.hpp"
 #include "../detail/utility.hpp"
 #include "common.hpp"
 
@@ -333,7 +334,10 @@ namespace gimo
      */
     template <detail::unqualified Traits, detail::unqualified Action>
     class BasicAlgorithm
+        : private detail::compressed<Action>
     {
+        using storage_t = detail::compressed<Action>;
+
     public:
         using traits_type = Traits;
         using action_type = Action;
@@ -342,7 +346,7 @@ namespace gimo
             requires std::constructible_from<Action, Args&&...>
         [[nodiscard]] //
         explicit constexpr BasicAlgorithm(Args&&... args) noexcept(std::is_nothrow_constructible_v<Action, Args&&...>)
-            : m_Action{std::forward<Args>(args)...}
+            : storage_t{Action{std::forward<Args>(args)...}}
         {
         }
 
@@ -351,7 +355,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) &
         {
             return detail::test_and_execute<Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -361,7 +365,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) const&
         {
             return detail::test_and_execute<Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -371,7 +375,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) &&
         {
             return detail::test_and_execute<Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -381,7 +385,7 @@ namespace gimo
         constexpr auto operator()(Observable&& opt, Steps&&... steps) const&&
         {
             return detail::test_and_execute<Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -393,7 +397,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -405,7 +409,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -417,7 +421,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -429,7 +433,7 @@ namespace gimo
             GIMO_ASSERT(detail::has_value(opt), "Object must contain a value.", opt);
 
             return detail::execute_path<state::value, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -441,7 +445,7 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -453,7 +457,7 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                m_Action,
+                storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -465,7 +469,7 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
@@ -477,13 +481,10 @@ namespace gimo
             GIMO_ASSERT(!detail::has_value(opt), "Object must not contain a value.", opt);
 
             return detail::execute_path<state::null, Traits>(
-                std::move(m_Action),
+                std::move(*this).storage_t::get(),
                 std::forward<Observable>(opt),
                 std::forward<Steps>(steps)...);
         }
-
-    private:
-        GIMO_DETAIL_NO_UNIQUE_ADDRESS Action m_Action;
     };
 }
 
