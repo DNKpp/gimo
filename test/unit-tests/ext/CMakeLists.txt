@@ -6,6 +6,7 @@
 include(Gimo-HasStdExpected)
 
 target_sources(${TARGET_NAME} PRIVATE
+    "absl-status.cpp"
     "absl-statusor.cpp"
     "boost-intrusive-ptr.cpp"
     "boost-optional.cpp"

@@ -152,7 +152,7 @@ For instance, to enable support for [`std::optional`][std::optional], simply inc
 Extensions are available for many common types, for example:
 
 - **Standard library:** [`std::optional`][std::optional], [`std::expected`][std::expected], smart pointers, [`std::error_code`][std::error_code]
-- **Abseil** `absl::StatusOr`
+- **Abseil:** `absl::Status`, `absl::StatusOr`
 - **Boost:** `boost::optional`, `boost::system::result`, Boost.Outcome
 - **Other libraries:** `tl::optional`/`tl::expected`, optional-lite/expected-lite
 - **Beyond the obvious:** raw pointers and iterators comparable with [`std::default_sentinel`][std::default_sentinel]
