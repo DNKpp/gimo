@@ -104,7 +104,7 @@ namespace gimo::detail
     public:
         [[nodiscard]]
         explicit constexpr BoundBack(T value) noexcept(std::is_nothrow_move_constructible_v<T>)
-            : m_Value{std::move(value)}
+            : m_Value(std::move(value))
         {
         }
 
