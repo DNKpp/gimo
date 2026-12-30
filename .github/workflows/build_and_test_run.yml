@@ -111,6 +111,31 @@ jobs:
         run: |
           echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -DCMAKE_BUILD_TYPE=${{ matrix.build_mode }})" >> $GITHUB_ENV
 
+      # The dependencies are compiled via ccache, which is provided by the images.
+      # The sanitizers are not part of the key, because they are not applied to the dependencies.
+      - name: Setup ccache
+        if: startsWith(matrix.os, 'ubuntu-')
+        shell: bash
+        run: |
+          echo "CMAKE_BASE_OPTIONS=$(echo ${CMAKE_BASE_OPTIONS} -D GIMO_DEPENDENCY_COMPILER_LAUNCHER=ccache)" >> $GITHUB_ENV
+          echo "CCACHE_MAXSIZE=100M" >> $GITHUB_ENV
+
+          KEY_PARTS=(
+            "ccache"
+            "${{ matrix.platform }}"
+            "${{ matrix.compiler }}"
+            "${{ matrix.version }}"
+            "${{ matrix.libcxx && 'libc++' || 'libstdc++' }}"
+            "c++${{ matrix.cxx_standard }}"
+            "${{ matrix.build_mode }}"
+            "${{ matrix.architecture }}"
+          )
+          # joins all parts with a dash
+          echo "CCACHE_KEY=$(IFS=-; echo "${KEY_PARTS[*]}")" >> $GITHUB_ENV
+
+          # The list of installed packages covers the versions of the compiler and the standard library.
+          echo "IMAGE_HASH=$(sha256sum /var/lib/dpkg/status | cut -d' ' -f1)" >> $GITHUB_ENV
+
       - name: Setup msvc
         if: ${{ matrix.compiler == 'msvc' }}
         shell: bash
@@ -178,6 +203,14 @@ jobs:
           path: .cpm-cache
           key: cpm-${{ runner.os }}-${{ hashFiles('cmake/Gimo-Dependencies.cmake', 'cmake/Gimo-get_cpm.cmake') }}
           restore-keys: cpm-${{ runner.os }}-
+
+      - name: Cache compiled dependencies
+        if: startsWith(matrix.os, 'ubuntu-')
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/ccache
+          key: ${{ env.CCACHE_KEY }}-${{ env.IMAGE_HASH }}-${{ hashFiles('cmake/Gimo-Dependencies.cmake', 'cmake/Gimo-get_cpm.cmake') }}
+          restore-keys: ${{ env.CCACHE_KEY }}-
 
       - name: Configure Framework
         shell: bash
@@ -265,6 +298,14 @@ jobs:
         run: |
           cmake --build build \
               ${{ env.CMAKE_BUILD_EXTRA }}
+
+      # The statistics are part of the cache, thus reset them for the next run.
+      - name: Show ccache statistics
+        if: startsWith(matrix.os, 'ubuntu-')
+        shell: bash
+        run: |
+          ccache --show-stats
+          ccache --zero-stats
 
       - name: Run Tests
         shell: bash

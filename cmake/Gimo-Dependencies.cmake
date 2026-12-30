@@ -9,6 +9,15 @@
 
 include(Gimo-get_cpm)
 
+# The launcher is restored at the end of this file, thus gimo's own targets are not affected.
+set(GIMO_DEPENDENCY_COMPILER_LAUNCHER "" CACHE STRING "The compiler launcher (e.g. ccache), which is solely used for the third-party dependencies.")
+if (GIMO_DEPENDENCY_COMPILER_LAUNCHER)
+    foreach (LANGUAGE IN ITEMS C CXX)
+        set(GIMO_PREVIOUS_${LANGUAGE}_COMPILER_LAUNCHER "${CMAKE_${LANGUAGE}_COMPILER_LAUNCHER}")
+        set(CMAKE_${LANGUAGE}_COMPILER_LAUNCHER "${GIMO_DEPENDENCY_COMPILER_LAUNCHER}")
+    endforeach ()
+endif ()
+
 #############
 #
 # Tests and examples
@@ -81,3 +90,9 @@ CPMAddPackage(
     EXCLUDE_FROM_ALL YES
     SYSTEM YES
 )
+
+if (GIMO_DEPENDENCY_COMPILER_LAUNCHER)
+    foreach (LANGUAGE IN ITEMS C CXX)
+        set(CMAKE_${LANGUAGE}_COMPILER_LAUNCHER "${GIMO_PREVIOUS_${LANGUAGE}_COMPILER_LAUNCHER}")
+    endforeach ()
+endif ()
