@@ -479,6 +479,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Benchmarks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -2927,6 +2954,7 @@ which users may have in mind when constructing the pipeline.</p>
 
 <span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">;</span>
 </code></pre></div>
+<p>How well this works out in practice depends on the compiler; see <a href="benchmarks.html">Benchmarks</a> for an overview.</p>
 <p>Note that these optimizations depend on the specific algorithm, as each has different semantic properties.
 For instance, <a href="../reference/gimo/or_else.html"><code>or_else</code></a> preserves the state when its input holds a value,
 allowing this information to be propagated.
