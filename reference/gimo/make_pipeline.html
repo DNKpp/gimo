@@ -12,34 +12,38 @@
       
       
       
-        <link rel="canonical" href="https://dnkpp.github.io/gimo/reference/gimo/Pipeline-0c/2constructor.html">
+        <link rel="canonical" href="https://dnkpp.github.io/gimo/reference/gimo/make_pipeline.html">
       
       
       
       
+        <link rel="prev" href="./status_like.html">
+      
+      
+        <link rel="next" href="./operator_rshift_eq.html">
       
       
         
       
       
-      <link rel="icon" href="../../../assets/images/favicon.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.1.8">
     
     
       
-        <title>Pipeline - gimo</title>
+        <title>make_pipeline - gimo</title>
       
     
     
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.87aac699.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.87aac699.min.css">
       
         
           
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/classic/palette.813d4b3f.min.css">
       
       
       
@@ -59,9 +63,9 @@
       
     
     
-      <link rel="stylesheet" href="../../../style.css">
+      <link rel="stylesheet" href="../../style.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -99,7 +103,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../../index.html" title="gimo" class="md-header__button md-logo" aria-label="gimo" data-md-component="logo">
+    <a href="../../index.html" title="gimo" class="md-header__button md-logo" aria-label="gimo" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -120,7 +124,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Pipeline
+              make_pipeline
             
           </span>
         </div>
@@ -210,7 +214,7 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../../index.html" title="gimo" class="md-nav__button md-logo" aria-label="gimo" data-md-component="logo">
+    <a href="../../index.html" title="gimo" class="md-nav__button md-logo" aria-label="gimo" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -240,7 +244,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../index.html" class="md-nav__link">
+      <a href="../../index.html" class="md-nav__link">
         
   
   
@@ -317,7 +321,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../guide/motivation.html" class="md-nav__link">
+      <a href="../../guide/motivation.html" class="md-nav__link">
         
   
   
@@ -344,7 +348,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../guide/custom-types.html" class="md-nav__link">
+      <a href="../../guide/custom-types.html" class="md-nav__link">
         
   
   
@@ -371,7 +375,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../guide/diagnostics.html" class="md-nav__link">
+      <a href="../../guide/diagnostics.html" class="md-nav__link">
         
   
   
@@ -398,7 +402,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../guide/benchmarks.html" class="md-nav__link">
+      <a href="../../guide/benchmarks.html" class="md-nav__link">
         
   
   
@@ -430,8 +434,10 @@
       
   
   
+    
   
   
+  
     
     
     
@@ -442,11 +448,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
           <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
@@ -467,7 +473,7 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
             <label class="md-nav__title" for="__nav_3">
               <span class="md-nav__icon md-icon"></span>
               
@@ -484,7 +490,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../index.html" class="md-nav__link">
+      <a href="../index.html" class="md-nav__link">
         
   
   
@@ -511,7 +517,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../differences.html" class="md-nav__link">
+      <a href="../differences.html" class="md-nav__link">
         
   
   
@@ -586,7 +592,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../BasicAlgorithm.html" class="md-nav__link">
+      <a href="./BasicAlgorithm.html" class="md-nav__link">
         
   
   
@@ -613,7 +619,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../and_forward.html" class="md-nav__link">
+      <a href="./and_forward.html" class="md-nav__link">
         
   
   
@@ -640,7 +646,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../and_map.html" class="md-nav__link">
+      <a href="./and_map.html" class="md-nav__link">
         
   
   
@@ -667,7 +673,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../and_map_as-03.html" class="md-nav__link">
+      <a href="./and_map_as-03.html" class="md-nav__link">
         
   
   
@@ -694,7 +700,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../and_tap.html" class="md-nav__link">
+      <a href="./and_tap.html" class="md-nav__link">
         
   
   
@@ -721,7 +727,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../and_then.html" class="md-nav__link">
+      <a href="./and_then.html" class="md-nav__link">
         
   
   
@@ -748,7 +754,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../drop_error_as-0e.html" class="md-nav__link">
+      <a href="./drop_error_as-0e.html" class="md-nav__link">
         
   
   
@@ -775,7 +781,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../drop_value.html" class="md-nav__link">
+      <a href="./drop_value.html" class="md-nav__link">
         
   
   
@@ -802,7 +808,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../drop_value_as-08b2.html" class="md-nav__link">
+      <a href="./drop_value_as-08b2.html" class="md-nav__link">
         
   
   
@@ -829,7 +835,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../or_else.html" class="md-nav__link">
+      <a href="./or_else.html" class="md-nav__link">
         
   
   
@@ -856,7 +862,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../or_else_error.html" class="md-nav__link">
+      <a href="./or_else_error.html" class="md-nav__link">
         
   
   
@@ -883,7 +889,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../or_map_error.html" class="md-nav__link">
+      <a href="./or_map_error.html" class="md-nav__link">
         
   
   
@@ -910,7 +916,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../or_map_error_as-09.html" class="md-nav__link">
+      <a href="./or_map_error_as-09.html" class="md-nav__link">
         
   
   
@@ -937,7 +943,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../or_tap.html" class="md-nav__link">
+      <a href="./or_tap.html" class="md-nav__link">
         
   
   
@@ -964,7 +970,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../or_tap_error.html" class="md-nav__link">
+      <a href="./or_tap_error.html" class="md-nav__link">
         
   
   
@@ -991,7 +997,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../rewrap_as-08.html" class="md-nav__link">
+      <a href="./rewrap_as-08.html" class="md-nav__link">
         
   
   
@@ -1018,7 +1024,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../state.html" class="md-nav__link">
+      <a href="./state.html" class="md-nav__link">
         
   
   
@@ -1045,7 +1051,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../value_or.html" class="md-nav__link">
+      <a href="./value_or.html" class="md-nav__link">
         
   
   
@@ -1072,7 +1078,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../value_or_else.html" class="md-nav__link">
+      <a href="./value_or_else.html" class="md-nav__link">
         
   
   
@@ -1156,7 +1162,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../category.html" class="md-nav__link">
+      <a href="./category.html" class="md-nav__link">
         
   
   
@@ -1183,7 +1189,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../category/expected_like.html" class="md-nav__link">
+      <a href="./category/expected_like.html" class="md-nav__link">
         
   
   
@@ -1210,7 +1216,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../category/fallible.html" class="md-nav__link">
+      <a href="./category/fallible.html" class="md-nav__link">
         
   
   
@@ -1237,7 +1243,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../category/nullable.html" class="md-nav__link">
+      <a href="./category/nullable.html" class="md-nav__link">
         
   
   
@@ -1264,7 +1270,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../category/optional_like.html" class="md-nav__link">
+      <a href="./category/optional_like.html" class="md-nav__link">
         
   
   
@@ -1291,7 +1297,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../category/status_like.html" class="md-nav__link">
+      <a href="./category/status_like.html" class="md-nav__link">
         
   
   
@@ -1375,7 +1381,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../Pipeline-0c.html" class="md-nav__link">
+      <a href="./Pipeline-0c.html" class="md-nav__link">
         
   
   
@@ -1402,7 +1408,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../traits-0af.html" class="md-nav__link">
+      <a href="./traits-0af.html" class="md-nav__link">
         
   
   
@@ -1486,7 +1492,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../rebind_error_t.html" class="md-nav__link">
+      <a href="./rebind_error_t.html" class="md-nav__link">
         
   
   
@@ -1513,7 +1519,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../rebind_value_t.html" class="md-nav__link">
+      <a href="./rebind_value_t.html" class="md-nav__link">
         
   
   
@@ -1597,7 +1603,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../applicable_to.html" class="md-nav__link">
+      <a href="./applicable_to.html" class="md-nav__link">
         
   
   
@@ -1624,7 +1630,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../constructible_from_error.html" class="md-nav__link">
+      <a href="./constructible_from_error.html" class="md-nav__link">
         
   
   
@@ -1651,7 +1657,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../constructible_from_value.html" class="md-nav__link">
+      <a href="./constructible_from_value.html" class="md-nav__link">
         
   
   
@@ -1678,7 +1684,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../expected_like.html" class="md-nav__link">
+      <a href="./expected_like.html" class="md-nav__link">
         
   
   
@@ -1705,7 +1711,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../fallible.html" class="md-nav__link">
+      <a href="./fallible.html" class="md-nav__link">
         
   
   
@@ -1732,7 +1738,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../null_for.html" class="md-nav__link">
+      <a href="./null_for.html" class="md-nav__link">
         
   
   
@@ -1759,7 +1765,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../nullable.html" class="md-nav__link">
+      <a href="./nullable.html" class="md-nav__link">
         
   
   
@@ -1786,7 +1792,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../observable.html" class="md-nav__link">
+      <a href="./observable.html" class="md-nav__link">
         
   
   
@@ -1813,7 +1819,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../optional_like.html" class="md-nav__link">
+      <a href="./optional_like.html" class="md-nav__link">
         
   
   
@@ -1840,7 +1846,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../pipeline-02.html" class="md-nav__link">
+      <a href="./pipeline-02.html" class="md-nav__link">
         
   
   
@@ -1867,7 +1873,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../processable_by.html" class="md-nav__link">
+      <a href="./processable_by.html" class="md-nav__link">
         
   
   
@@ -1894,7 +1900,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../readable_error.html" class="md-nav__link">
+      <a href="./readable_error.html" class="md-nav__link">
         
   
   
@@ -1921,7 +1927,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../readable_value.html" class="md-nav__link">
+      <a href="./readable_value.html" class="md-nav__link">
         
   
   
@@ -1948,7 +1954,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../rebindable_error_to.html" class="md-nav__link">
+      <a href="./rebindable_error_to.html" class="md-nav__link">
         
   
   
@@ -1975,7 +1981,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../rebindable_value_to.html" class="md-nav__link">
+      <a href="./rebindable_value_to.html" class="md-nav__link">
         
   
   
@@ -2002,7 +2008,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../status_like.html" class="md-nav__link">
+      <a href="./status_like.html" class="md-nav__link">
         
   
   
@@ -2035,6 +2041,8 @@
                   
   
   
+    
+  
   
   
     
@@ -2044,11 +2052,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" checked>
         
           
           <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
@@ -2069,7 +2077,7 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="true">
             <label class="md-nav__title" for="__nav_3_8">
               <span class="md-nav__icon md-icon"></span>
               
@@ -2083,10 +2091,141 @@
                   
   
   
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  make_pipeline
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="make_pipeline.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  make_pipeline
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#synopsis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Synopsis
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Description
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#return-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Return Value
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Template Parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
   
   
     <li class="md-nav__item">
-      <a href="../operator_rshift_eq.html" class="md-nav__link">
+      <a href="./operator_rshift_eq.html" class="md-nav__link">
         
   
   
@@ -2113,7 +2252,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../operator_bitor-0b.html" class="md-nav__link">
+      <a href="./operator_bitor-0b.html" class="md-nav__link">
         
   
   
@@ -2197,7 +2336,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../apply.html" class="md-nav__link">
+      <a href="./apply.html" class="md-nav__link">
         
   
   
@@ -2224,7 +2363,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../version_major.html" class="md-nav__link">
+      <a href="./version_major.html" class="md-nav__link">
         
   
   
@@ -2251,7 +2390,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../version_minor.html" class="md-nav__link">
+      <a href="./version_minor.html" class="md-nav__link">
         
   
   
@@ -2278,7 +2417,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../version_patch.html" class="md-nav__link">
+      <a href="./version_patch.html" class="md-nav__link">
         
   
   
@@ -2373,7 +2512,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/index.html" class="md-nav__link">
+      <a href="../../integration/index.html" class="md-nav__link">
         
   
   
@@ -2448,7 +2587,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-boost.html" class="md-nav__link">
+      <a href="../../integration/integration-boost.html" class="md-nav__link">
         
   
   
@@ -2475,7 +2614,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-boost-optional.html" class="md-nav__link">
+      <a href="../../integration/integration-boost-optional.html" class="md-nav__link">
         
   
   
@@ -2502,7 +2641,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-boost-outcome.html" class="md-nav__link">
+      <a href="../../integration/integration-boost-outcome.html" class="md-nav__link">
         
   
   
@@ -2529,7 +2668,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-boost-smart-ptr.html" class="md-nav__link">
+      <a href="../../integration/integration-boost-smart-ptr.html" class="md-nav__link">
         
   
   
@@ -2556,7 +2695,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-boost-system.html" class="md-nav__link">
+      <a href="../../integration/integration-boost-system.html" class="md-nav__link">
         
   
   
@@ -2592,7 +2731,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-language.html" class="md-nav__link">
+      <a href="../../integration/integration-language.html" class="md-nav__link">
         
   
   
@@ -2619,7 +2758,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-std.html" class="md-nav__link">
+      <a href="../../integration/integration-std.html" class="md-nav__link">
         
   
   
@@ -2646,7 +2785,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-nonstd.html" class="md-nav__link">
+      <a href="../../integration/integration-nonstd.html" class="md-nav__link">
         
   
   
@@ -2673,7 +2812,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integration/integration-tl.html" class="md-nav__link">
+      <a href="../../integration/integration-tl.html" class="md-nav__link">
         
   
   
@@ -2741,10 +2880,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Description
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#return-value" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Return Value
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Template Parameters
       </span>
     </span>
   </a>
@@ -2782,18 +2943,37 @@
   
 
 
-<h1 id="gimopipelinepipeline"><code>gimo::Pipeline::Pipeline</code><a class="headerlink" href="#gimopipelinepipeline" title="Permanent link">&para;</a></h1>
-<p>Constructs a pipeline from a tuple of steps.</p>
+<h1 id="gimomake_pipeline"><code>gimo::make_pipeline</code><a class="headerlink" href="#gimomake_pipeline" title="Permanent link">&para;</a></h1>
+<p>Creates a pipeline, which consists of the given step.</p>
 
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<p>Declared in <code>&lt;<a href="https://github.com/DNKpp/gimo/blob/main/include/gimo/Pipeline.hpp#L126">gimo/Pipeline.hpp</a>&gt;</code></p>
-<pre><code class="source-code cpp">[[nodiscard]]
+<p>Declared in <code>&lt;<a href="https://github.com/DNKpp/gimo/blob/main/include/gimo/Pipeline.hpp#L277">gimo/Pipeline.hpp</a>&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    typename Traits,
+    typename Action&gt;
+[[nodiscard]]
 constexpr
-explicit
-Pipeline(std::tuple&lt;Steps...&gt; steps);</code></pre>
+<a href="./Pipeline-0c.html">Pipeline&lt;BasicAlgorithm&lt;Traits, Action&gt;&gt;</a>
+make_pipeline(<a href="./BasicAlgorithm.html">BasicAlgorithm&lt;Traits, Action&gt;</a> step);</code></pre>
+
+<h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
+<p>This is the entry point for custom algorithms (see <a href="./BasicAlgorithm.html"><code>gimo::BasicAlgorithm</code></a> for the requirements on the <code>Traits</code>). The result can be composed with any other pipeline via <a href="./operator_bitor-0b.html"><code>operator|</code></a>.</p>
 
 <h2 id="return-value">Return Value<a class="headerlink" href="#return-value" title="Permanent link">&para;</a></h2>
+<p>A pipeline containing just the given step.</p>
+
 <div class="admonition note"><p class="admonition-title">NOTE</p><p>The return value <a href="https://en.cppreference.com/cpp/language/attributes/nodiscard" target="_blank" rel="noopener">should not be discarded</a>.</p></div>
+
+<h2 id="template-parameters">Template Parameters<a class="headerlink" href="#template-parameters" title="Permanent link">&para;</a></h2>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Traits</strong></td><td>The policy struct, describing the behavior of the algorithm.</td></tr>
+<tr><td><strong>Action</strong></td><td>The action type.</td></tr>
+</tbody>
+</table>
 
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table style="table-layout: fixed; width: 100%;">
@@ -2801,7 +2981,7 @@ Pipeline(std::tuple&lt;Steps...&gt; steps);</code></pre>
 <tr><th>Name</th><th>Description</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>steps</strong></td><td>The tuple containing the algorithm instances.</td></tr>
+<tr><td><strong>step</strong></td><td>The algorithm instance.</td></tr>
 </tbody>
 </table>
 
@@ -2833,6 +3013,44 @@ Pipeline(std::tuple&lt;Steps...&gt; steps);</code></pre>
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./status_like.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: status_like">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                status_like
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./operator_rshift_eq.html" class="md-footer__link md-footer__link--next" aria-label="Next: operator&gt;&gt;=">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                operator>>=
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">
@@ -2868,10 +3086,10 @@ Pipeline(std::tuple&lt;Steps...&gt; steps);</code></pre>
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.footer","navigation.sections","content.code.copy","search.highlight"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.footer","navigation.sections","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
       
     

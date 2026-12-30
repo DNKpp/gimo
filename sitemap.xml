@@ -118,9 +118,6 @@
         <loc>https://dnkpp.github.io/gimo/reference/gimo/Pipeline-0c.html</loc>
       </url>
       <url>
-        <loc>https://dnkpp.github.io/gimo/reference/gimo/Pipeline-0c/2constructor.html</loc>
-      </url>
-      <url>
         <loc>https://dnkpp.github.io/gimo/reference/gimo/Pipeline-0c/append-05.html</loc>
       </url>
       <url>
@@ -248,6 +245,9 @@
       </url>
       <url>
         <loc>https://dnkpp.github.io/gimo/reference/gimo/fallible.html</loc>
+      </url>
+      <url>
+        <loc>https://dnkpp.github.io/gimo/reference/gimo/make_pipeline.html</loc>
       </url>
       <url>
         <loc>https://dnkpp.github.io/gimo/reference/gimo/null_for.html</loc>

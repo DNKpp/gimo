@@ -97,6 +97,13 @@
     <arglist>()</arglist>
   </member>
   <member kind="function">
+    <type>Pipeline&lt;BasicAlgorithm&lt;Traits, Action&gt;&gt;</type>
+    <name>make_pipeline</name>
+    <anchorfile>gimo/make_pipeline.md</anchorfile>
+    <anchor/>
+    <arglist>(BasicAlgorithm&lt;Traits, Action&gt; step)</arglist>
+  </member>
+  <member kind="function">
     <type>auto</type>
     <name>operator&gt;&gt;=</name>
     <anchorfile>gimo/operator_rshift_eq.md</anchorfile>
@@ -298,13 +305,6 @@
   <filename>gimo/Pipeline-0c.md</filename>
   <class kind="class">gimo::Pipeline::append</class>
   <class kind="class">gimo::Pipeline::operator()</class>
-  <member kind="function">
-    <type>void</type>
-    <name>Pipeline</name>
-    <anchorfile>gimo/Pipeline-0c/2constructor.md</anchorfile>
-    <anchor/>
-    <arglist>(std::tuple&lt;Steps...&gt; steps)</arglist>
-  </member>
 </compound>
 <compound kind="class">
   <name>gimo::Pipeline::append</name>
