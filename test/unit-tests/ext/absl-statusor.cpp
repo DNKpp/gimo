@@ -38,6 +38,16 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "Rebinding the value-type of absl::StatusOr to void yields absl::Status.",
+    "[ext][absl::StatusOr]")
+{
+    using expected = absl::StatusOr<int>;
+
+    STATIC_CHECK(std::same_as<absl::Status, gimo::rebind_value_t<expected, void>>);
+    STATIC_CHECK(std::same_as<absl::StatusOr<float>, gimo::rebind_value_t<expected, float>>);
+}
+
+TEST_CASE(
     "absl::StatusOr of references is not supported.",
     "[ext][absl::StatusOr]")
 {
@@ -91,6 +101,66 @@ TEMPLATE_LIST_TEST_CASE(
         expected source{absl::NotFoundError("An error.")};
 
         SCOPED_EXP onError.expect_call(absl::NotFoundError("An error."));
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        REQUIRE(!result.ok());
+        CHECK(absl::NotFoundError("An error.") == result.status());
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE(
+    "absl::StatusOr and absl::Status can be used in the same pipeline.",
+    "[ext][absl::StatusOr][absl::Status][algorithm]",
+    gimo::testing::with_qualification_list)
+{
+    using with_qualification = TestType;
+    using expected = absl::StatusOr<int>;
+
+    mimicpp::Mock<absl::Status()> validate{};
+    auto const toStatus = gimo::drop_value()
+                        | gimo::and_then(std::ref(validate));
+    auto const pipeline = toStatus
+                        | gimo::and_map_as<absl::StatusOr>([] { return std::string{"value"}; });
+    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<expected>, decltype(toStatus)>);
+    STATIC_REQUIRE(gimo::processable_by<typename with_qualification::template type<expected>, decltype(pipeline)>);
+
+    SECTION("When the value is dropped, success is yielded.")
+    {
+        expected source{42};
+
+        SCOPED_EXP validate.expect_call()
+            and finally::returns(absl::OkStatus());
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), toStatus);
+        STATIC_REQUIRE(std::same_as<absl::Status, decltype(result)>);
+        CHECK(result.ok());
+    }
+
+    SECTION("When all steps succeed, the new value is yielded.")
+    {
+        expected source{42};
+
+        SCOPED_EXP validate.expect_call()
+            and finally::returns(absl::OkStatus());
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        STATIC_REQUIRE(std::same_as<absl::StatusOr<std::string>, decltype(result)>);
+        REQUIRE(result.ok());
+        CHECK("value" == *result);
+    }
+
+    SECTION("When a step fails, its error is yielded.")
+    {
+        expected source{42};
+
+        SCOPED_EXP validate.expect_call()
+            and finally::returns(absl::InternalError("Invalid."));
+        decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
+        REQUIRE(!result.ok());
+        CHECK(absl::InternalError("Invalid.") == result.status());
+    }
+
+    SECTION("When the input already holds an error, it is propagated.")
+    {
+        expected source{absl::NotFoundError("An error.")};
+
         decltype(auto) result = gimo::apply(with_qualification::cast(source), pipeline);
         REQUIRE(!result.ok());
         CHECK(absl::NotFoundError("An error.") == result.status());

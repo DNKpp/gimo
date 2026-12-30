@@ -16,6 +16,8 @@
 "make it available via the include-paths."
 #endif
 
+#include <gimo_ext/absl-status.hpp> // IWYU pragma: export
+
 #include <concepts>
 #include <type_traits>
 #include <utility>
@@ -42,6 +44,7 @@ namespace gimo
  * \brief Adapts `absl::StatusOr`.
  * \ingroup INTEGRATION_ABSL
  * \note The error-type is always `absl::Status` and thus can not be rebound.
+ * \note `absl::StatusOr<void>` is not supported by Abseil, thus rebinding the value-type to `void` yields `absl::Status`.
  * \note `absl::StatusOr<T&>` is intentionally not supported yet, as views require a dedicated treatment.
  */
 template <typename T>
@@ -52,7 +55,10 @@ struct gimo::traits<absl::StatusOr<T>>
     using category = gimo::category::expected_like<std::remove_cv_t<T>, absl::Status>;
 
     template <typename V>
-    using rebind_value = absl::StatusOr<V>;
+    using rebind_value = std::conditional_t<
+        std::is_void_v<V>,
+        absl::Status,
+        absl::StatusOr<V>>;
 
     [[nodiscard]]
     static bool has_value(status_or const& statusOr) noexcept
